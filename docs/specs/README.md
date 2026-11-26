@@ -30,3 +30,4 @@
 |---|---|---|---|
 | [CHG-0040](changes/0040-note-bars-for-random-note-and-chord/proposal.md) | Note bars for Random Note and Chord | **in-progress** |  |
 | [CHG-0045](changes/0045-linting-formatting-and-code-structure/proposal.md) | Empty the lint and size baselines | **in-progress** |  |
+| [CHG-0047](changes/0047-about-links-to-the-blokdust-2-guide/proposal.md) | About links to the BlokDust 2 guide | **proposed** | SPEC-SHARING-BLOKDUST-GLOSSARY |

@@ -132,4 +132,5 @@ export const ORDER = [
   'embed-keeps-animating',
   'panels-draw-without-sync-wasm',
   'wavetable-drag-survives-wasm-load',
+  'about-guide-link',
 ];
