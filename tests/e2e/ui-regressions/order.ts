@@ -129,4 +129,5 @@ export const ORDER = [
   'slider-value-readable-on-bar',
   'embed-keeps-animating',
   'panels-draw-without-sync-wasm',
+  'wavetable-drag-survives-wasm-load',
 ];

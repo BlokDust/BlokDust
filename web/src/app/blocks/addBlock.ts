@@ -70,15 +70,9 @@ export function addBlock(
   // The Wavetable's panel draws its frames with the engine module (CHG-0031).
   if (type === 'source.wavetable') {
     tablePictureReady ??= engineModule().then(tablePictures);
-    void tablePictureReady.then(
-      (picture) => {
-        setTablePicture(picture);
-        v1Blocks.get(id)?.RefreshOptionsPanel();
-      },
-      () => {
-        tablePictureReady = null;
-      },
-    );
+    void tablePictureReady.then(setTablePicture, () => {
+      tablePictureReady = null;
+    });
   }
   if (!quiet) {
     void resolveSample(id, true);
