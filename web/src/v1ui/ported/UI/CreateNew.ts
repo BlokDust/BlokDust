@@ -44,8 +44,8 @@ export class CreateNew extends DisplayObject{
     }
 
     CheckState() {
-        if (App.Blocks.length>1) {
-            if (this.IconOffset.x<0 && (App.Blocks.length!==this.BlockCount)) {
+        if (App.Blocks.length>0) {
+            if (this.BlockCount===0) {
                 this.StopAllTweens();
                 this.DelayTo(this.IconOffset,0,0.6,0,"x");
                 this.DelayTo(App.MainScene.Header,30,0.6,0,"CreateNewMargin");
