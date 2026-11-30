@@ -39,12 +39,13 @@ export async function useSample(
   ref: SampleRef,
   bytes: ArrayBuffer,
   fresh = true,
+  isNewest = () => true,
   display?: { trackName: string; user: string; permalink: string },
 ): Promise<void> {
   const buffer = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(bytes);
   const b = model.get(id),
     v1Block = v1Blocks.get(id);
-  if (!b) return;
+  if (!b || !isNewest()) return;
   if (ref.provider === 'file') ref.durationSec = Math.round(buffer.duration * 1000) / 1000;
   if (fresh)
     track('sample_loaded', {
