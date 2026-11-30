@@ -26,7 +26,7 @@ function attachSamples(engine: WasmEngine): void {
 }
 
 export async function renderHash(seconds = 4, sampleRate = 48000) {
-  const engine = WasmEngine.fromModule(await engineModule(), sampleRate, seed);
+  const engine = await WasmEngine.create(await engineModule(), sampleRate, seed);
   try {
     for (const command of engineCommands()) engine.push(command);
     const frames = Math.round(seconds * sampleRate);

@@ -2,7 +2,7 @@
 // then drawn from the engine's monitors; and a Prism's exits on the stage while its panel is open.
 import { App, Point } from '../shim.ts';
 import { drawNoteBars, drawRange } from '../noteBars.ts';
-import { tablePicture } from '../../engine/wasmEngine.ts';
+import type { TablePicture } from '../../engine/wasmEngine.ts';
 import type { PanelOption, RowDraw, V2OptionsPanel } from '../optionsTypes.ts';
 import { WAVETABLES, dB } from './formRows.ts';
 import { monitorOf } from './monitors.ts';
@@ -194,22 +194,22 @@ function counterPress(panel: V2OptionsPanel, mx: number, my: number): boolean {
 }
 
 // ---- the Wavetable's picture (CHG-0031, SPEC-AUDIO-WAVETABLE R7) ----
-let tableModule: WebAssembly.Module | null = null;
-/** The engine module the pictures are drawn with (the app hands it over once loaded). */
-export function setTableModule(module: WebAssembly.Module): void {
-  tableModule = module;
+let tablePicture: TablePicture | null = null;
+/** What the pictures are drawn with (the app hands it over once the engine module is loaded). */
+export function setTablePicture(picture: TablePicture): void {
+  tablePicture = picture;
 }
 /** Positions are rounded to 1/512 of the table. */
 const POSITION_STEPS = 512;
 const pictures = new Map<string, Float32Array>();
 function pictureOf(table: number, position: number): Float32Array | null {
-  if (!tableModule) return null;
+  if (!tablePicture) return null;
   const key = `${table}:${Math.round(position * POSITION_STEPS)}`;
   let samples = pictures.get(key);
   if (!samples) {
     if (pictures.size > 256) pictures.clear();
     const at = Math.round(position * POSITION_STEPS) / POSITION_STEPS;
-    samples = tablePicture(tableModule, table, at, 200);
+    samples = tablePicture(table, at);
     pictures.set(key, samples);
   }
   return samples;

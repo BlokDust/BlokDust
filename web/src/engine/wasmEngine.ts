@@ -148,16 +148,25 @@ interface Exports {
   bd_monitors(h: number): number;
 }
 
+// Memory can grow (sample buffers): the standalone module only asks to be told; views are
+// re-created on access.
+const imports = { env: { emscripten_notify_memory_growth: () => {} } };
+function ready(instance: WebAssembly.Instance): Exports {
+  const x = instance.exports as unknown as Exports;
+  x._initialize();
+  return x;
+}
+const instantiate = async (module: WebAssembly.Module): Promise<Exports> =>
+  ready(await WebAssembly.instantiate(module, imports));
+
 /** fx.convolver's built-in impulse response (engine makeDefaultImpulse), for its options-panel
  * waveform. */
-export function defaultImpulse(
+export async function defaultImpulse(
   module: WebAssembly.Module,
   sampleRate: number,
   seconds = 2.5,
-): { left: Float32Array; right: Float32Array } {
-  const x = new WebAssembly.Instance(module, { env: { emscripten_notify_memory_growth: () => {} } })
-    .exports as unknown as Exports;
-  x._initialize();
+): Promise<{ left: Float32Array; right: Float32Array }> {
+  const x = await instantiate(module);
   const frames = Math.round(seconds * sampleRate),
     pl = x.bd_alloc(frames),
     pr = x.bd_alloc(frames);
@@ -168,26 +177,20 @@ export function defaultImpulse(
   };
 }
 
-/** source.wavetable (CHG-0031): one frame of a built-in table as the engine reads it, `n` points
- * across two note cycles (one table cycle for the harmonic tables). One module instance, kept. */
-let tableInstance: { module: WebAssembly.Module; x: Exports; out: number; n: number } | null = null;
-export function tablePicture(
+/** source.wavetable (CHG-0031): frames of the built-in tables as the engine reads them, `n` points
+ * across two note cycles (one table cycle for the harmonic tables). */
+export type TablePicture = (table: number, position: number) => Float32Array;
+export async function tablePictures(
   module: WebAssembly.Module,
-  table: number,
-  position: number,
   pointCount = 200,
-): Float32Array {
-  if (tableInstance?.module !== module || tableInstance.n < pointCount) {
-    const x = new WebAssembly.Instance(module, {
-      env: { emscripten_notify_memory_growth: () => {} },
-    }).exports as unknown as Exports;
-    x._initialize();
-    tableInstance = { module, x, out: x.bd_alloc(pointCount), n: pointCount };
-  }
-  const { x, out } = tableInstance;
-  const period = x.bd_table_period(table);
-  x.bd_table_picture(out, table, position, pointCount, period > 1 ? Math.min(1, 2 / period) : 1);
-  return new Float32Array(x.memory.buffer, out, pointCount).slice();
+): Promise<TablePicture> {
+  const x = await instantiate(module),
+    out = x.bd_alloc(pointCount);
+  return (table, position) => {
+    const period = x.bd_table_period(table);
+    x.bd_table_picture(out, table, position, pointCount, period > 1 ? Math.min(1, 2 / period) : 1);
+    return new Float32Array(x.memory.buffer, out, pointCount).slice();
+  };
 }
 
 export class WasmEngine {
@@ -211,14 +214,15 @@ export class WasmEngine {
 
   /** Synchronous instantiation from a compiled module (works inside an AudioWorklet). */
   static fromModule(module: WebAssembly.Module, sampleRate: number, seed = 1): WasmEngine {
-    // Memory can grow (sample buffers): the standalone module only asks to be told; views are
-    // re-created on access.
-    const instance = new WebAssembly.Instance(module, {
-      env: { emscripten_notify_memory_growth: () => {} },
-    });
-    const x = instance.exports as unknown as Exports;
-    x._initialize();
-    return new WasmEngine(x, sampleRate, seed);
+    return new WasmEngine(ready(new WebAssembly.Instance(module, imports)), sampleRate, seed);
+  }
+
+  static async create(
+    module: WebAssembly.Module,
+    sampleRate: number,
+    seed = 1,
+  ): Promise<WasmEngine> {
+    return new WasmEngine(await instantiate(module), sampleRate, seed);
   }
 
   /** Give a source.sample block its decoded audio (copied into WASM memory; the previous buffer is

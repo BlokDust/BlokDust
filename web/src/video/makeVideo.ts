@@ -14,6 +14,7 @@ import {
   type EndCard,
   type Shape,
 } from './frame.ts';
+import { WasmEngine } from '../engine/wasmEngine.ts';
 import { QUANTUM, Replay, blockBounds, type ReplaySource } from './replay.ts';
 import type * as MediabunnyModule from 'mediabunny';
 
@@ -126,7 +127,7 @@ export async function makeVideo(
   const check = () => {
     if (signal?.aborted) throw new VideoError('cancelled', 'Cancelled.');
   };
-  const replay = new Replay(module, job.source);
+  const replay = new Replay(await WasmEngine.create(module, sr, job.source.seed), job.source);
   try {
     // ---- up to the window: nothing drawn or kept, but the engine runs every quantum (R2) ----
     while (replay.frame < job.from) {

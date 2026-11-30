@@ -1,12 +1,12 @@
 // Adding one block to the world on show.
-import { setTableModule } from '../../v1ui/newBlocks/liveRows.ts';
+import { setTablePicture } from '../../v1ui/newBlocks/liveRows.ts';
 import { SOUND_MAX } from '../../v1ui/blocks/sampleGenSound.ts';
 import { V1Block } from '../../v1ui/blocks/v1Block.ts';
 import { buildStage } from '../stageBlock/buildStage.ts';
 import { BLOCKS_BY_ID } from '../../generated/blocks.gen.ts';
 import { starPos } from '../../stage/starPos.ts';
 import { engineModule } from '../../audio/engineNode.ts';
-import { CommandType } from '../../engine/wasmEngine.ts';
+import { CommandType, tablePictures, type TablePicture } from '../../engine/wasmEngine.ts';
 import { listen, needsInput } from '../audio/microphone.ts';
 import { syncTargets } from './lfoTargets.ts';
 import { juce } from '../boot/page.ts';
@@ -26,6 +26,8 @@ import { generateSample } from '../samples/sampleGen.ts';
 import { showBuiltInImpulse } from '../samples/useSample.ts';
 import { resolveSample } from '../samples/userSamples.ts';
 import { scene } from '../scene/scene.ts';
+
+let tablePictureReady: Promise<TablePicture> | null = null;
 
 export function addBlock(
   type: string,
@@ -66,14 +68,12 @@ export function addBlock(
     generateSample(id, !!(params.seed as { waveVoices?: unknown } | undefined)?.waveVoices);
   if (type === 'fx.convolver') void showBuiltInImpulse(id);
   // The Wavetable's panel draws its frames with the engine module (CHG-0031).
-  if (type === 'source.wavetable')
-    void engineModule().then(
-      (module) => {
-        setTableModule(module);
-        v1Blocks.get(id)?.RefreshOptionsPanel();
-      },
-      () => {},
-    );
+  if (type === 'source.wavetable') {
+    tablePictureReady ??= engineModule().then(tablePictures);
+    void tablePictureReady.then(setTablePicture, () => {
+      tablePictureReady = null;
+    });
+  }
   if (!quiet) {
     void resolveSample(id, true);
     send([
