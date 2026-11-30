@@ -353,8 +353,6 @@ export const samplersTests: Record<string, RegressionTest> = {
       Math.abs(Number(patchRegion) - Number(dragged.region)) < 1e-6;
     return [ok, { start, spreadUi, dragged, patchRegion }];
   },
-  /** The newest Freesound pick wins (SPEC-SHARING-BACKEND R16): an older one arriving or failing
-   * later used to replace it or mark it MISSING, or, arriving first, stop its spinner. */
   async 'freesound-newest-pick-wins'(errors: string[]) {
     cdn.seconds = 2;
     const page = await open(browser, [blk(1, 'Sample', 0, 0)], errors);
@@ -364,17 +362,17 @@ export const samplersTests: Record<string, RegressionTest> = {
     const [x, y] = await toCss(page, 0, 0.5);
     await page.mouse.click(x, y);
     await page.waitForTimeout(1200);
-    // Sounds 101 (3 s) and 303 (not audio) arrive after 2.5 s; the rest (1 s) after 0.2 s.
+    const slowSounds = /\/(101|303)_/;
     await page.route('https://cdn.freesound.org/**', async (route) => {
-      const late = /\/(101|303)_/.test(route.request().url());
-      await new Promise((res) => setTimeout(res, late ? 2500 : 200));
+      const slow = slowSounds.test(route.request().url());
+      await new Promise((res) => setTimeout(res, slow ? 2500 : 200));
       await route.fulfill({
         status: 200,
         contentType: 'audio/wav',
         headers: { 'access-control-allow-origin': '*' },
         body: route.request().url().includes('/303_')
           ? Buffer.from('not audio')
-          : decayWav(late ? 3 : 1),
+          : decayWav(slow ? 3 : 1),
       });
     });
     const pick = (id: number, title: string) =>
@@ -416,7 +414,6 @@ export const samplersTests: Record<string, RegressionTest> = {
     await pick(404, 'FOURTH');
     await page.waitForTimeout(3500);
     const failedLater = await shown();
-    // An older pick arriving first doesn't apply, and the newest keeps the spinner going.
     await pick(505, 'FAST');
     await page.waitForTimeout(100);
     await pick(101, 'SLOW');

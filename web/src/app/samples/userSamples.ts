@@ -25,13 +25,11 @@ export const samples = new Map<number, AudioBuffer>();
 
 export const missing = new Set<number>();
 
-/** Each block's newest load. A sound picked while another still loads wins whichever arrives
- * first: the older one is dropped and its failure ignored. */
 const newestLoad = new Map<number, number>();
 let loads = 0;
 
-/** v1 App.AnimationsLayer.AddToList / RemoveFromList: the loading bubble beside a block while its
- * audio loads. `work` applies its sound only if `isNewest()`; a replaced one resolves undefined. */
+/** v1 App.AnimationsLayer.AddToList / RemoveFromList: the spinning loading bubble beside a block
+ * while its audio loads. */
 export async function whileLoading<T>(
   id: number,
   work: (isNewest: () => boolean) => Promise<T>,
@@ -51,7 +49,6 @@ export async function whileLoading<T>(
     if (isNewest()) throw error;
     return undefined;
   } finally {
-    // The newest load ends the spinner; an older one leaves it to that.
     if (isNewest()) {
       newestLoad.delete(id);
       if (v1Block) {

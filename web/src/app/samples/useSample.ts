@@ -32,8 +32,8 @@ export async function showBuiltInImpulse(id: number): Promise<void> {
   }
 }
 
-/** Decoded audio for a sampler with its reference, unless a newer pick replaced it (`isNewest`).
- * `fresh`: newly chosen (v1 LoadTrack/SetBuffers: region reset); otherwise a saved one restored. */
+/** Decoded audio for a sampler with its reference. `fresh`: newly chosen (v1 LoadTrack/SetBuffers:
+ * region reset); otherwise a saved one being restored (its region params are kept). */
 export async function useSample(
   id: number,
   ref: SampleRef,
