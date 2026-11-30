@@ -48,10 +48,8 @@ export abstract class PatchesFrame extends PatchesGalleryTab {
       const selection = this.selected[tab.id],
         hw = tab.w * 0.5,
         x = tab.x;
-      App.FillColor(
-        ctx,
-        App.Palette[App.ThemeManager.MenuOrder[i % App.ThemeManager.MenuOrder.length]],
-      );
+      const colour = App.Palette[App.ThemeManager.MenuOrder[i % App.ThemeManager.MenuOrder.length]];
+      App.FillColor(ctx, colour);
       ctx.beginPath();
       ctx.moveTo(x - hw, tabY);
       ctx.lineTo(x + hw, tabY);
@@ -62,8 +60,17 @@ export abstract class PatchesFrame extends PatchesGalleryTab {
       ctx.lineTo(x - hw, tabY + headerHeight * selection);
       ctx.closePath();
       ctx.fill();
-      App.FillColor(ctx, txt);
-      ctx.fillText(tab.name, x, tabY + headerHeight * 0.5 + 10 * unit * 0.38);
+      App.TextOverBar(
+        ctx,
+        tab.name,
+        x,
+        tabY + headerHeight * 0.5 + 10 * unit * 0.38,
+        x - hw,
+        x + hw,
+        tabY,
+        headerHeight * selection,
+        colour,
+      );
     });
 
     // CLOSE (v1 SettingsPanel) //

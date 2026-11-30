@@ -15,7 +15,7 @@ While a slider is dragged, v1 draws its value to the right of the handle in the 
 ## What changes
 
 - Where the value crosses its own bar, and the theme's text colour contrasts less than 2:1 with the bar while the panel's colour (palette 2) contrasts more, that part of the text is drawn in the panel's colour. The rest of the text keeps the text colour, so a value half on the bar is two-coloured. Everywhere else the value looks exactly as in v1 (SPEC-VISUAL-V1-PARITY R24; owner, 2026-11-27).
-- One rewrite in `tools/v1/port-ui.ts` points v1 `OptionSlider`'s value text at `App.SliderValueText` (`web/src/v1ui/sliderValue.ts`). Nothing in `ported/` is hand-edited.
+- One rewrite in `tools/v1/port-ui.ts` points v1 `OptionSlider`'s value text at `App.TextOverBar` (`web/src/v1ui/textOverBar.ts`). Nothing in `ported/` is hand-edited.
 
 Themes and sliders that change (text colour vs slider colour, under 2:1): MODE STEREO sliders 1 and 3, PENCIL CONTROL 1 and 4, FJORD 5, CONSOLE 3 and 5, FRIENDS 3, KORAL 5, SEA CUCUMBER 4 and 5, ASH PEAK 4 and 5, VOLCANOLOGIST 1, 2, 3 and 5, IKKO 1 and 2, LUCKY SIGN 2.
 

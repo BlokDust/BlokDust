@@ -73,3 +73,4 @@
 | [CHG-0045](changes/0045-linting-formatting-and-code-structure/proposal.md) | Linting, formatting and code structure | **in-progress** | SPEC-PATCH-FORMAT-V2 |
 | [CHG-0046](changes/0046-search-home-page-in-the-sitemap-canonical-and/proposal.md) | Search: home page in the sitemap, canonical and crawlable links | **proposed** | SPEC-SHARING-BLOKDUST-GLOSSARY, SPEC-SHARING-BACKEND |
 | [CHG-0049](changes/0049-slider-value-readable-over-its-bar/proposal.md) | Slider value readable over its bar | **proposed** | SPEC-VISUAL-V1-PARITY |
+| [CHG-0050](changes/0050-tab-name-readable-over-its-tab/proposal.md) | Tab name readable over its tab | **proposed** | SPEC-VISUAL-V1-PARITY |

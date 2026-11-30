@@ -5,7 +5,7 @@ import menu from './ported/data/menu.json';
 import config from './ported/data/config.json';
 import { MAX_ASPECT } from '../stage/metrics.ts';
 import type { V1AppGlobal } from './appGlobal.ts';
-import { drawSliderValue } from './sliderValue.ts';
+import { drawTextOverBar } from './textOverBar.ts';
 import type { V1Scene } from './scene/v1Scene.ts';
 
 /** v1 Device.mobile (not imported: the Device module imports this one). */
@@ -389,8 +389,9 @@ const appAtStart: V1AppAtStart = {
   FillColor(ctx: CanvasRenderingContext2D, color: string) {
     ctx.fillStyle = color;
   },
-  /** v1 OptionSlider's value while dragged, readable over its bar (sliderValue.ts, CHG-0049). */
-  SliderValueText(
+  /** v1 text over a coloured bar (a dragged slider's value, a selected tab's name), readable in
+   * every theme (textOverBar.ts). */
+  TextOverBar(
     ctx: CanvasRenderingContext2D,
     value: string,
     x: number,
@@ -402,7 +403,7 @@ const appAtStart: V1AppAtStart = {
     barColour: string,
   ) {
     const palette = this.Palette;
-    drawSliderValue(
+    drawTextOverBar(
       ctx,
       value,
       x,
