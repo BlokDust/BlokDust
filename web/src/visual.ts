@@ -158,7 +158,7 @@ async function renderFixture(input: FixtureInput) {
     });
   }
   // Connections and power come from the engine itself (main-thread instance; no audio needed).
-  const engine = WasmEngine.fromModule(await engineModule(), 48000, loaded.seed);
+  const engine = await WasmEngine.create(await engineModule(), 48000, loaded.seed);
   for (const command of loaded.commands) engine.push(command);
   engine.process(1);
   stage.setConnections(engine.connections());

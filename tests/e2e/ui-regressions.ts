@@ -30,6 +30,7 @@ import { patchesLayoutTests } from './ui-regressions/patches-layout.ts';
 import { patchLoadingTests } from './ui-regressions/patch-loading.ts';
 import { shareTests } from './ui-regressions/share.ts';
 import { embedTests } from './ui-regressions/embed.ts';
+import { wasmTests } from './ui-regressions/wasm.ts';
 import { startTests } from './ui-regressions/start.ts';
 import { pluginPatchesTests } from './ui-regressions/plugin-patches.ts';
 import { pluginStageTests } from './ui-regressions/plugin-stage.ts';
@@ -66,6 +67,7 @@ const byName: Record<string, RegressionTest> = {
   ...patchLoadingTests,
   ...shareTests,
   ...embedTests,
+  ...wasmTests,
   ...startTests,
   ...pluginPatchesTests,
   ...pluginStageTests,

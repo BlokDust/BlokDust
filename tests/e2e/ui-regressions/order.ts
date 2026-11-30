@@ -128,4 +128,5 @@ export const ORDER = [
   'quick-save-plugin-keys',
   'slider-value-readable-on-bar',
   'embed-keeps-animating',
+  'panels-draw-without-sync-wasm',
 ];

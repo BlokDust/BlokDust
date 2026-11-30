@@ -22,7 +22,7 @@ declare global {
 export async function showBuiltInImpulse(id: number): Promise<void> {
   const v1Block = v1Blocks.get(id);
   if (!v1Block || samples.has(id)) return;
-  const { left, right } = defaultImpulse(await engineModule(), 48000);
+  const { left, right } = await defaultImpulse(await engineModule(), 48000);
   const buf = new AudioBuffer({ numberOfChannels: 2, length: left.length, sampleRate: 48000 });
   buf.copyToChannel(left as Float32Array<ArrayBuffer>, 0);
   buf.copyToChannel(right as Float32Array<ArrayBuffer>, 1);

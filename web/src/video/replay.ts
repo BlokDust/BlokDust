@@ -1,6 +1,6 @@
 // Plays a patch offline in a fresh WASM engine (SPEC-SHARING-VIDEO-EXPORT R1–R2): each command
 // and sample before its 128-frame quantum, as the worklet does. Deterministic (SIMULATION-0001).
-import { CommandType, WasmEngine, type Command } from '../engine/wasmEngine.ts';
+import { CommandType, type Command, type WasmEngine } from '../engine/wasmEngine.ts';
 import { BLOCKS, BLOCKS_BY_ID } from '../generated/blocks.gen.ts';
 import type { StageBlock } from '../stage/drawWorld.ts';
 import { starPos } from '../stage/starPos.ts';
@@ -114,14 +114,11 @@ export class Replay {
   /** The outer world's blocks now. */
   readonly blocks = new Map<number, StageBlock>();
   private next = 0;
-  private readonly engine: WasmEngine;
 
   constructor(
-    module: WebAssembly.Module,
+    private readonly engine: WasmEngine,
     private readonly src: ReplaySource,
-  ) {
-    this.engine = WasmEngine.fromModule(module, src.sampleRate, src.seed);
-  }
+  ) {}
 
   /** Give the engine what it is given before the quantum at `this.frame`. */
   private feed(): void {
