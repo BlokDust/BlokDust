@@ -5,8 +5,6 @@ import type { Patch } from '../../../web/src/patch/loadPatch.ts';
 import { encodePatch } from '../../../web/src/patch/share.ts';
 
 export const embedTests: Record<string, RegressionTest> = {
-  /** Sentry BLOKDUST-WEB-2: an embed's first frame threw in v1's OptionsPanel and stopped Pixi's
-   * ticker, freezing the stage after PLAY. Particles and lasers keep moving. */
   async 'embed-keeps-animating'(errors) {
     const golden = JSON.parse(
       readFileSync(new URL('../../golden/laser-strike.json', import.meta.url), 'utf8'),
@@ -14,7 +12,6 @@ export const embedTests: Record<string, RegressionTest> = {
     const token = await encodePatch(golden.patch);
     const page = await browser.newPage({ viewport: { width: 800, height: 450 } });
     page.on('pageerror', (error) => errors.push(error.message));
-    // The Worker serves the app at /embed/<id> with this meta tag (embedIdFromPage).
     await page.route(`${url}/index.html`, async (route) => {
       const response = await route.fetch();
       const html = (await response.text()).replace(
