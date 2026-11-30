@@ -75,12 +75,21 @@ export const REWRITES: Record<
     ],
   ],
   // CHG-0049 (owner, 2026-11-27): a dragged slider's value stays readable over its own bar when
-  // text and slider colours match (shim.ts SliderValueText).
+  // text and slider colours match (shim.ts TextOverBar).
   'UI/Options/OptionSlider.ts': [
     [
       '            ctx.fillText(string, x + panel.Margin + (25 * units), y + (height * 0.5) + (headerType * 0.35));',
-      '            App.SliderValueText(ctx, string, x + panel.Margin + (25 * units), y + (height * 0.5) + (headerType * 0.35), origin + offset, x + panel.Margin, y, height, col);',
+      '            App.TextOverBar(ctx, string, x + panel.Margin + (25 * units), y + (height * 0.5) + (headerType * 0.35), origin + offset, x + panel.Margin, y, height, col);',
       'value readable over its bar',
+    ],
+  ],
+  // CHG-0050 (owner, 2026-11-29): a selected tab's name stays readable over the tab's colour
+  // (settings tabs and the header's block categories; shim.ts TextOverBar).
+  'UI/MenuCategory.ts': [
+    [
+      '        App.FillColor(ctx,App.Palette[App.ThemeManager.Txt]);\n        ctx.fillText(this.Name, x ,offset + (thisHeight * 0.5) + (dataType * 0.38));',
+      '        App.TextOverBar(ctx, this.Name, x, offset + (thisHeight * 0.5) + (dataType * 0.38), x - width, x + width, offset, thisHeight * this.Selected, ctx.fillStyle);',
+      'name readable over its tab',
     ],
   ],
   'UI/Options/OptionMeter.ts': [

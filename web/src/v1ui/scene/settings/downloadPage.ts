@@ -101,7 +101,8 @@ export function drawDownloadPage(context: SettingsContext): void {
   const buttons = downloadButtons(panel);
   for (const [i, button] of buttons.entries()) {
     const on = !!button.release;
-    App.FillColor(ctx, App.Palette[on ? [menu[3], menu[1], menu[2]][i] : 1]);
+    const fill = App.Palette[on ? [menu[3], menu[1], menu[2]][i] : 1];
+    App.FillColor(ctx, fill);
     ctx.fillRect(button.x, button.y, button.w, button.h);
     if (on && context.hover.download === i) {
       ctx.beginPath();
@@ -111,7 +112,7 @@ export function drawDownloadPage(context: SettingsContext): void {
       ctx.closePath();
       ctx.fill();
     }
-    App.FillColor(ctx, textColour);
+    App.FillColor(ctx, App.TextColourOn(fill));
     ctx.textAlign = 'center';
     ctx.font = App.Metrics.TxtUrl2;
     ctx.fillText(button.label.toUpperCase(), button.cx, button.y + 29 * unit);

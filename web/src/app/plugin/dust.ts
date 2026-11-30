@@ -1,6 +1,7 @@
 import { juce } from '../boot/page.ts';
 import { app, stage } from '../boot/pixi.ts';
 import { theme } from '../boot/theme.ts';
+import { overBarColour } from '../../v1ui/textOverBar.ts';
 import { dpr } from '../input/pointerState.ts';
 import { automation, ccBySlot } from '../model/patchModel.ts';
 import { inside } from '../model/stageWorlds.ts';
@@ -34,10 +35,13 @@ export function init(): void {
       item.textContent = slot ? `${slot === current ? '● ' : ''}DUST ${slot}` : 'CLEAR';
       item.style.cssText = `padding:5px 14px;cursor:pointer;${slot === 0 && !current ? 'opacity:.4' : ''}`;
       item.onmouseenter = () => {
-        item.style.background = colors[theme.roles.menu[slot % 4]];
+        const lit = colors[theme.roles.menu[slot % 4]];
+        item.style.background = lit;
+        item.style.color = overBarColour(colors[theme.roles.txt], colors[2], lit);
       };
       item.onmouseleave = () => {
         item.style.background = '';
+        item.style.color = '';
       };
       item.onclick = () => {
         for (const [k, value] of automation) if (value === slot && slot) automation.delete(k);
@@ -57,10 +61,13 @@ export function init(): void {
       learn.style.cssText =
         'padding:8px 14px 5px;cursor:pointer;border-top:1px solid rgb(255 255 255/.12);margin-top:4px';
       learn.onmouseenter = () => {
-        learn.style.background = colors[theme.roles.menu[0]];
+        const lit = colors[theme.roles.menu[0]];
+        learn.style.background = lit;
+        learn.style.color = overBarColour(colors[theme.roles.txt], colors[2], lit);
       };
       learn.onmouseleave = () => {
         learn.style.background = '';
+        learn.style.color = '';
       };
       learn.onclick = () => {
         juce?.emitEvent('bd_learnCC', { slot: current });

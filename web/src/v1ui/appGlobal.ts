@@ -60,7 +60,7 @@ export interface V1AppGlobal {
   CompositionId: string | null;
   SessionId: string | null;
   FillColor: (ctx: CanvasRenderingContext2D, color: string) => void;
-  SliderValueText: (
+  TextOverBar: (
     ctx: CanvasRenderingContext2D,
     value: string,
     x: number,
@@ -71,6 +71,7 @@ export interface V1AppGlobal {
     barHeight: number,
     barColour: string,
   ) => void;
+  TextColourOn: (fill: string) => string;
   StrokeColor: (ctx: CanvasRenderingContext2D, color: string) => void;
   FillRGBA: (
     ctx: CanvasRenderingContext2D,

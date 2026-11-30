@@ -54,8 +54,7 @@ export class MenuCategory {
 
 
         // TEXT //
-        App.FillColor(ctx,App.Palette[App.ThemeManager.Txt]);
-        ctx.fillText(this.Name, x ,offset + (thisHeight * 0.5) + (dataType * 0.38));
+        App.TextOverBar(ctx, this.Name, x, offset + (thisHeight * 0.5) + (dataType * 0.38), x - width, x + width, offset, thisHeight * this.Selected, ctx.fillStyle);
 
         // HOVER //
         if (this.Hover && dropDown<1) {

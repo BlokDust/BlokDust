@@ -19,6 +19,7 @@ import { recorderTests } from './ui-regressions/recorder.ts';
 import { midiTests } from './ui-regressions/midi.ts';
 import { optionsTests } from './ui-regressions/options.ts';
 import { sliderValueTests } from './ui-regressions/slider-value.ts';
+import { tabTextTests } from './ui-regressions/tab-text.ts';
 import { dustTests } from './ui-regressions/dust.ts';
 import { menusTests } from './ui-regressions/menus.ts';
 import { supportTests } from './ui-regressions/support.ts';
@@ -55,6 +56,7 @@ const byName: Record<string, RegressionTest> = {
   ...midiTests,
   ...optionsTests,
   ...sliderValueTests,
+  ...tabTextTests,
   ...dustTests,
   ...menusTests,
   ...supportTests,

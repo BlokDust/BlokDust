@@ -117,10 +117,10 @@ export const powerTests: Record<string, RegressionTest> = {
       while (bottom + 1 < png.height && isRed(px(left, bottom + 1))) bottom++;
       let tTop = -1,
         tBottom = -1;
-      // Text: the letters' solid pixels (cream: high green), not their anti-aliased edges.
+      // Text: the letters' solid pixels (far from the red), not their anti-aliased edges.
       for (let y = top; y <= bottom; y++)
         for (let x = left; x <= right; x++)
-          if (px(x, y)[1] > 150) {
+          if (px(x, y).reduce((sum, channel, i) => sum + Math.abs(channel - want[i]), 0) > 300) {
             if (tTop < 0) tTop = y;
             tBottom = y;
             break;
