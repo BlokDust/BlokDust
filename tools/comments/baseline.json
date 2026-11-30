@@ -373,9 +373,12 @@
     "comment-block-lines": 1,
     "comment-line-length": 4
   },
+  "tools/v1/port-ui-edits.ts": {
+    "comment-line-length": 11
+  },
   "tools/v1/port-ui.ts": {
     "comment-block-lines": 1,
-    "comment-line-length": 25
+    "comment-line-length": 14
   },
   "tools/v1/verify.ts": {
     "comment-block-lines": 1,
