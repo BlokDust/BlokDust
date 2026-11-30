@@ -153,6 +153,7 @@ export class V1Scene extends V1ScenePointer {
   /** Advance tweens; true while anything animates (the stage then redraws every frame). */
   update(nowMs: number): boolean {
     const animating = TWEEN.update(nowMs);
+    if (!this.initialised) return animating;
     // The open panel's block is loading (AnimationsLayer): keep redrawing so its square spins.
     if (
       this.OptionsPanel.Scale > 0 &&
