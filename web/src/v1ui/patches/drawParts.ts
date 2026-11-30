@@ -12,7 +12,7 @@ export abstract class PatchesDrawParts extends PatchesDom {
     hover: boolean,
     font = App.Metrics.TxtUrl2,
     textDy = 29,
-    text = App.Palette[App.ThemeManager.Txt],
+    text = App.TextColourOn(colour),
   ) {
     const ctx = this.Ctx,
       unit = App.Unit;

@@ -71,6 +71,7 @@ export interface V1AppGlobal {
     barHeight: number,
     barColour: string,
   ) => void;
+  TextColourOn: (fill: string) => string;
   StrokeColor: (ctx: CanvasRenderingContext2D, color: string) => void;
   FillRGBA: (
     ctx: CanvasRenderingContext2D,

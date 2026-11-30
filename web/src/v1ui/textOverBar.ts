@@ -2,7 +2,7 @@
 // where text and bar colours are too close, the text's part over the bar takes the panel's.
 
 /** Contrast (WCAG ratio) below which the text colour is swapped where it crosses the bar. */
-export const MIN_CONTRAST = 2;
+export const MIN_CONTRAST = 4.5;
 
 const channels = (colour: string): number[] => {
   const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(colour);

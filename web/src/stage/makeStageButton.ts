@@ -1,5 +1,7 @@
 // MAKE STAGE (UI-0012): beside selected blocks, a button puts them in a new Stage block. Looks like
 // the plugin's Dust menu: one item on v1's panel layer, 13 px Dosis, lit in a menu colour on hover.
+import { overBarColour } from '../v1ui/textOverBar.ts';
+
 export interface ButtonBox {
   x: number;
   y: number;
@@ -88,7 +90,7 @@ export function drawMakeStage(
   ctx.letterSpacing = `${0.05 * FONT_PX * dpr}px`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = txt;
+  ctx.fillStyle = hover ? overBarColour(txt, panel, lit) : txt;
   ctx.fillText(text, box.x + PAD_X * dpr, box.y + (PAD_Y + ROW_H / 2) * dpr);
   ctx.restore();
 }

@@ -416,7 +416,8 @@ export class FeedbackPanel {
             ? 'SIGN IN'
             : 'REPORT'
           : 'SEND';
-      ctx.fillStyle = App.Palette[this.sending ? 1 : menu[3]];
+      const sendFill = App.Palette[this.sending ? 1 : menu[3]];
+      ctx.fillStyle = sendFill;
       ctx.fillRect(x, sendY, pageWidth, 40 * unit);
       if (this.hover && !this.sending) {
         const hx = x + pageWidth / 2;
@@ -426,7 +427,7 @@ export class FeedbackPanel {
         ctx.lineTo(hx - 10 * unit, sendY + 39 * unit);
         ctx.fill();
       }
-      ctx.fillStyle = txt;
+      ctx.fillStyle = App.TextColourOn(sendFill);
       ctx.font = App.Metrics.TxtUrl2;
       ctx.textAlign = 'center';
       ctx.fillText(label, x + pageWidth / 2, sendY + 29 * unit);

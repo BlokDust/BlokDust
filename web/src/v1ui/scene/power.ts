@@ -149,7 +149,7 @@ export abstract class V1ScenePower extends V1SceneSplash {
         boxH * 0.5 +
         (textMetrics.actualBoundingBoxAscent - textMetrics.actualBoundingBoxDescent) * 0.5;
     }
-    App.FillColor(ctx, txt);
+    App.FillColor(ctx, fill === null ? txt : App.TextColourOn(App.Palette[fill]));
     ctx.fillText(label, x + w * 0.5, base);
   }
 }

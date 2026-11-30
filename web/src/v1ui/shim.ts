@@ -5,7 +5,7 @@ import menu from './ported/data/menu.json';
 import config from './ported/data/config.json';
 import { MAX_ASPECT } from '../stage/metrics.ts';
 import type { V1AppGlobal } from './appGlobal.ts';
-import { drawTextOverBar } from './textOverBar.ts';
+import { drawTextOverBar, overBarColour } from './textOverBar.ts';
 import type { V1Scene } from './scene/v1Scene.ts';
 
 /** v1 Device.mobile (not imported: the Device module imports this one). */
@@ -412,6 +412,9 @@ const appAtStart: V1AppAtStart = {
       palette[this.ThemeManager.Txt],
       palette[2],
     );
+  },
+  TextColourOn(fill: string): string {
+    return overBarColour(this.Palette[this.ThemeManager.Txt], this.Palette[2], fill);
   },
   StrokeColor(ctx: CanvasRenderingContext2D, color: string) {
     ctx.strokeStyle = color;

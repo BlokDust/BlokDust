@@ -21,7 +21,7 @@ export abstract class AccountPageDrawParts extends AccountPageLayout {
       context.closePath();
       context.fill();
     }
-    App.FillColor(context, App.Palette[App.ThemeManager.Txt]);
+    App.FillColor(context, App.TextColourOn(colour));
     context.textAlign = 'center';
     context.font = small ? App.Metrics.TxtMid : App.Metrics.TxtUrl2;
     const upper = label.toUpperCase(),
