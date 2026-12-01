@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-GB
+tone_instructions: "Be brief. Report bugs, spec contradictions and broken rules from AGENTS.md; skip style nits that pnpm lint already enforces."
+
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  high_level_summary_in_walkthrough: true
+  collapse_walkthrough: true
+  changed_files_summary: true
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  poem: false
+  in_progress_fortune: false
+  related_issues: true
+  related_prs: false
+  suggested_labels: false
+  suggested_reviewers: false
+  auto_apply_labels: false
+  auto_assign_reviewers: false
+
+  auto_review:
+    enabled: true
+    auto_incremental_review: false
+    drafts: false
+    base_branches:
+      - "^main$"
+      - "^release/.*"
+    ignore_title_keywords:
+      - "WIP"
+      - "[skip review]"
+    labels:
+      - "!no-review"
+
+  finishing_touches:
+    unit_tests:
+      enabled: false
+
+  pre_merge_checks:
+    title:
+      mode: "off"
+    description:
+      mode: "off"
+    issue_assessment:
+      mode: "off"
+
+  path_filters:
+    - "!tests/visual/reference/**"
+    - "!tests/golden/expected/**"
+    - "!tests/audio/reference/**"
+    - "!web/src/v1ui/ported/**"
+    - "!web/src/generated/**"
+    - "!engine/include/blokdust/generated/**"
+    - "!glossary/**"
+    - "!assets/**"
+    - "!web/public/**"
+    - "!.agents/**"
+    - "!CHANGELOG.md"
+    - "!eslint-suppressions.json"
+    - "!tools/**/baseline.json"
+    - "!tools/lint/clang-tidy-baseline.json"
+    - "!docs/specs/README.md"
+    - "!docs/decisions/README.md"
+    - "!docs/decisions/*/README.md"
+
+  path_instructions:
+    - path: "engine/**"
+      instructions: |
+        Simulation, timing and audio must be deterministic (SIMULATION-0001): no wall-clock time, no unseeded randomness, no fast-math.
+        Audio-thread code must not allocate, lock or throw. C++20, no exceptions.
+        Behaviour belongs here, not in web/ (ARCHITECTURE-0002).
+    - path: "plugin/**"
+      instructions: |
+        JUCE plugin. The processBlock path must not allocate, lock or throw.
+        Parameter and state changes must stay compatible with existing saved DAW sessions.
+    - path: "server/**"
+      instructions: |
+        Cloudflare Worker + D1. Check auth, input validation, rate limits and that secrets never reach responses or logs.
+        Never store or proxy audio (DATA-0005). New D1 migrations must be additive.
+    - path: "web/**"
+      instructions: |
+        The UI only draws engine snapshots and sends commands; flag behaviour (connections, timing, audio) implemented in TypeScript instead of the engine (ARCHITECTURE-0002).
+        Visuals must match v1 (SPEC-VISUAL-V1-PARITY): no gradients, no blurred shadows, no circles or dials; 45-degree shapes and bars.
+    - path: "blocks/*.block.json"
+      instructions: |
+        Block manifests are the source for generated engine and web code (DATA-0002). Check the change is consistent with the block's spec and v1 behaviour.
+    - path: "docs/**"
+      instructions: |
+        Specs (docs/specs/domains), change proposals (docs/specs/changes) and ADRs (docs/decisions) define behaviour.
+        Look for contradictions: between the changed doc and other specs or ADRs, between requirement IDs, and between the docs and the code in this PR.
+        Flag accepted ADRs that conflict with each other, duplicated requirements that disagree, and statuses that no longer match reality.
+        Name the conflicting files and requirement IDs. Ignore wording and style unless it changes meaning.
+    - path: "**/*"
+      instructions: |
+        Prefer clear names over explanatory comments; do not ask for comments to be added.
+        Never suggest editing generated files; suggest editing the manifest or source and rerunning codegen.
+
+  tools:
+    eslint:
+      enabled: false
+    clang:
+      enabled: false
+    markdownlint:
+      enabled: false
+    languagetool:
+      enabled: false
+    biome:
+      enabled: false
+    gitleaks:
+      enabled: true
+    shellcheck:
+      enabled: true
+    actionlint:
+      enabled: true
+
+chat:
+  auto_reply: true
+  art: false
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
