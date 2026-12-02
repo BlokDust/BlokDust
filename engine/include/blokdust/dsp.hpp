@@ -162,7 +162,7 @@ class MasterCompressor {
     setParams(-8.0, 10.0, 8.0, 0.0, 0.05);
     reset();
   }
-  /// The Compressor block (CHG-0014) sets these while running: nothing is reset, the gain envelope
+  /// The Compressor block sets these while running: nothing is reset, the gain envelope
   /// carries on.
   void setParams(double kThresholdDb, double kKneeDb, double kRatio, double kAttack,
                  double kRelease) noexcept {

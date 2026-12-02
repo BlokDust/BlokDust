@@ -35,7 +35,7 @@ Drive the real app like a user: open, add blocks from the menu, drag into catchm
 ### Bug regressions (owner rule, 2026-11-06)
 Every bug, reported or found, is reproduced first as an automated test that **fails on the buggy build**, then fixed, and the test is kept. Browser and UI bugs go in `tests/e2e/ui-regressions.ts` (`pnpm test:ui-regressions`, one named check per bug, part of `bd ci`); engine and DSP bugs go in `engine/tests/` (e.g. `test_review_fixes.cpp`). Record the failing-then-passing evidence in the commit or change notes.
 
-### Sharing backend (CHG-0003)
+### Sharing backend
 `pnpm test:sharing` (`tests/e2e/sharing.ts`, part of `bd ci`) runs the real Worker locally (`wrangler dev`, local D1). `pnpm test:sharing:base` runs it with the app under a base path, `/blokdust` (wrangler env `based`; SHARING-0004). The deployed envs serve the app at the root (SHARING-0006); test `legacy-path` covers their `/blokdust` redirect.
 It uses Cloudflare's test Turnstile key, a siteverify mock and a Freesound mock (`tests/e2e/mock-services.ts`), and
 answers Freesound's CDN with generated audio, so it never touches the network beyond Turnstile's script.
@@ -47,7 +47,7 @@ Create new and remixes, previews, oEmbed, the embed in a third-party page, and s
 Chrome over CDP without automation flags, because Turnstile refuses automated browsers but passes a normal one. That
 proves the real bot check and real Freesound end to end.
 
-### In-app support (CHG-0036)
+### In-app support
 
 `pnpm test:support` exercises the real Worker with a dedicated local support D1, actual Settings pointer actions,
 privacy/size/type/rate guards, offline/manual retry, opt-in automatic reports and scheduled 90/365-day cleanup.

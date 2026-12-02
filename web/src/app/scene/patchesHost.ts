@@ -1,4 +1,4 @@
-// The Patches panel (CHG-0005): SAVE, OPEN and SHARE for patch files, links and the account.
+// The Patches panel: SAVE, OPEN and SHARE for patch files, links and the account.
 import type { PatchItem } from '../../v1ui/patches/hosts.ts';
 import { toPatch } from '../model/toPatch.ts';
 import { track } from '../../analytics/client.ts';

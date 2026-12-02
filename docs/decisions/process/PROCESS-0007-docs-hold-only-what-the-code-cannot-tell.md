@@ -10,7 +10,7 @@ supersedes: []
 # PROCESS-0007: Docs hold only what the code cannot tell; changes fold into specs and are deleted
 
 ## Context
-Agents read docs as instructions and trust them completely. A paragraph that used to be true looks the same as a
+Agents read docs as instructions and trust them completely. A paragraph that was true once looks the same as a
 rule in force, and a doc that restates the code goes stale the first time the code moves. Studies of agent context
 files find they help only with what the code cannot tell a reader, and cost tokens on every read otherwise.
 
@@ -18,7 +18,7 @@ files find they help only with what the code cannot tell a reader, and cost toke
 - **Write only what the code cannot tell a reader**: requirements a test proves, why a choice was made, constraints,
   owner decisions and external facts. Never describe how the code works, list its files or restate a config or a
   tool's usage; point to the source of truth instead.
-- **One current truth**: specs and ADRs say what is true now. No "previously", no change IDs, no history; git has it.
+- **One current truth**: specs and ADRs say what is true now. No change IDs and no account of how it changed; git has that.
   A released decision that is reversed gets a new ADR that lists the old one in `supersedes:`, and the old file is
   deleted.
 - **Change folders are open work**: `docs/specs/changes/` holds only proposed, approved or in-progress work. The PR

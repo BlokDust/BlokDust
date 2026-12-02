@@ -19,7 +19,7 @@ interface AppliedPatch {
 }
 
 export const pluginPatchesTests: Record<string, RegressionTest> = {
-  /** CHG-0005: plugin patches live in ~/Music/BlokDust/Patches; the page asks the editor
+  /** Plugin patches live in ~/Music/BlokDust/Patches; the page asks the editor
    * (bd_patch*) and the processor merges Open and Insert. Native replies are faked here. */
   async 'plugin-patches'(errors: string[]) {
     const spy = () => {

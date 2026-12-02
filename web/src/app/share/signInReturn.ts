@@ -1,4 +1,4 @@
-// Back from signing in during SAVE / SHARE (CHG-0035).
+// Back from signing in during SAVE / SHARE.
 import { SAVE_WARNING } from '../../v1ui/scene/shareSlot.ts';
 import { isPortable } from '../../patch/samples.ts';
 import { AFTER_SIGN_IN } from '../boot/page.ts';

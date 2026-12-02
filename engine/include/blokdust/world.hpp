@@ -29,13 +29,13 @@ struct Voice {
   std::uint64_t activeAt = 0;  // ActiveVoices order: the oldest is stolen
   dsp::Envelope env;
   dsp::Oscillator osc;
-  dsp::TableOscillator tosc;  // source.wavetable (CHG-0031)
+  dsp::TableOscillator tosc;  // source.wavetable
   dsp::NoiseGen noise;
   double playhead = 0.0;  // source.sample: buffer frames
   bool samplePlaying = false;
   double pitch = 0.0;   // tone: Hz; sample: playback rate (v1 SetPitch ramps either linearly)
   double offset = 0.0;  // semitones on top of the note (a Chord's intervals, an Arpeggiator's
-                        // octaves; CHG-0017)
+                        // octaves)
   double glideTo = 0.0, glideStep = 0.0;
   int glideLeft = 0;  // samples left in the glide (Tone linearRampToValue)
   // Per-note expression (PLUGIN-0004, MPE): the note's MIDI channel (0–15) and what its controller
@@ -75,10 +75,9 @@ struct Block {
   int keyPower = 0;    // Emitter/Laser: 1 while a connected keyboard holds a key (owner review 2)
   std::array<std::uint8_t, 16> keysHeld{};  // ... the keys it holds, oldest first
   int keyCount = 0;
-  bool keyPressed =
-      false;            // Emitter: a key was pressed since the last tick: it fires once (CHG-0009)
-  int emitCounter = 0;  // emitter: ticks since last emission
-  std::int64_t beatSlot = -1;  // synced emitter: the beat-grid slot it last saw (CHG-0004 3.5)
+  bool keyPressed = false;     // Emitter: a key was pressed since the last tick: it fires once
+  int emitCounter = 0;         // emitter: ticks since last emission
+  std::int64_t beatSlot = -1;  // synced emitter: the beat-grid slot it last saw
   double laserAngle0 =
       0.0;  // laser: the Angle set by the user (synced: where it points at beat 0; owner review 2)
   bool laserTurning =
@@ -94,12 +93,12 @@ struct Block {
   // ---- laser (power.laser) ----
   std::bitset<kMaxBlocks> laserHits;  // slots this laser hit on the last tick
   bool beamOn = false;
-  // ---- modulation (CHG-0018, AUDIO-0003): params an LFO is moving (a bit each) and the values
+  // ---- modulation (AUDIO-0003): params an LFO is moving (a bit each) and the values
   // they are set to ----
   std::uint32_t modMask = 0;
   std::array<double, gen::kMaxParams> modBase{};
   double lfoPhase = 0.0;  // fx.lfo, not synced: its place in the cycle (0–1)
-  // ---- power.sound-laser (CHG-0016): the level it hears (linear, peak with a 50 ms fall) and its
+  // ---- power.sound-laser: the level it hears (linear, peak with a 50 ms fall) and its
   // gate ----
   double listenEnv = 0.0;
   std::uint32_t holdUntil = 0;
@@ -126,7 +125,7 @@ struct Block {
   std::array<HeldKey, 16> monoHeld{};
   int monoHeldCount = 0;
   std::uint64_t voiceClock = 0;
-  // ---- arranged sources (CHG-0017, AUDIO-0002): a source with a note effect in its chain, or a
+  // ---- arranged sources (AUDIO-0002): a source with a note effect in its chain, or a
   // keyboard with Keys set pitch connected, takes its notes from here instead of v1's voice rules.
   // Keys held by its controllers, oldest first; the note Random Note picked for the current
   // trigger; where its Arpeggiator is. ----
@@ -177,7 +176,7 @@ struct Block {
   const float* sampleL = nullptr;
   const float* sampleR = nullptr;
   std::uint32_t sampleFrames = 0;
-  // source.granular (v1 Granular, CHG-0004 3.8): up to 12 grains (v1 GrainsAmount), a spawn timer,
+  // source.granular (v1 Granular): up to 12 grains (v1 GrainsAmount), a spawn timer,
   // and a random stream of its own (seeded by block id: grain positions repeat exactly, and the
   // patch seed stays visual-only).
   struct Grain {
@@ -190,9 +189,8 @@ struct Block {
   Pcg32 grainRng{};
   double sampleRate = 48000.0;
   dsp::BiquadChainFx<1> filter;  // fx.filter (Tone.Filter, rolloff −12)
-  float filterLevel = 1.0f;      // fx.filter Band pass level (CHG-0010); 1 for the other types
-  double micGate =
-      0.0;  // web Microphone: 0 muted … 1 open, ramped (CHG-0035: it plays only while powered)
+  float filterLevel = 1.0f;      // fx.filter Band pass level; 1 for the other types
+  double micGate = 0.0;  // web Microphone: 0 muted … 1 open, ramped (it plays only while powered)
   dsp::BiquadChainFx<4> eq;  // fx.eq (Tone.EQMultiband)
   dsp::VolumeFx volume;
   dsp::DistortionFx distortion;
@@ -250,7 +248,7 @@ constexpr bool isSourceSide(BlockKind k) noexcept {
   return k == BlockKind::AudioSource || k == BlockKind::PowerSource;
 }
 /// Does a power block (Power, Toggle, Pulse, Counter, Chance) next to `kind` power it? Sources, and
-/// the Gate (CHG-0032).
+/// the Gate.
 constexpr bool takesPower(BlockKind k) noexcept {
   return isSourceSide(k) || k == BlockKind::Gate;
 }
@@ -270,10 +268,10 @@ constexpr bool isPowerEffectLike(BlockKind k) noexcept {
 constexpr bool kindsMayConnect(BlockKind source, BlockKind effect) noexcept {
   if (!takesPower(source) || !isEffectSide(effect))
     return false;
-  // A Gate (CHG-0032, SIMULATION-0011) takes power from power blocks only.
+  // A Gate (SIMULATION-0011) takes power from power blocks only.
   if (source == BlockKind::Gate)
     return effect == BlockKind::PowerEffect || effect == BlockKind::Logic;
-  // A listener (Sound Laser, CHG-0016) hears audio sources only.
+  // A listener (Sound Laser) hears audio sources only.
   if (effect == BlockKind::Listener)
     return source == BlockKind::AudioSource;
   // Emitters and Lasers also take keyboards (owner review 2, beyond v1): a held key powers them,

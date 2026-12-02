@@ -1,7 +1,7 @@
 ---
 id: SHARING-0010
 title: Usage analytics on Workers Analytics Engine
-status: proposed
+status: accepted
 date: 2026-11-16
 domain: sharing
 tags: [analytics, privacy, plugin, cloudflare]
@@ -44,7 +44,7 @@ dashboard at `/admin/analytics` behind Cloudflare Access (plus `pnpm bd analytic
   kept 3 months; longer trends need a D1 roll-up (follow-up).
 - Until Workers Paid, analytics requests (about two per session) count against the account's daily free requests;
   the rate setting is the lever, and Cloudflare usage notifications should be on.
-- The iPad AUv3 needs a privacy manifest and the network-client entitlement before its ping can ship (CHG-0025).
+- The iPad AUv3 needs a privacy manifest and the network-client entitlement before its ping can ship.
 
 ## Alternatives considered
 - **PostHog**: would keep analytics off the Cloudflare quota, but adds a third-party processor and script, needs its

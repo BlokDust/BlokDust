@@ -14,7 +14,7 @@ import { shareLink } from '../model/unsavedChanges.ts';
 import { samples } from '../samples/userSamples.ts';
 import { scene } from '../scene/scene.ts';
 
-// ---- video export (CHG-0022, SPEC-SHARING-VIDEO-EXPORT) ----
+// ---- video export (SPEC-SHARING-VIDEO-EXPORT) ----
 export const videoTitle = () => scene.PatchesPanel.Title.trim() || 'Untitled';
 
 export const videoLink = () => shareLink?.url ?? PUBLIC_SITE;

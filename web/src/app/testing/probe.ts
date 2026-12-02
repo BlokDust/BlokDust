@@ -54,12 +54,12 @@ function samplerStates() {
 
 function createProbe() {
   return {
-    hideLinks, // the iPad extension's no-links view (CHG-0025)
+    hideLinks, // the iPad extension's no-links view
     blockDrawing: { drawBlocks, BLOCKS_BY_ID },
     get microphoneOpen() {
       return !!engine?.microphoneOpen;
     },
-    /** Someone else's patch (CHG-0041): the page's flag, and the output's safety limit. */
+    /** Someone else's patch: the page's flag, and the output's safety limit. */
     get guarded() {
       return { page: guarded, limit: !!engine?.guarded };
     },
@@ -73,7 +73,7 @@ function createProbe() {
     get labels() {
       return labelsView();
     },
-    /** Laser beams drawn now (a beam through a Prism is several, CHG-0015). */
+    /** Laser beams drawn now (a beam through a Prism is several). */
     get beams() {
       return probe.beams;
     },

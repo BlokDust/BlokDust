@@ -1,4 +1,4 @@
-# The Windows installer installs where DAWs look and uninstalls cleanly (CHG-0005 task 12). Silent, in the VM.
+# The Windows installer installs where DAWs look and uninstalls cleanly. Silent, in the VM.
 #   powershell -ExecutionPolicy Bypass -File C:\blokdust\tools\win-vm\install-check.ps1 -Installer C:\...\BlokDust-2.0.0-Windows.exe
 param([Parameter(Mandatory = $true)][string]$Installer)
 $ErrorActionPreference = 'Stop'
@@ -11,7 +11,7 @@ $installed = [ordered]@{
   vst3 = (Test-Path "$vst3\BlokDust.vst3\Contents\x86_64-win\BlokDust.vst3")
   fxVst3 = (Test-Path "$vst3\BlokDust FX.vst3\Contents\x86_64-win\BlokDust FX.vst3")
   app = (Test-Path "$app\BlokDust.exe")
-  noFxApp = -not (Test-Path "$app\BlokDust FX.exe")  # FX is a plug-in only (CHG-0010)
+  noFxApp = -not (Test-Path "$app\BlokDust FX.exe")  # FX is a plug-in only
   notice = (Test-Path "$app\NOTICE.txt")
   licence = (Test-Path "$app\LICENSE.txt")
   startMenu = (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\BlokDust\BlokDust.lnk")

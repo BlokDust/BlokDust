@@ -1,4 +1,4 @@
-// Release 1's changes to v1's Settings panel (CHG-0005), made around the ported code: the tabs,
+// Release 1's changes to v1's Settings panel, made around the ported code: the tabs,
 // About's words and links, DOWNLOAD, ACCOUNT, Tempo and TOUR, and FEEDBACK in Connect's tab.
 import { AccountPage } from '../../accountPage/accountPage.ts';
 import { App } from '../../shim.ts';
@@ -57,7 +57,7 @@ export function release1Settings(settingsPanel: SettingsPanel, host: SceneHost):
     populate({
       categories: [
         { name: 'settings' },
-        { name: 'feedback' }, // FEEDBACK (CHG-0041: was CONNECT)
+        { name: 'feedback' }, // FEEDBACK (was CONNECT)
         { name: 'about' },
         ...(withDownload ? [{ name: 'download' }] : []),
         ...(account ? [{ name: account.tabName }] : []),
@@ -129,7 +129,7 @@ function wrapDraw(context: SettingsContext): void {
       moved = about && !!statsBox(context);
     if (!about || moved) panel._Attribution.build = '';
     const restorePeople = websitesOnTwitterLines(panel);
-    // Connect's v1 body (guide, social links) is retired; its tab holds feedback (CHG-0036).
+    // Connect's v1 body (guide, social links) is retired; its tab holds feedback.
     const feedbackItem = panel.MenuItems.at(FEEDBACK_TAB),
       feedbackOffset = feedbackItem?.YOffset;
     if (feedbackItem) feedbackItem.YOffset = -panel.DrawTo.Height * 2;

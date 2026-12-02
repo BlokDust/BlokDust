@@ -50,7 +50,7 @@
         "bandDb": 16,
         "envelopeDb": 6
       },
-      "reason": "Chomp jumps a peaking filter to a random frequency every 13 ms (v1 Math.random, v2 a seeded stream), so which 1/3-octave bands get boosted over 2 s differs take to take. Since CHG-0004 3.8 the v1 reference is rendered in 10 ms steps with v1's timers running (it used to be a known failure: timers frozen). Measured: level 0.01 dB, centroid 6.8%, f0 exact, envelope 4.2 dB, bands 13.5 dB."
+      "reason": "Chomp jumps a peaking filter to a random frequency every 13 ms (v1 Math.random, v2 a seeded stream), so which 1/3-octave bands get boosted over 2 s differs take to take. Since stepped capture, the v1 reference is rendered in 10 ms steps with v1's timers running (it used to be a known failure: timers frozen). Measured: level 0.01 dB, centroid 6.8%, f0 exact, envelope 4.2 dB, bands 13.5 dB."
     },
     "granular": {
       "limits": {

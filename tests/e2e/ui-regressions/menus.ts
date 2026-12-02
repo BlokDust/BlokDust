@@ -2,7 +2,7 @@
 import { OUT, browser, open, type RegressionTest, url } from './harness.ts';
 
 export const menusTests: Record<string, RegressionTest> = {
-  // CHG-0035: Sources, Powers and Interactions list the most used blocks first, in the owner's
+  // Sources, Powers and Interactions list the most used blocks first, in the owner's
   // order; Effects stay alphabetical.
   async 'menus-in-owner-order'(errors: string[]) {
     const page = await open(browser, [], errors);
@@ -57,7 +57,7 @@ export const menusTests: Record<string, RegressionTest> = {
       { cats },
     ];
   },
-  // CHG-0035: the menu's ? hints said SoundCloud and "Chrome only"; every hint is now the block's
+  // The menu's ? hints said SoundCloud and "Chrome only"; every hint is now the block's
   // manifest description, in the owner's words.
   async 'menu-hints-in-owner-words'(errors: string[]) {
     const page = await open(browser, [], errors);

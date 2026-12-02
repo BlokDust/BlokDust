@@ -1,4 +1,4 @@
-// bd v1 port-ui — copy BlokDust v1's UI classes (MIT) into web/src/v1ui/ported/, mechanically (CHG-0002 1.8–1.10).
+// bd v1 port-ui — copy BlokDust v1's UI classes (MIT) into web/src/v1ui/ported/, mechanically.
 // v1's chrome is ~5k lines of Canvas2D drawing on its own framework (etch DisplayObject, minerva Point/Size, a global
 // App). Porting it verbatim and supplying that framework from one hand-written shim (web/src/v1ui/shim.ts) keeps every
 // draw call, and so every pixel, identical. Generated files are never edited by hand: fix the shim or this tool.
@@ -67,7 +67,7 @@ const BRIDGES: Record<string, string> = {
   // RecorderPanel finds Recorder blocks with `instanceof Recorder`: v2's shim blocks answer by their v1 type.
   'Blocks/Sources/Recorder.ts':
     "export class Recorder { static [Symbol.hasInstance](b: any) { return b?.def?.v1Type === 'Recorder'; } }\n",
-  // The tour (CHG-0035) finds the blocks it asks for with `instanceof`: v2's shim blocks answer by their v1 type.
+  // The tour finds the blocks it asks for with `instanceof`: v2's shim blocks answer by their v1 type.
   'Blocks/Block.ts':
     'export class Block { static [Symbol.hasInstance](b: any) { return !!b?.def; } }\n',
   ...Object.fromEntries(
@@ -82,10 +82,10 @@ const BRIDGES: Record<string, string> = {
       `export class ${type} { static [Symbol.hasInstance](b: any) { return b?.def?.v1Type === '${type}'; } }\n`,
     ]),
   ),
-  // Settings › About's "Current Build": the release version (CHG-0005 task 12).
+  // Settings › About's "Current Build": the release version.
   '_Version.ts': "export { VERSION as Version } from '../../version.ts';\n",
   // Splash's audio unlock: v2 starts its AudioContext in the START click itself (web/src/app/main.ts), so the start
-  // button shows everywhere (v1: iOS only) and pressing it goes straight on (CHG-0005, owner 2026-11-11).
+  // button shows everywhere (v1: iOS only) and pressing it goes straight on (owner 2026-11-11).
   'Core/Audio/Utils/Utils.ts':
     'export const isIOS = () => true;\nexport const hasAudioContextStarted = (_c: unknown) => true;\nexport const unlockAudioContext = (_c: unknown, cb: () => void) => cb();\n',
 };

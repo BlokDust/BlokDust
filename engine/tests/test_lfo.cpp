@@ -1,4 +1,4 @@
-// CHG-0018 (AUDIO-0003): the LFO moves one param of one block connected to it.
+// AUDIO-0003: the LFO moves one param of one block connected to it.
 #include <algorithm>
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
@@ -35,7 +35,7 @@ std::vector<double> trace(Engine& engine, int ticks) {
 }  // namespace
 
 TEST_CASE(
-    "CHG-0018 LFO: a sine at 1 Hz, depth 0.5, swings a slider a quarter of its range each way "
+    "LFO: a sine at 1 Hz, depth 0.5, swings a slider a quarter of its range each way "
     "round where it is set") {
   auto engine = volumeAndLfo();
   const auto g = trace(*engine, 240);  // one second = one cycle
@@ -52,7 +52,7 @@ TEST_CASE(
   CHECK(std::abs(*lo2 + 5.0) < 0.01);
 }
 
-TEST_CASE("CHG-0018 LFO: the sum stops at the slider's ends; two LFOs on one param add") {
+TEST_CASE("LFO: the sum stops at the slider's ends; two LFOs on one param add") {
   auto engine = volumeAndLfo();
   engine->push(Command::setParam(2, P::FxLfo::depth, 1.0));
   engine->push(Command::setParam(1, P::FxVolume::gain, 15));
@@ -71,7 +71,7 @@ TEST_CASE("CHG-0018 LFO: the sum stops at the slider's ends; two LFOs on one par
         0.01);  // 0.25 + 0.25 = one LFO at 0.5
 }
 
-TEST_CASE("CHG-0018 LFO: shapes, phase and tempo sync") {
+TEST_CASE("LFO: shapes, phase and tempo sync") {
   auto sq = volumeAndLfo();
   sq->push(Command::setParam(2, P::FxLfo::shape, 1));
   const auto g = trace(*sq, 240);
@@ -98,7 +98,7 @@ TEST_CASE("CHG-0018 LFO: shapes, phase and tempo sync") {
 }
 
 TEST_CASE(
-    "CHG-0018 LFO: it idles unless its target is connected; a param it stops moving goes back to "
+    "LFO: it idles unless its target is connected; a param it stops moving goes back to "
     "where it was set") {
   auto engine = volumeAndLfo();
   trace(*engine, 30);
@@ -116,7 +116,7 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "CHG-0018 LFO: it connects to any kind of block, moves angles round, and frequencies in "
+    "LFO: it connects to any kind of block, moves angles round, and frequencies in "
     "octaves") {
   auto engine = makeEngine(48000, 1, false);
   engine->push(Command::add(1, BlockType::PowerLaser, 0, 0));
@@ -158,8 +158,7 @@ TEST_CASE(
   CHECK(std::abs(std::log2(hi / 440.0) - 0.25 * std::log2(1000.0)) < 0.01);
 }
 
-TEST_CASE(
-    "CHG-0018 LFO: an LFO on a Tone's Note is heard, the same whatever the buffer size (R12)") {
+TEST_CASE("LFO: an LFO on a Tone's Note is heard, the same whatever the buffer size (R12)") {
   const auto run = [](std::uint32_t block) {
     auto engine = makeEngine(48000, 1, false);
     engine->push(Command::add(1, BlockType::SourceTone, 0, 0));

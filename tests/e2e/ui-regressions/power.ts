@@ -55,7 +55,7 @@ export const powerTests: Record<string, RegressionTest> = {
       before > 0.01 && off < 0.001 && particles === 0 && label && held > 0.01 && back > 0.01 && on;
     return [ok, { before, off, particles, label, held, back, on }];
   },
-  /** CHG-0013: POWER OFF is centred in its red box: the red above and below the letters differs by
+  /** POWER OFF is centred in its red box: the red above and below the letters differs by
    * at most one device pixel (at 1× and 2×). */
   async 'power-off-label-centred'(errors: string[]) {
     const { PNG } = await import('pngjs');
@@ -284,7 +284,7 @@ export const powerTests: Record<string, RegressionTest> = {
       },
     ];
   },
-  /** CHG-0013: a Toggle's state in the patch follows the engine's flips (as v1's Params.logic did),
+  /** A Toggle's state in the patch follows the engine's flips (as v1's Params.logic did),
    * the autosave keeps it, and a flip doesn't count as an unsaved change. */
   async 'toggle-state-saved'(errors: string[]) {
     const patch = {

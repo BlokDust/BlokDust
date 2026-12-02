@@ -5,7 +5,7 @@ import { type SharingTests, remote, based, base, check } from './harness.ts';
 import { locationOf } from '../located.ts';
 
 export const hostingTests: SharingTests = {
-  /** CHG-0005 task 10: under a base path the build is there, the bare base redirects to base/, old
+  /** Under a base path the build is there, the bare base redirects to base/, old
    * root links redirect into it, and the API also answers at the root (old plugins). */
   async 'base-path'() {
     const url = new URL(base),

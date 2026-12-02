@@ -1,4 +1,4 @@
-// The Sound Laser and the Counter (CHG-0015, CHG-0016), run by tests/e2e/new-blocks.ts.
+// The Sound Laser and the Counter, run by tests/e2e/new-blocks.ts.
 import {
   OUT,
   blk,
@@ -17,7 +17,7 @@ import {
 import type { OptionRow } from '../pageGlobals.ts';
 
 export const powerBlockTests: Tests = {
-  // CHG-0016: a Sound Laser hears the Tone beside it; its beam powers a second Tone; a higher
+  // A Sound Laser hears the Tone beside it; its beam powers a second Tone; a higher
   // threshold turns it off.
   async 'sound-laser'(errors) {
     const page = await open(
@@ -66,7 +66,7 @@ export const powerBlockTests: Tests = {
       !names.includes('Rotate');
     return [pass, { onBeams, offBeams, invertedBeams, powered, meter, names, saved }];
   },
-  // CHG-0015: Counter, Chance and Prism are in the Power menu; the Counter's panel shows its
+  // Counter, Chance and Prism are in the Power menu; the Counter's panel shows its
   // pattern and step, and its Reset (R2c) goes back to step 1. It powers the Tone beside it.
   async 'counter-panel'(errors) {
     const page = await open(

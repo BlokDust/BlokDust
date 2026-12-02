@@ -18,7 +18,7 @@ if (cmd === 'selftest') {
 }
 if (cmd !== 'check' && cmd !== 'history')
   throw new Error('usage: pnpm bd privacy check | history [--base <ref>] | selftest');
-// History already on the base (origin/main: public, audited at CHG-0044) is not scanned again.
+// History already on the base (origin/main: public and audited) is not scanned again.
 const baseAt = process.argv.indexOf('--base');
 const base = baseAt > 0 ? process.argv[baseAt + 1] : 'origin/main';
 const findings: Finding[] = [];

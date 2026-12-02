@@ -1,5 +1,5 @@
 {
-  "description": "Tempo sync (SIMULATION-0003, CHG-0004 3.5): a synced emitter on 8th notes hits a synced Pulse (1/16-note blips) at the patch tempo of 100 BPM; then the tempo goes to 140 and the host transport jumps to beat 32.5; a second emitter stays on v1 frame timing.",
+  "description": "Tempo sync (SIMULATION-0003): a synced emitter on 8th notes hits a synced Pulse (1/16-note blips) at the patch tempo of 100 BPM; then the tempo goes to 140 and the host transport jumps to beat 32.5; a second emitter stays on v1 frame timing.",
   "render": { "seconds": 6, "sampleRate": 48000 },
   "patch": {
     "format": "blokdust.patch", "version": 2, "seed": 3, "tempo": 100,

@@ -22,7 +22,7 @@ Source: github.com/BlokDust/BlokDust @ `c427998` (fetch with `pnpm bd v1 fetch` 
 Proximity connections (6 gu catchment), the faceted grid-aligned block look and palettes, the block set and their sound character, remix lineage (`Parent`).
 
 ## Useful facts for porting
-- `app/Blocks/BlockSprites.ts` (1,060 lines) holds all block drawing: the source for manifest geometry (`bd v1 extract`, CHG-0001 task 0.3).
+- `app/Blocks/BlockSprites.ts` (1,060 lines) holds all block drawing: the source for manifest geometry (`bd v1 extract`).
 - `app/Core/Visual/ThemeManager.ts` holds palette roles.
 - Each block's `Outline` points (grid-relative) are its hit area.
 - `App.CompositionLoadComplete(json)` accepts a v1 composition at runtime, which is how `bd v1 capture` injects fixtures.

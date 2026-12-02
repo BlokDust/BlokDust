@@ -1,7 +1,7 @@
 ---
 id: AUDIO-0004
 title: Wavetable block with built-in tables
-status: proposed
+status: accepted
 date: 2026-11-17
 domain: audio
 tags: [audio, source, post-2-0]

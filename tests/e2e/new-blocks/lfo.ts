@@ -1,4 +1,4 @@
-// The LFO aims at a block's parameter (CHG-0018), run by tests/e2e/new-blocks.ts.
+// The LFO aims at a block's parameter, run by tests/e2e/new-blocks.ts.
 import {
   OUT,
   blk,
@@ -15,7 +15,7 @@ import {
 import type { OptionRow, OptionsBlock } from '../pageGlobals.ts';
 
 export const lfoTests: Tests = {
-  // CHG-0018: an LFO beside a Volume aims at its Level; the Volume's open slider follows; the patch
+  // An LFO beside a Volume aims at its Level; the Volume's open slider follows; the patch
   // keeps the target by block id and the Level where it was set. Targets read "Block · Param".
   async lfo(errors) {
     const page = await open(

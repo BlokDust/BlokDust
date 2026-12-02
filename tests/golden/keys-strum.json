@@ -1,5 +1,5 @@
 {
-  "description": "CHG-0017 (R10e): a keyboard with Keys set pitch holds chords (silent); an emitter's particles strum them on a Tone through a Chord-free chain; the chord changes half way.",
+  "description": "R10e: a keyboard with Keys set pitch holds chords (silent); an emitter's particles strum them on a Tone through a Chord-free chain; the chord changes half way.",
   "render": {
     "seconds": 6,
     "sampleRate": 44100

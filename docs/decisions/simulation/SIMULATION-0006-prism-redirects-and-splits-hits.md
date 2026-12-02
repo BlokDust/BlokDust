@@ -1,7 +1,7 @@
 ---
 id: SIMULATION-0006
 title: Prism redirects and splits hits
-status: proposed
+status: accepted
 date: 2026-11-13
 domain: simulation
 tags: [simulation, particles, lasers, post-2-0]

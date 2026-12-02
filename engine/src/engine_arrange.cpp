@@ -4,7 +4,7 @@
 namespace blokdust {
 
 // ---------------------------------------------------------------------------------------------------------------
-// arranged sources (CHG-0017, AUDIO-0002): note effects and Silent Keys
+// arranged sources (AUDIO-0002): note effects and Silent Keys
 // ---------------------------------------------------------------------------------------------------------------
 
 namespace {

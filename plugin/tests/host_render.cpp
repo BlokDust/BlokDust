@@ -31,7 +31,7 @@
 
 int selftestPatches();  // selftest_patches.cpp
 
-/// CHG-0038: Stage blocks' inner worlds as the processor keeps them (StageWorlds): the page's edits
+/// Stage blocks' inner worlds as the processor keeps them (StageWorlds): the page's edits
 /// inside a Stage go to its own world (made on first use), never the outer one; a removed Stage's
 /// world is freed only once the engine let it go; macros from the page keep the processor's sampler
 /// fields.
@@ -163,7 +163,7 @@ int main(int argc, char** argv) {
       false;  // --reload: save state, zero the parameters, restore the state, report their values
   juce::String wavOut;  // --wav: write the render (diagnosis)  // --settle: let the plugin finish
                         // async work (sample loading) on the message thread  // --tempo: a playing
-                        // host transport from beat 0 (CHG-0004 3.5)
+                        // host transport from beat 0
   for (int i = 3; i < argc; ++i) {
     const juce::String text = argv[i];
     if (text == "--no-state")
@@ -304,7 +304,7 @@ int main(int argc, char** argv) {
   for (const auto& [index, value] : params)
     plugin->getParameters()[index]->setValueNotifyingHost(value);
   nlohmann::json reloadedValues = nullptr;
-  if (reload) {  // a DAW saving the project, then opening it (CHG-0004 3.10: Dust values must
+  if (reload) {  // a DAW saving the project, then opening it (Dust values must
                  // survive)
     juce::MemoryBlock blob;
     plugin->getStateInformation(blob);

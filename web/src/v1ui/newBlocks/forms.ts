@@ -46,7 +46,7 @@ const actionButton = (setting: string, text: string): FormParameter => ({
   props: { text },
 });
 
-/** The LFO's Target carousel: "Block · Param" over the blocks connected to it (CHG-0018). */
+/** The LFO's Target carousel: "Block · Param" over the blocks connected to it. */
 function lfoTargetRow(block: V1Block): FormParameter {
   const list = lfoTargets(block),
     now = sceneIfMade()?.host.targetOf(block.Id) ?? null;
@@ -68,7 +68,7 @@ function lfoTargetRow(block: V1Block): FormParameter {
 }
 
 const FORMS: Partial<Record<string, (block: V1Block) => FormParameter[]>> = {
-  // CHG-0031 (AUDIO-0004): the frame played, the table, where in it, the Tone's Note and Fine.
+  // AUDIO-0004: the frame played, the table, where in it, the Tone's Note and Fine.
   'source.wavetable': (block) => [
     slider('Wave', 'wavePicture', 0, 0, 1),
     choice('Table', 'table', Number(block.Params.table), WAVETABLES),
@@ -80,7 +80,7 @@ const FORMS: Partial<Record<string, (block: V1Block) => FormParameter[]>> = {
     }),
     slider('Fine', 'fine', Number(block.Params.fine), -1, 1, { centered: true }),
   ],
-  // CHG-0014: a level meter with the threshold on it (v1's dB meter), then the settings.
+  // A level meter with the threshold on it (v1's dB meter), then the settings.
   'fx.compressor': (block) => [
     slider('Level', 'compMeter', Number(block.Params.threshold), -60, 0, { display: dB }),
     slider('Ratio', 'ratio', Number(block.Params.ratio), 1, 20, {
@@ -100,7 +100,7 @@ const FORMS: Partial<Record<string, (block: V1Block) => FormParameter[]>> = {
       display: dB,
     }),
   ],
-  // CHG-0021: its level, Keep Particles (R13b), and OPEN STAGE (the plugins too).
+  // Its level, Keep Particles (R13b), and OPEN STAGE (the plugins too).
   'source.stage': (block) => {
     const gain = Number(block.Params.gain ?? 1);
     return [
@@ -116,7 +116,7 @@ const FORMS: Partial<Record<string, (block: V1Block) => FormParameter[]>> = {
       actionButton('openStage', 'Open Stage'),
     ];
   },
-  // CHG-0018 (AUDIO-0003): what it moves, then how.
+  // AUDIO-0003: what it moves, then how.
   'fx.lfo': (block) => [
     lfoTargetRow(block),
     {
@@ -202,7 +202,7 @@ const FORMS: Partial<Record<string, (block: V1Block) => FormParameter[]>> = {
       },
     },
   ],
-  // CHG-0016: what it hears against its threshold, when the beam comes on, then the Laser's rows.
+  // What it hears against its threshold, when the beam comes on, then the Laser's rows.
   'power.sound-laser': (block) => [
     slider('Level', 'soundMeter', Number(block.Params.threshold), -60, 0, { display: dB }),
     choice('Band', 'band', Number(block.Params.band), ['ALL', 'LOWS', 'MIDS', 'HIGHS']),
@@ -217,7 +217,7 @@ const FORMS: Partial<Record<string, (block: V1Block) => FormParameter[]>> = {
   'power.power': (block) => [
     switches({ name: 'Hits Cut Power', setting: 'cutByHits', value: !!block.Params.cutByHits }),
   ],
-  // CHG-0015: the steps, the three numbers that make them (SIMULATION-0005), then Reset.
+  // The steps, the three numbers that make them (SIMULATION-0005), then Reset.
   'power.counter': (block) => [
     slider('Pattern', 'counterPattern', 0, 0, 1),
     slider('Steps', 'steps', Number(block.Params.steps), 1, 16, { quantised: true }),
@@ -230,7 +230,7 @@ const FORMS: Partial<Record<string, (block: V1Block) => FormParameter[]>> = {
   'power.chance': (block) => [
     slider('Chance', 'chance', Number(block.Params.chance), 0, 1, { display: percent }),
   ],
-  // CHG-0032: open while a power block powers it; Invert swaps that (SIMULATION-0011).
+  // Open while a power block powers it; Invert swaps that (SIMULATION-0011).
   'power.gate': (block) => [
     switches({ name: 'Invert', setting: 'invert', value: !!block.Params.invert }),
   ],
@@ -260,7 +260,7 @@ const FORMS: Partial<Record<string, (block: V1Block) => FormParameter[]>> = {
 /** The options form of a new block (v1 UpdateOptionsForm), or false when `block` is not one. */
 export function newBlockForm(block: V1Block): boolean {
   if (block.def.id === 'input.touchpad') {
-    touchpadForm(block, SCALES, choice); // CHG-0019 (touchpadPanel.ts)
+    touchpadForm(block, SCALES, choice); // touchpadPanel.ts
     return true;
   }
   const form = FORMS[block.def.id];

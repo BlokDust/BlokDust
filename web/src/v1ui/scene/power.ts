@@ -9,7 +9,7 @@ export abstract class V1ScenePower extends V1SceneSplash {
     this.worldPower = on;
     this.host.setWorldPower(on);
   }
-  /** DAW plugins (CHG-0025): HOST, a third cell, powers the world while the DAW plays (▷ or ■); a
+  /** DAW plugins: HOST, a third cell, powers the world while the DAW plays (▷ or ■); a
    * plugin can't press the DAW's play (AUv3, AU, VST3), so HOST pressed again says where it is. */
   hostPower = false;
   powerMode: 0 | 1 | 2 = 1;

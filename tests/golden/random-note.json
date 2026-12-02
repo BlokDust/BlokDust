@@ -1,5 +1,5 @@
 {
-  "description": "CHG-0017 (R10h): particles hit a Tone with a Random Note (D pentatonic, two octaves) and a fifth Chord; a second Tone picks among keys held with Keys set pitch.",
+  "description": "R10h: particles hit a Tone with a Random Note (D pentatonic, two octaves) and a fifth Chord; a second Tone picks among keys held with Keys set pitch.",
   "render": {
     "seconds": 6,
     "sampleRate": 44100

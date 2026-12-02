@@ -1,4 +1,4 @@
-// SAVE / SHARE's video (CHG-0022): made, played and shared.
+// SAVE / SHARE's video: made, played and shared.
 import { App } from '../shim.ts';
 import { COPY } from './copy.ts';
 import { PatchesDrawParts } from './drawParts.ts';

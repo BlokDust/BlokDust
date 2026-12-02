@@ -1,4 +1,4 @@
-// v1's tour (ported verbatim; CHG-0035), set up for v2: the owner's last step, asked on a first
+// v1's tour (ported verbatim), set up for v2: the owner's last step, asked on a first
 // visit only, menu hotspots found by block name, the power on, and steady step checks.
 import { App } from './shim.ts';
 import type { Tutorial } from './ported/UI/Tutorial';

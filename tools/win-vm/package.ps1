@@ -1,4 +1,4 @@
-# The Windows installer (CHG-0005 task 12): Release x64 build of both plugins (VST3) and the BlokDust Standalone (FX has none, CHG-0010), then Inno Setup.
+# The Windows installer: Release x64 build of both plugins (VST3) and the BlokDust Standalone (FX has none), then Inno Setup.
 # Prints "PACKAGE <path>" for `pnpm bd win package`, which copies it back and checks it.
 #   powershell -ExecutionPolicy Bypass -File C:\blokdust\tools\win-vm\package.ps1 -Version 2.0.0
 param([Parameter(Mandatory = $true)][string]$Version)

@@ -1,5 +1,5 @@
 #pragma once
-// Sign in with Apple and passkeys in the iPad app (CHG-0039, SHARING-0011), through
+// Sign in with Apple and passkeys in the iPad app (SHARING-0011), through
 // AuthenticationServices. The page asks (bd_nativeApple, bd_nativePasskey) with what the server
 // gave it; the answer goes back to the page, which hands it to the server for a key. `anchor` is
 // the editor's UIView: the system sheet shows over its window.

@@ -18,7 +18,7 @@ interface SavedFile {
 }
 
 export const patchesOpenTests: Record<string, RegressionTest> = {
-  /** CHG-0005: OPEN's rows have OPEN and INSERT (the blocks follow the pointer till a click,
+  /** OPEN's rows have OPEN and INSERT (the blocks follow the pointer till a click,
    * Cmd/Ctrl+Z undoes); SAVE downloads a file; a picked or dropped file asks Open or Insert. */
   async 'patches-web'(errors: string[]) {
     const page = await open(browser, [blk(1, 'ToneSource', 0, 0)], errors);
@@ -291,7 +291,7 @@ export const patchesOpenTests: Record<string, RegressionTest> = {
       { unchanged, asked, cancelled, inserted, savedBlocks, afterSaveFirst, asked2, anyway },
     ];
   },
-  /** CHG-0005: every preset opens with all its blocks; the self-playing ones (Power blocks run
+  /** Every preset opens with all its blocks; the self-playing ones (Power blocks run
    * their lasers and emitters) sound untouched, and Keys and Microphone presets wait. */
   async 'presets-load'(errors: string[]) {
     const page = await open(browser, [], errors);
@@ -318,7 +318,7 @@ export const patchesOpenTests: Record<string, RegressionTest> = {
       // Lasers and emitters are never self-powered; a Power block next to each runs it.
       if (pb.some((b) => /laser|emitter/.test(b.type) && b.params?.selfPoweredMode))
         got[`${items[i]}: self-powered`] = true;
-      // CHG-0013: Self Playing Scene's two Toggles open opposite, so its chords take turns.
+      // Self Playing Scene's two Toggles open opposite, so its chords take turns.
       const toggles = pb.filter((b) => b.type === 'power.toggle').map((b) => !!b.params?.logic);
       const plays = selfPlaying.has(items[i]) ? await maxOver(page, 'rms', 3000) : null;
       got[items[i]] = {

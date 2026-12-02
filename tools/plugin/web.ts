@@ -1,9 +1,9 @@
-// The web build the plugins embed (CHG-0039): which server their page talks to is fixed when it is built.
+// The web build the plugins embed: which server their page talks to is fixed when it is built.
 import { spawnSync } from 'node:child_process';
 import { requiredSetting } from '../lib/local-config.ts';
 
 /**
- * The web build the plugins embed, talking to `target`'s server (web/src/patch/site.ts, CHG-0039): the owner reviews
+ * The web build the plugins embed, talking to `target`'s server (web/src/patch/site.ts): the owner reviews
  * plugins against staging (bd plugin deploy, bd plugin ios device); installers always talk to the live site.
  */
 export function webBuildFor(target: 'staging' | 'production'): void {

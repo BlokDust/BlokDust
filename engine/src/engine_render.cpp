@@ -113,7 +113,7 @@ void Engine::renderChain(int c, int n) noexcept BLOKDUST_NONBLOCKING {
           addHostInput(b, n);
           break;
         }  // the plugins' Audio Input: always on (PLUGIN-0002)
-        // The website's is v1's Microphone (SPEC-SIMULATION-POWER-AND-PARTICLES R1a, CHG-0035):
+        // The website's is v1's Microphone (SPEC-SIMULATION-POWER-AND-PARTICLES R1a):
         // muted until power, a key or a hit plays it, open while any of its voices sounds. A 5 ms
         // ramp each way keeps the cut from clicking.
         const double g = kSourceGain * b.params[P::SourceMicrophone::gain],
@@ -158,7 +158,7 @@ void Engine::renderChain(int c, int n) noexcept BLOKDUST_NONBLOCKING {
           }
         }
         break;
-      case BlockType::SourceWavetable:  // CHG-0031: the Tone's voice rules, reading the TableBank
+      case BlockType::SourceWavetable:  // the Tone's voice rules, reading the TableBank
         for (int v = 0; v < kVoices; ++v) {
           Voice& vo = b.voices[static_cast<std::size_t>(v)];
           for (int i = 0; i < n; ++i) {
@@ -339,7 +339,7 @@ void Engine::renderChain(int c, int n) noexcept BLOKDUST_NONBLOCKING {
         b.pitchshift.process(left, right, n, *wavetables_);
         break;
       case BlockType::FxCompressor:
-        if (b.poolIndex >= 0) {  // CHG-0014: Chromium's DynamicsCompressor (as the master bus),
+        if (b.poolIndex >= 0) {  // Chromium's DynamicsCompressor (as the master bus),
                                  // then the Makeup gain
           auto& comp = compressors_[static_cast<std::size_t>(b.poolIndex)];
           const auto makeup = static_cast<float>(
@@ -379,7 +379,7 @@ void Engine::render(float* left, float* right, int n) noexcept BLOKDUST_NONBLOCK
   std::fill_n(mixL_.begin(), n, 0.0f);
   std::fill_n(mixR_.begin(), n, 0.0f);
   bool anyDirect = false;
-  // Inner worlds (CHG-0021) render the same samples, whether or not their block is in a chain yet:
+  // Inner worlds render the same samples, whether or not their block is in a chain yet:
   // their clocks never drift from this one.
   if (!child_)
     for (int i = 0; i < kMaxStages; ++i)
@@ -391,7 +391,7 @@ void Engine::render(float* left, float* right, int n) noexcept BLOKDUST_NONBLOCK
                        static_cast<std::uint32_t>(n));
         inner->clearEvents();
       }
-  // Sound Lasers (CHG-0016): which chains each one hears (those of the sources connected to it).
+  // Sound Lasers: which chains each one hears (those of the sources connected to it).
   std::array<std::bitset<kMaxBlocks>, kMaxListeners> heard;
   bool listening = false;
   for (int i = 0; i < kMaxListeners; ++i) {

@@ -1,4 +1,4 @@
-// v1's closed-state chrome, draw call for draw call in display-list order (CHG-0001 0.10c). Keeps
+// v1's closed-state chrome, draw call for draw call in display-list order. Keeps
 // v1's operation order so fractional coordinates, and so anti-aliased pixels, match exactly.
 import type { Theme } from '../generated/palettes.gen.ts';
 

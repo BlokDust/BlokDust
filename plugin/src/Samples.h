@@ -1,5 +1,5 @@
 #pragma once
-// Plugin-side samples (CHG-0004 3.6/3.7, DATA-0005): the plugin's engine is native, so its
+// Plugin-side samples (DATA-0005): the plugin's engine is native, so its
 // samplers' audio is loaded here, never by the web UI. Files by path (picked natively, or restored
 // from the DAW project and relinked by name + fingerprint), Freesound previews by URL. Decoding and
 // downloads run on a background pool; results come back on the message thread. Nothing is uploaded
@@ -42,7 +42,7 @@ class SampleLoader {
 
   /// DATA-0005 fingerprint, identical to the web's: size + SHA-256 of the first and last 64 KB.
   static nlohmann::json fingerprint(const juce::File& file);
-  /// iPad (CHG-0025 task 6): a document-picker URL is only readable while it is picked, and not by
+  /// iPad: a document-picker URL is only readable while it is picked, and not by
   /// the extension in another host. Copy it into `dir` (the shared BlokDust/Samples), reusing a
   /// same-named copy with the same fingerprint. `done` gets the copy, or {} and an error, on the
   /// message thread. Local only (DATA-0005).

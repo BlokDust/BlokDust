@@ -1,7 +1,7 @@
 ---
 id: SPEC-SHARING-USAGE-ANALYTICS
 title: Usage analytics
-status: draft
+status: active
 domain: sharing
 adrs: [SHARING-0010]
 updated: 2026-11-16
@@ -75,8 +75,8 @@ v1 used Google Analytics (`App.Analytics`, removed in the port). v2 deliberately
 - `pnpm test:analytics` (tests/e2e/analytics.ts): R3, R5, R6, R7, R8 (Worker side), R10, R11, S2, S3, S5.
 - `pnpm test:ui-regressions` settings-release1: the footer holds only the code link until R12's link returns.
 - R8 plugin side: `pnpm bd plugin test` (pings off under the tool), and a manual check against a local Worker with
-  `BLOKDUST_EVENTS_URL` (CHG-0026 tasks).
-- R9: manual, with a staging DSN (CHG-0026 tasks).
+  `BLOKDUST_EVENTS_URL`.
+- R9: manual, with a staging DSN.
 
 ## Open questions
 - Roll-ups to D1 for trends beyond Analytics Engine's 3 months.

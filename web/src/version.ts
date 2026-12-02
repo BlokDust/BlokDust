@@ -1,4 +1,4 @@
-// The release version (CHG-0005 task 12): the root package.json's, the one the plugins are built
+// The release version: the root package.json's, the one the plugins are built
 // with too.
 import pkg from '../../package.json';
 

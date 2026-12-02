@@ -18,7 +18,7 @@ export interface SceneHost extends PatchesHost {
   setMasterDb(db: number): void;
   /** The power switch: off, nothing in the world powers anything; held blocks and keys play. */
   setWorldPower(on: boolean): void;
-  /** Plugin (CHG-0025): the switch's mode, 0 off · 1 on · 2 host (the DAW's transport powers). */
+  /** Plugin: the switch's mode, 0 off · 1 on · 2 host (the DAW's transport powers). */
   setPowerMode?(mode: 0 | 1 | 2): void;
   /** Sampler block: pick and decode a local audio file (never uploaded). */
   loadSample(id: number): void;
@@ -30,10 +30,10 @@ export interface SceneHost extends PatchesHost {
     sound: FreesoundSound,
     display: { trackName: string; user: string; permalink: string },
   ): void;
-  /** The patch tempo (web; the plugin follows the host): SIMULATION-0003, CHG-0004 3.5. */
+  /** The patch tempo (web; the plugin follows the host): SIMULATION-0003. */
   tempo(): number;
   setTempo(bpm: number): void;
-  /** A text param (not sent to the engine): e.g. the MIDI Input's device name (CHG-0004). */
+  /** A text param (not sent to the engine): e.g. the MIDI Input's device name. */
   setText(id: number, key: string, value: string): void;
   /** Reverse a sampler, mirroring its region (owner review 2026-11-07). */
   reverseSample(id: number, on: boolean): void;
@@ -50,12 +50,12 @@ export interface SceneHost extends PatchesHost {
   toggleRecording(id: number): void;
   downloadRecording(id: number): void;
   generateSample(id: number): void;
-  /** SampleGen's SOUND slider (CHG-0035): keep the number; `make` (let go): make its wave. */
+  /** SampleGen's SOUND slider: keep the number; `make` (let go): make its wave. */
   setSound(id: number, n: number, make: boolean): void;
   themes(): readonly Theme[];
-  /** A Stage block's panel buttons (CHG-0021): look inside it; fill it from a patch file. */
+  /** A Stage block's panel buttons: look inside it; fill it from a patch file. */
   openStage(id: number): void;
-  /** A Counter's Reset button (CHG-0015): back to step 1. */
+  /** A Counter's Reset button: back to step 1. */
   resetCounter(id: number): void;
   /** Ids of the blocks connected to block `id` (the engine's proximity connections). */
   connectedIds(id: number): number[];

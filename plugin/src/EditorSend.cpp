@@ -40,14 +40,14 @@ void BlokDustEditor::reloadPatch() {
   for (const auto& [id, key] : proc_.blockIds())
     ids->setProperty(juce::Identifier(juce::String(key)), static_cast<int>(id));
   obj->setProperty("ids", juce::var(ids));
-  obj->setProperty("innerIds",
-                   juce::JSON::parse(juce::String(
-                       proc_.innerIds().dump())));  // each Stage's inner blocks (CHG-0038)
+  obj->setProperty(
+      "innerIds",
+      juce::JSON::parse(juce::String(proc_.innerIds().dump())));  // each Stage's inner blocks
   // The standalone app has no DAW to pass keys on to: the page keeps every plain key, or macOS
-  // sounds its alert for each one nobody takes (owner, 2026-11-13, CHG-0013).
+  // sounds its alert for each one nobody takes (owner, 2026-11-13).
   obj->setProperty("standalone", proc_.wrapperType == juce::AudioProcessor::wrapperType_Standalone);
 #if JUCE_IOS
-  obj->setProperty("ios", true);  // no Trash, no Finder (CHG-0025)
+  obj->setProperty("ios", true);  // no Trash, no Finder
 #endif
   obj->setProperty("powerMode", proc_.powerMode());
   obj->setProperty("hostPlaying", proc_.hostIsPlaying());

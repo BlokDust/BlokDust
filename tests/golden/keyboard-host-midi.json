@@ -1,5 +1,5 @@
 {
-  "description": "A Computer Keyboard plays a tone. In a DAW its keys are the host's (Logic Musical Typing, Live's Computer MIDI Keyboard): the plugin test sends these notes as host MIDI (--midi) and must hash identically (owner, CHG-0004).",
+  "description": "A Computer Keyboard plays a tone. In a DAW its keys are the host's (Logic Musical Typing, Live's Computer MIDI Keyboard): the plugin test sends these notes as host MIDI (--midi) and must hash identically (owner).",
   "render": { "seconds": 3, "sampleRate": 48000 },
   "patch": {
     "format": "blokdust.patch", "version": 2, "seed": 1,

@@ -1,4 +1,4 @@
-// CHG-0015: the Chance, a switch each hit sets at random (SPEC-SIMULATION-POWER-AND-PARTICLES R2d;
+// The Chance, a switch each hit sets at random (SPEC-SIMULATION-POWER-AND-PARTICLES R2d;
 // SIMULATION-0005).
 #include <algorithm>
 #include <catch2/catch_test_macros.hpp>

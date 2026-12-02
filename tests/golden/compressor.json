@@ -1,5 +1,5 @@
 {
-  "description": "CHG-0014: a pulsed Tone (loud blips over a quiet held Tone) through a Compressor, threshold -40 dB, ratio 12.",
+  "description": "A pulsed Tone (loud blips over a quiet held Tone) through a Compressor, threshold -40 dB, ratio 12.",
   "render": { "seconds": 6, "sampleRate": 44100 },
   "patch": {
     "format": "blokdust.patch", "version": 2, "seed": 3,

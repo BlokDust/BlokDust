@@ -1,7 +1,7 @@
 ---
 id: SPEC-SHARING-BLOKDUST-GLOSSARY
 title: BlokDust glossary
-status: draft
+status: active
 domain: sharing
 adrs: []
 updated: 2026-11-26

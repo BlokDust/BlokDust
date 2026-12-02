@@ -223,8 +223,8 @@ export function init(): void {
           );
         if (moved && wasGroup && selectedLabels.size) labelsChanged();
       }
-      // A double click on a Stage block looks inside it (the panel's OPEN STAGE does the same;
-      // CHG-0021).
+      // A double click on a Stage block looks inside it (the panel's OPEN STAGE does the
+      // same).
       if (drag && !moved && !event.shiftKey && model.get(drag.id)?.type === 'source.stage') {
         const now = performance.now(),
           id = drag.id;

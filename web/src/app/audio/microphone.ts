@@ -8,7 +8,7 @@ import { scene } from '../scene/scene.ts';
 export const needsInput = (type: string) =>
   type === 'source.microphone' || type === 'source.audio-in';
 
-/** Someone else's patch on the website (a link, the gallery, an embed; CHG-0041): its microphone
+/** Someone else's patch on the website (a link, the gallery, an embed): its microphone
  * waits for TURN ON, its sound goes through EngineNode.setGuard. Not your own or the plugins'. */
 export let guarded = false,
   inputAllowed = false,
@@ -48,7 +48,7 @@ export function listen(byUser = false): void {
 export let inputCheckQueued = false;
 
 /** With no listening block left (Microphone, Audio In, a Stage holding one), let the microphone go
- * so the browser stops showing it in use (CHG-0035). Not inside a Stage: outer blocks are aside. */
+ * so the browser stops showing it in use. Not inside a Stage: outer blocks are aside. */
 export function releaseInputIfUnused(): void {
   if (inputCheckQueued) return;
   inputCheckQueued = true;

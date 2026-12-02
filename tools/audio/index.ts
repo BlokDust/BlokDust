@@ -1,4 +1,4 @@
-// bd audio — "sounds like v1" (SPEC-AUDIO-V1-PARITY, CHG-0002 1.2).
+// bd audio — "sounds like v1" (SPEC-AUDIO-V1-PARITY).
 //   pnpm bd audio compare [--only a,b] [--save]   render every v1 audio fixture with the v2 engine (the shipped WASM, in Node)
 //                                                 and compare descriptors with the v1 reference (tests/audio/reference/v1)
 //   pnpm bd audio selftest                        prove the check fails on detuned, filtered and louder copies of v1

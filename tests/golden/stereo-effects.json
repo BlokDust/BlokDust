@@ -1,5 +1,5 @@
 {
-  "description": "CHG-0002 1.3/1.5: stereo post-effects (Chorus, Reverb with v1 load swap, StereoDelay, Phaser) on three chains; a Filter rewires into the delay chain at 2 s (R5 fade).",
+  "description": "Stereo post-effects (Chorus, Reverb with v1 load swap, StereoDelay, Phaser) on three chains; a Filter rewires into the delay chain at 2 s (R5 fade).",
   "render": {
     "seconds": 6,
     "sampleRate": 48000

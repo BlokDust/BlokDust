@@ -40,7 +40,7 @@ export function sampleRelinkFixture(group: string): { fixture: string; expected:
   return { fixture, expected: native.audioHash };
 }
 
-/** The app on its own (CHG-0025 task 4): output-only audio, the first-launch patch, saved and restored. */
+/** The app on its own: output-only audio, the first-launch patch, saved and restored. */
 export function appCheck(udid: string, group: string) {
   const plist = JSON.parse(
     must(
@@ -56,7 +56,7 @@ export function appCheck(udid: string, group: string) {
   );
   const noMicrophone =
     !('NSMicrophoneUsageDescription' in plist) && !('NSMicrophoneUsageDescription' in appexPlist);
-  // The privacy manifest (CHG-0025 task 12c) in the app and both extensions, a valid plist that declares no tracking.
+  // The privacy manifest in the app and both extensions, a valid plist that declares no tracking.
   // App Store Connect (task 12b): standard HTTPS only, declared so uploads skip the export question; one build number.
   const fxPlist = JSON.parse(
     must(

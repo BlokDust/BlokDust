@@ -19,7 +19,7 @@ namespace {
   return t == BlockType::SourceSample || t == BlockType::SourceRecorder ||
          t == BlockType::SourceSampleGen;
 }
-/// Oscillator sources: the Tone and the Wavetable (CHG-0031) share Note and Fine, pitch and
+/// Oscillator sources: the Tone and the Wavetable share Note and Fine, pitch and
 /// expression rules.
 [[maybe_unused]] inline bool isOscillator(BlockType t) noexcept {
   return t == BlockType::SourceTone || t == BlockType::SourceWavetable;

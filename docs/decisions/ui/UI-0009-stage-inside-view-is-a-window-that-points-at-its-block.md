@@ -1,7 +1,7 @@
 ---
 id: UI-0009
 title: Stage inside view is a window that points at its block
-status: proposed
+status: accepted
 date: 2026-11-13
 domain: ui
 tags: [ui, stage, post-2-0]

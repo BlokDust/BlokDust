@@ -1,4 +1,4 @@
-// Stand-ins for the services the Worker calls (CHG-0003 tests): Freesound, Turnstile, Google and
+// Stand-ins for the services the Worker calls: Freesound, Turnstile, Google and
 // Apple sign-in. Deterministic: fixed results, previews are generated WAVs.
 import { createVerify, generateKeyPairSync } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
@@ -109,7 +109,7 @@ export async function startMockServices(): Promise<MockServices> {
       );
       return;
     }
-    // Google OAuth (CHG-0023): consent returns a code at once; the token is unsigned (the Worker
+    // Google OAuth: consent returns a code at once; the token is unsigned (the Worker
     // checks issuer, audience, expiry over TLS) for google-sub-<code>; a "-bad" code is refused.
     if (requestUrl.pathname === '/google/next') {
       nextGoogle = requestUrl.searchParams.get('user') ?? 'alice';

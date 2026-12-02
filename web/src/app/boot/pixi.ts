@@ -24,7 +24,7 @@ function keepTouchesForTheStage(element: HTMLElement): void {
     },
     { passive: false },
   );
-  // Two fingers are the stage's pinch zoom (CHG-0005 task 8); older iOS zooms the page on gestures.
+  // Two fingers are the stage's pinch zoom; older iOS zooms the page on gestures.
   element.addEventListener(
     'gesturestart',
     (event) => {

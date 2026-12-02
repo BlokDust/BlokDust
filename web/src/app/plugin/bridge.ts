@@ -87,7 +87,7 @@ function onAccount(message: AccountMessage): void {
   void accountSettings().accountPage?.refresh(false);
 }
 
-/** A file dropped on the editor (CHG-0004 3.7): the sampler under it, or a new Sample there. */
+/** A file dropped on the editor: the sampler under it, or a new Sample there. */
 function onDropAt(drop: { x: number; y: number; token: number }): void {
   const canvasBox = app.canvas.getBoundingClientRect();
   const x = drop.x - canvasBox.left;
@@ -120,7 +120,7 @@ function onSnapshotMessage(message: SnapshotMessage): void {
   });
 }
 
-/** Frame and snapshot rates for the plugin's log, every 5 s (an iPad has no devtools; CHG-0025). */
+/** Frame and snapshot rates for the plugin's log, every 5 s (an iPad has no devtools). */
 function reportRates(): void {
   let frames = 0;
   let since = performance.now();
@@ -166,7 +166,7 @@ export function init(): void {
       waiting?.(answer);
     });
   juce.addEventListener('bd_account', onAccount);
-  // Plugin samples (CHG-0004 3.6): the processor loads them natively and reports what to show.
+  // Plugin samples: the processor loads them natively and reports what to show.
   juce.addEventListener('bd_sampleInfo', (info: PluginSampleInfo) => {
     applyPluginSample(info);
   });

@@ -15,7 +15,7 @@ import { dpr, pointerIsDown } from './pointerState.ts';
 import { ZOOM_MAX, ZOOM_MIN } from '../model/view.ts';
 import { scene } from '../scene/scene.ts';
 
-// Trackpad pinch and mouse wheel zoom about the pointer (CHG-0010), as a touch pinch does (Chrome:
+// Trackpad pinch and mouse wheel zoom about the pointer, as a touch pinch does (Chrome:
 // ctrlKey wheels, Safari: gesture events); over v1's UI the wheel does nothing, as in v1.
 export let gesture: { z0: number; w: { x: number; y: number } } | null = null;
 

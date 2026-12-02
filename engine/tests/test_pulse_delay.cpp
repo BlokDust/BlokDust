@@ -1,4 +1,4 @@
-// SPEC-SIMULATION-POWER-AND-PARTICLES R2b (CHG-0029, SIMULATION-0010): a Pulse can wait before it
+// SPEC-SIMULATION-POWER-AND-PARTICLES R2b (SIMULATION-0010): a Pulse can wait before it
 // fires.
 #include <catch2/catch_test_macros.hpp>
 

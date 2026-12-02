@@ -1,9 +1,9 @@
 ---
 id: SPEC-SHARING-BACKEND
 title: Sharing backend, embeds and sample references
-status: draft
+status: active
 domain: sharing
-adrs: [SHARING-0001, SHARING-0002, SHARING-0004, DATA-0005, SCOPE-0003]
+adrs: [SHARING-0001, SHARING-0002, SHARING-0004, DATA-0005, SHARING-0008]
 updated: 2026-11-26
 ---
 # Sharing backend, embeds and sample references
@@ -23,7 +23,7 @@ never as audio (DATA-0005). The Worker is `server/`; the client is `web/src/patc
 - **R4.** `PUT /api/patches/:id` (v1 SAVE: Overwrite) MUST require `Authorization: Bearer <edit token>` and adds a
   revision under the same id. `DELETE` needs the token too and removes every revision. Without the token: 403, unless
   the request is signed in to the account that owns the patch (SPEC-SHARING-ACCOUNTS R9).
-- **R4b.** *(CHG-0037, owner 2026-11-18)* A deleted patch's id stays taken, and `GET /api/patches/:id` answers 410 for
+- **R4b.** *(owner 2026-11-18)* A deleted patch's id stays taken, and `GET /api/patches/:id` answers 410 for
   it (404: never a patch). A link that opens no patch starts a blank stage, leaves the address bar, keeps this
   browser's autosave, and v1's message bar says why: deleted ("This patch has been deleted."), never a patch or a
   malformed link ("This link doesn't lead to a patch. Check it was copied in full."), or no server ("This patch couldn't
@@ -98,7 +98,7 @@ never as audio (DATA-0005). The Worker is `server/`; the client is `web/src/patc
   waveform at once and mirrors the start, end and loop points (owner request; v1 kept the numbers, which selected
   different audio). The engine restarts sounding voices on reverse, as v1's RetriggerActiveVoices did.
 
-**Quick save** (client, CHG-0033)
+**Quick save** (client)
 - **R18.** Cmd/Ctrl+S saves the patch over this device's own link (R7, or the account's): the same id and title, the
   gallery left as it is, no video and no panel. v1's message bar (MessagePanel) then says SAVED; with nothing changed
   it says SAVED without sending anything. A failed save says v1's "Save failed, please try again." and changes nothing

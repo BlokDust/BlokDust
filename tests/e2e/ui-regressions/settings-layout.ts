@@ -143,7 +143,7 @@ export const settingsLayoutTests: Record<string, RegressionTest> = {
       downloads[0].x === downloads[1].x;
     return [ok, { r: result, people, downloads }];
   },
-  // CHG-0035: DOWNLOAD and ACCOUNT are as wide as ABOUT, whose websites sit level on the line the
+  // DOWNLOAD and ACCOUNT are as wide as ABOUT, whose websites sit level on the line the
   // Twitter names had (they sat at different heights under blurbs of different lengths).
   async 'settings-pages-as-wide-as-about'(errors: string[]) {
     const page = await open(browser, [], errors);
@@ -270,7 +270,7 @@ export const settingsLayoutTests: Record<string, RegressionTest> = {
     }
     return [ok, out];
   },
-  /** CHG-0023, CHG-0024: the GitHub link and build line show on About only; ADD TO GALLERY's icons
+  /** The GitHub link and build line show on About only; ADD TO GALLERY's icons
    * sit clear of its underline, MAKE VIDEO beside it; the video's BACK is at the top left. */
   async 'review2-panels'(errors: string[]) {
     const page = await open(browser, [blk(1, 'ToneSource', 0, 0)], errors);

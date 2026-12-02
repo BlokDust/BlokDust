@@ -1,7 +1,7 @@
 ---
 id: AUDIO-0002
 title: Note effects act before a source plays
-status: proposed
+status: accepted
 date: 2026-11-13
 domain: audio
 tags: [audio, notes, post-2-0]

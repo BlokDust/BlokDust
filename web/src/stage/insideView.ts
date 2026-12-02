@@ -1,4 +1,4 @@
-// Inside a Stage block (CHG-0021, UI-0009): the inner stage in a window as v1's options panel
+// Inside a Stage block (UI-0009): the inner stage in a window as v1's options panel
 // over the dimmed outer stage, its pointer to the block in the margin (on a phone, a strip above).
 export interface InsideFrame {
   /** The window, in device px. */

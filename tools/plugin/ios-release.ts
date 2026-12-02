@@ -1,4 +1,4 @@
-// bd plugin ios archive — the iPad app for the App Store (CHG-0025 task 12b).
+// bd plugin ios archive — the iPad app for the App Store.
 //   pnpm bd plugin ios archive [--build N] [--upload]
 //   Builds against the live site (as installers do, tools/plugin/web.ts) in its own folder (build/plugin-ios-release),
 //   archives with automatic signing (team BLOKDUST_APPLE_TEAM_ID, the team's Apple account in Xcode), checks the

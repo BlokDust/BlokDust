@@ -1,4 +1,4 @@
-// The BlokDust stage (CHG-0001 task 0.9): layers drawn to match v1 pixel-for-pixel (UI-0005).
+// The BlokDust stage: layers drawn to match v1 pixel-for-pixel (UI-0005).
 // Renderer 'canvas' draws all of it into one opaque canvas in v1's display-list order.
 import { Container, Graphics, Sprite, Texture, type Application } from 'pixi.js';
 import { BLOCKS_BY_ID } from '../generated/blocks.gen.ts';
@@ -76,17 +76,17 @@ export class Stage {
   skipOverlays = new Set<string>();
   /** Block drawn at 50% while pressed and dragged (v1). */
   pressed: number | null = null;
-  /** Blocks being placed after an Insert: drawn like a pressed block (CHG-0005). */
+  /** Blocks being placed after an Insert: drawn like a pressed block. */
   placing = new Set<number>();
-  /** Blocks held by other fingers (multi-touch, CHG-0005 task 8): drawn like the pressed block. */
+  /** Blocks held by other fingers (multi-touch): drawn like the pressed block. */
   held = new Set<number>();
-  /** Multi-select (CHG-0005 task 9): selected blocks get their outline traced. */
+  /** Multi-select: selected blocks get their outline traced. */
   selected = new Set<number>();
-  /** The Stage block a drag would go into if let go now (CHG-0021): ringed solid. */
+  /** The Stage block a drag would go into if let go now: ringed solid. */
   dropTarget: number | null = null;
   /** The selection box being dragged, device px. */
   selectBox: PixelRect | null = null;
-  /** Gates that are open (CHG-0032): drawn faded, so what passes shows through. */
+  /** Gates that are open: drawn faded, so what passes shows through. */
   private openGates = new Set<number>();
 
   constructor(app: Application, theme: Theme, renderer: BlockRenderer = 'canvas') {
@@ -300,7 +300,7 @@ export class Stage {
     }
   }
 
-  /** The stage now, without v1's UI layer (behind a Stage block's window, CHG-0021). Device px. */
+  /** The stage now, without v1's UI layer (behind a Stage block's window). Device px. */
   snapshot(): HTMLCanvasElement {
     return this.withoutUi(copyCanvas);
   }

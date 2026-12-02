@@ -111,7 +111,7 @@ export const undoTests: Record<string, RegressionTest> = {
       result.extra === 4;
     return [ok, result];
   },
-  /** CHG-0010: Cmd/Ctrl+Z undoes and Cmd/Ctrl+Shift+Z redoes moving, duplicating (Cmd/Ctrl+D,
+  /** Cmd/Ctrl+Z undoes and Cmd/Ctrl+Shift+Z redoes moving, duplicating (Cmd/Ctrl+D,
    * Alt-drag) and deleting; a new action clears what could be redone. */
   async 'undo-redo'(errors: string[]) {
     const page = await open(browser, [blk(1, 'ToneSource', -6, 2)], errors);

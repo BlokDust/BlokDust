@@ -30,7 +30,7 @@ declare global {
 export async function openShared(id: string, mode: 'open' | 'insert'): Promise<true | string> {
   const loaded = await loadOrWhy(id);
   if ('missing' in loaded) return MISSING_TEXT[loaded.missing];
-  // Someone else's (CHG-0041): opened, or inserted into yours, it is guarded until saved as yours.
+  // Someone else's: opened, or inserted into yours, it is guarded until saved as yours.
   const theirs = !loaded.mine && !canOverwrite(id);
   if (mode === 'open' || theirs) setGuarded(mode === 'open' ? theirs : true);
   usePatch(loaded.patch, loaded.title, mode, {
@@ -40,7 +40,7 @@ export async function openShared(id: string, mode: 'open' | 'insert'): Promise<t
     ...(loaded.by ? { by: loaded.by } : {}),
   });
   if (mode !== 'open') return true;
-  // The plugins (CHG-0039): the processor has the patch now; the DAW project keeps it, so no link
+  // The plugins: the processor has the patch now; the DAW project keeps it, so no link
   // or session here.
   if (juce) {
     setCredit(
@@ -175,7 +175,7 @@ export function usePatch(
   from?: Omit<PatchSource, 'blocks'>,
   source: 'file' | 'preset' | 'link' = from ? 'link' : 'file',
 ): void {
-  // a file or a preset: not someone else's (CHG-0041)
+  // a file or a preset: not someone else's
   if (mode === 'open' && source !== 'link') setGuarded(false);
   applyPatch(patch, mode, from);
   track('patch_opened', { source });

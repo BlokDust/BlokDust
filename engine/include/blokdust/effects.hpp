@@ -1,7 +1,7 @@
 #pragma once
 
 #include "blokdust/realtime.hpp"
-// Core-block DSP (CHG-0002 1.5–1.7): v1's effects as Tone.js r6 composes them, on
+// Core-block DSP: v1's effects as Tone.js r6 composes them, on
 // Chromium-equivalent Web Audio primitives (AUDIO-0001). Everything here is allocation-free and
 // deterministic (dmath, IEEE basic ops); state is per instance and independent of how calls are
 // segmented. Delay memory comes from caller-owned buffers (pools in the engine), never from the

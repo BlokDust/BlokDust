@@ -1,5 +1,5 @@
 {
- "description": "Granular (CHG-0004 3.8): v1's grain loop on a 4 s pad (served for v1's dead default URL), powered; rendered in 10 ms steps so v1's setTimeout grain scheduling runs with the audio clock.",
+ "description": "Granular: v1's grain loop on a 4 s pad (served for v1's dead default URL), powered; rendered in 10 ms steps so v1's setTimeout grain scheduling runs with the audio clock.",
  "seconds": 3,
  "stepped": true,
  "files": [

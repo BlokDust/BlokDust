@@ -26,7 +26,7 @@ squared and straight axes on staging (2026-11-17) and picked log; the others wer
 
 ## Consequences
 - Short times get most of the room: on the log axis 10–100 ms is 37 % of the track, 1 s sits at 74 %.
-- The graph no longer pictures time linearly: a 1 s attack looks wider than in v1. The shape (rise, fall, sustain
+- The graph does not picture time linearly: a 1 s attack looks wider than in v1. The shape (rise, fall, sustain
   plateau, release) is unchanged, and the readout gives the real value.
 - Patches and the engine are unchanged: the axis is only how handle positions map to the same parameter values.
 

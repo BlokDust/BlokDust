@@ -3,7 +3,7 @@
 // test host). audio: FNV-1a 64 over each channel's float32 bytes (little-endian), streamed
 // separately (buffer-size independent),
 //        combined as stereo(hL, hR) = FNV-1a of hR's 8 little-endian bytes seeded with hL
-//        (CHG-0002: stereo graph).
+//        (stereo graph).
 // events: FNV-1a 64 over each event as five little-endian int64s: sample, tick, type, block, other.
 #include <cstddef>
 #include <cstdint>

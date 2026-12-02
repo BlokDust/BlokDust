@@ -1,4 +1,4 @@
-// CHG-0036 / SPEC-SUPPORT-IN-APP-FEEDBACK-AND-DIAGNOSTIC-REPORTS R1–R8.
+// SPEC-SUPPORT-IN-APP-FEEDBACK-AND-DIAGNOSTIC-REPORTS R1–R8.
 // The real Worker, its own local D1 and real Settings pointer actions; no outside service or audio.
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -356,12 +356,12 @@ try {
       submissions[1].diagnostics.length === 0 &&
       Object.keys(submissions[1].system).length === 0,
   );
-  // FEEDBACK (CHG-0041): SUGGESTION, BUG, REPORT A PATCH; a message goes with its choice as kind.
+  // FEEDBACK: SUGGESTION, BUG, REPORT A PATCH; a message goes with its choice as kind.
   const tabName = await page.evaluate(
     () => window.__bd_probe.scene.SettingsPanel.MenuItems[1]?.Name,
   );
   check(
-    'CHG-0041: the tab is FEEDBACK; SUGGESTION is chosen first and sent as a suggestion',
+    'The tab is FEEDBACK; SUGGESTION is chosen first and sent as a suggestion',
     /feedback/i.test(tabName) &&
       submissions[0].kind === 'suggestion' &&
       submissions[1].kind === 'suggestion',
@@ -386,7 +386,7 @@ try {
     };
   });
   check(
-    "CHG-0041: BUG is sent as a bug; REPORT A PATCH with no one else's patch open says what to do, no fields",
+    "BUG is sent as a bug; REPORT A PATCH with no one else's patch open says what to do, no fields",
     submissions.length === 3 &&
       submissions[2].kind === 'bug' &&
       reportView.intro.includes('Open the patch you want to report') &&

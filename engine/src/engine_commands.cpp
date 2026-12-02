@@ -40,7 +40,7 @@ void Engine::configureDsp(Block& block) noexcept BLOKDUST_NONBLOCKING {
         if (block.type == BlockType::SourceTone)
           vo.osc.setWaveform(static_cast<dsp::Waveform>(
               std::clamp(static_cast<int>(p[P::SourceTone::waveform]), 0, 3)));
-        if (block.type == BlockType::SourceWavetable) {  // CHG-0031: a new block starts where it is
+        if (block.type == BlockType::SourceWavetable) {  // a new block starts where it is
                                                          // set; later moves glide
           vo.tosc.setTable(std::clamp(static_cast<int>(std::lround(p[P::SourceWavetable::table])),
                                       0, dsp::TableBank::kTables - 1));
@@ -60,7 +60,7 @@ void Engine::configureDsp(Block& block) noexcept BLOKDUST_NONBLOCKING {
       break;
     }
     case BlockType::FxFilter: {
-      // Type (CHG-0010): Peak is v1's filter (Q 1 unless set). Gain is the Peak's gain, the
+      // Type: Peak is v1's filter (Q 1 unless set). Gain is the Peak's gain, the
       // Low/High pass resonance (Web Audio's Q, in dB) or the Band pass level (a Web Audio band
       // pass has no gain).
       const int type = std::clamp(static_cast<int>(p[P::FxFilter::type]), 0, 3);
@@ -293,8 +293,7 @@ void Engine::apply(const Command& command) noexcept BLOKDUST_NONBLOCKING {
                             (b.params[command.param] != 0.0) != (command.value != 0.0);
       b.params[command.param] = command.value;
       if (b.modMask & (1u << command.param))
-        b.modBase[command.param] =
-            command.value;  // an LFO is moving it: this is where it is set (CHG-0018)
+        b.modBase[command.param] = command.value;  // an LFO is moving it: this is where it is set
       if (b.type == BlockType::PowerLaser && command.param == P::PowerLaser::angle)
         b.laserAngle0 = command.value;
       if (reversed)
@@ -317,7 +316,7 @@ void Engine::apply(const Command& command) noexcept BLOKDUST_NONBLOCKING {
           inner->applyNow(Command::worldPower(false, -1, keepsParticles(b)));
       if (b.type == BlockType::FxChord || b.type == BlockType::FxArpeggiator ||
           b.type == BlockType::FxRandomNote) {
-        // CHG-0017: the notes its sources are playing follow the new setting (no new trigger).
+        // The notes its sources are playing follow the new setting (no new trigger).
         const int ch = chains_.chainOf[static_cast<std::size_t>(slot)];
         if (ch >= 0) {
           const auto r = chains_.chains[static_cast<std::size_t>(ch)];
@@ -401,7 +400,7 @@ void Engine::apply(const Command& command) noexcept BLOKDUST_NONBLOCKING {
                 static_cast<double>(tickSample(tick_) - sample_) / sampleRate_ * tempo_ / 60.0;
       for (Engine* inner : stages_)
         if (inner)
-          inner->applyNow(command);  // inner worlds keep this one's tempo and transport (CHG-0021)
+          inner->applyNow(command);  // inner worlds keep this one's tempo and transport
       break;
     }
     case Command::Type::Press: {  // only v1 Source subclasses (audio and power sources) power
@@ -442,7 +441,7 @@ void Engine::apply(const Command& command) noexcept BLOKDUST_NONBLOCKING {
   }
 }
 
-// The Touchpad (CHG-0019) is a keyboard to the engine: its first params line up with the Computer
+// The Touchpad is a keyboard to the engine: its first params line up with the Computer
 // Keyboard's.
 static_assert(int{P::InputTouchpad::transpose} == int{P::InputComputerKeyboard::transpose} &&
                   int{P::InputTouchpad::glide} == int{P::InputComputerKeyboard::glide} &&

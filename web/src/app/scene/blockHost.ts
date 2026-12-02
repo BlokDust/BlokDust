@@ -19,7 +19,7 @@ import { enterStage } from '../stageBlock/lookInside.ts';
 import { probe } from '../testing/probe.ts';
 import type { SceneHostPart } from './hostParts.ts';
 
-// A new Emitter, Pulse or Stereo Delay starts in tempo sync (owner, CHG-0004).
+// A new Emitter, Pulse or Stereo Delay starts in tempo sync (owner).
 const STARTS_SYNCED = new Set(['power.emitter', 'power.pulse', 'fx.stereo-delay']);
 
 function createBlock(v1Type: string, gridX: number, gridY: number): number | null {
@@ -27,7 +27,7 @@ function createBlock(v1Type: string, gridX: number, gridY: number): number | nul
     newLabel(gridX, gridY);
     return null;
   }
-  // A Stage made while several blocks are selected takes them inside (CHG-0021).
+  // A Stage made while several blocks are selected takes them inside.
   if (v1Type === 'Stage' && selection.size > 1) {
     const stageId = wrapInStage([...selection], gridX, gridY, [...selectedLabels]);
     if (stageId !== null) {

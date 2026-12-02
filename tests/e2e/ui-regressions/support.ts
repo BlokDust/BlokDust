@@ -3,7 +3,7 @@ import { OUT, browser, open, type RegressionTest } from './harness.ts';
 import type { SupportDrawing } from '../pageGlobals.ts';
 
 export const supportTests: Record<string, RegressionTest> = {
-  /** CHG-0036: Connect holds the form in v1's canvas controls and type: an intro, matching inputs,
+  /** Connect holds the form in v1's canvas controls and type: an intro, matching inputs,
    * square switch cells and a vertically centred attachment row. */
   async 'support-connect-spacing'(errors: string[]) {
     const page = await open(browser, [], errors);
@@ -37,7 +37,7 @@ export const supportTests: Record<string, RegressionTest> = {
         intro = 0,
         message = 0;
       proto.fillText = function (text: string, x: number, y: number, ...rest: [number?]) {
-        if (text.startsWith('Tell us')) intro = y; // SUGGESTION's line (CHG-0041)
+        if (text.startsWith('Tell us')) intro = y; // SUGGESTION's line
         if (text === 'YOUR MESSAGE') message = y;
         if (text.endsWith('PATCH AND DIAGNOSTICS')) drawing = { rule, intro, message };
         else if (drawing && text === '') {

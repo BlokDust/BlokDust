@@ -118,7 +118,7 @@ export async function bootV1(
   const context = await browser.newContext({ viewport, deviceScaleFactor: dpr });
   const page = await context.newPage();
   if (offline) {
-    // Audio references (CHG-0002 1.1): Tone.js gets an OfflineAudioContext that says "running"
+    // Audio references: Tone.js gets an OfflineAudioContext that says "running"
     // (hasAudioContextStarted), so v1's own DSP renders deterministically on startRendering().
     await page.addInitScript(({ seconds, sampleRate }) => {
       const Offline = window.OfflineAudioContext;

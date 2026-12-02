@@ -1,5 +1,5 @@
-// Outlines around blocks that v1 did not have: multi-select rings (CHG-0005 task 9), the box
-// being dragged, and the Stage block a drag would drop into (CHG-0021). Device px.
+// Outlines around blocks that v1 did not have: multi-select rings, the box
+// being dragged, and the Stage block a drag would drop into. Device px.
 import type { Theme } from '../generated/palettes.gen.ts';
 import type { DrawnBlock } from './drawWorld.ts';
 import { gridToPx, type Metrics } from './metrics.ts';

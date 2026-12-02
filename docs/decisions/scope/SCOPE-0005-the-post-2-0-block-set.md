@@ -1,7 +1,7 @@
 ---
 id: SCOPE-0005
 title: The post-2.0 block set
-status: proposed
+status: accepted
 date: 2026-11-13
 domain: scope
 tags: [scope, blocks, post-2-0]
@@ -18,18 +18,18 @@ systems (Max/MSP, Ableton Push). SCOPE-0004 allows new blocks when they are addi
 We will add these blocks, each designed by the owner in `pnpm bd block-designer` and kept in
 `tools/block-designer/proposed.json`:
 
-| Block | Menu | Change |
-|---|---|---|
-| Compressor | Effect | CHG-0014 |
-| Counter, Chance, Prism | Power | CHG-0015 |
-| Gate | Power | CHG-0032 |
-| Sound Laser | Power | CHG-0016 |
-| Chord, Arpeggiator, Random Note | Effect | CHG-0017 |
-| LFO | Effect | CHG-0018 |
-| Touchpad | Interaction | CHG-0019 |
-| Stage | Source | CHG-0021 |
+| Block | Menu |
+|---|---|
+| Compressor | Effect |
+| Counter, Chance, Prism | Power |
+| Gate | Power |
+| Sound Laser | Power |
+| Chord, Arpeggiator, Random Note | Effect |
+| LFO | Effect |
+| Touchpad | Interaction |
+| Stage | Source |
 
-Labels (CHG-0020) are text on the stage, not a block. Emitter Offset (CHG-0014) and Silent Keys (CHG-0017) are
+Labels are text on the stage, not a block. Emitter Offset and Silent Keys are
 settings on existing blocks.
 
 ## Consequences

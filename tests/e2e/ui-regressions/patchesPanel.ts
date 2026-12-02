@@ -1,4 +1,4 @@
-// The Patches panel (CHG-0005), driven the way a user does: its tabs, rows and the share link.
+// The Patches panel, driven the way a user does: its tabs, rows and the share link.
 import { type Page } from 'playwright';
 import { readFileSync, readdirSync } from 'node:fs';
 
@@ -37,7 +37,7 @@ export async function patchesClick(page: Page, name: string, wait = 700): Promis
   await page.mouse.click(x, y);
   await page.waitForTimeout(wait);
 }
-/** The OPEN tab, after its page has dropped in (CHG-0035). */
+/** The OPEN tab, after its page has dropped in. */
 export async function openList(page: Page): Promise<void> {
   await openPatches(page);
   await patchesClick(page, 'tab1', 1100);

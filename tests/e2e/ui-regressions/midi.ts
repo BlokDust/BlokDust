@@ -4,7 +4,7 @@ import type { FakeMidiInput } from '../pageGlobals.ts';
 import type { V1BlockView } from './v1Views.ts';
 
 export const midiTests: Record<string, RegressionTest> = {
-  /** CHG-0004, PLUGIN-0004, CHG-0010: MIDI Input options (MPE, Channel, Device; MPE adds Pressure
+  /** PLUGIN-0004: MIDI Input options (MPE, Channel, Device; MPE adds Pressure
    * and Slide, hides Channel); only the chosen device's messages play; Poly hides Glide. */
   async 'midi-input-options'(errors: string[]) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -110,7 +110,7 @@ export const midiTests: Record<string, RegressionTest> = {
       },
     ];
   },
-  /** CHG-0010: MIDI Device is a selector like the colour theme's: arrows step through ALL and the
+  /** MIDI Device is a selector like the colour theme's: arrows step through ALL and the
    * inputs, wrapping round, and a long name is cut to fit between them. */
   async 'midi-device-selector'(errors: string[]) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });

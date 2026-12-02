@@ -1,4 +1,4 @@
-// SampleGen's numbered sounds (CHG-0035): a SOUND slider picks one of 999 waves instead of v1's
+// SampleGen's numbered sounds: a SOUND slider picks one of 999 waves instead of v1's
 // GENERATE WAVE; each number seeds v1's generator, so a number is always the same wave.
 import type { FormParameter } from '../optionsTypes.ts';
 import type { V1Block } from './v1Block.ts';

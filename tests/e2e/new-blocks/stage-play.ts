@@ -1,4 +1,4 @@
-// Stage block tests: playing into a Stage, its panel and its particles (CHG-0021, UI-0012); run by
+// Stage block tests: playing into a Stage, its panel and its particles (UI-0012); run by
 // tests/e2e/new-blocks.ts.
 import {
   OUT,

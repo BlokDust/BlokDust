@@ -74,7 +74,7 @@ export const signInMethodTests: AccountTests = {
     );
     const googleState = await pp(carol.page);
     check(
-      "R13: a Google account's ways in read Google, and its button ADD PASSKEY (CHG-0035)",
+      "R13: a Google account's ways in read Google, and its button ADD PASSKEY",
       googleState.methods.join(',') === 'Google' && googleState.addLabel === 'Add Passkey',
       googleState,
     );
@@ -242,7 +242,7 @@ export const signInMethodTests: AccountTests = {
     await erin.ctx.close();
   },
 
-  /** R7a–R7c (CHG-0039): SIGN-IN METHODS adds Google, Apple or a passkey and removes one, never the
+  /** R7a–R7c: SIGN-IN METHODS adds Google, Apple or a passkey and removes one, never the
    * last; a Google or Apple identity of another account is refused and you stay signed in. */
   async 'link-and-remove-methods'() {
     // Mia's account owns the Google identity "mia" (another device).

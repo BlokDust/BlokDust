@@ -1,4 +1,4 @@
-// The patch the website starts with (DATA-0004, CHG-0003): a share link, a v1 composition, the
+// The patch the website starts with (DATA-0004): a share link, a v1 composition, the
 // autosave or, on a first visit, an empty stage (SPEC-VISUAL-V1-PARITY R12).
 import type { Patch } from '../patch/loadPatch.ts';
 import { decodePatch, loadLocal, loadSession } from '../patch/share.ts';
@@ -26,7 +26,7 @@ export interface Start {
   /** Where the patch came from (SPEC-SHARING-USAGE-ANALYTICS patch_opened). */ source?:
     'link' | 'embed' | 'autosave' | 'demo' | 'v1';
 }
-/** Start-up patch: `?c=` share (CHG-0003), `?v1=` composition (DATA-0004), autosave, else empty;
+/** Start-up patch: `?c=` share, `?v1=` composition (DATA-0004), autosave, else empty;
  * `?demo` opens the test scene (source 'demo': the tour asks, SPEC-VISUAL-V1-PARITY R12). */
 export async function initialPatch(
   params: URLSearchParams,

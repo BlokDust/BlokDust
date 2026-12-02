@@ -1,4 +1,4 @@
-// Patch files (CHG-0005, SPEC-PATCH-FORMAT-V2 R10): a `.blokdust` file is v2 patch JSON, titled
+// Patch files (SPEC-PATCH-FORMAT-V2 R10): a `.blokdust` file is v2 patch JSON, titled
 // in `meta.title`. Samples stay references (DATA-0005): one this machine lacks shows missing.
 import type { Patch, PatchBlock } from './loadPatch.ts';
 import { importV1, type V1Composition } from './importV1.ts';
@@ -49,7 +49,7 @@ export function fileNameFor(title: string): string {
   return safe || 'Untitled';
 }
 
-/** Insert (CHG-0005): incoming blocks keep their layout, centred on cell `at`, with ids not in
+/** Insert: incoming blocks keep their layout, centred on cell `at`, with ids not in
  * `taken`. Refs come along; automation and tempo stay with the scene inserted into. */
 export function insertBlocks(
   incoming: Patch,
@@ -88,13 +88,13 @@ export function insertBlocks(
     if (typeof target === 'string' && colon > 0 && renamed.has(target.slice(0, colon)))
       b.params.target = `${renamed.get(target.slice(0, colon))}${target.slice(colon)}`;
   }
-  // Labels come along, moved with the blocks (CHG-0020); the scene gives them ids of its own.
+  // Labels come along, moved with the blocks; the scene gives them ids of its own.
   const labels = (incoming.labels ?? []).map((label) => ({
     ...label,
     x: label.x + dx,
     y: label.y + dy,
   }));
-  // What is inside Stage blocks comes along too (CHG-0021), under their new ids.
+  // What is inside Stage blocks comes along too, under their new ids.
   const macros = (incoming.macros ?? [])
     .filter((macro) => renamed.has(macro.block))
     .flatMap((macro) => {

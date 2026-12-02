@@ -59,5 +59,5 @@
       30
     ]
   ],
-  "maskReason": "Version string: v1 prints its own build number, v2 prints v2's. Owner (2026-11-10, CHG-0005): Settings has no Connect tab (SETTINGS, ABOUT), its last row is the patch Tempo (Tour is hidden, 2026-11-08), and the footer links the code on GitHub instead of \"Chrome Recommended\"; checked by ui-regressions settings-release1 and tour-hidden. The rest of the panel still matches v1."
+  "maskReason": "Version string: v1 prints its own build number, v2 prints v2's. Owner (2026-11-10): Settings has no Connect tab (SETTINGS, ABOUT), its last row is the patch Tempo (Tour is hidden, 2026-11-08), and the footer links the code on GitHub instead of \"Chrome Recommended\"; checked by ui-regressions settings-release1 and tour-hidden. The rest of the panel still matches v1."
 }

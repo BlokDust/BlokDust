@@ -18,7 +18,7 @@ v1 per-frame quantities become per-second quantities at a 60 fps reference. Exam
 ## Consequences
 The v1 importer converts frame-based params using the 60 fps reference. Importing is lossless enough for v1 patches to feel the same.
 
-## Implementation (2026-11-07, CHG-0004 3.5)
+## Implementation (2026-11-07)
 - **Engine clock:** the engine keeps a tempo (120 BPM by default) and a beat position that advances every 240 Hz tick.
   `Command::Tempo` sets the BPM and, optionally, the position. A position is projected to the next tick, so a host
   block boundary between ticks renders identically to the native engine.
@@ -38,7 +38,7 @@ Owner review, 2026-11-07:
 - A Laser can sync too: one turn every |`turnBeats`| beats, anticlockwise when negative, replacing Rotate.
 - New Emitters and Pulses from the menu start synced. Saved patches without `sync` keep v1 frame timing.
 
-Owner review, 2026-11-10 (CHG-0005):
+Owner review, 2026-11-10:
 - The web's tempo is set once, in Settings (in v1's Tour row; the tour has a row of its own under it), not on every synced block.
 - A Stereo Delay can sync: `delayBeats` at the tempo (at most 1 s), replacing Delay Time, and following tempo changes
   with the same glide as a moved slider. New delays start synced at 1/8 (v1's 0.25 s at 120 BPM).

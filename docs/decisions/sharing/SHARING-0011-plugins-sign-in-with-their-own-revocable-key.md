@@ -21,7 +21,7 @@ Ableton), not to BlokDust; in the iPad app they are BlokDust's own.
 - **A plugin key per signed-in plugin.** 32 random bytes, sent as `Authorization: Bearer bdk_…` (the prefix keeps it
   apart from a patch's edit token). D1 keeps only its SHA-256 (`app_keys`), with a name ("BlokDust on Mac"), when it was
   made and last used; it lasts 180 days from its last use. It is never a cookie, so no CSRF: the API allows the
-  plugins' origins only and never with credentials (CHG-0039).
+  plugins' origins only and never with credentials.
 - **What a key can do** (endpoints opt in): read the account (`/api/me`, its patches, stats), save and open patches,
   like and report, set the name, send activity, sign itself out. Never: delete the account, add or remove sign-in
   methods, approve another device, list or revoke other keys. Those need the website's own session.

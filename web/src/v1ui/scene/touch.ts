@@ -14,7 +14,7 @@ export abstract class V1SceneTouch extends V1ScenePlayheads {
     this.ZoomButtons.MouseWheel(event);
   }
 
-  /** Multi-touch (CHG-0005 task 8): is (x, y) device px on the UI (an open panel, the header and
+  /** Multi-touch: is (x, y) device px on the UI (an open panel, the header and
    * its menu, the options panel)? Another finger there doesn't grab the block underneath. */
   uiAt(x: number, y: number): boolean {
     if (
@@ -99,7 +99,7 @@ export abstract class V1SceneTouch extends V1ScenePlayheads {
       if (x > rx && x < rx + optionsPanel.Range + 20 * unit && y > ry && y < ry + opt.Size.height)
         return { block: optionsPanel.SelectedBlock, setting: opt.Setting, name: opt.Name };
     }
-    // The Filter's graph (CHG-0010) stands in for its sliders: the handle is Gain, the width bar
+    // The Filter's graph stands in for its sliders: the handle is Gain, the width bar
     // Width, anywhere else Frequency (the menu's title names which).
     const option =
       optionsPanel.SelectedBlock.def.id === 'fx.filter'

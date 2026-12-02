@@ -27,7 +27,7 @@ double Engine::glideOf(const Block& block) const noexcept {
 
 /// v1 Controller.NoteOn/NoteOff: the controller messages every connected source with its id, the
 /// key, its polyphony and glide (computer keyboard and MIDI controller share Keyboard's params).
-/// MIDI Input's channel filter (CHG-0004): Omni (0) or 1–16; with MPE on, every channel (the zone's
+/// MIDI Input's channel filter: Omni (0) or 1–16; with MPE on, every channel (the zone's
 /// member channels are chosen by the host's MPE parser). The computer keyboard has no channel.
 bool Engine::acceptsChannel(const Block& ctrl, int channel) noexcept {
   if (ctrl.type != BlockType::InputMidiController)
@@ -38,7 +38,7 @@ bool Engine::acceptsChannel(const Block& ctrl, int channel) noexcept {
 
 /// A keyboard's key on a connected Emitter or Laser (owner review 2, beyond v1): held keys power
 /// it, like a Toggle, until every key is let go. Keys never aim it (owner, 2026-11-20): it keeps
-/// its own Angle. Every key pressed fires an Emitter, legato too (CHG-0009); keys pressed together
+/// its own Angle. Every key pressed fires an Emitter, legato too; keys pressed together
 /// fire it once.
 void Engine::keyAim(Block& block, int note, bool down) noexcept {
   if (note < 0 || note >= 128)
@@ -72,7 +72,7 @@ bool Engine::controllerHears(const Block& ctrl, const Command& command) const no
   return command.id != kInvalidBlock ? ctrl.id == command.id : ctrl.type == command.blockType;
 }
 
-/// A note played on a controller touching Stage block `stage` goes in (CHG-0021, UI-0012): to the
+/// A note played on a controller touching Stage block `stage` goes in (UI-0012): to the
 /// inner world's controllers, a semitone for a semitone, moved by the outer controller's octave.
 /// Keys held are remembered, so the note ends on the key it started on whatever the octave does
 /// meanwhile.
@@ -181,8 +181,7 @@ void Engine::applyNote(const Command& command) noexcept BLOKDUST_NONBLOCKING {
       if (!row[s] || blocks_[s].kind() != BlockKind::AudioSource ||
           blocks_[s].type == BlockType::SourceStage)
         continue;
-      if (blocks_[s]
-              .arranged) {  // CHG-0017: the key joins or leaves the notes this source is given
+      if (blocks_[s].arranged) {  // the key joins or leaves the notes this source is given
         arrangedKey(s, ctrl, command.param, ch, command.type == Command::Type::NoteOn);
         if (command.type != Command::Type::NoteOn)
           continue;

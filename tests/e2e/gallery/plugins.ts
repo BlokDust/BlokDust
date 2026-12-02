@@ -1,4 +1,4 @@
-// The plugins have GALLERY from their server, which answers only their origin (CHG-0039), run by
+// The plugins have GALLERY from their server, which answers only their origin, run by
 // tests/e2e/gallery.ts.
 import {
   check,
@@ -15,7 +15,7 @@ import type { SentMessage } from '../pageGlobals.ts';
 import type { Patch } from '../../../web/src/patch/loadPatch.ts';
 
 export async function pluginGallery(): Promise<void> {
-  // ---- CHG-0039: the plugins have GALLERY from their server; a patch opened there goes to the
+  // ---- the plugins have GALLERY from their server; a patch opened there goes to the
   // processor (the DAW keeps it). The server answers their origin only, never with credentials ----
   {
     const pctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -87,7 +87,7 @@ export async function pluginGallery(): Promise<void> {
       return { mode: apply.mode, blocks: (JSON.parse(apply.patch) as Patch).blocks.length };
     });
     check(
-      'CHG-0039: the plugins have GALLERY (from their server); OPEN hands the patch to the processor',
+      'The plugins have GALLERY (from their server); OPEN hands the patch to the processor',
       listed.length > 0 && applied?.mode === 'open' && applied.blocks > 0,
       { listed, applied },
     );
@@ -120,7 +120,7 @@ export async function pluginGallery(): Promise<void> {
       headers: response.headers.get('access-control-allow-headers'),
     });
     check(
-      "CHG-0039: the API allows the plugins' origins (juce://, https://juce.backend), with a key header, never credentials; no other origin",
+      "The API allows the plugins' origins (juce://, https://juce.backend), with a key header, never credentials; no other origin",
       pre.status === 204 &&
         corsOf(pre).acao === 'juce://juce.backend' &&
         (corsOf(pre).headers ?? '').includes('authorization') &&

@@ -1,7 +1,7 @@
 ---
 id: UI-0010
 title: Touchpad plays in its options panel
-status: proposed
+status: accepted
 date: 2026-11-13
 domain: ui
 tags: [ui, touch, post-2-0]

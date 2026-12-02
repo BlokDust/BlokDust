@@ -65,7 +65,7 @@ export const shareTests: Record<string, RegressionTest> = {
       sel[2] === true;
     return [pass, { ...el, selection: sel }];
   },
-  /** CHG-0013: the plugin's share link opens the site, which makes the link on load and shows it
+  /** The plugin's share link opens the site, which makes the link on load and shows it
    * in the address bar; the start screen stands alone, and Patches › SAVE has link and name. */
   async 'share-from-plugin'(errors: string[]) {
     const { deflateRawSync } = await import('node:zlib');
@@ -257,7 +257,7 @@ export const shareTests: Record<string, RegressionTest> = {
       },
     ];
   },
-  // CHG-0035: saving a link copies it at once, no second click: LINK COPIED.
+  // Saving a link copies it at once, no second click: LINK COPIED.
   async 'save-copies-link'(errors: string[]) {
     const page = await open(browser, [blk(1, 'ToneSource', 0, 0)], errors);
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: url });

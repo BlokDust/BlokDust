@@ -1,7 +1,7 @@
-; BlokDust Windows installer (CHG-0005 task 12), built by package.ps1 with Inno Setup 6 (`pnpm bd win package`).
+; BlokDust Windows installer, built by package.ps1 with Inno Setup 6 (`pnpm bd win package`).
 ; Unsigned for Release 1 (owner, 2026-11-11): SmartScreen shows "Windows protected your PC" (More info → Run anyway).
 ; VST3 plug-ins go where every DAW looks (Common Files\VST3); the BlokDust Standalone app and the licences to Program Files.
-; BlokDust FX is a plug-in only (CHG-0010): no FX app.
+; BlokDust FX is a plug-in only: no FX app.
 #ifndef Version
   #error Pass /DVersion=x.y.z
 #endif
@@ -54,6 +54,6 @@ Name: "{group}\BlokDust"; Filename: "{app}\BlokDust.exe"; Components: app
 Name: "{group}\Licences"; Filename: "{app}\NOTICE.txt"
 
 [InstallDelete]
-; 2.0.0 installed a BlokDust FX app; FX is a plug-in only from 2.0.1 (CHG-0010).
+; 2.0.0 installed a BlokDust FX app; FX is a plug-in only from 2.0.1.
 Type: files; Name: "{app}\BlokDust FX.exe"
 Type: files; Name: "{group}\BlokDust FX.lnk"

@@ -1,5 +1,5 @@
 {
- "description": "A Sample with the user's own file (CHG-0004 3.6): rendered natively with the WAV attached; bd plugin test restores the same patch as DAW state (file ref by absolute path), lets the plugin load it, and must render identically.",
+ "description": "A Sample with the user's own file: rendered natively with the WAV attached; bd plugin test restores the same patch as DAW state (file ref by absolute path), lets the plugin load it, and must render identically.",
  "render": {
   "seconds": 2,
   "sampleRate": 48000

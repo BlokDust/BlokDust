@@ -1,5 +1,5 @@
 {
-  "description": "CHG-0014 (R4 Offset): two synced emitters on quarter notes, the second half a beat late, each hitting its own Tone.",
+  "description": "R4 Offset: two synced emitters on quarter notes, the second half a beat late, each hitting its own Tone.",
   "render": { "seconds": 5, "sampleRate": 44100 },
   "patch": {
     "format": "blokdust.patch", "version": 2, "seed": 5, "tempo": 120,

@@ -1,5 +1,5 @@
 // Options v2 adds to v1 blocks' forms, built from v1's own option types: the MIDI Input's MPE,
-// Channel and Device (CHG-0004, PLUGIN-0004), and the Microphone's Gain.
+// Channel and Device (PLUGIN-0004), and the Microphone's Gain.
 import { App, sceneIfMade } from '../shim.ts';
 import type { FormParameter } from '../optionsTypes.ts';
 import type { V1Block } from './v1Block.ts';
@@ -20,7 +20,7 @@ export function extendMidiForm(block: V1Block): void {
   const params: FormParameter[] = block.OptionsForm?.parameters ?? [];
   const switchRow = params.find((param) => param.type === 'switches');
   switchRow?.switches?.push(offOn('MPE', 'mpe', !!block.Params.mpe));
-  // With MPE on, Channel is hidden: MPE uses every channel of its zone (CHG-0010).
+  // With MPE on, Channel is hidden: MPE uses every channel of its zone.
   if (!block.Params.mpe)
     params.push({
       type: 'slider',

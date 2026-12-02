@@ -1,9 +1,9 @@
 # The Patches panel
 
-How the Patches panel (`web/src/v1ui/patches/`, CHG-0005) is laid out, and which v1 pieces each part is drawn
+How the Patches panel (`web/src/v1ui/patches/`) is laid out, and which v1 pieces each part is drawn
 with. Moved here from the head of `panel.ts` (CHG-0045); the code's comments point here.
 
-The Patches panel (CHG-0005; layout by the owner, 2026-11-10): two tabs, SAVE and OPEN.
+The Patches panel (layout by the owner, 2026-11-10): two tabs, SAVE and OPEN.
 
 SAVE holds nothing that can replace the current patch: the patch name, then (web) CREATE SHARE LINK, which becomes
 COPY LINK once made and SAVE (to the same link) once the patch has changed, with SAVE AS (a new link) under the link;
@@ -33,7 +33,7 @@ buttons at the bottom. Saving with MAKE VIDEO on goes on to the video: portrait,
 over the panel, like v1's text fields) with SHARE VIDEO under it (DOWNLOAD VIDEO on desktop, where it also downloads
 once made). Nothing to save, the main button reads MAKE VIDEO. The plugin keeps SAVE TO COMPUTER · CREATE SHARE
 LINK and has no video.
-GALLERY (CHG-0024) is v1 SoundcloudPanel's layout: the search field over its rule with the bordered SEARCH above it,
+GALLERY is v1 SoundcloudPanel's layout: the search field over its rule with the bordered SEARCH above it,
 and POPULAR / NEW bottom right where v1 had RANDOMISE. Owner review 2: the rows are one list that scrolls (wheel or
 drag) and loads the next page as it nears its end, and each row has OPEN only (liking is on the stage, with the patch
-open: web/src/app; reporting is Settings › FEEDBACK, CHG-0041).
+open: web/src/app; reporting is Settings › FEEDBACK).

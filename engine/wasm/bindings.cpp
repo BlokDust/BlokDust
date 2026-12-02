@@ -24,13 +24,13 @@ struct Host {
   std::uint32_t powered[kMaxBlocks]{};
   float inLeft[kMaxFrames]{};
   float inRight[kMaxFrames]{};
-  float beams[kMaxBeams * 4]{};  // a laser through Prisms casts several (CHG-0015)
+  float beams[kMaxBeams * 4]{};  // a laser through Prisms casts several
   std::uint32_t beamIds[kMaxBeams]{};
   Engine::Playhead playheads[64]{};
   float playheadsOut[128]{};
   Engine::Monitor monitors[64]{};
   float monitorsOut[64 * 5]{};
-  // Stage blocks' inner worlds (CHG-0021) by block id, and the one the UI is looking at (0: the
+  // Stage blocks' inner worlds by block id, and the one the UI is looking at (0: the
   // outer world).
   std::map<std::uint32_t, std::unique_ptr<Engine>> children;
   std::uint32_t view = 0;
@@ -100,7 +100,7 @@ int bd_push(Host* h, int type, std::uint32_t id, int blockType, double x, double
   return h->engine.push(c) ? 1 : 0;
 }
 
-/// Push a command into the inner world of Stage block `stage` (CHG-0021). Returns 0 if there is no
+/// Push a command into the inner world of Stage block `stage`. Returns 0 if there is no
 /// such Stage block (or the queue is full).
 BD_EXPORT(bd_push_stage)
 int bd_push_stage(Host* h, std::uint32_t stage, int type, std::uint32_t id, int blockType, double x,
@@ -270,7 +270,7 @@ BD_EXPORT(bd_block_gate) int bd_block_gate(Host* h, std::uint32_t id) {
   return b && b->gated() ? 1 : 0;
 }
 /// A block's current param value (0 if no such block or param): the UI reads state the engine
-/// changes itself, e.g. a Toggle's on/off after a particle hit (CHG-0013), so a saved or shared
+/// changes itself, e.g. a Toggle's on/off after a particle hit, so a saved or shared
 /// patch keeps it, as v1's did.
 BD_EXPORT(bd_block_param) double bd_block_param(Host* h, std::uint32_t id, int param) {
   const Block* b = viewed(h).block(id);
@@ -279,14 +279,14 @@ BD_EXPORT(bd_block_param) double bd_block_param(Host* h, std::uint32_t id, int p
              : 0.0;
 }
 
-// Samples (CHG-0002 1.7): the host allocates buffers in WASM memory (bd_alloc), copies decoded
+// Samples: the host allocates buffers in WASM memory (bd_alloc), copies decoded
 // audio in, attaches them. fx.convolver's built-in impulse response, for the options panel's
 // waveform (no engine needed).
 BD_EXPORT(bd_default_impulse)
 void bd_default_impulse(float* left, float* right, int frames, int sampleRate) {
   blokdust::dsp::makeDefaultImpulse(left, right, frames, sampleRate);
 }
-// source.wavetable (CHG-0031, SPEC-AUDIO-WAVETABLE R7): the frame at `position` of `table`, `n`
+// source.wavetable (SPEC-AUDIO-WAVETABLE R7): the frame at `position` of `table`, `n`
 // points over `cycles` table cycles, for the options panel's picture (no engine needed).
 BD_EXPORT(bd_table_picture)
 void bd_table_picture(float* out, int table, double position, int n, double cycles) {
@@ -311,7 +311,7 @@ int bd_attach_sample(Host* h, std::uint32_t id, float* left, float* right, std::
   return h->engine.attachSample(id, blokdust::SampleBuffer{left, right, frames, sampleRate}) ? 1
                                                                                              : 0;
 }
-/// The same for a block inside Stage block `stage` (CHG-0021): its inner world's blocks exist once
+/// The same for a block inside Stage block `stage`: its inner world's blocks exist once
 /// its commands apply.
 BD_EXPORT(bd_attach_sample_stage)
 int bd_attach_sample_stage(Host* h, std::uint32_t stage, std::uint32_t id, float* left,

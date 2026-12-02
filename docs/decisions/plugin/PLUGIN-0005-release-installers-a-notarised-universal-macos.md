@@ -10,7 +10,7 @@ supersedes: []
 # PLUGIN-0005: Release installers: a notarised universal macOS pkg and an unsigned Windows installer, from downloads.funputs.com
 
 ## Context
-Release 1 offers the plugins for download (CHG-0005 task 12). macOS refuses plugins it can't vouch for, often without
+Release 1 offers the plugins for download. macOS refuses plugins it can't vouch for, often without
 saying why; FUNPUTS already ships notarised installers from downloads.funputs.com (R2 `funputs-releases` behind its
 download-analytics Worker). Our builds had silently required the build machine's macOS (minos 26) and Apple silicon.
 There is no Windows code-signing certificate.
@@ -40,9 +40,8 @@ We will ship, per version, from `downloads.funputs.com/releases/blokdust/<versio
 - **Windows signing now** (Azure Trusted Signing): a monthly cost and days of identity checks before a quiet launch.
 - **A zip of bundles** instead of installers: users would have to know where VST3s and AUs go.
 
-## Amendments
-- **2026-11-12 (owner, CHG-0010, from 2.0.1):** BlokDust FX ships as VST3 and AU only (no FX Standalone); the
-  instrument keeps its Standalone app. The Windows download is `BlokDust-<version>-Windows.zip`: the installer `.exe`
-  plus a `README.txt` with the SmartScreen steps, which the download page no longer shows. Funputs' download-analytics
+## Packaging details
+- BlokDust FX ships as VST3 and AU only (no FX Standalone); the instrument keeps its Standalone app. The Windows download is `BlokDust-<version>-Windows.zip`: the installer `.exe`
+  plus a `README.txt` with the SmartScreen steps, which the download page does not show. Funputs' download-analytics
   Worker counts `.exe`/`.msi`, not this zip, so Windows downloads go uncounted until it learns
   `<PRODUCT>-<version>-Windows.zip` (a FUNPUTS change, not made here).

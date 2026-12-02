@@ -7,7 +7,7 @@ const MISSING = 'MISSING · ';
 
 type RowDraw = (this: OptionSample, ctx: CanvasRenderingContext2D, ...rest: unknown[]) => void;
 
-/** A missing file is relinked by dropping a file on the block or with LOCATE FILE (CHG-0005): v1's
+/** A missing file is relinked by dropping a file on the block or with LOCATE FILE: v1's
  * LOAD NEW SAMPLE, renamed while it draws, opening the file picker (host.loadSample) not search. */
 export function locateMissingFiles(scene: V1Scene): void {
   const sampleRow = OptionSample.prototype,

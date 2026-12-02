@@ -47,7 +47,7 @@ foreach ($p in @('BlokDust.vst3', 'BlokDust FX.vst3')) {
   "PLUGINVAL $($p -replace ' ', '_') $LASTEXITCODE"
   if ($LASTEXITCODE) { $out | Select-Object -Last 15 }
 }
-# CHG-0004 3.10: MPE MIDI item, the FX on a tone generator, and a project saved/reopened with Dust 1 set.
+# MPE MIDI item, the FX on a tone generator, and a project saved/reopened with Dust 1 set.
 & (Join-Path $PSScriptRoot 'reaper-smoke.ps1') -Seconds 4 -Mode mpe -Quit
 & (Join-Path $PSScriptRoot 'reaper-smoke.ps1') -Seconds 4 -Mode fx -Fx 'VST3:BlokDust FX' -Quit
 & (Join-Path $PSScriptRoot 'reaper-smoke.ps1') -Seconds 1 -Mode state -Quit

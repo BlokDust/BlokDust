@@ -26,7 +26,7 @@ export abstract class AccountPageLayout extends AccountPageState {
     };
   }
   /** The page's width: About's text column (v1 SettingsPanel menuWidth: 4/7 of the panel, 5/7 on a
-   * phone; owner, 2026-11-17, CHG-0035: it was 420 units, narrower than About's). */
+   * phone; owner, 2026-11-17: it was 420 units, narrower than About's). */
   protected pageW(): number {
     return pageWidth();
   }
@@ -56,7 +56,7 @@ export abstract class AccountPageLayout extends AccountPageState {
       back: this.bordered(COPY.back, left + this.textW(COPY.back) + 10 * unit, top + 145 * unit),
     };
     // The account's buttons under its stats (R15), 35 units under SIGNED IN until they arrive;
-    // DELETE ACCOUNT top right on the SIGNED IN line (CHG-0027: the stats need its row).
+    // DELETE ACCOUNT top right on the SIGNED IN line (the stats need its row).
     const below2 = top + this.statsHeight() * unit;
     // DELETE ACCOUNT bottom right of the screen, out of the way; it slides with the page.
     const screenBottom = top - ACCOUNT_TOP * unit + App.Height;

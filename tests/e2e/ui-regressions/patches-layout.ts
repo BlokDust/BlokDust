@@ -155,7 +155,7 @@ export const patchesLayoutTests: Record<string, RegressionTest> = {
       seen.filter((frame) => frame.top < frame.tabs).slice(0, 3),
     ];
   },
-  // CHG-0035: Patches' tabs slide their pages as Settings' do (old lifts out, new drops in).
+  // Patches' tabs slide their pages as Settings' do (old lifts out, new drops in).
   async 'patches-tabs-slide'(errors: string[]) {
     const page = await open(browser, [blk(1, 'ToneSource', 0, 0)], errors);
     await openPatches(page);
@@ -181,13 +181,13 @@ export const patchesLayoutTests: Record<string, RegressionTest> = {
       { before, leaving, arriving, after },
     ];
   },
-  // CHG-0035: OPEN and GALLERY show whole rows and a half; the first row sits under the rule as
+  // OPEN and GALLERY show whole rows and a half; the first row sits under the rule as
   // each row under the one above, and the last row is never cut off.
   async 'patch-lists-half-row'(errors: string[]) {
     const page = await open(browser, [], errors);
     await keepPresets(page);
     await openList(page);
-    await page.waitForTimeout(800); // the OPEN page drops in (CHG-0035)
+    await page.waitForTimeout(800); // the OPEN page drops in
     const result = await page.evaluate(() => {
       const panel = window.__bd_probe.scene.PatchesPanel,
         pp = panel as unknown as PatchesPanelInternals,
@@ -224,7 +224,7 @@ export const patchesLayoutTests: Record<string, RegressionTest> = {
       result,
     ];
   },
-  // CHG-0035: MAKE VIDEO is hidden (and off) until the video export gets its own round of work.
+  // MAKE VIDEO is hidden (and off) until the video export gets its own round of work.
   async 'make-video-hidden'(errors: string[]) {
     const page = await open(browser, [blk(1, 'ToneSource', 0, 0)], errors);
     await openPatches(page);

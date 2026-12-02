@@ -1,4 +1,4 @@
-// Labels (CHG-0020, UI-0011): words on the stage with a drag dot, kept in the patch. Not blocks:
+// Labels (UI-0011): words on the stage with a drag dot, kept in the patch. Not blocks:
 // the engine never hears of them.
 import type { Label } from '../../stage/labels.ts';
 import { juce } from '../boot/page.ts';

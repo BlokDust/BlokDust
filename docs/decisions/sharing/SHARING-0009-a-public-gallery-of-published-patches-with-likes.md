@@ -1,7 +1,7 @@
 ---
 id: SHARING-0009
 title: A public gallery of published patches with likes and reports
-status: proposed
+status: accepted
 date: 2026-11-15
 domain: sharing
 tags: [sharing, gallery, moderation]

@@ -31,7 +31,7 @@ export const soundSourcesTests: Record<string, RegressionTest> = {
       { holdingSampleGen: held, savedVoices: voices },
     ];
   },
-  /** Granular with a loaded file plays grains while held (CHG-0004). */
+  /** Granular with a loaded file plays grains while held. */
   async 'granular-plays'(errors) {
     const page = await open(browser, [blk(1, 'Granular', 0, 0)], errors);
     const id = (await state(page)).blocks[0].id;
@@ -129,7 +129,7 @@ export const soundSourcesTests: Record<string, RegressionTest> = {
       result,
     ];
   },
-  // CHG-0035: SampleGen's SOUND slider picks a wave by number (GENERATE WAVE rolled a random one),
+  // SampleGen's SOUND slider picks a wave by number (GENERATE WAVE rolled a random one),
   // and a number is always the same wave.
   async 'sample-gen-sound-slider'(errors: string[]) {
     const page = await open(browser, [blk(1, 'SampleGen', 0, 0)], errors);

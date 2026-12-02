@@ -1,4 +1,4 @@
-// Sharing without a server (CHG-0002 1.11): `?c=p<base64url(deflate-raw(JSON))>` (server ids never
+// Sharing without a server: `?c=p<base64url(deflate-raw(JSON))>` (server ids never
 // start with "p"). Autosave keeps the working patch in localStorage (DATA-0005).
 import type { Patch } from './loadPatch.ts';
 
@@ -74,7 +74,7 @@ export function loadLocal(): Patch | null {
   }
 }
 
-/** Which saved composition the autosave belongs to, and whether it has unsaved edits (CHG-0003):
+/** Which saved composition the autosave belongs to, and whether it has unsaved edits:
  * reopening its `?c=<id>` link then restores the edits instead of the saved version. */
 export interface Session {
   id: string | null;

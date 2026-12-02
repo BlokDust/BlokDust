@@ -1,4 +1,4 @@
-// GALLERY (CHG-0024): the search, the sorts and the scrolling list.
+// GALLERY: the search, the sorts and the scrolling list.
 import { App } from '../shim.ts';
 import { COPY } from './copy.ts';
 import { drawUpArrow } from './icons.ts';

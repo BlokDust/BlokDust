@@ -11,7 +11,7 @@ supersedes: []
 
 ## Context
 v1's Pulse powers its sources for a short time the moment a particle or beam hits it. The owner asked for a delay, so
-a Pulse can switch sources on after a set time and keep them on for a set time (2026-11-17, CHG-0029).
+a Pulse can switch sources on after a set time and keep them on for a set time (2026-11-17).
 
 ## Decision
 Pulse gets **Delay** (`delay`, 0–4 s; synced `delayBeats`, 0–4 beats at the tempo when the hit lands), default 0.

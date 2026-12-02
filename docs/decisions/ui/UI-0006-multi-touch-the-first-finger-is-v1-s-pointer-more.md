@@ -11,7 +11,7 @@ supersedes: []
 
 ## Context
 v1 took one pointer: its ported UI (`web/src/v1ui/ported/`, not edited) keeps one hover point, one selected block, one
-dragged block, and moves every "selected" slider to that pointer. Release 1 (CHG-0005 task 8, owner) asks for pinch
+dragged block, and moves every "selected" slider to that pointer. Release 1 (owner) asks for pinch
 zoom and one block or slider per finger on touch screens.
 
 ## Decision

@@ -1,4 +1,4 @@
-// bd v1 audio (CHG-0002 1.1): v1's own Tone.js renders each fixture on an OfflineAudioContext, its
+// bd v1 audio: v1's own Tone.js renders each fixture on an OfflineAudioContext, its
 // timers on the virtual clock; writes <fixture>.wav (float32, mono if equal) + manifest.json.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -29,7 +29,7 @@ export interface AudioFixture {
   sampleRate?: number;
   runs?: number;
   composition: Record<string, unknown>;
-  files?: AudioFile[]; // CHG-0004 3.8
+  files?: AudioFile[];
   /** Render in 10 ms steps with v1's virtual clock between them, so timer-driven DSP keeps step. */
   stepped?: boolean;
 }

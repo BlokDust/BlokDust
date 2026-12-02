@@ -1,5 +1,5 @@
-// CHG-0036 R1/R2/R6: the native plugin's WebView -> the staging support API -> its D1. Needs a
-// plugin built with BLOKDUST_SUPPORT_PUBLIC_URL at staging; deletes its own report afterwards.
+// SPEC-SUPPORT-IN-APP-FEEDBACK-AND-DIAGNOSTIC-REPORTS R1/R2/R6: plugin WebView -> staging API.
+// Needs a plugin built with BLOKDUST_SUPPORT_PUBLIC_URL at staging; deletes its report afterwards.
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -93,7 +93,7 @@ try {
       bufferSize: number;
     },
     patch = JSON.parse(row.patch_json) as { blocks: unknown[] };
-  assert.equal(row.message, 'CHG-0036 native plugin support smoke test');
+  assert.equal(row.message, 'Native plugin support smoke test');
   assert.equal(row.surface, 'plugin');
   assert.equal(system.format, 'VST3');
   assert.ok(system.sampleRate > 0 && system.bufferSize > 0);

@@ -1,4 +1,4 @@
--- Plugin sign-in (CHG-0039, SHARING-0011). A signed-in plugin's own key: only its SHA-256 is kept, with a name for
+-- Plugin sign-in (SHARING-0011). A signed-in plugin's own key: only its SHA-256 is kept, with a name for
 -- the website's list and when it was made and last used; it lasts 180 days from its last use.
 CREATE TABLE IF NOT EXISTS app_keys (
   id        TEXT PRIMARY KEY,                -- public id (the website's list removes by it)

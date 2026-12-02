@@ -1,4 +1,4 @@
-// Arriving back from signing in (CHG-0023) or with a plugin's code to approve (SHARING-0011).
+// Arriving back from signing in or with a plugin's code to approve (SHARING-0011).
 import * as account from '../../account/client.ts';
 import { linkArrival, pendingLink } from '../boot/linkApproval.ts';
 import { embedId, juce, params, signInReturn } from '../boot/page.ts';
@@ -44,7 +44,7 @@ function welcomeBack(returned: string): void {
   // No new account today from this network (R1b): Settings › SIGN IN says why.
   else if (returned === 'limit')
     inSettings(() => accountSettings().accountPage?.refused(account.ACCOUNT_LIMIT_MESSAGE));
-  // A known account goes to the stage, or back to SAVE if the sign-in began there (CHG-0035).
+  // A known account goes to the stage, or back to SAVE if the sign-in began there.
   else backToSave();
 }
 

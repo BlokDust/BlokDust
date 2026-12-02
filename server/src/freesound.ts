@@ -99,7 +99,7 @@ export async function search(env: Env, url: URL, ctx: ExecutionContext): Promise
   const results = (Array.isArray(data.results) ? (data.results as Record<string, unknown>[]) : [])
     .map(normalise)
     .filter((freesoundSound): freesoundSound is FreesoundSound => !!freesoundSound);
-  // Any origin may read it: the plugin's WebView page is not served by this Worker (CHG-0004 3.6).
+  // Any origin may read it: the plugin's WebView page is not served by this Worker.
   return json({ query: searchText, count: results.length, results }, 200, {
     'cache-control': 'public, max-age=3600',
     'access-control-allow-origin': '*',

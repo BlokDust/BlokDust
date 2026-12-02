@@ -1,4 +1,4 @@
-// CHG-0017 (AUDIO-0002): Silent Keys, and the note effects Chord, Arpeggiator and Random Note
+// AUDIO-0002: Silent Keys, and the note effects Chord, Arpeggiator and Random Note
 // (SPEC-SIMULATION-POWER-AND-PARTICLES R10e–R10h).
 #include <algorithm>
 #include <array>
@@ -130,7 +130,7 @@ TEST_CASE(
   CHECK(are(pitches(*engine),
             {st(2), st(5), st(9), st(12)}));  // the Tone plays D: D's bar, minor 7th
   engine->push(Command::setParam(10, P::FxChord::q2,
-                                 0));  // a setting changing re-plays the chord (CHG-0017)
+                                 0));  // a setting changing re-plays the chord
   render(*engine, 480);
   CHECK(are(pitches(*engine), {st(2)}));  // None: the note alone
 }
@@ -414,7 +414,7 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "CHG-0017: joining or leaving a note effect starts clean, and plain sources are untouched "
+    "Joining or leaving a note effect starts clean, and plain sources are untouched "
     "(R12)") {
   auto engine = toneAndKeys();
   engine->push(Command::noteOn(KB, 60));
@@ -449,7 +449,7 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "CHG-0019 Touchpad: a slide moves the held key for an Arpeggiator, which then plays the note "
+    "Touchpad: a slide moves the held key for an Arpeggiator, which then plays the note "
     "slid to") {
   auto engine = makeEngine(48000, 1, false);
   const BlockType TOUCHPAD = BlockType::InputTouchpad;
@@ -484,7 +484,7 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "CHG-0019 Touchpad: its pads play like a keyboard's keys (poly by default); a slide bends the "
+    "Touchpad: its pads play like a keyboard's keys (poly by default); a slide bends the "
     "held note, no new attack") {
   auto engine = makeEngine(48000, 1, false);
   const BlockType TOUCHPAD = BlockType::InputTouchpad;

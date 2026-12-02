@@ -1,4 +1,4 @@
-// blokdust_render — offline, deterministic render of a patch fixture (CHG-0001 task 0.7).
+// blokdust_render — offline, deterministic render of a patch fixture.
 //   blokdust_render <fixture.json> [--wav out.wav] [--events out.jsonl] [--block N]
 // Also reports processSeconds (wall time of the process() loop only; the tool may read the clock,
 // the engine never does). fixture: { "render": {"seconds", "sampleRate"}, "patch": {...v2
@@ -187,11 +187,11 @@ int main(int argc, char** argv) {
       std::cerr << "error: command queue full\n";
       return 1;
     }
-  const auto stages = patch::attachStages(
-      *engine, loaded, sr);  // Stage blocks' inner worlds (CHG-0021), alive with the engine
+  const auto stages = patch::attachStages(*engine, loaded,
+                                          sr);  // Stage blocks' inner worlds, alive with the engine
   // Optional samples: "samples": [{"block": "<patch id>", "wav": "<path>"}] (float32 or 16-bit PCM
   // WAV). Attached before the first block, as the plugin does once it has loaded a patch's files
-  // (CHG-0004 3.6).
+  //.
   std::vector<std::vector<float>> sampleData;
   if (fx.contains("samples")) {
     engine->prime();
@@ -202,7 +202,7 @@ int main(int argc, char** argv) {
         std::cerr << "error: cannot read " << s.value("wav", std::string{}) << "\n";
         return 1;
       }
-      // "stage": "<Stage block's patch id>": the block is inside that Stage (CHG-0038), attached to
+      // "stage": "<Stage block's patch id>": the block is inside that Stage, attached to
       // its inner world.
       Engine* world = engine.get();
       const std::map<std::string, BlockId>* ids = &loaded.ids;

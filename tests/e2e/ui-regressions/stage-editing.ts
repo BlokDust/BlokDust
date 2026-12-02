@@ -177,7 +177,7 @@ export const stageEditingTests: Record<string, RegressionTest> = {
     );
     return Promise.resolve([misses.length === 0, { misses }]);
   },
-  /** CHG-0005: Shift+click, Shift+drag or a held finger selects blocks; dragging, Alt+drag,
+  /** Shift+click, Shift+drag or a held finger selects blocks; dragging, Alt+drag,
    * Cmd/Ctrl+D, Delete and the trash act on them all; Esc or a tap on the stage clears. */
   async 'multi-select'(errors: string[]) {
     const context = await browser.newContext({

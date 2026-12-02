@@ -14,7 +14,7 @@ export interface PatchItem {
   link?: string;
 }
 
-/** Accounts (CHG-0023): what the ACCOUNT tab shows. */
+/** Accounts: what the ACCOUNT tab shows. */
 export interface AccountInfo {
   handle: string | null;
   passkeys: number;
@@ -65,7 +65,7 @@ export interface AccountHost {
 }
 
 /** POPULAR · ALL TIME TOP · NEW · EXAMPLES (@blokdust's patches); ALL TIME TOP is popular without
- * the fade (CHG-0035), in TUTORIALS' place while there are none (the server says tutorials). */
+ * the fade, in TUTORIALS' place while there are none (the server says tutorials). */
 export type GallerySort = 'popular' | 'top' | 'new' | 'examples' | 'tutorials';
 export const GALLERY_SORTS: GallerySort[] = ['popular', 'top', 'new', 'examples'];
 /** An Open or Insert: a promise while the patch is fetched (false: it couldn't be). */
@@ -93,7 +93,7 @@ export interface GalleryHost {
   like(row: GalleryRow): void;
   unpublish(id: string): Promise<void>;
 }
-/** Video export (CHG-0022): what the VIDEO tab asks for. */
+/** Video export: what the VIDEO tab asks for. */
 export type VideoShape = 'portrait' | 'square' | 'wide';
 /** Videos start from the beginning, as the patch plays when it has just loaded. */
 export interface VideoChoice {
@@ -154,7 +154,7 @@ export interface PatchesHost {
   account: AccountHost | null;
   /** Someone is signed in: only they can publish (SPEC-SHARING-GALLERY R2). */
   signedIn(): boolean;
-  /** SAVE / SHARE's SIGN IN: Settings › SIGN IN, back to SAVE once signed in (CHG-0035). */
+  /** SAVE / SHARE's SIGN IN: Settings › SIGN IN, back to SAVE once signed in. */
   signInToSave?(title: string): void;
   /** Share links (SPEC-SHARING-BACKEND). */
   links: null | {

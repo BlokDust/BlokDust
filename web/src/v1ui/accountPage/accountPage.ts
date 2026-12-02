@@ -1,4 +1,4 @@
-// Settings › SIGN IN / ACCOUNT (CHG-0023): each view's layout and the v1 pieces it is drawn with
+// Settings › SIGN IN / ACCOUNT: each view's layout and the v1 pieces it is drawn with
 // are in docs/architecture/account-page.md.
 import { App, Dimensions } from '../shim.ts';
 import { COPY } from './copy.ts';

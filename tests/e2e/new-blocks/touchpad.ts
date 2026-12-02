@@ -1,4 +1,4 @@
-// The Touchpad's pads, by mouse and by two fingers (CHG-0019), run by tests/e2e/new-blocks.ts.
+// The Touchpad's pads, by mouse and by two fingers, run by tests/e2e/new-blocks.ts.
 import { encodePatch } from '../../../web/src/patch/share.ts';
 import {
   OUT,
@@ -17,7 +17,7 @@ import {
 import type { OptionRow, OptionsBlock } from '../pageGlobals.ts';
 
 export const touchpadTests: Tests = {
-  // CHG-0019 (UI-0010): the Touchpad's pads are in its panel, in key; a pad plays, a slide is
+  // UI-0010: the Touchpad's pads are in its panel, in key; a pad plays, a slide is
   // legato, Key and Scale change the notes, and the panel fits between header and bottom controls.
   async touchpad(errors) {
     const page = await open(
@@ -131,7 +131,7 @@ export const touchpadTests: Tests = {
       },
     ];
   },
-  // CHG-0019: two fingers on two pads sound two voices (multi-touch), on a phone-sized screen
+  // Two fingers on two pads sound two voices (multi-touch), on a phone-sized screen
   // with its 6 × 5 pads.
   async 'touchpad-touch'(errors) {
     const context = await browser.newContext({

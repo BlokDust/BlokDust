@@ -126,10 +126,10 @@ void Engine::traceBeam(int laserSlot, double angleDeg, double len, std::bitset<k
   }
 }
 
-/// A synced emitter's slot on the beat grid at `beat`: it emits when this changes (CHG-0004 3.5).
+/// A synced emitter's slot on the beat grid at `beat`: it emits when this changes.
 std::int64_t Engine::beatSlotAt(const Block& block, double beat) noexcept {
   const double div = std::max(1.0 / 64.0, block.params[P::PowerEmitter::division]);
-  // Offset (CHG-0014): the whole grid is late by a fraction of a division. 0 leaves the beat
+  // Offset: the whole grid is late by a fraction of a division. 0 leaves the beat
   // untouched (v1 timing).
   if (const double offset = std::clamp(block.params[P::PowerEmitter::offset], 0.0, 1.0);
       offset > 0.0)
@@ -178,7 +178,7 @@ void Engine::runTick() noexcept BLOKDUST_NONBLOCKING {
     double bpm;
     ~Advance() { beat += bpm / 60.0 / kTickRate; }
   } advance{beat_, tempo_};
-  // 0a. LFOs move their targets (CHG-0018), before anything reads them this tick
+  // 0a. LFOs move their targets, before anything reads them this tick
   runModulators();
   // 0b. keys held on an Emitter/Laser whose keyboard moved away power it no more
   for (int k = 0; k < orderCount_; ++k) {
@@ -229,7 +229,7 @@ void Engine::runTick() noexcept BLOKDUST_NONBLOCKING {
     const bool running =
         worldPower_ && (e.params[P::PowerEmitter::selfPoweredMode] != 0.0 || e.power() > 0);
     const bool synced = e.params[P::PowerEmitter::sync] != 0.0;
-    // A key pressed since the last tick (CHG-0009): it fires once, now, and the repeat starts over.
+    // A key pressed since the last tick: it fires once, now, and the repeat starts over.
     if (e.keyPressed) {
       e.keyPressed = false;
       if (worldPower_) {
@@ -256,7 +256,7 @@ void Engine::runTick() noexcept BLOKDUST_NONBLOCKING {
       }
     }
     if (synced) {
-      // Synced (CHG-0004 3.5): emit when the beat crosses the next multiple of `division` (song
+      // Synced: emit when the beat crosses the next multiple of `division` (song
       // grid in the plugin).
       const auto slot = beatSlotAt(e, beat_);
       // Starting (or re-synced, or turned on) mid-slot: v1 fires at once when powered, as the
@@ -271,7 +271,7 @@ void Engine::runTick() noexcept BLOKDUST_NONBLOCKING {
     const int rateTicks =
         std::max(1, static_cast<int>(std::lround(e.params[P::PowerEmitter::rate]))) *
         kTicksPerV1Frame;
-    // Unpowered, the counter is primed so it fires at once when powered; Offset (CHG-0014) makes it
+    // Unpowered, the counter is primed so it fires at once when powered; Offset makes it
     // wait that fraction of the interval first.
     if (!running) {
       e.emitCounter =
@@ -284,7 +284,7 @@ void Engine::runTick() noexcept BLOKDUST_NONBLOCKING {
       e.emitCounter = 0;
     }
   }
-  // 2a. Prisms turn (CHG-0015): Rotate as the Laser's, whenever the world is on (a Prism needs no
+  // 2a. Prisms turn: Rotate as the Laser's, whenever the world is on (a Prism needs no
   // power).
   if (worldPower_)
     for (int k = 0; k < orderCount_; ++k) {
@@ -299,7 +299,7 @@ void Engine::runTick() noexcept BLOKDUST_NONBLOCKING {
         a += 360.0;
       pr.params[P::PowerPrism::angle] = a;
     }
-  // 2a'. Sound Lasers (CHG-0016, R7b): on while the level heard is past the threshold (or under it,
+  // 2a'. Sound Lasers (R7b): on while the level heard is past the threshold (or under it,
   // inverted), and for at least `hold` after.
   for (int k = 0; k < orderCount_; ++k) {
     Block& l = blocks_[order_[k]];
@@ -360,7 +360,7 @@ void Engine::runTick() noexcept BLOKDUST_NONBLOCKING {
       }
       const BlockKind kind = b.kind();
       if (kind == BlockKind::Path) {
-        // R5d (CHG-0015): a Prism turns a particle into its streams as it enters (as an emitter
+        // R5d: a Prism turns a particle into its streams as it enters (as an emitter
         // catches one, R5b), sent off after this pass.
         if (particle.fresh)
           continue;
@@ -447,7 +447,7 @@ void Engine::runTick() noexcept BLOKDUST_NONBLOCKING {
   }
   // 4. gates follow power
   updateGates();
-  // 5. Arpeggiators step (CHG-0017)
+  // 5. Arpeggiators step
   stepArps();
 }
 
@@ -470,8 +470,7 @@ void Engine::updateGates() noexcept BLOKDUST_NONBLOCKING {
     if (want == block.powerOn)
       continue;
     block.powerOn = want;
-    if (block.type ==
-        BlockType::SourceStage) {  // CHG-0021: power is the inner world's power switch
+    if (block.type == BlockType::SourceStage) {  // power is the inner world's power switch
       log(want ? Event::Type::GateOn : Event::Type::GateOff, block.id);
       if (Engine* inner =
               block.poolIndex >= 0 ? stages_[static_cast<std::size_t>(block.poolIndex)] : nullptr)
@@ -481,7 +480,7 @@ void Engine::updateGates() noexcept BLOKDUST_NONBLOCKING {
     if (block.arranged) {
       arrange(order_[k], want);
       continue;
-    }  // CHG-0017: power plays the notes the source is given
+    }  // power plays the notes the source is given
     // v1 rule (Source/ConnectionManager): a Power-held source always plays the default envelope
     // (Power triggers before the chain's Envelope block applies its settings); particle, pulse,
     // laser, press and key triggers use it.

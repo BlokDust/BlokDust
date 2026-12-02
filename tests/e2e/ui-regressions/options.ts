@@ -16,7 +16,7 @@ import type { CommandsMessage } from '../pageGlobals.ts';
 import type { V1BlockView } from './v1Views.ts';
 
 export const optionsTests: Record<string, RegressionTest> = {
-  /** CHG-0004: Tempo Sync on Emitter, Pulse, Laser and Stereo Delay swaps their timing rows for
+  /** Tempo Sync on Emitter, Pulse, Laser and Stereo Delay swaps their timing rows for
    * musical steps; the patch saves tempo and synced params; new ones from the menu start synced. */
   async 'tempo-sync-options'(errors: string[]) {
     const page = await open(
@@ -127,7 +127,7 @@ export const optionsTests: Record<string, RegressionTest> = {
       la = by('power.laser'),
       de = by('fx.stereo-delay');
     const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-    // Offset: CHG-0014; the Pulse's Delay: CHG-0029; the Laser's Restart: CHG-0034.
+    // The Emitter's Offset, the Pulse's Delay and the Laser's Restart.
     const ok =
       eq(emitterOff, ['Angle', 'Tempo Sync', 'Fire Rate', 'Offset', 'P. Speed', 'Range']) &&
       eq(emitterOn, ['Angle', 'Tempo Sync', 'Division', 'Swing', 'Offset', 'Range']) &&
@@ -233,7 +233,7 @@ export const optionsTests: Record<string, RegressionTest> = {
     );
     return [ok, out];
   },
-  /** CHG-0010: the Filter's panel is a one-handle graph and a TYPE row; Low pass with the handle
+  /** The Filter's panel is a one-handle graph and a TYPE row; Low pass with the handle
    * dragged left darkens a Tone, and the width bar shows for Peak and Band pass only. */
   async 'filter-types'(errors: string[]) {
     const page = await open(

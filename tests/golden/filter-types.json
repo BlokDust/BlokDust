@@ -1,5 +1,5 @@
 {
-  "description": "CHG-0010 Filter types: Peak (Q 3), Low pass (+9 dB resonance), High pass, Band pass (+6 dB level, Q 4), each on its own powered saw Tone.",
+  "description": "Filter types: Peak (Q 3), Low pass (+9 dB resonance), High pass, Band pass (+6 dB level, Q 4), each on its own powered saw Tone.",
   "render": {
     "seconds": 2,
     "sampleRate": 48000

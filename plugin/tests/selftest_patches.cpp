@@ -5,7 +5,7 @@
 
 #include "PatchFiles.h"
 
-// --selftest-patches (CHG-0005): the plugin's patch files and Open/Insert merge, without a plugin.
+// --selftest-patches: the plugin's patch files and Open/Insert merge, without a plugin.
 // Prints JSON.
 int selftestPatches() {
   using namespace blokdust::plugin::patchfiles;

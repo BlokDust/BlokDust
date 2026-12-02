@@ -1,7 +1,7 @@
 ---
 id: AUDIO-0003
 title: LFOs modulate one param and add up
-status: proposed
+status: accepted
 date: 2026-11-13
 domain: audio
 tags: [audio, modulation, post-2-0]
@@ -22,7 +22,7 @@ slider's ends (angles wrap). Shapes: sine, square, triangle, saw; rate free or s
 the target by block id and param key (SPEC-PATCH-FORMAT-V2 R3a). It moves only while connected to its target.
 
 ## Consequences
-- The open panel's slider shows the moving value (as Dust automation, CHG-0012).
+- The open panel's slider shows the moving value (as Dust automation).
 - Saved patches keep the unmodulated value; the LFO is in the patch, so playback is identical.
 
 ## Alternatives considered

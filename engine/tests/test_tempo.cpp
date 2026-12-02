@@ -1,4 +1,4 @@
-// CHG-0004 3.5 (SIMULATION-0003): tempo-synced emitters and pulses, following the patch's or the
+// SIMULATION-0003: tempo-synced emitters and pulses, following the patch's or the
 // host's tempo and transport position.
 #include <algorithm>
 #include <catch2/catch_test_macros.hpp>

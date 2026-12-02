@@ -1,4 +1,4 @@
-// CHG-0002 1.3: the stereo audio graph (pre/post effects, pools), rewiring fades
+// The stereo audio graph (pre/post effects, pools), rewiring fades
 // (SPEC-CONNECTIONS-PROXIMITY R5) and the v1 behaviours the parity work relies on
 // (SPEC-AUDIO-V1-PARITY).
 #include <algorithm>

@@ -1,7 +1,7 @@
 ---
 id: SIMULATION-0011
 title: Gate is a Void that power opens
-status: proposed
+status: accepted
 date: 2026-11-17
 domain: simulation
 tags: [simulation, particles, lasers, power, post-2-0]

@@ -18,9 +18,9 @@ export const juce = (window as unknown as { __JUCE__?: { backend: JuceBackend } 
   ?.backend;
 export const embedId = embedIdFromPage();
 
-/** SAVE / SHARE's MAKE VIDEO (CHG-0022), hidden until it gets its own work; `?video=1` shows it. */
+/** SAVE / SHARE's MAKE VIDEO, hidden until it gets its own work; `?video=1` shows it. */
 export const VIDEO_EXPORT = params.get('video') === '1';
-/** sessionStorage key: a sign-in begun from SAVE / SHARE goes back there (CHG-0035). */
+/** sessionStorage key: a sign-in begun from SAVE / SHARE goes back there. */
 export const AFTER_SIGN_IN = 'bd.afterSignIn';
 /** Link-preview size: Open Graph's 1.91:1, as server/src/pages.ts THUMB. */
 export const THUMB = { width: 1200, height: 630 } as const;

@@ -1,4 +1,4 @@
-// The patch rendered offline with the WASM engine: same patch and samples, same hash (CHG-0003).
+// The patch rendered offline with the WASM engine: same patch and samples, same hash.
 import { engineModule } from '../../audio/engineNode.ts';
 import { hashAudio, hashStereo, hex, WasmEngine } from '../../engine/wasmEngine.ts';
 import { engineCommands } from '../engine/engineCommands.ts';

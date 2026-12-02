@@ -11,7 +11,7 @@ supersedes: []
 
 ## Context
 Only `web/` and `server/` were type-checked and nothing was linted, so agents wrote dense code with long comments
-in place of names, and large files mixed concerns (CHG-0045). Turning strict checks on found thousands of findings;
+in place of names, and large files mixed concerns. Turning strict checks on found thousands of findings;
 fixing all of them before the checks could gate anything would hold every other change back.
 
 ## Decision
@@ -27,8 +27,7 @@ turned off for the whole codebase.
 ## Consequences
 New code meets the rules from the first commit, and old code is cleaned area by area without blocking other work.
 Moving code to a new file carries its findings with it: re-record the baselines after a split and check that no
-rule's total grew. What is left is tracked in CHG-0045's tasks for follow-up changes: typing `tools/` JSON, the
-block designer, short C++ names and splitting the C++ files over the size limit.
+rule's total grew.
 
 ## Alternatives considered
 - **Fix everything before enabling the checks**: thousands of edits in one change, and nothing guards new code

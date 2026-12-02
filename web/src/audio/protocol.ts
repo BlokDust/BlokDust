@@ -20,11 +20,11 @@ export type ToWorklet =
       left: Float32Array;
       right?: Float32Array;
       sampleRate: number;
-      /** Inside this Stage block (CHG-0021). */ stage?: number;
+      /** Inside this Stage block. */ stage?: number;
     }
   /** v1 Recorder (RecorderJS on the master output): start / stop capturing the engine's output. */
   | { type: 'record'; on: boolean }
-  /** Snapshots come from this Stage block's inner world (CHG-0021); 0: the outer world. */
+  /** Snapshots come from this Stage block's inner world; 0: the outer world. */
   | { type: 'view'; stage: number };
 
 export interface Snapshot {

@@ -1,4 +1,4 @@
-// CHG-0015: the Prism (SPEC-SIMULATION-POWER-AND-PARTICLES R5d, R7a; SIMULATION-0006). The Counter
+// The Prism (SPEC-SIMULATION-POWER-AND-PARTICLES R5d, R7a; SIMULATION-0006). The Counter
 // is in test_counter.cpp, the Chance in test_chance.cpp.
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
@@ -121,7 +121,7 @@ TEST_CASE(
   CHECK(engine->beams().size() >= 5);
 }
 
-TEST_CASE("CHG-0015: a Prism connects to nothing") {
+TEST_CASE("A Prism connects to nothing") {
   auto engine = emitterRight();
   engine->push(Command::add(3, BlockType::SourceTone, 9, 4));
   engine->push(Command::add(4, BlockType::PowerPower, 6, -4));
@@ -131,8 +131,7 @@ TEST_CASE("CHG-0015: a Prism connects to nothing") {
   CHECK_FALSE(engine->connected(5, 4));
 }
 
-TEST_CASE(
-    "R12 (CHG-0015): Counter, Chance and Prism render bit-identically whatever the buffer size") {
+TEST_CASE("R12: Counter, Chance and Prism render bit-identically whatever the buffer size") {
   const auto run = [](std::uint32_t block) {
     auto engine = emitterRight(12);
     engine->push(Command::add(2, BlockType::PowerChance, 5, 0));

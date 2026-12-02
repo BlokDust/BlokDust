@@ -84,7 +84,7 @@ bool Engine::keepsParticles(const Block& block) const noexcept BLOKDUST_NONBLOCK
   return worldPower_ && block.params[P::SourceStage::keepParticles] != 0.0;
 }
 
-/// A Stage block's inner world (CHG-0021). From here its clock is this engine's: the same sample,
+/// A Stage block's inner world. From here its clock is this engine's: the same sample,
 /// the same tick grid and beat, so both worlds tick together however the host cuts the timeline.
 /// Its world power is the block's power.
 bool Engine::attachStage(BlockId id, Engine* inner) noexcept {

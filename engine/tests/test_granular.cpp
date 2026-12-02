@@ -1,4 +1,4 @@
-// CHG-0004 3.8: source.granular, v1 Granular.GrainLoop (grains of `grainlength` s every grainlength
+// Source.granular, v1 Granular.GrainLoop (grains of `grainlength` s every grainlength
 // × 3 / density s around `region` ± spread/2) on the engine's own seeded stream.
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>

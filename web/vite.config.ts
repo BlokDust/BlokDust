@@ -19,7 +19,7 @@ const supportBase = setting(
   'BLOKDUST_SUPPORT_PUBLIC_URL',
   setting('BLOKDUST_PRODUCTION_PUBLIC_URL'),
 );
-// The plugins' server (site.ts, CHG-0039): BLOKDUST_PLUGIN_SITE_URL (review builds: staging), else
+// The plugins' server (site.ts): BLOKDUST_PLUGIN_SITE_URL (review builds: staging), else
 // the live site.
 const pluginSiteSetting = setting(
   'BLOKDUST_PLUGIN_SITE_URL',
@@ -46,7 +46,7 @@ if (
 // SHARING-0004).
 export default defineConfig({
   base: './',
-  // Every build carries the licences (CHG-0005 task 11): v1's MIT notice and the others
+  // Every build carries the licences: v1's MIT notice and the others
   // (NOTICE.md), and the AGPL.
   plugins: [
     {

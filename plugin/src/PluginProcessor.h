@@ -22,7 +22,7 @@
 namespace blokdust::plugin {
 
 /// A Dust slot as the host sees it (PLUGIN-0003): "Dust 3", or "Dust 3 · Filter · Gain" once
-/// assigned, where hosts show parameter names (CHG-0004 3.9).
+/// assigned, where hosts show parameter names.
 class DustParameter : public juce::AudioParameterFloat {
  public:
   DustParameter(int slot)
@@ -89,7 +89,7 @@ class BlokDustProcessor : public juce::AudioProcessor, private juce::AsyncUpdate
   void setCurrentProgram(int) override {}
   const juce::String getProgramName(int) override { return {}; }
   void changeProgramName(int, const juce::String&) override {}
-  /// World power (owner, 2026-11-16, CHG-0025): 0 off and 1 on (the page's switch), 2 host: on
+  /// World power (owner, 2026-11-16): 0 off and 1 on (the page's switch), 2 host: on
   /// while the DAW plays, off while it is stopped. The page's own power commands are ignored in
   /// host mode; it is saved with the project.
   void setPowerMode(int mode) noexcept;
@@ -116,18 +116,18 @@ class BlokDustProcessor : public juce::AudioProcessor, private juce::AsyncUpdate
   std::vector<ParamUpdate> takeParamUpdates() { return std::exchange(paramUpdates_, {}); }
   /// Message thread: Toggles the engine switched (particle and laser hits) since the last snapshot
   /// go into the patch, so the host's project, a saved file and a share link keep them as they are,
-  /// as v1's Toggle did; and they are queued for the editor like Dust moves (CHG-0013).
+  /// as v1's Toggle did; and they are queued for the editor like Dust moves.
   void syncToggles(const Snapshot& s);
   /// Engine id → patch block id (message thread).
   const std::map<BlockId, std::string>& blockIds() const noexcept { return idToKey_; }
   /// Apply UI commands ([{type,id,blockType,x,y,param,value}]) to the engine and the patch model. A
-  /// command with `stage` goes to that Stage block's inner world (CHG-0038); the page then keeps
+  /// command with `stage` goes to that Stage block's inner world; the page then keeps
   /// the patch's macros (setMacros).
   void applyUiCommands(const nlohmann::json& commands);
   /// The world snapshots come from: Stage block `stage`'s inner world (made if it has none), or 0
   /// for the outer one.
   void setStageView(BlockId stage);
-  /// What is inside each Stage block, from the page (CHG-0038): kept in the patch (the sounds the
+  /// What is inside each Stage block, from the page: kept in the patch (the sounds the
   /// processor loaded kept), and samplers inside that have no audio yet get it.
   void setMacros(const nlohmann::json& macros);
   /// The engine ids of each Stage's inner blocks, by the Stage's patch id and theirs (the editor's
@@ -154,27 +154,27 @@ class BlokDustProcessor : public juce::AudioProcessor, private juce::AsyncUpdate
     if (view.is_object() && view.contains("zoom"))
       patch_["view"] = view;
   }
-  /// Labels (CHG-0020): text on the stage, kept with the patch; the engine never reads them.
+  /// Labels: text on the stage, kept with the patch; the engine never reads them.
   void setLabels(const nlohmann::json& labels) {
     if (labels.is_array() && !labels.empty())
       patch_["labels"] = labels;
     else
       patch_.erase("labels");
   }
-  /// MIDI learn (CHG-0004 3.9): the next CC received drives Dust `slot` (saved in its automation
+  /// MIDI learn: the next CC received drives Dust `slot` (saved in its automation
   /// entry as "cc").
   void learnCc(int slot) noexcept { learnSlot_.store(slot); }
   std::function<void(int slot, int cc)> onCcLearned;  // set by the editor (message thread)
 
-  // ---- samples (CHG-0004 3.6/3.7): loaded natively, saved as references in the patch (DATA-0005)
+  // ---- samples: loaded natively, saved as references in the patch (DATA-0005)
   // ----
   /// "Your file" in the sample panel: a native file chooser (a real path is what the DAW project
-  /// keeps). `stage`: the block is inside that Stage block (CHG-0038); 0: the outer world. So for
+  /// keeps). `stage`: the block is inside that Stage block; 0: the outer world. So for
   /// the calls below.
   void pickFile(BlockId id, BlockId stage = 0);
   /// A file by path (drag and drop onto the editor, or tests).
   void loadFile(BlockId id, const juce::File& file, BlockId stage = 0);
-  /// Patches panel (CHG-0005): Open replaces the scene with `part` ({blocks, refs, tempo?}); Insert
+  /// Patches panel: Open replaces the scene with `part` ({blocks, refs, tempo?}); Insert
   /// adds its blocks. The engine is rebuilt from the merged patch; samples already loaded stay, new
   /// ones load; the editor reloads.
   void applyPatch(const nlohmann::json& part, bool open);
@@ -197,7 +197,7 @@ class BlokDustProcessor : public juce::AudioProcessor, private juce::AsyncUpdate
                     BlockId stage = 0);
   /// Recorder's download button in a DAW: show the block's file in Finder / Explorer.
   /// The Recorder's download: the take is already a file, so show it (Finder / Explorer). iPad:
-  /// export a copy through the document picker (CHG-0025 task 6), as there is no Finder.
+  /// export a copy through the document picker, as there is no Finder.
   void revealSample(BlockId id, BlockId stage = 0);
 
   static constexpr int kDustSlots = 8;  // PLUGIN-0003
@@ -216,7 +216,7 @@ class BlokDustProcessor : public juce::AudioProcessor, private juce::AsyncUpdate
     return it == idToKey_.end() ? std::string{} : it->second;
   }
   /// A sampler's key: its patch id, or "<Stage's patch id>/<its patch id>" inside a Stage
-  /// (CHG-0038).
+  ///.
   std::string keyOf(BlockId stage, BlockId id) const;
   /// Where a key's block is: its world and engine id there (world null: none now).
   struct Where {
@@ -270,8 +270,8 @@ class BlokDustProcessor : public juce::AudioProcessor, private juce::AsyncUpdate
   nlohmann::json patch_;
   std::map<BlockId, std::string> idToKey_;  // engine id → patch block id
   std::unique_ptr<Engine> engine_;          // swapped only while processing is suspended
-  StageWorlds stages_;      // its Stage blocks' inner worlds (CHG-0021, CHG-0038), replaced with it
-  std::uint64_t seed_ = 1;  // the patch's seed (inner worlds made later use it too)
+  StageWorlds stages_;                      // its Stage blocks' inner worlds, replaced with it
+  std::uint64_t seed_ = 1;                  // the patch's seed (inner worlds made later use it too)
   std::atomic<BlockId> view_{0};  // the Stage whose world snapshots show (0: the outer world)
   MidiRouter midiRouter_;         // host MIDI → MIDI Input blocks (MPE, PLUGIN-0004)
   double lastBpm_ = 0.0;          // host tempo last sent to the engine

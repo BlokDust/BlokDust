@@ -1,7 +1,7 @@
 ---
 id: SPEC-SHARING-GALLERY
 title: Gallery
-status: draft
+status: active
 domain: sharing
 adrs: [SHARING-0009, SHARING-0008, DATA-0005]
 updated: 2026-11-15
@@ -23,12 +23,12 @@ saving, browsed in the Patches panel's GALLERY tab (search, popular or new, like
 - **R3.** A patch that uses audio files from the user's device, or a Recorder, can't be published (DATA-0005). The
   error says why.
 - **R4.** The title must pass the word check (server/src/moderation.ts) and not be empty.
-- **R5.** Saving over a published patch updates its title and block types in the gallery. If the patch can no longer
+- **R5.** Saving over a published patch updates its title and block types in the gallery. If the saved patch could not
   be published (R3, R4), it is withdrawn.
 - **R6.** Switching ADD TO GALLERY off and saving takes the patch out (`DELETE /api/gallery/:id` too: the account, or
   the browser with the edit token). The link keeps working.
 - **R7.** `GET /api/gallery?sort=popular|top|new|examples|tutorials&q=&page=` returns 20 a page (EXAMPLES and
-  TUTORIALS: R16). TOP (all time, CHG-0035) ranks by likes and remixes with no decay, newest first among equals.
+  TUTORIALS: R16). TOP (all time) ranks by likes and remixes with no decay, newest first among equals.
   - Each row: title, `by @handle`, remixes, likes, and whether you liked it.
   - `q` words match titles, block types and names; `@name` matches exactly one person.
   - POPULAR ranks by likes and remixes, weighted towards newer patches.
@@ -43,7 +43,7 @@ saving, browsed in the Patches panel's GALLERY tab (search, popular or new, like
   takes the like back; no down votes. The wish shows at once on both; one request per patch at a time, then another
   only if the wish changed, so fast presses settle on the last (no flicker, at most two requests). `GET
   /api/patches/:id` says `likes` and `liked`.
-- **R9.** Reporting is Settings › FEEDBACK › REPORT A PATCH (CHG-0041, owner 2026-11-19: the right-click on the
+- **R9.** Reporting is Settings › FEEDBACK › REPORT A PATCH (owner 2026-11-19: the right-click on the
   credit nobody would find is gone), for the gallery patch on the stage that isn't yours, with an optional reason (it
   doesn't say how many reports hide a patch). It needs sign-in and counts once per person. At five reports the patch is hidden (three until the PR 13
   security review: throwaway accounts are cheap). @blokdust's own patches (EXAMPLES, TUTORIALS) are never hidden by
@@ -60,9 +60,9 @@ saving, browsed in the Patches panel's GALLERY tab (search, popular or new, like
   button while there are none, owner 2026-11-17), the chosen one underlined and remembered in this browser. The list's
   window holds whole rows and a half (more below shows), rows go under the search rule as they scroll, the last row
   ends 10 units above the window's foot, and with more to fetch the row after the last reads SHOW MORE (a spinner while
-  they come; scrolling near the end fetches them too). OPEN's list is laid out the same way (CHG-0035). Rows read `by @name · N remixes · N views` and have OPEN and INSERT (owner
+  they come; scrolling near the end fetches them too). OPEN's list is laid out the same way. Rows read `by @name · N remixes · N views` and have OPEN and INSERT (owner
   review 3: INSERT adds the patch's blocks to yours, as OPEN's INSERT, without asking and without a credit). The
-  plugins have GALLERY too (CHG-0039): their page reaches the public site (`web/src/patch/site.ts`; the API allows the
+  plugins have GALLERY too: their page reaches the public site (`web/src/patch/site.ts`; the API allows the
   plugins' origins `juce://juce.backend` and `https://juce.backend`, never with credentials), and a patch opened there
   goes to the processor, which the DAW project keeps. Embeds have no GALLERY tab.
 - **R14.** Opening a patch in the app (`GET /api/patches/:id`) counts a view, roughly (pages and previews don't).
@@ -78,7 +78,7 @@ saving, browsed in the Patches panel's GALLERY tab (search, popular or new, like
   so the site owner signs in as @blokdust to add more; what @blokdust publishes goes in EXAMPLES, and
   `pnpm bd gallery kind <id> tutorial|example` moves one.
 
-- **R17.** *(CHG-0041, owner 2026-11-19)* Someone else's patch on the website (opened from a link or the gallery and
+- **R17.** *(owner 2026-11-19)* Someone else's patch on the website (opened from a link or the gallery and
   neither this browser's nor the signed-in account's; and every embed) is guarded until you save it as yours: its
   microphone stays off and v1's message bar says "This patch uses your microphone." with TURN ON (a Microphone you put
   down yourself opens it at once), and its sound goes through a safety limit after the engine (a slow compressor:

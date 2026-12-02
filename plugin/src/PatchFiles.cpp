@@ -167,11 +167,11 @@ nlohmann::json merge(const nlohmann::json& current, const nlohmann::json& part, 
     if (part.contains("labels"))
       out["labels"] = part["labels"];
     else
-      out.erase("labels");  // and its labels (CHG-0020)
+      out.erase("labels");  // and its labels
     if (part.contains("macros"))
       out["macros"] = part["macros"];
     else
-      out.erase("macros");  // and what is inside its Stage blocks (CHG-0021)
+      out.erase("macros");  // and what is inside its Stage blocks
   } else {
     if (!out.contains("blocks") || !out["blocks"].is_array())
       out["blocks"] = nlohmann::json::array();

@@ -108,7 +108,7 @@ export async function submitSupport(env: Env, req: Request): Promise<Response> {
       (id, created, kind, topic, message, email, version, build, surface, fingerprint, review_due, expires)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-      // FEEDBACK's SUGGESTION and BUG (CHG-0041) are feedback with a topic (table kinds stay).
+      // FEEDBACK's SUGGESTION and BUG are feedback with a topic (table kinds stay).
       .bind(
         id,
         now,

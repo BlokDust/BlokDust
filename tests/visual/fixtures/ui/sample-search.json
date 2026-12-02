@@ -101,5 +101,5 @@
       50
     ]
   ],
-  "maskReason": "v1 'SEARCH SOUNDCLOUD' vs v2 'SEARCH FREESOUND' (SoundCloud's API is gone), and v2's added YOUR FILE button (DATA-0005), CHG-0003"
+  "maskReason": "v1 'SEARCH SOUNDCLOUD' vs v2 'SEARCH FREESOUND' (SoundCloud's API is gone), and v2's added YOUR FILE button (DATA-0005)"
 }

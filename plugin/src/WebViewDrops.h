@@ -1,6 +1,6 @@
 #pragma once
 // Native web view fixes for the plugin editor (macOS; no-ops elsewhere):
-//  - File drops (CHG-0004 3.7): the WebView would take them (giving the page a File without a
+//  - File drops: the WebView would take them (giving the page a File without a
 //  path); the DAW project
 //    needs the path, so the WebView stops accepting file drags and they reach the JUCE editor.
 //  - Key-ups (owner, Logic): WebKit passes a key-down the page ignores on to the host (Logic's
@@ -17,7 +17,7 @@ void systemLog(const juce::String& message);
 #if JUCE_IOS
 /// iPad: the share menu for a link, as a popover pointing at `anchor` (in `editor`'s coordinates),
 /// the way other apps show it. JUCE's ContentSharer opens a page sheet the size of the whole view
-/// (owner, 2026-11-16, CHG-0025).
+/// (owner, 2026-11-16).
 void shareLink(juce::Component& editor, const juce::String& url, juce::Rectangle<int> anchor);
 #endif
 

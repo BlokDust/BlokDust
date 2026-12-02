@@ -107,7 +107,7 @@ export class V1Block {
     if (id === 'source.sample-gen') soundForm(this);
     if (id === 'input.midi-controller' && this.currentForm()) extendMidiForm(this);
     const form = this.currentForm();
-    // Silent Keys (CHG-0017): a switch beside Mono/Poly, off by default.
+    // Silent Keys: a switch beside Mono/Poly, off by default.
     if (form && this.def.params.some((param) => param.key === 'keysSetPitch')) {
       const silentKeys: FormSwitch = {
         name: 'Silent Keys',
@@ -118,10 +118,10 @@ export class V1Block {
       };
       form.parameters.find((param) => param.type === 'switches')?.switches?.push(silentKeys);
     }
-    // Glide is mono-only (the engine starts each poly note without it): Poly hides it (CHG-0010).
+    // Glide is mono-only (the engine starts each poly note without it): Poly hides it.
     if (this.def.category === 'interaction' && form && this.Params.isPolyphonic)
       form.parameters = form.parameters.filter((param) => param.setting !== 'glide');
-    if (id === 'fx.filter') filterForm(this); // CHG-0010: types and a response graph
+    if (id === 'fx.filter') filterForm(this); // types and a response graph
     if (SYNCED.has(id)) extendSyncForm(this);
     const label = App.IsPlugin && this.def.v1Type ? PLUGIN_LABELS[this.def.v1Type] : undefined;
     const finalForm = this.currentForm();
@@ -210,7 +210,7 @@ export class V1Block {
       return;
     }
     if (key === 'sound') {
-      // SampleGen's SOUND (CHG-0035): the wave is made when the slider is let go (liveRows.ts)
+      // SampleGen's SOUND: the wave is made when the slider is let go (liveRows.ts)
       const sound = Math.max(1, Math.min(SOUND_MAX, Math.round(number)));
       if (sound === this.Params.sound) return;
       this.Params.sound = sound;
@@ -222,7 +222,7 @@ export class V1Block {
       scene.host.reverseSample(this.Id, !!value);
       return;
     }
-    // MIDI Input's device: an input by index (0 = all); the patch keeps its name (web, CHG-0004).
+    // MIDI Input's device: an input by index (0 = all); the patch keeps its name (web).
     if (key === 'deviceIndex') {
       const i = Math.round(number);
       const name = i > 0 ? (scene.midiDevices[i - 1]?.name ?? '') : '';
@@ -231,7 +231,7 @@ export class V1Block {
       scene.host.setText(this.Id, 'device', name);
       return;
     }
-    // Tempo sync (CHG-0004 3.5): division sliders step through musical lengths.
+    // Tempo sync: division sliders step through musical lengths.
     const stepSetting = STEP_SETTINGS[key];
     if (stepSetting) {
       const beats = stepAt(stepSetting.steps, number).beats;

@@ -1,7 +1,7 @@
 ---
 id: SHARING-0008
 title: Optional accounts with passkeys, Google and Apple, sessions in D1
-status: proposed
+status: accepted
 date: 2026-11-15
 domain: sharing
 tags: [sharing, accounts, security, cost]
@@ -11,9 +11,8 @@ supersedes: [SCOPE-0003]
 
 ## Context
 The owner wants optional logins (2026-11-15): a user's saves follow them to any device, a handle shows on what they
-publish (the gallery, next), and the owner gains hands-on authentication experience. SCOPE-0003 deferred accounts at
-launch, and SHARING-0001 made saving anonymous with an edit token kept in the browser. Constraints: the Cloudflare free
-tier, no passwords to store, only trusted and well maintained libraries, and AGPL-compatible licences.
+publish (the gallery), and the owner gains hands-on authentication experience. SHARING-0001 makes saving anonymous
+with an edit token kept in the browser. Constraints: the Cloudflare free tier, no passwords to store, only trusted and well maintained libraries, and AGPL-compatible licences.
 
 ## Decision
 - **Accounts are optional.** Saving and sharing without signing in work as before.

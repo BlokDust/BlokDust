@@ -1,4 +1,4 @@
-// bd plugin ios — the iPadOS AUv3 (CHG-0025) in the iOS Simulator.
+// bd plugin ios — the iPadOS AUv3 in the iOS Simulator.
 //   pnpm bd plugin ios build   web bundle (if missing) + BlokDust.app with the AUv3 inside (`plugin-ios-sim` preset,
 //                              Xcode generator) + the test host app (plugin/tests/ios-host)
 //   pnpm bd plugin ios test    build, boot an iPad Simulator, install both apps, and let the test host load the AUv3 out

@@ -1,4 +1,4 @@
-// BlokDust iOS AUv3 test host (CHG-0025 task 2): a Simulator app that loads the BUILT BlokDust AUv3
+// BlokDust iOS AUv3 test host: a Simulator app that loads the BUILT BlokDust AUv3
 // extension the way iPad hosts do (out of process, by component description), renders golden
 // fixtures through it offline, checks the state round-trip, then shows the extension's view so its
 // WebView editor builds the stage.
@@ -17,8 +17,8 @@
 // reach an extension process.
 //
 // No audio session is activated: rendering pulls the AU's render block directly (manual rendering),
-// which works in the Simulator where a record-capable session deadlocks Core Audio (see CHG-0025
-// risks).
+// which works in the Simulator where a record-capable session deadlocks Core
+// Audio.
 #import <AVFoundation/AVFoundation.h>
 #import <AudioToolbox/AudioToolbox.h>
 #import <CoreAudioKit/CoreAudioKit.h>

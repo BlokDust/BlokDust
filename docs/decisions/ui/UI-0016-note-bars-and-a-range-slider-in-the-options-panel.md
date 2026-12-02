@@ -1,7 +1,7 @@
 ---
 id: UI-0016
 title: Note bars and a range slider in the options panel
-status: proposed
+status: accepted
 date: 2026-11-19
 domain: ui
 tags: [ui, options-panel, note-effects, post-2-0]

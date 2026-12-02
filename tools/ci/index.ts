@@ -85,7 +85,7 @@ const steps: Step[] = [
   },
   {
     job: 'web',
-    name: 'build a patch and hear it (CHG-0002 acceptance)',
+    name: 'build a patch and hear it',
     cmd: 'node tests/e2e/build-and-hear.ts',
     when: () => existsSync('web/dist/index.html'),
     skipReason: 'no web build',
@@ -106,21 +106,21 @@ const steps: Step[] = [
   },
   {
     job: 'server',
-    name: 'feedback panel + isolated support backend (CHG-0036)',
+    name: 'feedback panel + isolated support backend',
     cmd: 'node tests/e2e/support.ts',
     when: () => existsSync('web/dist/index.html'),
     skipReason: 'no web build',
   },
   {
     job: 'server',
-    name: 'feedback under a base path (CHG-0036)',
+    name: 'feedback under a base path',
     cmd: 'node tests/e2e/support.ts --based',
     when: () => existsSync('web/dist/index.html'),
     skipReason: 'no web build',
   },
   {
     job: 'server',
-    name: 'sharing backend + embeds (CHG-0003 acceptance)',
+    name: 'sharing backend + embeds',
     cmd: 'node tests/e2e/sharing.ts',
     when: () =>
       existsSync('web/dist/index.html') && existsSync('server/node_modules/.bin/wrangler'),
@@ -128,7 +128,7 @@ const steps: Step[] = [
   },
   {
     job: 'server',
-    name: 'sharing under /blokdust, as deployed (CHG-0005 task 10)',
+    name: 'sharing under /blokdust, as deployed',
     cmd: 'node tests/e2e/sharing.ts --base',
     when: () =>
       existsSync('web/dist/index.html') && existsSync('server/node_modules/.bin/wrangler'),
@@ -202,7 +202,7 @@ const steps: Step[] = [
   },
   {
     job: 'ios',
-    name: 'iPad app + AUv3 in the Simulator: output-only audio, host render ≡ native (CHG-0025)',
+    name: 'iPad app + AUv3 in the Simulator: output-only audio, host render ≡ native',
     cmd: 'node tools/bd.ts plugin ios test',
     when: iosSim,
     skipReason: 'no iOS Simulator runtime (macOS with Xcode only)',

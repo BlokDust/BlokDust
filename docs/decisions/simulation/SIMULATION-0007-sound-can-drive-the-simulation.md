@@ -1,7 +1,7 @@
 ---
 id: SIMULATION-0007
 title: Sound can drive the simulation (Sound Laser)
-status: proposed
+status: accepted
 date: 2026-11-13
 domain: simulation
 tags: [simulation, audio, determinism, post-2-0]
@@ -23,7 +23,7 @@ nothing by proximity; only its beam acts.
 ## Consequences
 - Deterministic for a given input (SIMULATION-0001): offline renders and goldens use recorded input or engine sources.
 - Feedback (the beam hitting the source it listens to) is allowed; hold time stops it chattering.
-- The level meter with a threshold line is shared with the Compressor (CHG-0014).
+- The level meter with a threshold line is shared with the Compressor.
 
 ## Alternatives considered
 - **Power block with controls:** re-powers its own source.

@@ -10,7 +10,7 @@ supersedes: []
 # UI-0007: Multi-select: a set beside v1's one selected block, ringed by its outline
 
 ## Context
-v1 selects one block at a time (its options panel) and has no multi-select. Release 1 (CHG-0005 task 9, owner) asks
+v1 selects one block at a time (its options panel) and has no multi-select. Release 1 (owner) asks
 for selecting several blocks by click, box and touch, moving, duplicating and deleting them together, and for an
 Insert to arrive selected. The ported v1 UI (`web/src/v1ui/ported/`) is not edited.
 
@@ -29,7 +29,7 @@ drawn by `Stage.selected`):
   its normal, so the gap is even all round), dashed, in v1's 2 px text-colour line at half strength; the box is drawn
   the same way. v1 has no selection mark; this is built from v1's outline and line. (Owner, 2026-11-11: the first
   version, grown from the block's middle, sat closer on some sides than others and was too strong.)
-- **Labels** (owner, 2026-11-14, CHG-0020) are in the set too: chosen and acted on as blocks are (the box takes a label
+- **Labels** (owner, 2026-11-14) are in the set too: chosen and acted on as blocks are (the box takes a label
   by its dot), and a dragged label leads the group in whole cells. Each is ringed by a dashed box round its dot and
   text. A plain click on a label still edits its words.
 

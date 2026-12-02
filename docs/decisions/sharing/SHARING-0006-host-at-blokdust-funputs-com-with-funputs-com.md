@@ -10,8 +10,7 @@ supersedes: [SHARING-0005]
 # SHARING-0006: Host at blokdust.funputs.com with funputs.com/blokdust redirecting
 
 ## Context
-SHARING-0005 put Release 1 at funputs.com/blokdust. On 2026-11-12, before anything was deployed there, the owner
-chose blokdust.funputs.com instead. A subdomain keeps a standalone creative application apart from the Funputs
+A subdomain keeps a standalone creative application apart from the Funputs
 commercial product range. funputs.com/blokdust should still lead to the app; no landing page is planned there
 (owner, 2026-11-26). funputs.com is a Cloudflare zone in the same account, a Custom Domain of the
 `funputs-site` Worker. blokdust.funputs.com has no DNS record yet.
@@ -40,7 +39,7 @@ under `/blokdust/api/…` keeps answering in place. Staging uses the same layout
   blokdust.funputs.com and check the funputs.com/blokdust redirect by hand.
 
 ## Alternatives considered
-- **Keep funputs.com/blokdust (SHARING-0005)**: ties the app to the Funputs storefront's URL space.
+- **funputs.com/blokdust as the app's home**: ties the app to the Funputs storefront's URL space.
 - **A 301 redirect**: browsers cache it for good, which would get in the way of a landing page there later.
 - **Redirect from `funputs-site`**: couples the two projects' deploys. With a route on this Worker,
   `funputs-site` stays untouched.

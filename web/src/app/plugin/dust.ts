@@ -10,7 +10,7 @@ import { scene } from '../scene/scene.ts';
 // Dust 1–8 (plugin only, PLUGIN-0003): right-click a panel slider to map a host parameter to it.
 export function init(): void {
   app.canvas.addEventListener('contextmenu', (event) => {
-    if (!juce || inside) return; // Dust 1–8 move the outer world's blocks (CHG-0038)
+    if (!juce || inside) return; // Dust 1–8 move the outer world's blocks
     const hit = scene.sliderAt(event.offsetX * dpr(), event.offsetY * dpr());
     if (!hit) return;
     event.preventDefault();
@@ -52,7 +52,7 @@ export function init(): void {
       };
       menu.appendChild(item);
     }
-    // MIDI learn (CHG-0004 3.9): the next CC the plugin receives drives this slot.
+    // MIDI learn: the next CC the plugin receives drives this slot.
     if (current) {
       const learn = document.createElement('div');
       const cc = ccBySlot.get(current);

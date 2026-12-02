@@ -1,5 +1,5 @@
 {
-  "description": "CHG-0018: a saw Tone through a low-pass Filter whose frequency a synced triangle LFO sweeps (in octaves), while a slow sine LFO moves the Tone's Fine; two LFOs add on the Filter's resonance.",
+  "description": "A saw Tone through a low-pass Filter whose frequency a synced triangle LFO sweeps (in octaves), while a slow sine LFO moves the Tone's Fine; two LFOs add on the Filter's resonance.",
   "render": {
     "seconds": 6,
     "sampleRate": 44100

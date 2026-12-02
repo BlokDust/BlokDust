@@ -193,7 +193,7 @@ function counterPress(panel: V2OptionsPanel, mx: number, my: number): boolean {
   return true;
 }
 
-// ---- the Wavetable's picture (CHG-0031, SPEC-AUDIO-WAVETABLE R7) ----
+// ---- the Wavetable's picture (SPEC-AUDIO-WAVETABLE R7) ----
 let tablePicture: TablePicture | null = null;
 /** What the pictures are drawn with (the app hands it over once the engine module is loaded). */
 export function setTablePicture(picture: TablePicture): void {
@@ -337,7 +337,7 @@ function afterSliderSet(panel: V2OptionsPanel, option: PanelOption | undefined):
     block.SetParam(option.Setting, 0);
   }
 }
-/** SampleGen's SOUND (CHG-0035): its number always shows (v1 showed a slider's value only while it
+/** SampleGen's SOUND: its number always shows (v1 showed a slider's value only while it
  * was held), and the wave is made when the slider is let go. */
 function showSoundNumber(option: PanelOption): void {
   const draw = option.Draw.bind(option);

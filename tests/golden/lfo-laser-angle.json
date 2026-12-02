@@ -1,5 +1,5 @@
 {
-  "description": "CHG-0018: an LFO swings a self-powered Laser's Angle across three Tones; a second LFO, out of reach of its target, does nothing.",
+  "description": "An LFO swings a self-powered Laser's Angle across three Tones; a second LFO, out of reach of its target, does nothing.",
   "render": {
     "seconds": 6,
     "sampleRate": 44100

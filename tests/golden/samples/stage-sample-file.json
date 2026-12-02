@@ -1,5 +1,5 @@
 {
- "description": "A Sample with the user's own file inside a Stage (CHG-0038): rendered natively with the WAV attached to the Stage's inner world; bd plugin test restores the same patch as DAW state and must render identically (the plugin loads samples inside Stages).",
+ "description": "A Sample with the user's own file inside a Stage: rendered natively with the WAV attached to the Stage's inner world; bd plugin test restores the same patch as DAW state and must render identically (the plugin loads samples inside Stages).",
  "render": {
   "seconds": 2,
   "sampleRate": 48000

@@ -39,7 +39,7 @@ export function addBlock(
 ): number {
   let params = initialParams;
   const id = setNextId(nextId + 1) - 1;
-  // A new SampleGen starts on a sound of its own (CHG-0035): a number, so it can be found again.
+  // A new SampleGen starts on a sound of its own: a number, so it can be found again.
   if (
     type === 'source.sample-gen' &&
     !quiet &&
@@ -58,7 +58,7 @@ export function addBlock(
   model.set(id, { uid, type, x, y, params: { ...params } });
   v1Blocks.set(id, new V1Block(id, def, x, y, params));
   stage.upsertBlock({ id, type, x, y, starPos: type === 'power.void' ? starPos(id) : undefined });
-  // One the user puts down opens the microphone; a loaded one may have to ask (CHG-0041).
+  // One the user puts down opens the microphone; a loaded one may have to ask.
   if (needsInput(type)) listen(!quiet);
   // Plugin: a SampleGen saved as a file is played by the processor, not generated again.
   const savedFile = !!juce && typeof params.track === 'string' && params.track.startsWith('file:');
@@ -67,7 +67,7 @@ export function addBlock(
   if (type === 'source.sample-gen' && !savedFile && !known)
     generateSample(id, !!(params.seed as { waveVoices?: unknown } | undefined)?.waveVoices);
   if (type === 'fx.convolver') void showBuiltInImpulse(id);
-  // The Wavetable's panel draws its frames with the engine module (CHG-0031).
+  // The Wavetable's panel draws its frames with the engine module.
   if (type === 'source.wavetable') {
     tablePictureReady ??= engineModule().then(tablePictures);
     void tablePictureReady.then(setTablePicture, () => {
@@ -85,7 +85,7 @@ export function addBlock(
           : [],
       ),
     ]);
-    if (type === 'source.stage' && !inside) buildStage(id, uid); // what is inside it (CHG-0021)
+    if (type === 'source.stage' && !inside) buildStage(id, uid); // what is inside it
     syncTargets();
     scene.setBlocks([...v1Blocks.values()]);
     changed();

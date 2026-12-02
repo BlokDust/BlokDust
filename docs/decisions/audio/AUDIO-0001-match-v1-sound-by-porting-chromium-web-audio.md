@@ -12,7 +12,7 @@ supersedes: []
 ## Context
 SCOPE-0004 requires v2 to sound like v1. v1's sound is Tone.js r6 (BlokDust fork) on top of the browser's native Web
 Audio nodes: OscillatorNode, BiquadFilterNode, DynamicsCompressorNode, WaveShaperNode, DelayNode, ConvolverNode. The
-"v1 sound" people know is Chromium's implementation of those nodes. `bd v1 audio` (CHG-0002 1.1) now captures it
+"v1 sound" people know is Chromium's implementation of those nodes. `bd v1 audio` now captures it
 exactly, and `bd audio compare` (SPEC-AUDIO-V1-PARITY) measures v2 against it.
 
 Evidence from the first calibration (2026-11-06):
@@ -36,6 +36,8 @@ designing our own DSP that "sounds similar". Ports keep the algorithm and consta
   tables at 48 kHz built once per engine).
 - Chromium changes over time; references record the Chromium build they were captured with, and re-capturing is an
   explicit `audio-reference:` commit.
+- The Compressor block is Chromium's DynamicsCompressor as it is, automatic make-up gain included: a default
+  Compressor is louder on quiet material, and its Makeup slider takes that back off.
 - Where v1 itself is not deterministic (Tone.Freeverb's feedback loops), we match its statistics, not one take.
 
 ## Alternatives considered

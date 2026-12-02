@@ -42,7 +42,7 @@ Run `pnpm bd privacy check` before committing and `pnpm bd privacy history` befo
 - `pnpm bd v1 verify`: block manifests vs v1 pixels
 - `pnpm bd visual diff --full`: the real v2 stage (whole frame, v1 chrome included) vs v1 screenshots (needs `pnpm web:build`)
 - `pnpm bd ui capture|diff`: interactive v1 UI states (same pointer actions in v1 and the v2 app)
-- `pnpm test:e2e`: build a patch with v1's UI and hear it (CHG-0002 acceptance)
+- `pnpm test:e2e`: build a patch with v1's UI and hear it
 - `pnpm test:sharing`: sharing backend + embeds + samples (local `wrangler dev`, Turnstile test key, Freesound/siteverify mocks)
 - `pnpm bd server dev|setup|secret|deploy|smoke`: the Cloudflare Worker + D1 in `server/` (staging = owner review; production only after a merge)
 - `pnpm test:gallery`: the public gallery (publish, search, likes, remixes, reports, `bd gallery` review)

@@ -1,4 +1,4 @@
-// The Patches panel's state (CHG-0005): what is open, saving, loading and shown.
+// The Patches panel's state: what is open, saving, loading and shown.
 import { App, DisplayObject } from '../shim.ts';
 import { GALLERY_SORTS } from './hosts.ts';
 import type {
@@ -49,7 +49,7 @@ export abstract class PatchesState extends DisplayObject {
   protected roll: Partial<Record<string, boolean>> = {};
   /** Tab fills, 0..1 (v1 MenuCategory.Selected, tweened). */
   protected selected = [1, 0, 0];
-  /** The GALLERY tab (CHG-0024). */
+  /** The GALLERY tab. */
   GalleryItems: GalleryRow[] = [];
   GallerySort: GallerySort = (() => {
     try {
@@ -86,7 +86,7 @@ export abstract class PatchesState extends DisplayObject {
   protected savedGallery: boolean | null = null;
   /** Why the last save could not publish (a Recorder, the user's own files, a rude title). */
   GalleryNote = '';
-  /** SAVE / SHARE › MAKE VIDEO (CHG-0022): on by default where the video can be shared. */
+  /** SAVE / SHARE › MAKE VIDEO: on by default where the video can be shared. */
   VideoOn: boolean | null = null;
   VideoState: 'idle' | 'making' | 'ready' | 'error' = 'idle';
   VideoProgress: VideoProgressInfo = { phase: 'preparing', done: 0 };

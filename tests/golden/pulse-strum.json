@@ -1,5 +1,5 @@
 {
-  "description": "CHG-0029 (R2b): a Prism splits each particle onto three Pulses waiting 0, 0.25 and 0.5 s, so one particle strums a chord.",
+  "description": "R2b: a Prism splits each particle onto three Pulses waiting 0, 0.25 and 0.5 s, so one particle strums a chord.",
   "render": { "seconds": 8, "sampleRate": 44100 },
   "patch": {
     "format": "blokdust.patch", "version": 2, "seed": 5,

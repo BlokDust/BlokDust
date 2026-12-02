@@ -22,10 +22,10 @@ export interface Patch {
   /** Connected pairs [block id, block id], oldest first (R4a: a source's effects run in the order
    * they connected, as in v1). Ordering only: connections still come from positions. */
   connectionOrder?: [string, string][];
-  /** What is inside each Stage block (CHG-0021, SPEC-PATCH-FORMAT-V2 R7): one entry per Stage
+  /** What is inside each Stage block (SPEC-PATCH-FORMAT-V2 R7): one entry per Stage
    * block, by its id. One level only: an inner patch's own Stage blocks stay empty. */
   macros?: Macro[];
-  /** Notes on the stage (CHG-0020, UI-0011): text at a grid position. The engine never reads
+  /** Notes on the stage (UI-0011): text at a grid position. The engine never reads
    * them. */
   labels?: { id: string; text: string; x: number; y: number }[];
   /** The view it was saved at (owner, 2026-11-12, SPEC-PATCH-FORMAT-V2 R2): opening shows it. The

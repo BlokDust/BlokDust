@@ -1,5 +1,5 @@
 // The Compressor's meter, the emitter's Offset row, the Power and Laser panels and the Pulse's
-// Delay (CHG-0014, CHG-0029), run by tests/e2e/new-blocks.ts.
+// Delay, run by tests/e2e/new-blocks.ts.
 import type { Page } from 'playwright';
 import {
   OUT,
@@ -17,7 +17,7 @@ import {
 } from './harness.ts';
 
 export const blockPanelTests: Tests = {
-  // CHG-0014: the Compressor is in the Effect menu; its panel shows the meter (level, threshold,
+  // The Compressor is in the Effect menu; its panel shows the meter (level, threshold,
   // gain reduction).
   async 'compressor-panel'(errors) {
     const page = await open(
@@ -65,7 +65,7 @@ export const blockPanelTests: Tests = {
       Math.abs(dragged + 30) < 1;
     return [pass, { inMenu, sounding, meter, names, dragged }];
   },
-  // CHG-0014: the emitter's Offset row, after Swing when synced and after Fire Rate when not.
+  // The emitter's Offset row, after Swing when synced and after Fire Rate when not.
   async 'emitter-offset-row'(errors) {
     const page = await open(
       browser,
@@ -134,7 +134,7 @@ export const blockPanelTests: Tests = {
       Math.abs(guide[0][1]) < 1;
     return [pass, { off, on, gapSaved, snapped, fine, guide }];
   },
-  // CHG-0029 (R2b, SIMULATION-0010): the Pulse's Delay row (seconds; musical steps when synced)
+  // R2b, SIMULATION-0010: the Pulse's Delay row (seconds; musical steps when synced)
   // is saved and reaches the engine: the same patch sounds `delay` later.
   async 'pulse-delay'(errors) {
     const scene = (delay: number) => [

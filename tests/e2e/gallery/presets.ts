@@ -49,7 +49,7 @@ export async function presetExamples({ anon, carol }: Pick<Cast, 'anon' | 'carol
       examples: examples.items.map((item) => `${item.title} @${item.by}`),
     },
   );
-  // TUTORIALS has no button while there are none (CHG-0035); the API still lists them.
+  // TUTORIALS has no button while there are none; the API still lists them.
   const tutorialsEmpty = (await galleryItems(anon, 'sort=tutorials')).length;
   const fifth = seeded.added?.[4]?.id;
   if (!fifth) throw new Error('bd gallery presets added no fifth example');

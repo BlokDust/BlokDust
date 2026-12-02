@@ -1,4 +1,4 @@
-// Accounts (CHG-0023), the public gallery (CHG-0024) and video export (CHG-0022) for v1's panels.
+// Accounts, the public gallery and video export for v1's panels.
 import { forgetLink } from '../boot/linkApproval.ts';
 import * as account from '../../account/client.ts';
 import * as gallery from '../../gallery/client.ts';
@@ -100,7 +100,7 @@ const galleryHost = (): NonNullable<AccountHost['gallery']> => ({
   },
 });
 
-/** Web only (R16); hidden behind VIDEO_EXPORT until it gets its own work (owner, CHG-0035). */
+/** Web only (R16); hidden behind VIDEO_EXPORT until it gets its own work (owner). */
 const videoHost = (): NonNullable<AccountHost['video']> => ({
   make: (choice, progress, signal) => makeVideoFile(choice, progress, signal),
   // The share sheet where the browser can share files; elsewhere the file downloads.
@@ -124,7 +124,7 @@ export function accountHost(): AccountHost {
   return {
     gallery: embedId ? null : galleryHost(),
     signedIn: () => !!accountPage()?.Account,
-    // SAVE / SHARE › SIGN IN (CHG-0035): Settings › SIGN IN, then back to SAVE (backToSave).
+    // SAVE / SHARE › SIGN IN: Settings › SIGN IN, then back to SAVE (backToSave).
     signInToSave: (title) => {
       try {
         sessionStorage.setItem(

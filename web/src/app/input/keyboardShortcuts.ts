@@ -49,7 +49,7 @@ export function init(): void {
         exitStage();
         return;
       }
-      // Cmd/Ctrl+G: the selected blocks go inside a new Stage block where they were (CHG-0021).
+      // Cmd/Ctrl+G: the selected blocks go inside a new Stage block where they were.
       if (
         (event.metaKey || event.ctrlKey) &&
         event.key.toLowerCase() === 'g' &&

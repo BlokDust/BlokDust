@@ -1,4 +1,4 @@
-// Visual test harness (CHG-0001 0.10): render a v1 composition through the real v2 Stage, and
+// Visual test harness: render a v1 composition through the real v2 Stage, and
 // benchmark renderers.
 import { V1Block } from './v1ui/blocks/v1Block.ts';
 import { V1Scene } from './v1ui/scene/v1Scene.ts';

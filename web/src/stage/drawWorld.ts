@@ -19,7 +19,7 @@ export interface DrawnBlock {
   def: BlockDef;
 }
 
-// The Gate (CHG-0032) takes power as a source does: its lines run from it, thick while it is
+// The Gate takes power as a source does: its lines run from it, thick while it is
 // powered.
 const isSourceKind = (definition: BlockDef) =>
   definition.kind === 'audio-source' ||

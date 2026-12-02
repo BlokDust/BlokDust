@@ -1,4 +1,4 @@
-// Links to no patch, and quick save over your own link (CHG-0033), run by tests/e2e/sharing.ts.
+// Links to no patch, and quick save over your own link, run by tests/e2e/sharing.ts.
 import {
   type SharingTests,
   remote,
@@ -90,7 +90,7 @@ export const savingTests: SharingTests = {
     );
   },
 
-  /** CHG-0033, R18–R20: Cmd/Ctrl+S and the corner's SAVE save over your own link; the corner marks
+  /** R18–R20: Cmd/Ctrl+S and the corner's SAVE save over your own link; the corner marks
    * unsaved changes, which survive a reload; a failed save says so and changes nothing. */
   async 'quick-save'(browser) {
     const a = await open(browser, `${base}/?demo`);

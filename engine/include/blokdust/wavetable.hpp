@@ -3,7 +3,7 @@
 #include "blokdust/realtime.hpp"
 // Band-limited oscillator wavetables, ported from Chromium's PeriodicWaveHandler (BSD licence, ©
 // The Chromium Authors; see NOTICE.md), because v1's Tone.Oscillator is a Web Audio OscillatorNode
-// and its square/saw/triangle are exactly these tables (CHG-0002 1.4, SPEC-AUDIO-V1-PARITY). Built
+// and its square/saw/triangle are exactly these tables (SPEC-AUDIO-V1-PARITY). Built
 // once per sample rate at engine construction (allocation happens here, never on the audio thread)
 // and shared read-only by every oscillator. Deterministic: the inverse FFT uses dmath twiddles and
 // IEEE basic operations only.
