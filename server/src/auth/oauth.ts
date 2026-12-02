@@ -2,6 +2,7 @@
 // signing in once the provider has confirmed who it is.
 import type { Env } from '../env.ts';
 import { publicBase } from '../http.ts';
+import { recordSignIn } from '../analytics.ts';
 import { cookie, currentUser, newUserId, startSession } from './session.ts';
 import { countNewAccount, mayCreateAccount } from './newAccounts.ts';
 
@@ -79,5 +80,6 @@ export async function finishSignIn(
     ]);
   }
   headers.append('set-cookie', await startSession(env, req, userId));
+  await recordSignIn(env, req, userId, { method: provider, fresh, from: 'web' });
   return go(fresh ? 'new' : 'in'); // the app skips its start screen; a new account picks its name
 }

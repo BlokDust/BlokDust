@@ -17,7 +17,9 @@ export type Surface = (typeof SURFACES)[number];
 
 export const EVENTS = {
   // ---- sessions and reach ----
-  session_start: { strings: { referrer: 'domain', embed_host: 'domain' } },
+  session_start: {
+    strings: { referrer: 'domain', embed_host: 'domain', signed_in: ['yes', 'no'] },
+  },
   audio_started: { numbers: ['seconds'] },
   audio_failed: { strings: { reason: 'token' } },
   wasm_unsupported: {},
@@ -31,6 +33,7 @@ export const EVENTS = {
   patch_saved: { strings: { kind: ['file', 'link'] }, numbers: ['blocks'] },
   save_failed: { strings: { kind: ['file', 'link'] } },
   embed_opened_full: {},
+  download_clicked: { strings: { platform: ['macos', 'windows', 'ipad'] } },
   // ---- sound and input ----
   block_added: { strings: { type: 'token' }, numbers: ['count'] },
   sample_loaded: { strings: { source: ['freesound', 'file', 'default', 'recorded', 'generated'] } },
@@ -40,6 +43,14 @@ export const EVENTS = {
   patch_shared: { strings: { kind: ['new', 'update'] }, server: true },
   freesound_search: { numbers: ['results'], server: true },
   freesound_error: { numbers: ['status'], server: true },
+  sign_in: {
+    strings: {
+      method: ['google', 'apple', 'passkey'],
+      account: ['new', 'existing'],
+      from: ['web', 'ipad'],
+    },
+    server: true,
+  },
   // ---- plugins (R8): one ping a day per install, and errors the plugin catches ----
   plugin_active: {
     strings: { kind: ['instrument', 'fx'], host: 'token', host_version: 'token', arch: 'token' },

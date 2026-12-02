@@ -5,6 +5,7 @@ import { generateKeyPairSync, createSign, randomUUID, type KeyObject } from 'nod
 import { chromium, type Page } from 'playwright';
 import { startLocal, type LocalServer } from '../../tools/server/lib.ts';
 import type { AppSettingsPanel } from './pageGlobals.ts';
+import { LEFT_OUT_HANDLE, audienceChecks } from './analytics/audience.ts';
 
 const results: { name: string; ok: boolean; detail?: unknown }[] = [];
 function check(name: string, ok: boolean, detail?: unknown) {
@@ -20,7 +21,7 @@ interface EventsReply {
 }
 /** A batch the app sent to /api/events. */
 interface SentBatch {
-  events: { e: string }[];
+  events: { e: string; s?: Record<string, string> }[];
   surface?: string;
   v?: unknown;
   install?: unknown;
@@ -54,6 +55,13 @@ interface Mocks {
   key: KeyObject;
   kid: string;
 }
+/** CHG-0051: time on page, sign-ins and download clicks, as the SQL API would answer. */
+const MOCK_ROWS: [string, Record<string, unknown>[]][] = [
+  ['quantileExactWeighted', [{ surface: 'web', p25: 9, p50: 33, p75: 169, p90: 1209, n: 215 }]],
+  ['blob9 AS account', [{ method: 'google', account: 'new', app: 'web', n: 2 }]],
+  ['blob8 AS platform', [{ platform: 'macos', n: 3, visitors: 2 }]],
+];
+
 async function startMocks(): Promise<Mocks> {
   const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
   const kid = randomUUID(),
@@ -87,7 +95,9 @@ async function startMocks(): Promise<Mocks> {
               ]
             : body.includes('blob9 AS host, blob10 AS version')
               ? [{ host: 'Ableton Live 12', version: '12.1', installs: 3 }]
-              : [];
+              : body.includes('blob6 AS country')
+                ? Array.from({ length: 12 }, (_, i) => ({ country: `C${i}`, n: 12 - i }))
+                : (MOCK_ROWS.find(([marker]) => body.includes(marker))?.[1] ?? []);
         res.writeHead(200, { 'content-type': 'application/json' });
         res.end(JSON.stringify({ meta: [], data: rows, rows: rows.length }));
       });
@@ -130,6 +140,29 @@ async function eventsFrom(page: Page): Promise<{ e: string; s?: Record<string, s
   return [];
 }
 
+/** Settings › DOWNLOAD (settings open), then press macOS; the new tab is not opened. */
+async function downloadClick(page: Page): Promise<void> {
+  const tab = await page.evaluate(() => {
+    const item = window.__bd_probe.scene.SettingsPanel.MenuItems[3],
+      pr = window.__bd_probe.v1App.Metrics.PixelRatio;
+    window.open = () => null;
+    return [item.Position.x / pr, 30];
+  });
+  await page.mouse.move(tab[0], tab[1]);
+  await page.mouse.click(tab[0], tab[1]);
+  await page.waitForTimeout(1200);
+  const [mac] = await page.evaluate(() =>
+    (
+      window.__bd_probe.scene.SettingsPanel as unknown as {
+        downloadButtons(): { x: number; y: number }[];
+      }
+    ).downloadButtons(),
+  );
+  await page.mouse.move(mac.x, mac.y);
+  await page.mouse.click(mac.x, mac.y);
+  await page.waitForTimeout(200);
+}
+
 async function main() {
   const servers: LocalServer[] = [];
   const mocks = await startMocks();
@@ -142,10 +175,12 @@ async function main() {
         TURNSTILE_SECRET: '1x0000000000000000000000000000000AA',
         ANALYTICS_SQL_URL: `${mocks.url}/sql`,
         CF_ANALYTICS_TOKEN: 'test-token',
+        ANALYTICS_EXCLUDE_HANDLES: LEFT_OUT_HANDLE,
       },
     });
     servers.push(localServer);
     const base = localServer.url;
+    await audienceChecks(check, browser, localServer);
 
     // R3: accepted and refused
     let reply = await post(
@@ -342,6 +377,18 @@ async function main() {
       await app.waitForTimeout(700);
     }
     await app.waitForTimeout(1200);
+    sent.length = 0;
+    await downloadClick(app);
+    await eventsFrom(app);
+    const clicks = sent.flatMap((b) => b.events).filter((event) => event.e === 'download_clicked');
+    check(
+      'CHG-0051 a download button press is counted, by platform',
+      clicks.length === 1 && clicks[0].s?.platform === 'macos',
+      clicks,
+    );
+    await app.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    });
     const about = await app.evaluate(() => {
       const aboutItem = window.__bd_probe.scene.SettingsPanel.MenuItems[2],
         pr = window.__bd_probe.v1App.Metrics.PixelRatio;

@@ -11,6 +11,7 @@ import {
   created,
   mocks,
   only,
+  leaveOutOfStats,
   realChrome,
   remote,
   results,
@@ -54,7 +55,7 @@ async function main() {
   }
   console.error(`sharing tests against ${base}${remote ? ' (remote)' : ''}`);
   const real = remote ? await realChrome() : null;
-  const browser = real ? real.browser : await chromium.launch();
+  const browser = leaveOutOfStats(real ? real.browser : await chromium.launch());
   try {
     for (const [name, fn] of Object.entries(tests)) {
       if (only && !only.includes(name)) continue;

@@ -11,6 +11,7 @@ import {
 import type { Env } from '../env.ts';
 import { HttpError, b64urlBytes, json, publicBase } from '../http.ts';
 import { handleProblem } from '../moderation.ts';
+import { recordSignIn } from '../analytics.ts';
 import { cookie, currentUser, newUserId, readCookie, startSession } from './session.ts';
 import { verifyTurnstile } from '../turnstile.ts';
 import { countNewAccount, requireMayCreateAccount } from './newAccounts.ts';
@@ -181,7 +182,10 @@ export async function registerVerify(env: Env, req: Request): Promise<Response> 
   }
   const headers = new Headers({ 'cache-control': 'no-store' });
   headers.append('set-cookie', clearChallenge(req));
-  if (!existing) headers.append('set-cookie', await startSession(env, req, userId));
+  if (!existing) {
+    headers.append('set-cookie', await startSession(env, req, userId));
+    await recordSignIn(env, req, userId, { method: 'passkey', fresh: true, from: 'web' });
+  }
   return withCookies({ user: { id: userId, handle } }, headers);
 }
 
@@ -203,6 +207,7 @@ export async function loginVerify(env: Env, req: Request): Promise<Response> {
   const headers = new Headers({ 'cache-control': 'no-store' });
   headers.append('set-cookie', clearChallenge(req));
   headers.append('set-cookie', await startSession(env, req, cred.user_id));
+  await recordSignIn(env, req, cred.user_id, { method: 'passkey', fresh: false, from: 'web' });
   return withCookies({ user: { id: cred.user_id, handle: cred.handle } }, headers);
 }
 

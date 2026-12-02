@@ -30,7 +30,8 @@ identifying anyone, and without endangering the shared Cloudflare account.
   be sent or recorded (kill switch). A sampled session's events MUST carry its weight, the inverse of the rate.
   Production MUST default to zero.
 - **R6.** The Worker MUST record shares (`patch_shared`), Freesound searches and Freesound errors itself, without
-  changing the responses; a client MUST NOT be able to send these events.
+  changing the responses; a client MUST NOT be able to send these events. It MUST record each finished sign-in
+  (`sign_in`: method, new or existing account, website or iPad app), never which account.
 - **R7.** Settings › About MUST show a small switch, "Anonymous usage stats: on/off", beside the version number. On
   the website it turns events and error reports off in that browser (remembered); a browser sending Global Privacy
   Control MUST be treated as off. In a plugin it MUST set the install's choice (all projects on that computer), and
@@ -52,12 +53,22 @@ identifying anyone, and without endangering the shared Cloudflare account.
   Plugins MUST NOT install a crash handler.
 - **R10.** The dashboard (`/admin/analytics`) MUST not exist unless Cloudflare Access is configured for it (or, in
   local tests only, a test switch), and MUST refuse a request without a valid Access token (the team's keys, issuer,
-  audience, expiry). It MUST run only fixed queries; only a bounded day count varies. The query token MUST stay on the server.
+  audience, expiry). It MUST run only fixed queries; only a bounded day count and the left-out handles (R14, as bound parameters) vary. The query token MUST stay on the server.
 - **R11.** The dashboard MUST show client-sent values as text only and send a CSP that allows only its own (nonce)
-  script and style, no framing.
+  script and style, no framing. Long lists show their top rows and a button for the rest. It MUST show time on page
+  (from `session_summary`: median and spread), sign-ins by method and download-button presses.
 - **R12.** A privacy note (`/privacy/`, a page of the BlokDust guide; `/privacy` and `/privacy.html` redirect to it)
   MUST describe what is recorded, why, for how long, Sentry as a processor, and how to turn it off, and be live, and
   linked from the About footer, before production's rate is above zero (owner). Until then the footer has no link.
+
+- **R13.** Test traffic MUST NOT be counted: a request carrying the no-stats cookie, or signed in as an account whose
+  handle is in `ANALYTICS_EXCLUDE_HANDLES`, MUST record nothing, neither client batches nor the Worker's own events.
+  Tests against a deployed Worker MUST send the cookie; the dashboard MUST let the owner set and clear it for their
+  browser. `session_start`'s `signed_in` MUST be set by the Worker from the session cookie, whatever the client sends.
+- **R14.** The dashboard MUST show, from D1 for the day range: new and all accounts, accounts per sign-in method
+  (Google, Apple, passkey), saved patches (all, and by signed-in users), updates, remixes, gallery posts, likes, and
+  per user their saves and gallery posts. It MUST leave out the handles in `ANALYTICS_EXCLUDE_HANDLES`, or those the
+  page's filter names instead, and deleted patches.
 
 ## Scenarios
 - **S1.** Given a visitor on the website with usage stats on, when they start audio and add three Tone blocks, then
@@ -68,6 +79,7 @@ identifying anyone, and without endangering the shared Cloudflare account.
 - **S4.** Given BlokDust FX opened in a DAW on a Mac for the first time today, then one plugin_active with the
   format, DAW, its version and the CPU is sent; opening it again that day sends nothing. (R8)
 - **S5.** Given a request to /admin/analytics without Access's token, then it is refused. (R10)
+- **S6.** Given the production smoke test, when it shares, embeds and searches, then nothing is recorded. (R13)
 
 ## v1 reference
 v1 used Google Analytics (`App.Analytics`, removed in the port). v2 deliberately records far less and nothing personal.

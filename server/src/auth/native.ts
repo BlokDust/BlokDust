@@ -10,6 +10,7 @@ import { HttpError, b64urlBytes, json } from '../http.ts';
 import { appleConfigured, clientSecret } from './apple.ts';
 import { createKey } from './appKeys.ts';
 import { keepChallengeById, rp, takeChallengeById, verifyAssertion } from './passkey.ts';
+import { recordSignIn } from '../analytics.ts';
 import { newUserId } from './session.ts';
 import { LIMIT_MESSAGE, countNewAccount, mayCreateAccount } from './newAccounts.ts';
 
@@ -110,6 +111,7 @@ export async function appleApp(env: Env, req: Request): Promise<Response> {
     userId,
     typeof b.name === 'string' ? b.name : 'BlokDust on iPad',
   );
+  await recordSignIn(env, req, userId, { method: 'apple', fresh, from: 'ipad' });
   const named = await env.DB.prepare('SELECT handle FROM users WHERE id = ?')
     .bind(userId)
     .first<{ handle: string | null }>();
@@ -139,5 +141,6 @@ export async function passkeyApp(env: Env, req: Request): Promise<Response> {
     cred.user_id,
     typeof b.name === 'string' ? b.name : 'BlokDust on iPad',
   );
+  await recordSignIn(env, req, cred.user_id, { method: 'passkey', fresh: false, from: 'ipad' });
   return json({ key, user: { handle: cred.handle } }, 200, noStore);
 }
