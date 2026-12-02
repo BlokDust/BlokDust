@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: data
 tags: [samples, cost, freesound]
 supersedes: []
-superseded_by: DATA-0005
 ---
 # DATA-0003: No hosted samples; reference third-party Creative Commons audio
 

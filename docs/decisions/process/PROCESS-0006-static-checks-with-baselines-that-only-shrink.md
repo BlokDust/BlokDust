@@ -6,7 +6,6 @@ date: 2026-11-25
 domain: process
 tags: []
 supersedes: []
-superseded_by:
 ---
 # PROCESS-0006: Static checks with baselines that only shrink
 

@@ -6,7 +6,6 @@ date: 2026-11-13
 domain: scope
 tags: [scope, macros, stage]
 supersedes: [SCOPE-0002]
-superseded_by:
 ---
 # SCOPE-0006: Stage block: a patch inside a block (macros, depth 2)
 

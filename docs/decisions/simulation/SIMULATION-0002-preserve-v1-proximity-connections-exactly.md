@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: simulation
 tags: [simulation, connections, parity]
 supersedes: []
-superseded_by:
 ---
 # SIMULATION-0002: Preserve v1 proximity connections exactly, computed in the engine
 

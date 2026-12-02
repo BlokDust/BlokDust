@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: architecture
 tags: [web, wasm, embed]
 supersedes: []
-superseded_by:
 ---
 # ARCHITECTURE-0004: Web audio: WASM engine inside an AudioWorklet, MessagePort protocol, SharedArrayBuffer optional
 

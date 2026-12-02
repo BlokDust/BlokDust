@@ -6,7 +6,6 @@ date: 2026-11-12
 domain: sharing
 tags: [hosting, domain, release-1]
 supersedes: [SHARING-0005]
-superseded_by:
 ---
 # SHARING-0006: Host at blokdust.funputs.com with funputs.com/blokdust redirecting
 

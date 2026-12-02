@@ -6,7 +6,6 @@ date: 2026-11-15
 domain: licensing
 tags: [license, juce, ios, app-store]
 supersedes: []
-superseded_by:
 ---
 # LICENSING-0003: Use the JUCE 8 Starter licence for the iPad App Store build
 

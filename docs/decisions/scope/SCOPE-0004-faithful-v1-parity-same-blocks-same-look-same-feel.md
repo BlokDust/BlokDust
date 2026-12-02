@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: scope
 tags: [scope, parity]
 supersedes: []
-superseded_by:
 ---
 # SCOPE-0004: Faithful v1 parity: same blocks, same look, same feel
 

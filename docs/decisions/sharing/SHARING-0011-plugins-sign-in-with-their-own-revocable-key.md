@@ -6,7 +6,6 @@ date: 2026-11-19
 domain: sharing
 tags: [sharing, accounts, plugin, ipad, security]
 supersedes: []
-superseded_by:
 ---
 # SHARING-0011: Plugins sign in with their own revocable key, approved on the website or by Apple and passkeys on iPad
 

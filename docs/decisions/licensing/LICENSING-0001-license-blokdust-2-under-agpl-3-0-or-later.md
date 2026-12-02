@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: licensing
 tags: [license, agpl]
 supersedes: []
-superseded_by:
 ---
 # LICENSING-0001: License BlokDust 2 under AGPL-3.0-or-later
 

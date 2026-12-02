@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: plugin
 tags: [plugin, blocks]
 supersedes: []
-superseded_by:
 ---
 # PLUGIN-0002: Ship instrument and effect variants; the effect starts with an Audio In block
 

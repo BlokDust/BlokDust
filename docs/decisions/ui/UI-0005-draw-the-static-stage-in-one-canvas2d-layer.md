@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: ui
 tags: [rendering, parity, pixi, canvas2d]
 supersedes: []
-superseded_by:
 ---
 # UI-0005: Draw the static stage in one Canvas2D layer composited by Pixi
 

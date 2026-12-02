@@ -6,7 +6,6 @@ date: 2026-11-13
 domain: simulation
 tags: [simulation, particles, lasers, post-2-0]
 supersedes: []
-superseded_by:
 ---
 # SIMULATION-0006: Prism redirects and splits hits
 

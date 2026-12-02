@@ -6,7 +6,6 @@ date: 2026-11-17
 domain: audio
 tags: [audio, source, post-2-0]
 supersedes: []
-superseded_by:
 ---
 # AUDIO-0004: Wavetable block with built-in tables
 

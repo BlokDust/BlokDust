@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: plugin
 tags: [juce, vst3, au, auv3]
 supersedes: []
-superseded_by:
 ---
 # PLUGIN-0001: Use JUCE 8 for VST3, AU, AUv3 and Standalone
 

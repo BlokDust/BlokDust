@@ -6,7 +6,6 @@ date: 2026-11-06
 domain: audio
 tags: [audio, parity, dsp, chromium]
 supersedes: []
-superseded_by:
 ---
 # AUDIO-0001: Match v1 sound by porting Chromium Web Audio algorithms
 

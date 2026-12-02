@@ -6,7 +6,6 @@ date: 2026-11-11
 domain: ui
 tags: [touch, input, release-1]
 supersedes: []
-superseded_by:
 ---
 # UI-0006: Multi-touch: the first finger is v1's pointer; more fingers take blocks, sliders or a pinch
 

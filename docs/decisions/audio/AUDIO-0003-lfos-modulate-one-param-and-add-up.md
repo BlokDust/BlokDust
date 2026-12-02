@@ -6,7 +6,6 @@ date: 2026-11-13
 domain: audio
 tags: [audio, modulation, post-2-0]
 supersedes: []
-superseded_by:
 ---
 # AUDIO-0003: LFOs modulate one param and add up
 

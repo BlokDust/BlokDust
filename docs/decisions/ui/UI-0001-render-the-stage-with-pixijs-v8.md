@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: ui
 tags: [ui, rendering, pixi]
 supersedes: []
-superseded_by:
 ---
 # UI-0001: Render the stage with PixiJS v8
 

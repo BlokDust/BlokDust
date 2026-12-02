@@ -6,7 +6,6 @@ date: 2026-11-13
 domain: simulation
 tags: [simulation, audio, determinism, post-2-0]
 supersedes: []
-superseded_by:
 ---
 # SIMULATION-0007: Sound can drive the simulation (Sound Laser)
 

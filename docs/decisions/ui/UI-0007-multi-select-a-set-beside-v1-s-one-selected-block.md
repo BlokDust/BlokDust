@@ -6,7 +6,6 @@ date: 2026-11-11
 domain: ui
 tags: [selection, input, release-1]
 supersedes: []
-superseded_by:
 ---
 # UI-0007: Multi-select: a set beside v1's one selected block, ringed by its outline
 

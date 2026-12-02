@@ -2,7 +2,7 @@
 # Specs
 
 - **domains/**: living behaviour specs, the source of truth for *what* the system does. Statuses: draft, active, deprecated.
-- **changes/**: proposals for units of work (proposal.md + tasks.md). Statuses: proposed, approved, in-progress, done, abandoned.
+- **changes/**: open work only (proposal.md + tasks.md), closed with `pnpm bd docs close`. Statuses: proposed, approved, in-progress.
 - **templates/**: copy via `pnpm bd new spec|change`.
 
 ## Domain specs

@@ -6,7 +6,6 @@ date: 2026-11-11
 domain: ui
 tags: [power, release-1]
 supersedes: []
-superseded_by:
 ---
 # UI-0008: A power switch for the whole world, on the stage
 

@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: sharing
 tags: [backend, cloudflare, cost]
 supersedes: []
-superseded_by:
 ---
 # SHARING-0001: Backend on the Cloudflare free tier: Workers + D1, immutable patches, no accounts
 

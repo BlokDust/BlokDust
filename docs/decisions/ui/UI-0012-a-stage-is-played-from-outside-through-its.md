@@ -6,7 +6,6 @@ date: 2026-11-14
 domain: ui
 tags: [stage, controllers, selection]
 supersedes: []
-superseded_by:
 ---
 # UI-0012: A Stage is played from outside through its controllers and Stage In
 

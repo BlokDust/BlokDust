@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: licensing
 tags: [license, contributors, ios]
 supersedes: []
-superseded_by:
 ---
 # LICENSING-0002: Contributor terms that keep app-store distribution possible
 

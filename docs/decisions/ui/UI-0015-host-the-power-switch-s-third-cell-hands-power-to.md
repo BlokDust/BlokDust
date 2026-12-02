@@ -6,7 +6,6 @@ date: 2026-11-16
 domain: ui
 tags: [power, plugin, ipad]
 supersedes: []
-superseded_by:
 ---
 # UI-0015: HOST: the power switch's third cell hands power to the DAW transport
 

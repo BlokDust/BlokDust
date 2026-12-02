@@ -6,7 +6,6 @@ date: 2026-11-14
 domain: simulation
 tags: [power, particles, lasers, v1-deviation]
 supersedes: []
-superseded_by:
 ---
 # SIMULATION-0009: A Power block can be cut by hits
 

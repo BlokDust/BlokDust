@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: scope
 tags: [scope, macros]
 supersedes: []
-superseded_by:
 ---
 # SCOPE-0002: Macros (grouped blocks)
 

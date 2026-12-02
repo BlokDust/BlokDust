@@ -6,7 +6,6 @@ date: 2026-11-13
 domain: audio
 tags: [audio, notes, post-2-0]
 supersedes: []
-superseded_by:
 ---
 # AUDIO-0002: Note effects act before a source plays
 

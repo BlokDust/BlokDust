@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: sharing
 tags: [mcp, ai]
 supersedes: []
-superseded_by:
 ---
 # SHARING-0003: MCP server with MCP Apps for in-chat playback only
 

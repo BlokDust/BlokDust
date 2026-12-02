@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: data
 tags: [samples, files, freesound, plugin, cost]
 supersedes: [DATA-0003]
-superseded_by:
 ---
 # DATA-0005: Sample sources: user files on native and web, Freesound as portable fallback
 

@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: data
 tags: [patch, schema]
 supersedes: []
-superseded_by:
 ---
 # DATA-0001: Patch format v2: versioned flat JSON in real units; connections derived
 

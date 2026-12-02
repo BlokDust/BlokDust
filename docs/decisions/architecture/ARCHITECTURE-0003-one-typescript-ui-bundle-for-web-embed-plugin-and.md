@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: architecture
 tags: [ui, webview, mcp]
 supersedes: []
-superseded_by:
 ---
 # ARCHITECTURE-0003: One TypeScript UI bundle for web, embed, plugin and MCP App
 

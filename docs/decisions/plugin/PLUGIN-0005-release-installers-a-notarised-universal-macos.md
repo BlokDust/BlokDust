@@ -6,7 +6,6 @@ date: 2026-11-11
 domain: plugin
 tags: [distribution, release-1]
 supersedes: []
-superseded_by:
 ---
 # PLUGIN-0005: Release installers: a notarised universal macOS pkg and an unsigned Windows installer, from downloads.funputs.com
 

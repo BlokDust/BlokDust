@@ -6,7 +6,6 @@ date: 2026-11-16
 domain: sharing
 tags: [analytics, privacy, plugin, cloudflare]
 supersedes: []
-superseded_by:
 ---
 # SHARING-0010: Usage analytics on Workers Analytics Engine
 

@@ -6,7 +6,6 @@ date: 2026-11-17
 domain: simulation
 tags: [power, pulse, timing, v1-extension]
 supersedes: []
-superseded_by:
 ---
 # SIMULATION-0010: A Pulse can wait before it fires
 

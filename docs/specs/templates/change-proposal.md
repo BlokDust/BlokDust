@@ -20,3 +20,5 @@ Concrete deliverables. Reference spec requirement IDs (e.g. SPEC-X R3) where beh
 Black-box checks an agent can run unaided to prove this change is done (commands + expected results).
 
 ## Risks and unknowns
+
+<!-- Open work only. The PR that finishes it folds what lasts into specs/ADRs: `pnpm bd docs close {{id}}`. -->

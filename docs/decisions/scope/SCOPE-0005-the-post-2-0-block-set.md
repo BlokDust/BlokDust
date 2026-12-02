@@ -6,7 +6,6 @@ date: 2026-11-13
 domain: scope
 tags: [scope, blocks, post-2-0]
 supersedes: []
-superseded_by:
 ---
 # SCOPE-0005: The post-2.0 block set
 

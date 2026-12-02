@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: ui
 tags: [ui, testing, parity]
 supersedes: []
-superseded_by:
 ---
 # UI-0002: Enforce visual parity with v1 through screenshot comparison
 

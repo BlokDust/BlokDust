@@ -6,7 +6,6 @@ date: 2026-11-17
 domain: simulation
 tags: [lasers, particles, power, v1-deviation]
 supersedes: []
-superseded_by:
 ---
 # SIMULATION-0012: Every hit reaches through what earlier hits hold
 

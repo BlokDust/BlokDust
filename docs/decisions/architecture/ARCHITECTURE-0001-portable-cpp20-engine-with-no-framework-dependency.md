@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: architecture
 tags: [engine, wasm, juce]
 supersedes: []
-superseded_by:
 ---
 # ARCHITECTURE-0001: Portable C++20 engine with no framework dependency
 

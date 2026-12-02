@@ -6,7 +6,6 @@ date: 2026-11-17
 domain: ui
 tags: [ui, options-panel, envelope, post-2-0]
 supersedes: []
-superseded_by:
 ---
 # UI-0014: The Envelope graph uses a curved time axis
 

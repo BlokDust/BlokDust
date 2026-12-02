@@ -6,7 +6,6 @@ date: 2026-11-15
 domain: sharing
 tags: [sharing, accounts, security, cost]
 supersedes: [SCOPE-0003]
-superseded_by:
 ---
 # SHARING-0008: Optional accounts with passkeys, Google and Apple, sessions in D1
 

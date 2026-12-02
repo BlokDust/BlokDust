@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: ui
 tags: [ui, scope]
 supersedes: []
-superseded_by:
 ---
 # UI-0004: Desktop and tablet first; no mobile redesign
 

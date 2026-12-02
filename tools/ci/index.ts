@@ -41,7 +41,7 @@ const steps: Step[] = [
   {
     job: 'checks',
     name: 'docs indexes + codegen current',
-    cmd: 'node tools/bd.ts index --check && node tools/bd.ts codegen --check',
+    cmd: 'node tools/bd.ts index --check && node tools/bd.ts docs check && node tools/bd.ts codegen --check',
   },
   { job: 'visual', name: 'block manifests vs v1 pixels', cmd: 'node tools/bd.ts v1 verify' },
   {

@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: simulation
 tags: [simulation, tempo, parity]
 supersedes: []
-superseded_by:
 ---
 # SIMULATION-0003: Time is musical and tempo-aware; v1 frame timing is not reproduced exactly
 

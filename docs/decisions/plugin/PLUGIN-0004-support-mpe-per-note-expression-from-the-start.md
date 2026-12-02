@@ -6,7 +6,6 @@ date: 2026-11-07
 domain: plugin
 tags: [midi, mpe, engine, plugin, web]
 supersedes: []
-superseded_by:
 ---
 # PLUGIN-0004: Support MPE per-note expression from the start
 

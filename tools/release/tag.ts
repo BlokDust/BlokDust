@@ -41,6 +41,11 @@ export function releaseTag(args: string[]): void {
   if (git('rev-parse', '--verify', '--quiet', `refs/tags/${tag}`).ok)
     problems.push(`${tag} already exists`);
   if (!/^\d+\.\d+\.\d+$/.test(version)) problems.push(`${version} is not X.Y.Z`);
+  const docs = spawnSync(process.execPath, ['tools/bd.ts', 'docs', 'check', '--release', tag], {
+    encoding: 'utf8',
+  });
+  if (docs.status !== 0)
+    problems.push(`docs are not folded for ${tag} (PROCESS-0007):\n${docs.stderr.trim()}`);
   if (notes && !existsSync(notes)) problems.push(`no notes file ${notes}`);
   // A release whose installers are older (web/src/releases.json) is site-only: the installers aren't rebuilt.
   const installers = (

@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: sharing
 tags: [hosting, domain]
 supersedes: []
-superseded_by:
 ---
 # SHARING-0004: Host on a placeholder Cloudflare URL with a configurable base path
 

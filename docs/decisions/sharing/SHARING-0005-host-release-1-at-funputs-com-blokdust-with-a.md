@@ -6,7 +6,6 @@ date: 2026-11-11
 domain: sharing
 tags: [hosting, domain, release-1]
 supersedes: []
-superseded_by: SHARING-0006
 ---
 # SHARING-0005: Host Release 1 at funputs.com/blokdust with a Worker route
 
