@@ -92,7 +92,8 @@ export function close(id: string, flags: Set<string>) {
     for (const spec of sole(ownSpecs, 'draft')) setStatus(spec.path, 'active');
   }
   const leftovers: string[] = [];
-  for (const { file, text } of citing) {
+  for (const { file } of citing) {
+    const text = readFileSync(file, 'utf8');
     const lines = text
       .split('\n')
       .map((line) => (line.includes(id) ? stripCitation(line, id) : line));
