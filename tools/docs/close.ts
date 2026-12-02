@@ -8,6 +8,7 @@ import {
   adrs,
   git,
   isDoc,
+  isGenerated,
   openChanges,
   ownedBy,
   specs,
@@ -53,7 +54,10 @@ export function close(id: string, flags: Set<string>) {
       alsoOpenIn: ownedBy(others, 'specs', str(spec.meta.id)),
     }));
   const citing = trackedTextFiles().filter(
-    ({ file, text }) => !file.startsWith(change.dir + '/') && text.includes(id),
+    ({ file, text }) =>
+      !/^(docs\/specs\/changes|tools\/docs)\/|^CHANGELOG\.md$/.test(file) &&
+      !isGenerated(text) &&
+      text.includes(id),
   );
   const plan = {
     change: id,
@@ -98,7 +102,8 @@ export function close(id: string, flags: Set<string>) {
       if (line.includes(id)) leftovers.push(`${file}:${index + 1}: ${line.trim()}`);
     });
   }
-  git('rm', '-r', '-q', change.dir);
+  const removed = git('rm', '-r', '-q', '-f', change.dir);
+  if (removed.status !== 0) throw new Error(`git rm ${change.dir}: ${removed.stderr.trim()}`);
   const index = git('-c', 'core.quotepath=off', 'status', '--porcelain');
   const budget = prune(null);
   return {

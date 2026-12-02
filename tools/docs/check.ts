@@ -66,7 +66,7 @@ export function measure(files: TrackedFile[], openIds: Set<string>): Measure {
   for (const { file, text } of files) {
     if (isGenerated(text)) continue;
     const closed = citations(text).filter(({ id }) => !openIds.has(id)).length;
-    if (closed && !isDoc(file) && file !== BASELINE) result.citations[file] = closed;
+    if (closed && !isDoc(file) && !file.startsWith('tools/docs/')) result.citations[file] = closed;
     if (!isDoc(file)) continue;
     const history = [...text.matchAll(HISTORY)].length;
     if (history && /^docs\/(specs\/domains|decisions)\//.test(file)) result.history[file] = history;
