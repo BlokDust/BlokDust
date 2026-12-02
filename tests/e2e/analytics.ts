@@ -58,7 +58,7 @@ interface Mocks {
 /** CHG-0051: time on page, sign-ins and download clicks, as the SQL API would answer. */
 const MOCK_ROWS: [string, Record<string, unknown>[]][] = [
   ['quantileExactWeighted', [{ surface: 'web', p25: 9, p50: 33, p75: 169, p90: 1209, n: 215 }]],
-  ['blob9 AS account', [{ method: 'google', account: 'new', app: 'web', n: 2 }]],
+  ['blob9 AS account', [{ method: 'google', account: 'new', n: 2 }]],
   ['blob8 AS platform', [{ platform: 'macos', n: 3, visitors: 2 }]],
 ];
 
@@ -415,11 +415,17 @@ async function main() {
     const after = await app.evaluate(() => ({
       label: (window.__bd_probe.scene.SettingsPanel as AppSettingsPanel).usageStatsSwitch()?.label,
       stored: localStorage.getItem('blokdust2.analytics'),
+      cookie: document.cookie,
     }));
     check(
       'R7 pressing it turns usage stats off and remembers it',
       after.label === 'Anonymous usage stats: off' && after.stored === 'off',
       after,
+    );
+    check(
+      'CHG-0051 turning it off tells the server, whose own events (shares, sign-ins) skip it',
+      after.cookie.split('; ').includes('bd_no_stats=1'),
+      after.cookie,
     );
     await app.screenshot({ path: 'tests/e2e/output/analytics-about.png' });
     sent.length = 0;

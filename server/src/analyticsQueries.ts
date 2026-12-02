@@ -22,8 +22,8 @@ export function queries(dataset: string, days: number): Record<string, string> {
     browsers: `SELECT blob4 AS os, blob5 AS browser, ${WEIGHT} AS n FROM ${dataset} WHERE ${of('session_start')} GROUP BY os, browser ORDER BY n DESC LIMIT 100`,
     referrers: `SELECT blob8 AS referrer, ${WEIGHT} AS n FROM ${dataset} WHERE ${of('session_start')} AND blob2 = 'web' GROUP BY referrer ORDER BY n DESC LIMIT 250`,
     signedIn: `SELECT blob10 AS signed_in, ${WEIGHT} AS n, count(DISTINCT blob7) AS visitors FROM ${dataset} WHERE ${of('session_start')} AND blob2 = 'web' GROUP BY signed_in ORDER BY n DESC LIMIT 5`,
-    sessionLength: `SELECT blob2 AS surface, ${[25, 50, 75, 90].map((pct) => `quantileExactWeighted(0.${pct})(double2, _sample_interval) AS p${pct}`).join(', ')}, ${WEIGHT} AS n FROM ${dataset} WHERE ${of('session_summary')} GROUP BY surface ORDER BY n DESC LIMIT 10`,
-    signIns: `SELECT blob8 AS method, blob9 AS account, blob10 AS app, ${WEIGHT} AS n FROM ${dataset} WHERE ${of('sign_in')} GROUP BY method, account, app ORDER BY n DESC LIMIT 20`,
+    sessionLength: `SELECT blob2 AS surface, ${[25, 50, 75, 90].map((pct) => `quantileExactWeighted(0.${pct})(double2, toUInt32(_sample_interval * double1)) AS p${pct}`).join(', ')}, ${WEIGHT} AS n FROM ${dataset} WHERE ${of('session_summary')} GROUP BY surface ORDER BY n DESC LIMIT 10`,
+    signIns: `SELECT blob8 AS method, blob9 AS account, ${WEIGHT} AS n FROM ${dataset} WHERE ${of('sign_in')} GROUP BY method, account ORDER BY n DESC LIMIT 20`,
     downloads: `SELECT blob8 AS platform, ${WEIGHT} AS n, count(DISTINCT blob7) AS visitors FROM ${dataset} WHERE ${of('download_clicked')} GROUP BY platform ORDER BY n DESC LIMIT 5`,
     embedHosts: `SELECT blob9 AS host, ${WEIGHT} AS n FROM ${dataset} WHERE ${of('session_start')} AND blob9 != '' GROUP BY host ORDER BY n DESC LIMIT 250`,
     // Plugins (R8): installs are distinct install hashes; plugin_active comes at most daily each.

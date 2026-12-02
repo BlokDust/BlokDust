@@ -17,10 +17,10 @@ const QUERIES = {
     (SELECT count(*) FROM gallery WHERE published > ?1 AND user_id NOT IN (${LEFT_OUT})) AS galleryNew,
     (SELECT count(*) FROM gallery WHERE hidden = 0 AND user_id NOT IN (${LEFT_OUT})) AS galleryTotal,
     (SELECT count(*) FROM likes WHERE created > ?1 AND user_id NOT IN (${LEFT_OUT})) AS likes`,
-  methods: `SELECT method, count(*) AS accounts, sum(created > ?1) AS new FROM (
-      SELECT i.provider AS method, u.created FROM identities i JOIN users u ON u.id = i.user_id WHERE u.id NOT IN (${LEFT_OUT})
+  methods: `SELECT method, count(DISTINCT user_id) AS accounts, count(DISTINCT CASE WHEN created > ?1 THEN user_id END) AS new FROM (
+      SELECT i.provider AS method, u.id AS user_id, u.created FROM identities i JOIN users u ON u.id = i.user_id WHERE u.id NOT IN (${LEFT_OUT})
       UNION ALL
-      SELECT 'passkey', u.created FROM users u WHERE u.id NOT IN (${LEFT_OUT}) AND EXISTS (SELECT 1 FROM credentials c WHERE c.user_id = u.id)
+      SELECT 'passkey', u.id, u.created FROM users u WHERE u.id NOT IN (${LEFT_OUT}) AND EXISTS (SELECT 1 FROM credentials c WHERE c.user_id = u.id)
     ) GROUP BY method ORDER BY accounts DESC`,
   users: `SELECT u.handle, u.created,
       (SELECT group_concat(provider, ' ') FROM identities i WHERE i.user_id = u.id) AS providers,

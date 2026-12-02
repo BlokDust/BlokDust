@@ -80,6 +80,6 @@ export async function finishSignIn(
     ]);
   }
   headers.append('set-cookie', await startSession(env, req, userId));
-  await recordSignIn(env, req, userId, { method: provider, fresh, from: 'web' });
+  recordSignIn(env, req, userId, { method: provider, fresh });
   return go(fresh ? 'new' : 'in'); // the app skips its start screen; a new account picks its name
 }

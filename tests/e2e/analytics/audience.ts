@@ -9,7 +9,7 @@ interface Data {
   counted?: boolean;
   accounts?: {
     users?: { rows?: { handle: string }[] };
-    methods?: { rows?: { method: string }[] };
+    methods?: { rows?: { method: string; accounts: number }[] };
   };
 }
 type Check = (name: string, ok: boolean, detail?: unknown) => void;
@@ -17,10 +17,15 @@ const hash = (token: string) => createHash('sha256').update(token).digest('hex')
 const FAR = 4_102_444_800_000;
 export const LEFT_OUT_HANDLE = 'tester';
 
-const send = async (base: string, cookie: string, events: unknown[]) => {
+const LEFT_OUT_KEY = `bdk_${'k'.repeat(32)}`;
+const send = async (base: string, cookie: string, events: unknown[], key = '') => {
   const response = await fetch(`${base}/api/events`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', cookie },
+    headers: {
+      'content-type': 'application/json',
+      cookie,
+      ...(key ? { authorization: `Bearer ${key}` } : {}),
+    },
     body: JSON.stringify({ surface: 'web', v: '2.1.5', events }),
   });
   return (await response.json()) as { accepted?: number; excluded?: boolean };
@@ -42,10 +47,17 @@ export async function audienceChecks(
   await local.sql(
     `INSERT INTO users (id, handle, created) VALUES ('u_left', '${LEFT_OUT_HANDLE}', 0), ('u_kept', 'listener', ${Date.now()});
      INSERT INTO sessions (token_hash, user_id, created, expires) VALUES ('${hash('tok-left')}', 'u_left', 0, ${FAR}), ('${hash('tok-kept')}', 'u_kept', 0, ${FAR});
-     INSERT INTO identities (provider, subject, user_id, created) VALUES ('google', 's1', 'u_kept', 0), ('apple', 's2', 'u_left', 0);`,
+     INSERT INTO identities (provider, subject, user_id, created) VALUES ('google', 's1', 'u_kept', 0), ('google', 's3', 'u_kept', 0), ('apple', 's2', 'u_left', 0);
+     INSERT INTO app_keys (id, key_hash, user_id, name, created, expires) VALUES ('k1', '${hash(LEFT_OUT_KEY)}', 'u_left', 'test', 0, ${FAR});`,
   );
   reply = await send(base, 'bd_session=tok-left', [{ e: 'keyboard_played' }]);
   check('R13 a left-out account records nothing', reply.accepted === 0, reply);
+  reply = await send(base, '', [{ e: 'keyboard_played' }], LEFT_OUT_KEY);
+  check(
+    'R13 a left-out account signed in with a plugin key records nothing',
+    reply.accepted === 0,
+    reply,
+  );
   reply = await send(base, 'bd_session=tok-kept', [{ e: 'session_start' }]);
   check('R13 another signed-in account is counted', reply.accepted === 1, reply);
 
@@ -62,8 +74,9 @@ export async function audienceChecks(
     answer.exclude,
   );
   check(
-    'R14 sign-in methods count only the accounts left in',
-    (answer.accounts?.methods?.rows ?? []).map((row) => row.method).join() === 'google',
+    'R14 sign-in methods count accounts left in, once each',
+    (answer.accounts?.methods?.rows ?? []).map((row) => `${row.method}:${row.accounts}`).join() ===
+      'google:1',
     answer.accounts?.methods,
   );
   answer = await data('&exclude=');
@@ -119,8 +132,8 @@ export async function audienceChecks(
   const shown = await page.evaluate(() => document.querySelector('main')?.textContent ?? '');
   check(
     'CHG-0051 time on page, sign-ins and download clicks are shown',
-    ['33sTypical visit (median)', '20m 9s', 'Google · new account · website', 'macOS32'].every(
-      (text) => shown.includes(text),
+    ['33sTypical visit (median)', '20m 9s', 'Google · new account', 'macOS32'].every((text) =>
+      shown.includes(text),
     ),
     shown.slice(0, 600),
   );

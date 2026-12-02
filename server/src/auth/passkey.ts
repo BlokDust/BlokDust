@@ -184,7 +184,7 @@ export async function registerVerify(env: Env, req: Request): Promise<Response> 
   headers.append('set-cookie', clearChallenge(req));
   if (!existing) {
     headers.append('set-cookie', await startSession(env, req, userId));
-    await recordSignIn(env, req, userId, { method: 'passkey', fresh: true, from: 'web' });
+    recordSignIn(env, req, userId, { method: 'passkey', fresh: true });
   }
   return withCookies({ user: { id: userId, handle } }, headers);
 }
@@ -207,7 +207,7 @@ export async function loginVerify(env: Env, req: Request): Promise<Response> {
   const headers = new Headers({ 'cache-control': 'no-store' });
   headers.append('set-cookie', clearChallenge(req));
   headers.append('set-cookie', await startSession(env, req, cred.user_id));
-  await recordSignIn(env, req, cred.user_id, { method: 'passkey', fresh: false, from: 'web' });
+  recordSignIn(env, req, cred.user_id, { method: 'passkey', fresh: false });
   return withCookies({ user: { id: cred.user_id, handle: cred.handle } }, headers);
 }
 

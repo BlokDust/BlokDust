@@ -1,5 +1,5 @@
 // Usage analytics (SPEC-SHARING-USAGE-ANALYTICS): server/src/events.ts's events, batched
-// to POST api/events. No cookies or ids; only the user's opt-out (R7) is stored on the device.
+// to POST api/events. No ids; only the user's opt-out (R7) is stored, and told to the Worker (R13).
 import {
   EVENTS,
   type EventBatch,
@@ -22,6 +22,14 @@ export function analyticsAllowed(): boolean {
   }
   return !(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl;
 }
+/** R13: the Worker's own events (shares, sign-ins) skip a browser that turned usage stats off.
+ * The dashboard's cookie of the same name is HttpOnly, so this never clears it. */
+export function tellServerAnalyticsChoice(): void {
+  const secure = location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = analyticsAllowed()
+    ? `bd_no_stats=; Path=/; Max-Age=0; SameSite=Lax${secure}`
+    : `bd_no_stats=1; Path=/; Max-Age=34560000; SameSite=Lax${secure}`;
+}
 /** The About switch. Turning it on takes effect from the next visit; off stops at once. */
 export function setAnalyticsAllowed(on: boolean): void {
   try {
@@ -29,6 +37,7 @@ export function setAnalyticsAllowed(on: boolean): void {
   } catch {
     /* private mode */
   }
+  tellServerAnalyticsChoice();
   if (!on) client?.stop();
 }
 

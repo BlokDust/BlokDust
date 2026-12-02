@@ -44,11 +44,7 @@ export const EVENTS = {
   freesound_search: { numbers: ['results'], server: true },
   freesound_error: { numbers: ['status'], server: true },
   sign_in: {
-    strings: {
-      method: ['google', 'apple', 'passkey'],
-      account: ['new', 'existing'],
-      from: ['web', 'ipad'],
-    },
+    strings: { method: ['google', 'apple', 'passkey'], account: ['new', 'existing'] },
     server: true,
   },
   // ---- plugins (R8): one ping a day per install, and errors the plugin catches ----

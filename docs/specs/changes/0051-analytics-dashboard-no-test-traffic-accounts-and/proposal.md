@@ -24,7 +24,7 @@ patches per user and the gallery on the dashboard, signed-in versus signed-out v
   gallery posts and likes, and per-user saves, from D1, leaving out the handles in the setting or the page's filter.
 - R11: lists show their top 10 and a "Show all N" button. The daily visitor and plugin charts are removed. Referrers
   include "(direct / none)"; OAuth returns are labelled.
-- New events: `sign_in` (R6, the Worker: method, new or existing account, website or iPad app) and
+- New events: `sign_in` (R6, the Worker, website only: method, new or existing account) and
   `download_clicked` (the DOWNLOAD tab's buttons, by platform). The dashboard shows them and time on page from
   `session_summary` (median, middle half, top tenth); the privacy note lists all three.
 - `admin.ts` split into `adminAccess.ts` (Access token), `adminPage.ts` (the page) and `accountStats.ts` (D1).
@@ -37,6 +37,9 @@ usage events (they carry no user, R1).
 - `pnpm web:build && pnpm test:analytics`: all checks pass, including R13 (cookie and left-out handle record nothing;
   another signed-in account is counted), R14 (setting and filter leave out handles; methods counted) and R11 (top 10,
   "Show all 12", no charts), a download press sent by platform, and the new sections drawn.
-- `pnpm test:accounts`: sign-in still works with `sign_in` recorded.
+- `pnpm test:accounts`: sign-in still works with `sign_in` recorded (after the response).
+- R13 also: a left-out plugin key records nothing; turning usage stats off sets `bd_no_stats=1` in the browser, so
+  the Worker's own events (shares, searches, sign-ins) skip it. iPad sign-ins are not recorded: the app's switch
+  can't be seen by the Worker.
 - After the next production deploy and smoke run, `pnpm bd analytics --env production --days 1` shows no
   127.0.0.1 embed host and no jump in sessions or shares.

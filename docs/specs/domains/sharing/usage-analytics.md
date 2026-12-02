@@ -31,7 +31,7 @@ identifying anyone, and without endangering the shared Cloudflare account.
   Production MUST default to zero.
 - **R6.** The Worker MUST record shares (`patch_shared`), Freesound searches and Freesound errors itself, without
   changing the responses; a client MUST NOT be able to send these events. It MUST record each finished sign-in
-  (`sign_in`: method, new or existing account, website or iPad app), never which account.
+  on the website (`sign_in`: method, new or existing account), never which account.
 - **R7.** Settings › About MUST show a small switch, "Anonymous usage stats: on/off", beside the version number. On
   the website it turns events and error reports off in that browser (remembered); a browser sending Global Privacy
   Control MUST be treated as off. In a plugin it MUST set the install's choice (all projects on that computer), and
@@ -62,9 +62,12 @@ identifying anyone, and without endangering the shared Cloudflare account.
   linked from the About footer, before production's rate is above zero (owner). Until then the footer has no link.
 
 - **R13.** Test traffic MUST NOT be counted: a request carrying the no-stats cookie, or signed in as an account whose
-  handle is in `ANALYTICS_EXCLUDE_HANDLES`, MUST record nothing, neither client batches nor the Worker's own events.
+  handle is in `ANALYTICS_EXCLUDE_HANDLES` (by session cookie or plugin key; a failed lookup counts as excluded),
+  MUST record nothing, neither client batches nor the Worker's own events.
   Tests against a deployed Worker MUST send the cookie; the dashboard MUST let the owner set and clear it for their
-  browser. `session_start`'s `signed_in` MUST be set by the Worker from the session cookie, whatever the client sends.
+  browser. `session_start`'s `signed_in` MUST be set by the Worker from the session cookie, whatever the client sends. A
+  website with usage stats off (R7, GPC included) MUST set the cookie itself, so the Worker's own events skip it too,
+  and clear it when they are on again.
 - **R14.** The dashboard MUST show, from D1 for the day range: new and all accounts, accounts per sign-in method
   (Google, Apple, passkey), saved patches (all, and by signed-in users), updates, remixes, gallery posts, likes, and
   per user their saves and gallery posts. It MUST leave out the handles in `ANALYTICS_EXCLUDE_HANDLES`, or those the

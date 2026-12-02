@@ -115,7 +115,8 @@ const PLATFORM = { macos: 'macOS', windows: 'Windows', ipad: 'iPad (App Store)' 
 const methodsOf = r => [...String(r.providers || '').split(' ').filter(Boolean).map(m => METHOD[m] || m), ...(num(r.passkey) ? ['Passkey'] : [])].join(', ');
 function accountSections(a) {
   const x = (a.accounts.rows || [])[0] || {};
-  tiles('Accounts and patches', [
+  if (a.accounts.error) section('Accounts and patches', true).appendChild(el('p', 'err', a.accounts.error));
+  else tiles('Accounts and patches', [
     ['New accounts', fmt(x.newAccounts)], ['All accounts', fmt(x.accounts)],
     ['Patches saved (links)', fmt(x.patchesSaved)], ['… by signed-in users', fmt(x.patchesSignedIn)],
     ['Saved again (updates)', fmt(x.patchUpdates)], ['Remixes', fmt(x.remixes)],
@@ -152,7 +153,7 @@ async function load() {
   accountSections(d.accounts);
   grid('Signed in or not (website)', q.signedIn, r => SIGNED[r.signed_in] ?? r.signed_in, [['sessions', r => fmt(r.n)], ['visitors', r => fmt(r.visitors)]]);
   grid('Time on page (open, not necessarily in use)', q.sessionLength, r => r.surface, [['median', r => dur(r.p50)], ['middle half', r => dur(r.p25) + '–' + dur(r.p75)], ['top tenth over', r => dur(r.p90)], ['sessions', r => fmt(r.n)]]);
-  table('Sign-ins', q.signIns, r => (METHOD[r.method] || r.method) + ' · ' + (r.account === 'new' ? 'new account' : 'returning') + ' · ' + (r.app === 'ipad' ? 'iPad app' : 'website'));
+  table('Sign-ins', q.signIns, r => (METHOD[r.method] || r.method) + ' · ' + (r.account === 'new' ? 'new account' : 'returning'));
   grid('Download clicks (website)', q.downloads, r => PLATFORM[r.platform] || r.platform, [['clicks', r => fmt(r.n)], ['visitors', r => fmt(r.visitors)]]);
   table('Referrers (website)', q.referrers, r => REFERRER[r.referrer] ?? r.referrer);
   table('Countries', q.countries, r => r.country);

@@ -1,5 +1,6 @@
 // Usage analytics (SHARING-0010): allow-listed events, and the Worker's own, into Analytics Engine.
 // Nothing identifying: visitors a daily-salted hash of IP and agent; plugins a hashed install id.
+import { waitUntil } from 'cloudflare:workers';
 import type { Env } from './env.ts';
 import {
   EVENTS,
@@ -250,21 +251,20 @@ export async function record(
 export interface SignIn {
   method: 'google' | 'apple' | 'passkey';
   fresh: boolean;
-  from: 'web' | 'ipad';
 }
 
-/** R6: a finished sign-in, by method; never who signed in. */
-export async function recordSignIn(
-  env: Env,
-  req: Request,
-  userId: string,
-  how: SignIn,
-): Promise<void> {
+/** R6: a finished website sign-in, by method; never who signed in. Runs after the response. */
+export function recordSignIn(env: Env, req: Request, userId: string, how: SignIn): void {
+  waitUntil(signInEvent(env, req, userId, how));
+}
+
+async function signInEvent(env: Env, req: Request, userId: string, how: SignIn): Promise<void> {
   try {
     if (await isLeftOutAccount(env, userId)) return;
   } catch (failure) {
     console.error('analytics sign_in', failure);
+    return;
   }
   const account = how.fresh ? 'new' : 'existing';
-  await record(env, req, 'sign_in', { method: how.method, account, from: how.from });
+  await record(env, req, 'sign_in', { method: how.method, account });
 }

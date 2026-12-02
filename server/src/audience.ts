@@ -2,7 +2,7 @@
 // test accounts are not counted, and a session start says whether someone was signed in.
 import type { Env } from './env.ts';
 import { sha256Hex } from './http.ts';
-import { readCookie } from './auth/session.ts';
+import { appKeyOf, readCookie } from './auth/session.ts';
 
 export const NO_STATS_COOKIE = 'bd_no_stats';
 const HANDLE_RE = /^[a-z0-9_]{1,32}$/;
@@ -43,14 +43,18 @@ export async function isLeftOutAccount(env: Env, userId: string): Promise<boolea
   return leftOut.includes((row?.handle ?? '').toLowerCase());
 }
 
+const HANDLE_FOR_SESSION =
+  'SELECT u.handle FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires > ?';
+const HANDLE_FOR_KEY =
+  'SELECT u.handle FROM app_keys k JOIN users u ON u.id = k.user_id WHERE k.key_hash = ? AND k.expires > ?';
+
 export async function audienceOf(env: Env, req: Request): Promise<Audience> {
   if (hasNoStatsCookie(req)) return { counted: false, signedIn: false };
-  const token = readCookie(req, 'bd_session');
-  if (!token || token.length > 64) return { counted: true, signedIn: false };
+  const key = appKeyOf(req),
+    token = key ?? readCookie(req, 'bd_session');
+  if (!token || (!key && token.length > 64)) return { counted: true, signedIn: false };
   try {
-    const row = await env.DB.prepare(
-      'SELECT u.handle FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires > ?',
-    )
+    const row = await env.DB.prepare(key ? HANDLE_FOR_KEY : HANDLE_FOR_SESSION)
       .bind(await sha256Hex(token), Date.now())
       .first<{ handle: string | null }>();
     if (!row) return { counted: true, signedIn: false };
@@ -59,6 +63,6 @@ export async function audienceOf(env: Env, req: Request): Promise<Audience> {
     return { counted: !excluded, signedIn: true };
   } catch (failure) {
     console.error('analytics audience', failure);
-    return { counted: true, signedIn: false };
+    return { counted: false, signedIn: false };
   }
 }
