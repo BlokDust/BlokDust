@@ -22,6 +22,7 @@ BlokDust 2: a faithful, much faster rebuild of BlokDust (2015), a visual music p
 
 ## Docs (PROCESS-0007)
 - **Write only what the code can't tell you**: requirements a test proves, why, constraints, owner decisions, external facts. Never how the code works, file tours, or restated configs and usage; link the source of truth.
+- **Rules, not values**: state the rule ("pinch uses the zoom buttons' range"), never the number the code holds; owner values are pinned by a test citing the requirement. Change folders may hold numbers until they close.
 - **Current truth only**: no "previously", no history, no change IDs in specs, ADRs or code; git and `pnpm bd docs show CHG-NNNN` keep the past. A reversed released decision: new ADR with `supersedes:`, delete the old file.
 - **Load detail when needed**: read indexes first, then only the spec or ADR you need.
 - `pnpm bd docs check` enforces this; doc word budgets only fall (`bd docs raise <tree>` is a deliberate, reviewed exception).
