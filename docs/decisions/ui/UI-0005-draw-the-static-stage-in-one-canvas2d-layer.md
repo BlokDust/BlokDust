@@ -27,6 +27,7 @@ The stage's static content — background, connection lines, blocks and block ov
 
 ## Consequences
 - v2 is bit-identical to v1 for every block and for connection lines (`pnpm bd visual diff`). The 0.5% threshold remains as a safety net, and today's margin is 0.
-- Any change redraws and re-uploads a full-screen texture. That was cheaper than per-block re-baking in the benchmark, but iPad/AUv3 may need dirty-rectangle uploads. Measure on device in Phase 5.
+- Any change redraws and re-uploads a full-screen texture. That was cheaper than per-block re-baking in the benchmark;
+  dirty-rectangle uploads are the answer if a device shows it.
 - Benchmarks ran in headless Chromium with software GL; absolute times are pessimistic, the relative ranking is what counts.
 - The per-block baked renderer stays available (`renderer: 'baked'`) for the library page and as a fallback.

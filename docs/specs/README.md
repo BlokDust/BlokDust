@@ -22,7 +22,7 @@
 | [SPEC-SHARING-VIDEO-EXPORT](domains/sharing/video-export.md) | Video export | sharing | **active** | SHARING-0007, SIMULATION-0001, DATA-0005, UI-0005 |
 | [SPEC-SIMULATION-POWER-AND-PARTICLES](domains/simulation/power-and-particles.md) | Power, particles, lasers and logic | simulation | **active** | SIMULATION-0001, SIMULATION-0003, SIMULATION-0010 |
 | [SPEC-SUPPORT-IN-APP-FEEDBACK-AND-DIAGNOSTIC-REPORTS](domains/support/in-app-feedback-and-diagnostic-reports.md) | In-app feedback and diagnostic reports | support | **active** | SUPPORT-0001, DATA-0005 |
-| [SPEC-VISUAL-V1-PARITY](domains/visual/v1-parity.md) | Visual parity with v1 | visual | **active** | UI-0001, UI-0002, UI-0003, SCOPE-0004 |
+| [SPEC-VISUAL-V1-PARITY](domains/visual/v1-parity.md) | Visual parity with v1 | visual | **active** | UI-0002, UI-0005, SCOPE-0004 |
 
 ## Changes
 

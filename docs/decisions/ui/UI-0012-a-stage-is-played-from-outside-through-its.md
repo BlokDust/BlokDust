@@ -10,10 +10,9 @@ supersedes: []
 # UI-0012: A Stage is played from outside through its controllers and Stage In
 
 ## Context
-A Stage could only be powered: Keyboards, Touchpads and MIDI Inputs outside it
-did not reach the blocks inside, and a Keyboard inside it played only while the Stage was open. The owner also wanted
-any selection to go into a Stage whole (samplers and the Microphone were left out, cutting their connections), and an
-obvious way to make a Stage from a selection.
+Power alone can't play the inside of a Stage: the owner wants Keyboards, Touchpads and MIDI Inputs outside a Stage to
+reach the blocks inside, whether or not it is open, any selection to go into a Stage whole, and an obvious way to make
+a Stage from a selection.
 
 ## Decision
 We will let notes into a Stage (SPEC-SIMULATION-POWER-AND-PARTICLES R13a):
@@ -39,11 +38,8 @@ We will let notes into a Stage (SPEC-SIMULATION-POWER-AND-PARTICLES R13a):
 
 ## Consequences
 - The engine keeps, per Stage, the notes each outer controller holds inside, so they end on the key they started on.
-- Web: inner samplers' audio is kept by the app and sent to the inner world (WASM `bd_attach_sample_stage`); MIDI
-  Inputs inside Stages get Web MIDI from outside.
-- The plugins play notes into Stages (the engine does it) and attach audio to samplers inside a Stage.
-- Stage In's look is a placeholder until the owner designs it in the block designer.
-- Tests: `test_stage.cpp` (UI-0012 cases), `pnpm test:new-blocks --only make-stage-button,stage-keys,stage-opens-on-blocks`.
+- The host keeps inner samplers' audio and attaches it to the inner world; MIDI Inputs inside Stages get MIDI from
+  outside. The web and the plugins behave alike.
 
 ## Alternatives considered
 - **The Stage as a tape** (a note re-pitches and re-times the whole inner world): one note at a time, drums move with

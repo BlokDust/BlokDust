@@ -25,8 +25,8 @@ with the same v1 OptionSwitch pieces.
 - HOST: the world is powered while the DAW plays and off while it is stopped (so particles in flight vanish, as with
   OFF). Label: POWER · HOST PLAYING, or SYNCED TO HOST on the red of v1's record button (palette 13, as POWER OFF);
   underline green when playing, that red when stopped.
-- The processor owns the mode (`setPowerMode`): it applies the power on the audio thread after the transport resync,
-  ignores the page's power commands while in HOST, and saves HOST with the project (`plugin.powerMode`), so a project
+- The processor owns the mode: it applies the power on the audio thread after the transport resync,
+  ignores the page's power commands while in HOST, and saves HOST with the project, so a project
   reopens synced. OFF is never restored (UI-0008: a project opens powered).
 - The owner asked that pressing HOST again start or stop the DAW. A plugin can't: AUv3, AU and VST3 give it no way to
   press the host's play (JUCE's `AudioPlayHead::transportPlay` works only for Inter-App Audio, which Apple removed).
@@ -34,9 +34,7 @@ with the same v1 OptionSwitch pieces.
 
 ## Consequences
 - Recording a part with HOST on and playing it back gives the same particles each time; Stop silences the world.
-- The page learns the transport from the editor (`bd_hostState`, sent when it changes).
-- Tests: plugin test "power HOST: off while the DAW is stopped, on when it plays" (and the mode survives save/reopen),
-  ui-regressions `power-host-mode`.
+- The page learns the transport from the editor when it changes.
 
 ## Alternatives considered
 - **FOLLOW PLAY toggle beside the switch**: the switch would move by itself, which reads as a fault.
