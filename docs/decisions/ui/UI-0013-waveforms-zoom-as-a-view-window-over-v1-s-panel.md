@@ -12,14 +12,13 @@ supersedes: []
 ## Context
 The owner wants to pick a tiny loop out of a long sample. v1's waveform rows (Sample and Recorder
 `waveregion`, Granular `waveslider`, Convolver `waveimage`) always show the whole sound across the panel's width, so on
-a long sound a pixel is a long stretch of audio. The panel is v1's code ported verbatim (`web/src/v1ui/ported/`) and
-must not be edited by hand. Without this, a wheel or trackpad pinch over the panel zooms the stage behind it.
+a long sound a pixel is a long stretch of audio. The panel is v1's code ported verbatim and
+is never edited. Without this, a wheel or trackpad pinch over the panel zooms the stage behind it.
 
 ## Decision
 We will zoom a waveform as a view window `[f0, f1]` (fractions of the whole sound) per block, applied around v1's
-panel in `web/src/v1ui/waveZoom.ts`: Populate gets a copy of the form with each wave row's `min`/`max` narrowed to
-the window and its waveform recomputed for that stretch (v1 `GetWaveformFromBuffer`, with the whole sound's
-normalisation). v1's own value ↔ pixel maths then place and drag handles and the slider unchanged. Zoomed, a row is
+panel: each wave row is handed to v1 narrowed to the window, its waveform recomputed for that stretch with the whole
+sound's normalisation, so v1's own value ↔ pixel maths place and drag handles and the slider unchanged. Zoomed, a row is
 drawn clipped to its waveform (its name drawn again outside the clip), handles outside the window are neither drawn
 nor grabbable, and a thin bar along the waveform's bottom shows where the window sits in the sound. The gestures are
 the stage's: mouse wheel and trackpad pinch zoom about the pointer, a sideways swipe or Shift + wheel pans, two

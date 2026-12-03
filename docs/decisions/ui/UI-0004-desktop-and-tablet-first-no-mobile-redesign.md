@@ -10,4 +10,6 @@ supersedes: []
 # UI-0004: Desktop and tablet first; no mobile redesign
 
 ## Decision
-Target desktop browsers and tablets (iPad, including AUv3). Phones get whatever the existing layout gives them. No phone-specific redesign.
+Target desktop browsers and tablets (iPad, including AUv3; the iOS app is iPad only). Phones use the website with no
+redesign of the stage or blocks; the panels a phone needs (Settings, Patches, accounts, options) lay out for a phone
+held upright (owner).
