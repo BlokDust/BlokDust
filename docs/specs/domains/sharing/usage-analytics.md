@@ -53,24 +53,24 @@ identifying anyone, and without endangering the shared Cloudflare account.
   Plugins MUST NOT install a crash handler.
 - **R10.** The dashboard (`/admin/analytics`) MUST not exist unless Cloudflare Access is configured for it (or, in
   local tests only, a test switch), and MUST refuse a request without a valid Access token (the team's keys, issuer,
-  audience, expiry). It MUST run only fixed queries; only a bounded day count and the left-out handles (R14, as bound parameters) vary. The query token MUST stay on the server.
+  audience, expiry). It MUST run only fixed queries; only a bounded day count and the left-out handles (R14, as bound
+  parameters) vary. The query token MUST stay on the server.
 - **R11.** The dashboard MUST show client-sent values as text only and send a CSP that allows only its own (nonce)
   script and style, no framing. Long lists show their top rows and a button for the rest. It MUST show time on page
-  (from `session_summary`: median and spread), sign-ins by method and download-button presses.
+  (median and spread), sign-ins by method and download-button presses.
 - **R12.** A privacy note (`/privacy/`, a page of the BlokDust guide; `/privacy` and `/privacy.html` redirect to it)
   MUST describe what is recorded, why, for how long, Sentry as a processor, and how to turn it off, and be live, and
   linked from the About footer, before production's rate is above zero (owner). Until then the footer has no link.
-
-- **R13.** Test traffic MUST NOT be counted: a request carrying the no-stats cookie, or signed in as an account whose
-  handle is in `ANALYTICS_EXCLUDE_HANDLES` (by session cookie or plugin key; a failed lookup counts as excluded),
-  MUST record nothing, neither client batches nor the Worker's own events.
-  Tests against a deployed Worker MUST send the cookie; the dashboard MUST let the owner set and clear it for their
-  browser. `session_start`'s `signed_in` MUST be set by the Worker from the session cookie, whatever the client sends. A
-  website with usage stats off (R7, GPC included) MUST set the cookie itself, so the Worker's own events skip it too,
-  and clear it when they are on again.
-- **R14.** The dashboard MUST show, from D1 for the day range: new and all accounts, accounts per sign-in method
+- **R13.** Test traffic MUST NOT be counted: a request carrying the no-stats cookie, or signed in as one of the
+  owner's test accounts (a setting; found by session cookie or plugin key; a failed lookup counts as
+  excluded), MUST record nothing, neither client batches nor Worker events. Tests against a deployed Worker
+  MUST send the cookie; the dashboard MUST let the owner set and clear it for their browser. A website with usage
+  stats off (R7, GPC included) MUST set the cookie itself, so the Worker's own events skip it too, and clear it when
+  they are on again. `session_start`'s `signed_in` MUST be set by the Worker from the session cookie, whatever the
+  client sends.
+- **R14.** The dashboard MUST show, from D1 for the days shown: new and all accounts, accounts per sign-in method
   (Google, Apple, passkey), saved patches (all, and by signed-in users), updates, remixes, gallery posts, likes, and
-  per user their saves and gallery posts. It MUST leave out the handles in `ANALYTICS_EXCLUDE_HANDLES`, or those the
+  per user their saves and gallery posts. It MUST leave out the owner's test accounts (R13), or the handles the
   page's filter names instead, and deleted patches.
 
 ## Scenarios
