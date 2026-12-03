@@ -28,17 +28,15 @@ means hosting video, which costs money and goes against the spirit of DATA-0005.
 - **Drawn by the stage's own code.** The video frames are drawn by the same Canvas2D functions as the live stage
   (connections, blocks, beams, overlays, particles, labels), framed on the blocks, without the v1 menus.
 - **Encoded in the browser** with [Mediabunny](https://github.com/Vanilagy/mediabunny) (MPL-2.0, actively maintained,
-  WebCodecs based): MP4, H.264 + AAC, 30 fps. Where the browser has no AAC encoder (Firefox, some Chromium builds), the
-  official `@mediabunny/aac-encoder` (WASM) fills in. Both load only when a video is made.
+  WebCodecs based): MP4, H.264 + AAC, 30 fps. Where the browser has no AAC encoder (Firefox, some Chromium builds),
+  the official `@mediabunny/aac-encoder` (WASM) fills in. Both load only when a video is made.
 - **Shared with the system share sheet** (Web Share API with files), which lists Instagram, TikTok and the rest on
   phones. Elsewhere the file is downloaded. Nothing is uploaded: there is no server work and no cost.
 
 ## Consequences
-- The video always matches what was heard, at full frame rate, on any device; slow devices just take longer to make it.
-- What the user does while playing (keys, drags) is not in the video. A first version also offered "just played": the
-  worklet logged every command with the frame it applied it, and a replay of that log was bit-identical to what was
-  heard (tested). The owner dropped it in review for simplicity; this ADR's approach supports bringing it
-  back.
+- The video always matches what was heard, at full frame rate, on any device; slow devices just take longer to make
+  it.
+- What the user does while playing (keys, drags) is not in the video.
 - Live input (Microphone, Audio In) is silent in the video.
 - Mediabunny and the AAC encoder are new dependencies (MPL-2.0 is compatible with AGPL-3.0-or-later). They are loaded
   on demand, so the app's start-up bundle does not grow.
@@ -49,4 +47,6 @@ means hosting video, which costs money and goes against the spirit of DATA-0005.
 - **Posting through the Instagram Graph and TikTok Content Posting APIs**: app audits, business accounts and hosted
   video; private-only posts until audited.
 - **Server-side rendering (headless browser or ffmpeg)**: paid compute and stored video; no.
+- **Replaying the user's session** (the worklet logs each command with its frame; a replay is bit-identical to what
+  was heard): works, but dropped for simplicity (owner). Rendering from the beginning keeps it possible.
 - **`mp4-muxer`**: deprecated by its author in favour of Mediabunny.

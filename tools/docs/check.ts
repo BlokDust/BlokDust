@@ -71,7 +71,8 @@ export function measure(files: TrackedFile[], openIds: Set<string>): Measure {
     const closed = citations(text).filter(({ id }) => !openIds.has(id)).length;
     if (closed && !isDoc(file) && !file.startsWith('tools/docs/')) result.citations[file] = closed;
     if (!isDoc(file)) continue;
-    const history = [...text.matchAll(HISTORY)].length;
+    const unquoted = text.replace(/"[^"]{0,300}"|“[^”]{0,300}”/g, '');
+    const history = [...unquoted.matchAll(HISTORY)].length;
     if (history && /^docs\/(specs\/domains|decisions)\//.test(file)) result.history[file] = history;
     const tree = treeOf(file);
     if (!file.startsWith(CHANGES_DIR)) result.words[tree] = (result.words[tree] ?? 0) + words(text);
