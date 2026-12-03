@@ -14,7 +14,7 @@
 | [SPEC-CONNECTIONS-PROXIMITY](domains/connections/proximity.md) | Proximity connections | connections | **active** | SIMULATION-0002, ARCHITECTURE-0002 |
 | [SPEC-PATCH-FORMAT-V2](domains/patch-format/patch-v2.md) | Patch format v2 | patch-format | **active** | DATA-0001, DATA-0005, DATA-0004, SCOPE-0006, PLUGIN-0003 |
 | [SPEC-PROCESS-PRIVATE-OPERATIONAL-CONFIGURATION](domains/process/private-operational-configuration.md) | Private operational configuration | process | **active** | PROCESS-0005 |
-| [SPEC-SHARING-ACCOUNTS](domains/sharing/accounts.md) | Accounts | sharing | **active** | SHARING-0008, SHARING-0001, DATA-0005 |
+| [SPEC-SHARING-ACCOUNTS](domains/sharing/accounts.md) | Accounts | sharing | **active** | SHARING-0008, SHARING-0011, SHARING-0001, DATA-0005 |
 | [SPEC-SHARING-BACKEND](domains/sharing/backend.md) | Sharing backend, embeds and sample references | sharing | **active** | SHARING-0001, SHARING-0002, SHARING-0004, DATA-0005, SHARING-0008 |
 | [SPEC-SHARING-BLOKDUST-GLOSSARY](domains/sharing/blokdust-glossary.md) | BlokDust glossary | sharing | **active** |  |
 | [SPEC-SHARING-GALLERY](domains/sharing/gallery.md) | Gallery | sharing | **active** | SHARING-0009, SHARING-0008, DATA-0005 |

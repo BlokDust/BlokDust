@@ -15,19 +15,19 @@ be filterable by block, and show who made each patch. That encourages people to 
 of other BlokDust users, not only the creator's social followers.
 
 Moderation can start small: "a simple check on save and a report button", with real moderation if it takes off.
-SHARING-0001 kept the gallery out at launch because of moderation; SHARING-0008 now gives handles and sign-in.
+SHARING-0008 gives the handles and sign-in a gallery needs.
 DATA-0005 means a patch that uses the creator's own audio files can't play for anyone else.
 
 ## Decision
-- **Publishing is opt-in, per patch:** PUBLISH THIS PATCH. Existing links are never listed.
-- **Who can publish:** the owner, signed in with a handle.
+- **Publishing is opt-in, per patch:** the ADD TO GALLERY switch when saving. Other links are never listed.
+- **Who can publish:** signed-in people with a handle (accountability and ownership: owner).
 - **What can be published:** the patch must have blocks, a title that passes the word check, and no audio files from
   the user's device or Recorder recordings.
 - **Likes only, no down votes:** one per signed-in person.
   - Popular ranks by likes and remixes, weighted towards newer patches so they get a chance.
 - **Search instead of a block picker:** one field matches titles, block types ("laser") and `@name`.
-- **Reports:** signed-in people can report a patch, once each. Three reports hide it until the site owner reviews it
-  with `pnpm bd gallery reports|keep|hide|remove`.
+- **Reports:** signed-in people can report a patch, once each. Five reports hide it (throwaway accounts are cheap)
+  until the site owner reviews it with `pnpm bd gallery reports|keep|hide|remove`.
 - **In the app:** the gallery is a tab of the Patches panel, drawn with v1 pieces (SoundcloudPanel's search and rows).
   There is no separate website.
 - Saving a published patch updates its gallery entry. A save that makes it unpublishable (rude title, local audio)

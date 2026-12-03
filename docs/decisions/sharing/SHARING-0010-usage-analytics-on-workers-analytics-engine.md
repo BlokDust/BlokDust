@@ -29,26 +29,25 @@ dashboard at `/admin/analytics` behind Cloudflare Access (plus `pnpm bd analytic
 - No cookies and nothing stored on the device: web visitors are counted by a hash of the IP and user agent with a
   random salt that is replaced daily and then deleted (D1 `analytics_salt`). Raw IPs are never stored.
 - Plugins send one `plugin_active` ping a day per install when BlokDust's window opens, with a random install id the
-  Worker stores only as a hash. Opt-out (owner, 1b): a very small switch beside the version number on Settings › About.
+  Worker stores only as a hash. Opt-out (owner): a very small switch beside the version number on Settings › About.
   The same switch turns the website's events and error reports off in that browser.
 - A kill switch and sample rate: the Worker tells each page its `ANALYTICS_RATE` (0 = off); sampled events carry their
-  weight. Production ships with 0 until the owner turns it on.
+  weight. Production's rate is 0 unless the owner sets it for the deploy.
 - Web errors go to Sentry (EU region, owner's account), errors only, no replay, no PII, scrubbed URLs and file names.
   Plugins never install a crash handler in the DAW's process.
-- The owner moves the account to Workers Paid before public sharing grows (no daily cap; analytics then costs cents).
+- The account is on Workers Paid (no daily cap; analytics costs cents), with a billing budget alert.
 
 ## Consequences
 - Easier: product questions answered without a third party for usage data; same Worker, same deploy, same privacy
   tooling. The ingest is allow-listed, so the dataset holds only the shapes we defined.
 - Harder: we own the dashboard and its queries. Counts are estimates (unauthenticated endpoint, sampling). Raw data is
   kept 3 months; longer trends need a D1 roll-up (follow-up).
-- Until Workers Paid, analytics requests (about two per session) count against the account's daily free requests;
-  the rate setting is the lever, and Cloudflare usage notifications should be on.
-- The iPad AUv3 needs a privacy manifest and the network-client entitlement before its ping can ship.
+- Analytics adds about two requests per session to the account's Workers usage; the rate setting is the lever.
 
 ## Alternatives considered
 - **PostHog**: would keep analytics off the Cloudflare quota, but adds a third-party processor and script, needs its
   cookieless mode to avoid a banner, and doesn't remove the shared-quota risk (page loads already use the Worker).
   Event names carry over if we switch later.
 - **Cloudflare Web Analytics only**: free and banner-free, but page views only; no custom events.
-- **Opt-in consent prompt in the plugin**: legally safest but undercounts; the owner chose opt-out with a visible switch.
+- **Opt-in consent prompt in the plugin**: legally safest but undercounts; the owner chose opt-out with a visible
+  switch.

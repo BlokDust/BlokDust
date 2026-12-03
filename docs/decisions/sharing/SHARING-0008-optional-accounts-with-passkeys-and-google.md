@@ -37,7 +37,7 @@ with an edit token kept in the browser. Constraints: the Cloudflare free tier, n
 - **Changes need our Origin.** Every cookie-authenticated request that changes something must carry this site's
   `Origin`, on top of SameSite (CSRF defence).
 - **Handles** are 3–20 of `a-z 0-9 _`, unique, checked against a reserved list and a small word check
-  (server/src/moderation.ts).
+  (SPEC-SHARING-ACCOUNTS R6).
 - **Patches** get an `owner_id`.
   - Signing in claims the patches this browser holds edit tokens for (each token's hash is checked).
   - The owner can save over their patches from any device without the token.
@@ -46,10 +46,7 @@ with an edit token kept in the browser. Constraints: the Cloudflare free tier, n
   queries and 100 bound values per request.
 
 ## Consequences
-- New tables: `users`, `credentials`, `identities`, `sessions`, `challenges`, and `patches.owner_id` (migration
-  0002). They fit easily in the free tier.
-- Google sign-in needs an OAuth client from Google Cloud Console. `GOOGLE_CLIENT_ID` is a var; `GOOGLE_CLIENT_SECRET`
-  is a Worker secret. Without them, only passkeys are offered.
+- Google and Apple need their own OAuth clients; without them only passkeys are offered.
 - Personal data is minimal (a handle, a Google subject id, public keys). Account deletion is self-service.
 - The plugins sign in with their own key, approved on the website or by Apple and passkeys on iPad (SHARING-0011).
 
