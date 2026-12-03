@@ -1,6 +1,7 @@
 // bd new — scaffold ADRs, domain specs and change proposals from docs/specs/templates with the next free ID.
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { nextChangeNumber } from '../docs/model.ts';
 import { walk } from '../lib/frontmatter.ts';
 
 const [kind, ...rest] = process.argv.slice(2);
@@ -61,7 +62,7 @@ if (kind === 'adr') {
 } else if (kind === 'change') {
   const [title] = rest;
   if (!title) usage();
-  const n = nextNum(readdirSync('docs/specs/changes'), /^(\d{4})-/);
+  const n = nextChangeNumber();
   const dir = join('docs/specs/changes', `${n}-${slug(title)}`);
   mkdirSync(dir, { recursive: true });
   const vars = { id: `CHG-${n}`, title, date: today };

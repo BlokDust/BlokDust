@@ -1,10 +1,12 @@
 // The deterministic docs rules (PROCESS-0007). Each finding says what to do about it.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, normalize } from 'node:path';
 import { str } from '../lib/frontmatter.ts';
 import {
   CHANGES_DIR,
   OPEN_CHANGE_STATUSES,
   adrs,
+  allChangeDirs,
   citations,
   git,
   isDoc,
@@ -31,6 +33,7 @@ export const TREES: Record<string, RegExp> = {
 };
 const HISTORY =
   /\b(previously|no longer|originally|formerly|used to be|at first|was changed|were changed|we first|earlier (?:we|the|design|plan|version))\b/gi;
+const MD_LINK = /\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 const REPO_PATH =
   /`((?:engine|web|tools|docs|plugin|server|tests|blocks|shared|glossary|cmake|assets)\/[\w./@-]+)`/g;
 
@@ -94,6 +97,15 @@ export function check(release?: { ref: string; tag: string }): {
         `${change.dir}: status '${status}'. A change folder is open work only: close it with \`pnpm bd docs close ${change.id}\``,
       );
   }
+  const everUsed = [...allChangeDirs()];
+  for (const change of changes) {
+    const own = change.dir.slice(CHANGES_DIR.length + 1);
+    const clash = everUsed.filter((name) => name.slice(0, 4) === own.slice(0, 4) && name !== own);
+    if (clash.length)
+      findings.push(
+        `${change.dir}: ${change.id} was already used by ${clash.join(', ')}. Renumber it with the next free ID`,
+      );
+  }
   for (const adr of allAdrs) {
     const id = str(adr.meta.id);
     if (str(adr.meta.status) === 'superseded')
@@ -127,21 +139,32 @@ export function check(release?: { ref: string; tag: string }): {
         if (!/[*{}<>]|NNNN|X\.Y/.test(path) && !existsSync(path) && !ignored(path))
           findings.push(`${file}:${index + 1}: \`${path}\` does not exist`);
       }
+      for (const match of lineText.matchAll(MD_LINK)) {
+        const target = match[1].replace(/[#?].*$/, '');
+        if (!target || /^[a-z][\w+.-]*:/i.test(target) || /[*{}<>]|NNNN/.test(target)) continue;
+        const path = normalize(
+          target.startsWith('/') ? target.slice(1) : join(dirname(file), decodeURI(target)),
+        );
+        if (!existsSync(path) && !ignored(path))
+          findings.push(`${file}:${index + 1}: link to \`${match[1]}\` does not exist`);
+      }
     });
   }
 
   const tag = release?.tag ?? latestReleaseTag();
   if (tag)
     for (const change of changes) {
-      const shipped = git(
-        'log',
-        release?.ref ?? tag,
-        '--format=%h',
-        `--grep=${change.id}`,
-      ).stdout.trim();
-      if (shipped && str(change.meta.carried) !== tag)
+      const carried = str(change.meta.carried);
+      if (carried && git('rev-parse', '-q', '--verify', `refs/tags/${carried}`).status !== 0) {
+        findings.push(`${change.dir}: carried: ${carried} is not a release tag`);
+        continue;
+      }
+      const ref = release?.ref ?? tag;
+      const range = carried ? `${carried}..${ref}` : ref;
+      const shipped = git('log', range, '--format=%h', `--grep=${change.id}`).stdout.trim();
+      if (shipped)
         findings.push(
-          `${change.dir}: commits citing ${change.id} shipped in ${tag}. Close it, or fold what shipped and set \`carried: ${tag}\``,
+          `${change.dir}: commits citing ${change.id} shipped in ${tag}${carried ? ` after ${carried}` : ''}. Close it, or fold what shipped and set \`carried: ${tag}\``,
         );
     }
 

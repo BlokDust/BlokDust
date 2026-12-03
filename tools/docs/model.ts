@@ -99,3 +99,19 @@ export function changeDirs(): string[] {
     ? readdirSync(CHANGES_DIR).filter((name) => /^\d{4}-/.test(name))
     : [];
 }
+
+/** Every change folder name ever used, on any branch or on disk: closed IDs are never reused. */
+export function allChangeDirs(): Set<string> {
+  const log = git('log', '--all', '--format=', '--name-only', '--', CHANGES_DIR).stdout;
+  const names = log
+    .split('\n')
+    .map((path) => path.slice(CHANGES_DIR.length + 1).split('/')[0])
+    .filter((name) => /^\d{4}-/.test(name));
+  return new Set([...names, ...changeDirs()]);
+}
+
+export const nextChangeNumber = () =>
+  String(Math.max(0, ...[...allChangeDirs()].map((name) => Number(name.slice(0, 4)))) + 1).padStart(
+    4,
+    '0',
+  );

@@ -74,6 +74,15 @@ export function close(id: string, flags: Set<string>) {
   }
 
   const problems: string[] = [];
+  const dirty = git(
+    'status',
+    '--porcelain',
+    '--untracked-files=all',
+    '--',
+    change.dir,
+  ).stdout.trim();
+  if (dirty)
+    problems.push(`${change.dir} has uncommitted edits; commit or discard them first:\n${dirty}`);
   if (unticked.length && !abandon && !flags.has('--drop-unticked'))
     problems.push(
       `${unticked.length} unticked tasks: finish them, move them to a new change, or pass --drop-unticked`,
@@ -103,7 +112,7 @@ export function close(id: string, flags: Set<string>) {
       if (line.includes(id)) leftovers.push(`${file}:${index + 1}: ${line.trim()}`);
     });
   }
-  const removed = git('rm', '-r', '-q', '-f', change.dir);
+  const removed = git('rm', '-r', '-q', change.dir);
   if (removed.status !== 0) throw new Error(`git rm ${change.dir}: ${removed.stderr.trim()}`);
   const index = git('-c', 'core.quotepath=off', 'status', '--porcelain');
   const budget = prune(null);

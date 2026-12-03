@@ -25,10 +25,11 @@ files find they help only with what the code cannot tell a reader, and cost toke
   that finishes a change folds its lasting facts into specs and ADRs and runs `pnpm bd docs close`, which deletes the
   folder (`pnpm bd docs show` reads it back from git). Work that fits one PR may skip the change folder: the PR
   description is the proposal.
-- **Checked, not remembered**: `pnpm bd docs check` (in `pnpm check` and `bd release tag`) fails on a closed or shipped
-  change still open, a proposed ADR or draft spec no open change owns, a superseded ADR still on disk, citations of
-  closed changes or replaced ADRs, missing repo paths, history words over the baseline, and any doc tree over its word
-  budget. Budgets and baselines (`tools/docs/`) only fall; raising one is a visible `bd docs raise <tree>` in review.
+- **Checked, not remembered**: `pnpm bd docs check` (also in `bd release tag`) fails on a closed change
+  still open, one with commits released since its `carried:` tag, a reused change ID, a proposed ADR or draft spec no
+  open change owns, a kept superseded ADR, citations of closed changes or replaced ADRs, missing paths or links,
+  history words over the baseline, and a tree over budget. Budgets and baselines only fall; raising one is
+  `bd docs raise <tree>`.
 
 ## Consequences
 Docs shrink as work ships instead of growing with every change. Agents load less and are not steered by dead plans.
