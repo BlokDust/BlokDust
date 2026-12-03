@@ -19,7 +19,8 @@ import { stripCitation } from './refs.ts';
 export const FOLD_GUIDE = `Fold before closing (AGENTS.md "Docs"; PROCESS-0007):
 1. Keep only what the code cannot tell a reader: requirements tests prove (SPEC-X Rn), why a choice was made,
    constraints, owner decisions, external facts. Drop how it was built, file tours, task logs, progress notes.
-2. Behaviour → the domain spec's requirements (each one testable, cited by a test). Why → the ADR's Context/Decision.
+2. Rules, not values: numbers, defaults, limits and layout sizes stay in the change folder; the code holds them.
+   Behaviour → the domain spec's requirements (each one testable, cited by a test). Why → the ADR's Context/Decision.
    Work not done → a new change, or drop it.
 3. Write it as the current truth: no "previously", no dates of when it changed, no change IDs.
 4. Then run \`pnpm bd docs close <CHG> --apply\`: it accepts its proposed ADRs, makes its draft specs active,

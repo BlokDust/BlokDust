@@ -1,6 +1,6 @@
 {
   "name": "docs",
-  "summary": "Docs hold only what the code cannot tell, and change folders only open work (PROCESS-0007). `check` fails on closed or shipped changes still open, proposed ADRs or draft specs no open change owns, superseded ADRs on disk, citations of closed changes or replaced ADRs, missing repo paths, history words, and doc trees over their word budget. `close` prints a change's fold checklist; `--apply` accepts its ADRs, activates its specs, strips its citations from docs and code, deletes the folder and lowers the budgets. `show` reads a closed change back from git.",
+  "summary": "Docs hold only what the code cannot tell, and change folders only open work (PROCESS-0007). `check` fails on closed or shipped changes still open, proposed ADRs or draft specs no open change owns, superseded ADRs on disk, citations of closed changes or replaced ADRs, missing repo paths, history words or numbers over their baseline, and doc trees over their word budget. `close` prints a change's fold checklist; `--apply` accepts its ADRs, activates its specs, strips its citations from docs and code, deletes the folder and lowers the budgets. `show` reads a closed change back from git.",
   "usage": [
     "pnpm bd docs check [--release vX.Y.Z]",
     "pnpm bd docs close CHG-NNNN",

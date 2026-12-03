@@ -19,6 +19,7 @@ import {
   trackedTextFiles,
   type TrackedFile,
 } from './model.ts';
+import { VALUES_TREES, countValues } from './values.ts';
 
 export const BASELINE = 'tools/docs/baseline.json';
 export const BUDGET = 'tools/docs/budget.json';
@@ -41,7 +42,10 @@ type Counts = Record<string, number>;
 export interface Baseline {
   citations: Counts;
   history: Counts;
+  values: Counts;
 }
+const KINDS = ['citations', 'history', 'values'] as const;
+const EMPTY: Baseline = { citations: {}, history: {}, values: {} };
 const readJson = <T>(file: string, empty: T): T =>
   existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as T) : empty;
 export const writeJson = (file: string, value: unknown) => {
@@ -61,11 +65,12 @@ const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
 export interface Measure {
   citations: Counts;
   history: Counts;
+  values: Counts;
   words: Counts;
 }
 
 export function measure(files: TrackedFile[], openIds: Set<string>): Measure {
-  const result: Measure = { citations: {}, history: {}, words: {} };
+  const result: Measure = { citations: {}, history: {}, values: {}, words: {} };
   for (const { file, text } of files) {
     if (isGenerated(text)) continue;
     const closed = citations(text).filter(({ id }) => !openIds.has(id)).length;
@@ -74,6 +79,8 @@ export function measure(files: TrackedFile[], openIds: Set<string>): Measure {
     const unquoted = text.replace(/"[^"]{0,300}"|“[^”]{0,300}”/g, '');
     const history = [...unquoted.matchAll(HISTORY)].length;
     if (history && /^docs\/(specs\/domains|decisions)\//.test(file)) result.history[file] = history;
+    const values = VALUES_TREES.test(file) ? countValues(text) : 0;
+    if (values) result.values[file] = values;
     const tree = treeOf(file);
     if (!file.startsWith(CHANGES_DIR)) result.words[tree] = (result.words[tree] ?? 0) + words(text);
   }
@@ -170,15 +177,19 @@ export function check(release?: { ref: string; tag: string }): {
     }
 
   const now = measure(files, openIds);
-  const baseline = readJson<Baseline>(BASELINE, { citations: {}, history: {} });
+  const baseline = { ...EMPTY, ...readJson<Partial<Baseline>>(BASELINE, {}) };
   const budget = readJson<Counts>(BUDGET, {});
-  for (const key of ['citations', 'history'] as const)
+  const advice = {
+    citations: 'citations of closed changes. Cite specs or ADRs',
+    history: 'history words. Docs state what is true now; git keeps the past',
+    values:
+      'numbers. State the rule; the code holds the value (numbers may stay in a change folder until it closes)',
+  };
+  for (const key of KINDS)
     for (const [file, count] of Object.entries(now[key]))
       if (count > (baseline[key][file] ?? 0))
         findings.push(
-          key === 'citations'
-            ? `${file}: ${count} citations of closed changes (baseline ${baseline[key][file] ?? 0}). Cite specs or ADRs`
-            : `${file}: ${count} history words (baseline ${baseline[key][file] ?? 0}). Docs state what is true now; git keeps the past`,
+          `${file}: ${count} ${advice[key].replace('. ', ` (baseline ${baseline[key][file] ?? 0}). `)}`,
         );
   for (const [tree, count] of Object.entries(now.words))
     if (count > (budget[tree] ?? 0))
@@ -195,6 +206,7 @@ export function check(release?: { ref: string; tag: string }): {
       openChanges: changes.length,
       words: now.words,
       citationsInCode: Object.values(now.citations).reduce((a, b) => a + b, 0),
+      values: Object.values(now.values).reduce((a, b) => a + b, 0),
       lowerable: lowerable.map(([tree]) => tree),
     },
   };
@@ -203,7 +215,7 @@ export function check(release?: { ref: string; tag: string }): {
 export function prune(raise: string | null) {
   const changes = openChanges();
   const now = measure(trackedTextFiles(), new Set(changes.map((change) => change.id)));
-  const old = readJson<Baseline>(BASELINE, { citations: {}, history: {} });
+  const old = readJson<Partial<Baseline>>(BASELINE, {});
   const lower = (current: Counts, previous: Counts, fresh: boolean) =>
     sorted(
       Object.fromEntries(
@@ -214,10 +226,12 @@ export function prune(raise: string | null) {
       ),
     );
   const fresh = !existsSync(BASELINE);
-  writeJson(BASELINE, {
-    citations: lower(now.citations, old.citations, fresh),
-    history: lower(now.history, old.history, fresh),
-  });
+  writeJson(
+    BASELINE,
+    Object.fromEntries(
+      KINDS.map((key) => [key, lower(now[key], old[key] ?? {}, fresh || !old[key])]),
+    ),
+  );
   const budget = readJson<Counts>(BUDGET, {});
   const next: Counts = {};
   for (const tree of Object.keys(TREES)) {

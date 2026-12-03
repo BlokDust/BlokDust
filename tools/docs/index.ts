@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { check, prune } from './check.ts';
 import { close, show } from './close.ts';
 import { selftest } from './refs.ts';
+import { valuesSelftest } from './values.ts';
 
 const [command = 'check', ...rest] = process.argv.slice(2);
 const flags = new Set(rest.filter((arg) => arg.startsWith('--')));
@@ -17,7 +18,11 @@ try {
     const at = rest.indexOf('--release');
     const { findings, summary } = check(at >= 0 ? { ref: 'HEAD', tag: rest[at + 1] } : undefined);
     for (const finding of findings) console.error(finding);
-    const test = selftest();
+    const [refs, values] = [selftest(), valuesSelftest()];
+    const test = {
+      passed: refs.passed + values.passed,
+      failed: [...refs.failed, ...values.failed],
+    };
     for (const failure of test.failed) console.error(`selftest: ${failure}`);
     console.log(JSON.stringify({ findings: findings.length, selftest: test.passed, ...summary }));
     if (findings.length || test.failed.length) process.exit(1);
