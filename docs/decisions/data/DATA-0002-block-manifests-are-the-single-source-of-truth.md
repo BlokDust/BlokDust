@@ -10,10 +10,14 @@ supersedes: []
 # DATA-0002: Block manifests are the single source of truth, with code generation
 
 ## Context
-Each block's definition is needed in C++ (DSP params), TypeScript (UI, panels), the design library, docs and the MCP tool schema. Hand-syncing them would drift.
+Each block's definition is needed in C++ (DSP params) and TypeScript (UI, panels, patch loading). Hand-syncing them would
+drift.
 
 ## Decision
-Each block is one manifest in `blocks/<category>/<id>.block.json`: id, category, v1 type name, params (unit, range, curve, default, v1 mapping), geometry (polygons with palette roles, outline), behaviours (emits/receives power, absorbs particles), and docs. `pnpm bd codegen` generates C++ param structs, TS types, panel definitions, MCP schema and library pages.
+Each block is one manifest, `blocks/<category>/<id>.block.json`: id, category, v1 name, connection role, geometry
+(polygons with palette roles) and params (unit, range, curve, default, v1 mapping). `pnpm bd codegen` generates the
+engine's C++ catalogue and the web's TypeScript block and palette modules.
 
 ## Consequences
-Adding a block means writing one manifest plus its C++ DSP class. Generators must be deterministic and checked in CI (`--check`).
+- Adding a block means one manifest plus its C++ DSP.
+- Generated files are never edited by hand; `pnpm check` fails when they are stale.
