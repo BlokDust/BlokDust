@@ -12,7 +12,7 @@ supersedes: [SHARING-0005]
 ## Context
 A subdomain keeps a standalone creative application apart from the Funputs
 commercial product range. funputs.com/blokdust should still lead to the app; no landing page is planned there
-(owner, 2026-11-26). funputs.com is a Cloudflare zone in the same account, a Custom Domain of the
+(owner). funputs.com is a Cloudflare zone in the same account, a Custom Domain of the
 `funputs-site` Worker. blokdust.funputs.com has no DNS record yet.
 
 ## Decision
@@ -26,7 +26,7 @@ under `/blokdust/api/…` keeps answering in place. Staging uses the same layout
 ## Consequences
 - No change to `funputs-site` or its domains. Browsers and search engines remember a 301, so serving anything else
   at funputs.com/blokdust later would reach people slowly.
-- New in Cloudflare (owner, 2026-11-12): the Custom Domain blokdust.funputs.com (its DNS record and certificate are
+- New in Cloudflare (owner): the Custom Domain blokdust.funputs.com (its DNS record and certificate are
   managed by Cloudflare) and the route `funputs.com/blokdust*`. Both are created by the first production deploy after
   the merge. Before that deploy, `bd server setup --env production` adds blokdust.funputs.com to the production
   Turnstile widget. funputs.com stays on that widget; it's harmless and costs nothing.

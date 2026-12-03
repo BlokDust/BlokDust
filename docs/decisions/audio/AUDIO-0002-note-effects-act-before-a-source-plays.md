@@ -31,6 +31,6 @@ Arpeggiator.
 
 ## Alternatives considered
 - **Key + scale for Random Note, one chord type for Chord:** too few choices, and parallel chords sound wrong
-  (owner, 2026-11-19).
+  (owner).
 - **A circle of notes (as funputs Orbit):** BlokDust's shapes are all 45° angles; bars fit.
 - **Effects in chain order:** the user would have to place note effects first; the owner asked for no routing.

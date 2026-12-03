@@ -1,5 +1,5 @@
 // Usage analytics events (SPEC-SHARING-USAGE-ANALYTICS R2): the Worker accepts and the web sends
-// only these. How each is stored: docs/architecture/usage-analytics-events.md.
+// only these. How each is stored: R2a.
 
 /** A string property's allowed values: a fixed list, or a free token checked by the Worker (R3). */
 export type Allowed = readonly string[] | 'token' | 'domain';

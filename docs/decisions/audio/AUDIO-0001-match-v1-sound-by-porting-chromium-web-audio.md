@@ -15,7 +15,7 @@ Audio nodes: OscillatorNode, BiquadFilterNode, DynamicsCompressorNode, WaveShape
 "v1 sound" people know is Chromium's implementation of those nodes. `bd v1 audio` now captures it
 exactly, and `bd audio compare` (SPEC-AUDIO-V1-PARITY) measures v2 against it.
 
-Evidence from the first calibration (2026-11-06):
+Evidence from the first calibration:
 - A generic soft-knee compressor and PolyBLEP oscillators left square/saw ~1.4 dB loud with ~5% brighter spectra, and
   levels off by several dB at the master.
 - Porting Chromium's DynamicsCompressor and PeriodicWave tables brought every tone fixture and the loud master fixture

@@ -32,8 +32,8 @@ retention is separate from live-row cleanup. Browser/JS error capture does not c
 - **Third-party reporting SDK:** adds collection/configuration and external routing beyond the requested simple flow.
 - **Persistent delivery queue:** explicitly declined by the owner; manual retry is sufficient.
 
-## Owner review, 2026-11-12
+## Owner decisions
 
-The form now lives in the restored Connect tab. The owner replaced the automatic-reporting checkbox with an
-“Include current patch and diagnostics” switch. This is an attachment choice, initially on, enforced by the API;
+The form lives in Settings › FEEDBACK (SPEC-SUPPORT-IN-APP-FEEDBACK-AND-DIAGNOSTIC-REPORTS R1). An “Include current patch and diagnostics” switch (owner) replaces an
+automatic-reporting checkbox. This is an attachment choice, initially on, enforced by the API;
 it does not confer automatic-reporting consent. The form displays only “Thank you”, keeping identifiers internal.

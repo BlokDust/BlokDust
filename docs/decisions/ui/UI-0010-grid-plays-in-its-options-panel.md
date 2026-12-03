@@ -10,7 +10,7 @@ supersedes: []
 # UI-0010: Touchpad plays in its options panel
 
 ## Context
-The owner compared a Touch Keys piano and a Push-style Touchpad, both drawn inside their options panels (2026-11-13), and
+The owner compared a Touch Keys piano and a Push-style Touchpad, both drawn inside their options panels, and
 dropped Touch Keys: a piano is a poor touchscreen UI.
 
 ## Decision

@@ -11,7 +11,7 @@ supersedes: []
 
 ## Context
 In v1 a particle passes straight through a Particle Emitter (`ParticleLayer` skips emitters), although a particle
-hitting a Laser powers it for a pulse and a laser on an emitter powers it. Owner (2026-11-11): a particle is a little
+hitting a Laser powers it for a pulse and a laser on an emitter powers it. Owner: a particle is a little
 burst of power, so one hitting an emitter should give it the power to fire a particle, like a laser does. This is a
 deliberate change from v1 (SCOPE-0004 allows owner-approved improvements).
 

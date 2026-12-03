@@ -10,10 +10,10 @@ supersedes: []
 # UI-0013: Waveforms zoom as a view window over v1's panel
 
 ## Context
-The owner (2026-11-15) wants to pick a tiny loop out of a long sample. v1's waveform rows (Sample and Recorder
+The owner wants to pick a tiny loop out of a long sample. v1's waveform rows (Sample and Recorder
 `waveregion`, Granular `waveslider`, Convolver `waveimage`) always show the whole sound across the panel's width, so on
 a long sound a pixel is a long stretch of audio. The panel is v1's code ported verbatim (`web/src/v1ui/ported/`) and
-must not be edited by hand. A wheel or trackpad pinch over the panel used to zoom the stage behind it.
+must not be edited by hand. Without this, a wheel or trackpad pinch over the panel zooms the stage behind it.
 
 ## Decision
 We will zoom a waveform as a view window `[f0, f1]` (fractions of the whole sound) per block, applied around v1's

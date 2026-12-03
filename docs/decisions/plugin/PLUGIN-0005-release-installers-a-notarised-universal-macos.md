@@ -16,7 +16,7 @@ download-analytics Worker). Our builds had silently required the build machine's
 There is no Windows code-signing certificate.
 
 ## Decision
-We will ship, per version, from `downloads.funputs.com/releases/blokdust/<version>/` (owner, 2026-11-11):
+We will ship, per version, from `downloads.funputs.com/releases/blokdust/<version>/` (owner):
 - **macOS**: `BlokDust-<version>-Mac.pkg`, both plugins as VST3, AU and Standalone, universal (arm64 + x86_64), macOS 11+,
   Developer ID signed, the package signed with Developer ID Installer, notarised and stapled (`bd plugin package`).
 - **Windows**: `BlokDust-<version>-Windows.exe` (Inno Setup), both VST3s to Common Files\VST3 and both Standalones, x64,
@@ -29,7 +29,7 @@ We will ship, per version, from `downloads.funputs.com/releases/blokdust/<versio
   renders through the built VST3 are bit-identical on arm64 and under Rosetta (x86_64).
 - SmartScreen warns about the Windows installer until it has a reputation; the download page explains "More info → Run
   anyway". Signing can be added later without changing anything else.
-- Downloads are counted (owner, 2026-11-11): Funputs' download-analytics Worker records them as product `blokdust`
+- Downloads are counted (owner): Funputs' download-analytics Worker records them as product `blokdust`
   with their version (a FUNPUTS change: an optional product folder that must name the file's product). The file
   names follow its `<PRODUCT>-<version>-Mac|Windows` pattern.
 - Notarisation needs the `blokdust` notarytool profile in the build machine's login keychain (docs/engineering/signing.md).

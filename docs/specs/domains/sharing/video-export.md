@@ -18,11 +18,10 @@ Instagram, TikTok and other apps from the web app, without any server (SHARING-0
   seed and sample rate), its samples attached after the first quantum, in 128-frame quanta.
 - **R2.** The same patch, length and shape MUST give the same audio and the same frames (determinism,
   SIMULATION-0001).
-- *(Owner review 2026-11-15: "just played", a replay of the user's session from a log the worklet kept, was built and
-  then dropped: videos always start from the beginning.)*
+- Videos always start from the beginning, never replay the user's session (owner).
 
 **Rendering** (`web/src/video/`)
-- **R5.** The video runs whole cycles of the patch's longest timer, 10 to 30 seconds (owner review 2: a fixed 15 s was
+- **R5.** The video runs whole cycles of the patch's longest timer, 10 to 30 seconds (owner: a fixed 15 s was
   arbitrary): tempo-synced Laser turns, Particle Emitter and Pulse divisions, LFO divisions or free rates, and a
   Counter's steps of the shortest tick. Without timers, 15 seconds. Then the end card (`web/src/video/length.ts`).
 - **R6.** Each video frame (30 fps) MUST show the engine's state at the quantum boundary nearest to that frame's time:
@@ -31,7 +30,7 @@ Instagram, TikTok and other apps from the web app, without any server (SHARING-0
 - **R7.** The camera is fixed for the whole video and frames every block that is on the stage during it, with a margin.
 - **R8.** After the chosen length, a 3-second end card shows the patch title, the share link (or the site address) and
   credits for every Freesound sound used, while the audio carries on (reverb tails).
-- **R9.** Portrait, 1080×1920 (owner review 2: the shape Instagram and TikTok use; SQUARE 1080×1080 and WIDE
+- **R9.** Portrait, 1080×1920 (owner: the shape Instagram and TikTok use; SQUARE 1080×1080 and WIDE
   1920×1080 remain in the renderer, not offered).
 - **R10.** Output: MP4 with H.264 video and AAC audio (stereo, the session's sample rate). Where the browser cannot
   encode AAC, the WASM AAC encoder is used. Where it cannot encode H.264, the panel says so.
@@ -43,13 +42,13 @@ Instagram, TikTok and other apps from the web app, without any server (SHARING-0
 - **R13.** Where the browser can share files (phones, tablets: `navigator.canShare({ files })`), SHARE VIDEO under the
   player opens the share sheet with the file, the title and the link as text (apps that keep text get the link;
   Instagram drops it). Elsewhere (desktop browsers) the file downloads as soon as it is made and the button reads
-  DOWNLOAD VIDEO (owner review 2026-11-15).
+  DOWNLOAD VIDEO (owner).
 - **R14.** Nothing is uploaded. The video exists only on the user's device (DATA-0005).
 
 **Panel** (`web/src/v1ui/patches/`)
-- **R15.** Patches › SAVE / SHARE has a MAKE VIDEO switch beside ADD TO GALLERY (owner review 2, option A): on by
+- **R15.** Patches › SAVE / SHARE has a MAKE VIDEO switch beside ADD TO GALLERY (owner): on by
   default where the browser can share files, off elsewhere. It is hidden, and off, until the export gets its own round
-  of work (owner, 2026-11-17): `?video=1` shows it. SAVE with it on saves, then makes the video: the tab's
+  of work (owner): `?video=1` shows it. SAVE with it on saves, then makes the video: the tab's
   lower half shows the progress (CANCEL stops it at once), then the video in a small portrait player with SHARE VIDEO
   (DOWNLOAD VIDEO) under it; BACK (top right) returns. With nothing to save, the main button reads MAKE VIDEO.
 - **R16.** The plugin does not show the VIDEO tab.

@@ -11,7 +11,7 @@ supersedes: []
 
 ## Context
 Entering a Stage block (SCOPE-0006) needs an obvious sense of being inside another layer, working by touch without
-instructional text. Four options were sketched on v1 frames and a phone frame (2026-11-13); the owner chose B.
+instructional text. Four options were sketched on v1 frames and a phone frame; the owner chose B.
 
 ## Decision
 We will show the inner stage in a v1 options-panel-shaped window, above the outer stage and below the header and block

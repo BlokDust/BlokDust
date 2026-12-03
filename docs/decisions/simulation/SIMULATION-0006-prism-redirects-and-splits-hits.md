@@ -10,7 +10,7 @@ supersedes: []
 # SIMULATION-0006: Prism redirects and splits hits
 
 ## Context
-A mirror block was hard to read because blocks never rotate. Owner, 2026-11-13: a **Prism** whose block stays still,
+A mirror block was hard to read because blocks never rotate. Owner: a **Prism** whose block stays still,
 with an angle setting, that can split a hit into several streams like light through a prism.
 
 ## Decision

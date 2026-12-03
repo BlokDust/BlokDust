@@ -14,9 +14,9 @@ The owner wants sequencing (a Counter) and randomness (Chance), built from simpl
 structures (beats, bars, phrases, sections) without new routing.
 
 ## Decision
-**Counter** and **Chance** are power blocks in the Toggle and Pulse family (owner, 2026-11-17).
+**Counter** and **Chance** are power blocks in the Toggle and Pulse family (owner).
 
-**Counter** is a switch with steps (owner, 2026-11-18: "a switch with more steps to it").
+**Counter** is a switch with steps (owner: "a switch with more steps to it").
 - It connects by proximity to what a Toggle connects to (sources, Emitters, Lasers, Stages, Gates) and is left out of
   audio chains.
 - A particle that hits it is consumed; a beam advances it once when it arrives (its rising edge), as for Toggle and Pulse.

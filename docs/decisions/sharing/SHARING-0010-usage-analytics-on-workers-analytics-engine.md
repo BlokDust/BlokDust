@@ -16,7 +16,7 @@ which version), without a cookie banner, without a new paid service, and without
 the Workers free plan's 100k requests a day are shared by the whole account, and every BlokDust page load already
 goes through the Worker.
 
-Options compared with the owner on 2026-11-15/16: PostHog (free 1M events a month, a third party, a cookie or a
+Options compared with the owner: PostHog (free 1M events a month, a third party, a cookie or a
 cookieless mode, autocapture would burn the allowance, session replay useless on a canvas app), Cloudflare Web
 Analytics (free, cookieless, but no custom events), and Workers Analytics Engine (free 100k data points a day, 3-month
 retention, SQL API, no dashboard).

@@ -13,19 +13,18 @@ Let users send feedback, questions and bugs from the web app or plugin without l
 private queue for staff review within a week; the dashboard, email integration and AI classification come later.
 
 ## Requirements
-- **R1.** The General panel's second tab is FEEDBACK (owner 2026-11-19: CONNECT read like connecting blocks
+- **R1.** The General panel's second tab is FEEDBACK (owner: CONNECT read like connecting blocks
   or an account), beside SETTINGS, ABOUT and (web) DOWNLOAD. It holds the support form, without a second modal or page
   takeover. Use the existing canvas typography metrics, transparent DOM text layers with title-field rules, v1
   OptionSwitch and the filled coloured GUIDE-button style. At the top a row of choices drawn as the gallery's sorts
   (a word, underlined when chosen): SUGGESTION (first) · BUG · REPORT A PATCH, each with its line under the row.
   SUGGESTION and BUG: message, EMAIL (optional), an initially enabled “Share patch and diagnostics” switch and SEND;
   the report's kind is the choice (stored as `feedback` with that `topic`). REPORT A PATCH: the gallery patch on the
-  stage that isn't yours, by name and maker ("Report TITLE by @NAME.", with no examples of what to report: owner,
-  2026-11-19), a WHY (optional) field and REPORT, which reports it to the gallery (SPEC-SHARING-GALLERY R9); signed out,
+  stage that isn't yours, by name and maker ("Report TITLE by @NAME.", with no examples of what to report: owner), a WHY (optional) field and REPORT, which reports it to the gallery (SPEC-SHARING-GALLERY R9); signed out,
   SIGN IN; with no such patch, a line saying to open it first and no fields. Message and email inputs MUST use the
   same text size; email MUST be a compact single line. Switch halves MUST be square with the same glyph clearance as
   a 60-unit OptionsPanel switch row. Success MUST say only “Message sent” (a report: “Thank you. The patch was
-  reported.”), in v1's message bar (owner, 2026-11-18: not a line under the form); the API reference MUST NOT be
+  reported.”), in v1's message bar (owner: not a line under the form); the API reference MUST NOT be
   displayed. The page slides in and out under the tabs with FEEDBACK, as the other tabs' pages do. No attachment
   disclosure paragraph or automatic-reporting checkbox is shown.
 - **R2.** Every report MUST include version/build and the message. When the inclusion switch is on, include the
@@ -74,12 +73,11 @@ private queue for staff review within a week; the dashboard, email integration a
   report deletion cascades to triage history (R7).
 
 ## v1 reference
-SettingsPanel, OptionSwitch and the Connect GUIDE button supply the layout/style reference. The release branch’s Tempo row is preserved. Connect’s body is replaced in the
-shim, without editing ported code. Feedback is a deliberate new v2 feature; the rest of the workspace stays unchanged.
+SettingsPanel, OptionSwitch and the Connect GUIDE button supply the layout/style reference. Connect's body is replaced in the shim (its Tempo row stays), without editing ported code. Feedback is a deliberate new v2 feature; the rest of the workspace stays unchanged.
 
 ## Verification
 `pnpm test:support`: real Worker + separate local D1, input/size/rate/privacy guards, General/FEEDBACK pointer actions,
 offline and server failures, capture, attachment selection, mobile layout and real scheduled cleanup.
 `pnpm web:typecheck`, `pnpm server:typecheck`, `pnpm test:web`, `pnpm test:sharing`, `pnpm test:ui-regressions`,
 `pnpm bd ui diff`, `pnpm bd visual diff --full`, `pnpm bd plugin test`, `pnpm test:support:plugin`.
-The `support-connect` UI regression verifies the restored tab, existing text styling and attachment switch. No native dialog API is used.
+The `support-connect` UI regression verifies the FEEDBACK tab, existing text styling and attachment switch. No native dialog API is used.

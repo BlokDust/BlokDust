@@ -37,5 +37,5 @@ in the external `LOCAL.md`. `bd plugin sign` and `bd plugin package` use the con
   for Audio In in the Standalone, with a microphone usage string.
 - Without a stored profile the tool still signs and verifies, and reports notarisation as `skipped` with the command
   above. Unnotarised Developer ID builds run locally but Gatekeeper blocks them on other Macs.
-- Windows code signing is not set up: Release 1 ships an unsigned installer (owner, 2026-11-11), so SmartScreen warns
+- Windows code signing is not set up: Release 1 ships an unsigned installer (owner), so SmartScreen warns
   until it has a reputation; the download page says how to continue. Signing (e.g. Azure Trusted Signing) can come later.

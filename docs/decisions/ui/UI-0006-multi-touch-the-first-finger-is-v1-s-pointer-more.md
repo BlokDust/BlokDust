@@ -30,7 +30,7 @@ When a pinch ends, the finger left down does nothing until it lifts (no jump int
 - Further fingers don't select, open panels, or drop on the trash (the trash belongs to the first finger's block).
 - Pinch zoom is continuous; v1's buttons are stepped (0.25, 0.5, 1, 2, 4).
 - Test: ui-regressions `multitouch` (CDP touch points).
-- Trackpad (owner, 2026-11-11): a two-finger pinch zooms the same way, about the pointer. Chrome and Firefox send it
+- Trackpad (owner): a two-finger pinch zooms the same way, about the pointer. Chrome and Firefox send it
   as wheel events with `ctrlKey` (Ctrl + a mouse wheel does the same); Safari on macOS as `gesturestart/change`
   (ignored while fingers are down, as iOS sends them for a touch pinch too). A plain wheel still does nothing, as in
   v1. Test: `trackpad-pinch`.

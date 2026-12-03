@@ -20,6 +20,10 @@ identifying anyone, and without endangering the shared Cloudflare account.
 - **R2.** Only the events and properties in `server/src/events.ts` MAY be recorded. Block additions SHOULD be summed per
   block type and sent at most once a minute or when the page hides, so a session sends on the order of 5–15 events.
   The OS and browser MUST be reduced to a coarse name by the Worker.
+- **R2a.** Each event is one Analytics Engine data point: `index1` the event; `blob1`–`blob7` event, surface, app
+  version, OS, browser, country, visitor; then its string properties in list order (up to 5); `double1` its weight
+  (1 / sample rate), then its numbers in list order (up to 5). Columns MUST NOT move: stored data and the dashboard's
+  queries read them by position.
 - **R3.** `POST /api/events` MUST accept a batch `{surface, v, w?, install?, os?, events[]}` only if the surface is
   listed, the version is a short token, there are at most 50 events and the body is at most 8 kB (400 / 413
   otherwise). Unknown events and server-only events MUST be dropped, string properties MUST match their list, token
@@ -56,8 +60,7 @@ identifying anyone, and without endangering the shared Cloudflare account.
 - **R11.** The dashboard MUST show client-sent values as text only and send a CSP that allows only its own (nonce)
   script and style, no framing.
 - **R12.** A privacy note (`/privacy/`, a page of the BlokDust guide; `/privacy` and `/privacy.html` redirect to it) MUST describe what is recorded, why, for how long, Sentry as a processor, and
-  how to turn it off, and be live, and linked from the About footer, before production's rate is above 0. Owner
-  (2026-11-16): the footer link is left out until then (it pointed at production, which doesn't serve the page yet).
+  how to turn it off, and be live, and linked from the About footer, before production's rate is above 0 (owner). Until then the footer has no link.
 
 ## Scenarios
 - **S1.** Given a visitor on the website with usage stats on, when they start audio and add three Tone blocks, then the

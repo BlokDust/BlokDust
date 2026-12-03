@@ -22,14 +22,12 @@ layers are built would mean reworking voices, the command protocol and golden fi
 - **One MPE parser** (TypeScript for the web, C++ for the plugin, tested on the same recorded streams). It handles the
   MPE Configuration Message (RPN 6), lower and upper zones, master-channel messages applying to every note in the zone,
   and plain MIDI as a fallback (channel pitch bend and aftertouch apply to all notes).
-- **Mapping per block, with defaults** (owner, 2026-11-07): pressure sets the note's volume. Slide sets brightness on
+- **Mapping per block, with defaults** (owner): pressure sets the note's volume. Slide sets brightness on
   Tone, grain position on Granular and sample start on Sample. Each block can change these.
   Pressure swells a note from its velocity's level to full, gliding over about 5 ms. A light touch
   is never silent, and the strike is heard before the first pressure message. Pressure belongs to its note: a
-  channel's next note does not inherit it, while slide and bend, sent before a note, do carry over. (Owner review in
-  Logic, 2026-11-07.)
-  Owner review 3 (Ableton, 2026-11-08): MPE was much quieter than plain MIDI, even at full velocity. A MIDI Input
-  note now starts at 0.2 + 0.8 × velocity² in both modes (1 at full velocity, never silent); MPE pressure swells it
+  channel's next note does not inherit it, while slide and bend, sent before a note, do carry over. A MIDI Input
+  note starts at 0.2 + 0.8 × velocity² in both modes (1 at full velocity, never silent); MPE pressure swells it
   from there to full, and with pressure mapping off velocity alone sets it. The Computer Keyboard keeps v1's fixed
   level.
 - **MIDI Input block:** an MPE switch, with the zone detected automatically from the configuration message. Channel is

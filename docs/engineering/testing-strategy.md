@@ -1,6 +1,23 @@
 # Testing strategy
 
-Everything an agent changes must be provable without a human (PROCESS-0004). The layers:
+Everything an agent changes must be provable without a human (PROCESS-0004).
+
+## Which gates to run
+`pnpm bd ci` runs all of them. Otherwise, by what changed:
+
+| Changed | Run |
+|---|---|
+| Docs, `blocks/` | `pnpm check` (indexes, `bd docs check`, codegen); `pnpm bd v1 verify` for manifests |
+| Any code | `pnpm lint`, `pnpm bd size check` |
+| `engine/` | `pnpm engine:configure && pnpm engine:build && pnpm test:engine`; `pnpm bd render --check --configs release,dev`; `pnpm bd wasm test`, `pnpm test:worklet` |
+| Sound | `pnpm bd v1 audio`, `pnpm bd audio compare` (SPEC-AUDIO-V1-PARITY) |
+| Stage drawing, UI | `pnpm web:build`, then `pnpm bd visual diff --full` and `pnpm bd ui capture\|diff` |
+| `web/` | `pnpm web:build && pnpm test:web`, `pnpm test:e2e`, `pnpm test:ui-regressions` |
+| `server/`, sharing | `pnpm test:sharing`, `test:gallery`, `test:accounts`, `test:analytics`, `test:support`; `pnpm test:video` (Chrome; `--chromium` for the WASM AAC path) |
+| MIDI / MPE | `pnpm test:mpe` (the engine tests run the same streams in C++) |
+| `plugin/` | `pnpm bd plugin test`, `pnpm bd plugin au`; Windows: `pnpm bd win engine\|plugin` |
+
+The layers:
 
 ## 0. Static checks (PROCESS-0006)
 `pnpm lint` (`bd lint`) runs tsc over all TypeScript, Prettier, ESLint (strict type-checked, no `any`), `bd comments`,
@@ -26,13 +43,13 @@ Reference updates require an explicit `--update` and a commit line `golden-updat
 - References: `pnpm bd v1 capture` from the pinned v1 build (deterministic: seeded `Math.random`, fixed viewport, tutorial suppressed, scene paused).
 - Candidates: v2 renders the same fixtures (converted by the v1 importer) in headless Chromium.
 - Compare: perceptual diff with thresholds from `tests/visual/thresholds.json`; outputs side-by-side + heatmap to `tests/visual/output/`.
-- **Manifest geometry check:** `pnpm bd v1 verify` re-renders each block manifest with Canvas2D at v1's recorded stage metrics and diffs it against the v1 per-block references. Current result: 64/64 pixel-identical (32 blocks × 1×/2× DPR). It is proven to fail on a quarter-cell vertex shift (2.6%) and a wrong palette index (21%).
+- **Manifest geometry check:** `pnpm bd v1 verify` re-renders each block manifest with Canvas2D at v1's recorded stage metrics and diffs it against the v1 per-block references. It is proven to fail on a quarter-cell vertex shift (2.6%) and a wrong palette index (21%).
 - The `/library` page is itself a visual fixture for every block × theme.
 
 ## 4. Black-box end-to-end (Playwright)
 Drive the real app like a user: open, add blocks from the menu, drag into catchment, press play, and assert on **observable** outputs only: connection lines appear, the AudioWorklet output buffer is non-silent, share link round-trips, embed plays after tap. No reaching into internals except a read-only test probe (`window.__bd_probe`) that exposes engine snapshots.
 
-### Bug regressions (owner rule, 2026-11-06)
+### Bug regressions (owner rule)
 Every bug, reported or found, is reproduced first as an automated test that **fails on the buggy build**, then fixed, and the test is kept. Browser and UI bugs go in `tests/e2e/ui-regressions.ts` (`pnpm test:ui-regressions`, one named check per bug, part of `bd ci`); engine and DSP bugs go in `engine/tests/` (e.g. `test_review_fixes.cpp`). Record the failing-then-passing evidence in the commit or change notes.
 
 ### Sharing backend
@@ -40,20 +57,12 @@ Every bug, reported or found, is reproduced first as an automated test that **fa
 It uses Cloudflare's test Turnstile key, a siteverify mock and a Freesound mock (`tests/e2e/mock-services.ts`), and
 answers Freesound's CDN with generated audio, so it never touches the network beyond Turnstile's script.
 
-It checks the API guards, share → fresh browser → identical offline render hash (`__bd_probe.renderHash`), Overwrite,
-Create new and remixes, previews, oEmbed, the embed in a third-party page, and samples.
-
 `pnpm bd server smoke --env staging` runs the same suite against the deployed Worker. It drives the installed Google
 Chrome over CDP without automation flags, because Turnstile refuses automated browsers but passes a normal one. That
 proves the real bot check and real Freesound end to end.
-
-### In-app support
-
-`pnpm test:support` exercises the real Worker with a dedicated local support D1, actual Settings pointer actions,
-privacy/size/type/rate guards, offline/manual retry, opt-in automatic reports and scheduled 90/365-day cleanup.
 
 ## 5. Plugin
 pluginval (strictness ≥ 5) on VST3/AU; a headless host harness (JUCE `AudioPluginHost`-style CLI) loads the plugin, restores a patch, renders 10 s without the editor, and compares to the golden render.
 
 ## 6. Performance budgets
-Stress fixtures (100 blocks, 2k particles): frame time p95 < 8 ms on the M-series baseline; engine < 15% of a 128-frame block at 48 kHz. Regressions > 10% fail CI. Baselines in `docs/engineering/perf-baselines.md`.
+Stress fixtures (100 blocks, 2k particles): frame time p95 < 8 ms on the M-series baseline; engine < 15% of a 128-frame block at 48 kHz. `pnpm bd perf` records baselines in `docs/engineering/perf-baselines.md`; it is not a gate.
