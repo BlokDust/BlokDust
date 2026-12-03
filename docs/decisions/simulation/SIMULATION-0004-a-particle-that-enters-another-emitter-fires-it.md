@@ -26,8 +26,6 @@ every tick. The caught emitters fire after the particle pass, in hit order, so t
 - Emitters chain: aim one at another to redirect a stream, or at several in a ring for a loop.
 - Two emitters aimed at each other pass one particle back and forth for as long as it lives (each catch makes a fresh
   particle with the catcher's range): a feature, bounded by `kMaxParticles`.
-- No golden fixture had a particle meet an emitter: all 18 render goldens are unchanged.
-- Tests: `engine/tests/test_emitter_hit.cpp` (catch and fire once, nothing passes through, overlapping emitters, R12).
 
 ## Alternatives considered
 - **A pulse of power** (as a source gets): an unsynced emitter could fire more than once in a pulse, and a synced one

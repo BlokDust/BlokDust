@@ -12,9 +12,8 @@ supersedes: []
 ## Context
 A particle hit and a Pulse each power what they reach for a short pulse (0.15 s, or the Pulse's
 length). Hits closer than that keep it on, so a Laser's beam arrives once and an Emitter on it runs on its own clock;
-a Tone held by a Pulse sounds one long note. In the owner's patches (owner) a 1/16 stream came out of a
-Laser chain at a fraction of its rate. SIMULATION-0008 already makes every
-particle strike an audio source again.
+a Tone held by a Pulse sounds one long note: a 1/16 stream comes out of a Laser chain at a fraction of its rate.
+SIMULATION-0008 makes every particle strike an audio source again; the owner wants every hit to.
 
 ## Decision
 When a pulse arrives at a block that only earlier hits are holding (from a particle or a Pulse firing), the block acts as if it had just been switched on:
@@ -28,7 +27,7 @@ When a pulse arrives at a block that only earlier hits are holding (from a parti
 pulse does.
 
 ## Consequences
-- A v1 deviation, for hits closer than a pulse only; no golden changed. `test_lasers.cpp` and golden `laser-strike`.
+- A v1 deviation, for hits closer than a pulse only.
 - A synced Emitter that hits keep powered still fires on its own grid as well; unsynced, its timing starts over at
   every strike, so faster than its Fire Rate it fires once per hit.
 

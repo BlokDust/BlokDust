@@ -10,36 +10,18 @@ supersedes: []
 # SIMULATION-0003: Time is musical and tempo-aware; v1 frame timing is not reproduced exactly
 
 ## Context
-The owner does not need v1's exact (frame-dependent) timing, only a similar feel.
+v1 counts rendered frames, so its tempo varied with frame rate and load. The owner wants v1's feel, not its exact
+timing, and patches that play in time with a DAW.
 
 ## Decision
-v1 per-frame quantities become per-second quantities at a 60 fps reference. Examples: emitter `rate` of 80 frames becomes 1.333 s; particle `speed` of 3 units/frame becomes 180 units/s; laser `rotate` becomes deg/s. Emitter and Pulse timing can also be set in beats when tempo sync is on, following the host tempo in the plugin and a patch tempo on the web.
+v1 per-frame quantities become per-second ones at a 60 fps reference: an emitter `rate` of 80 frames is 1.333 s, a
+particle `speed` of 3 units/frame is 180 units/s, a laser `rotate` is in deg/s. Emitter, Pulse, Laser and Stereo Delay
+timing can also be set in beats, following the host's tempo in the plugins and the patch's on the website
+(SPEC-SIMULATION-POWER-AND-PARTICLES R14–R14b).
 
 ## Consequences
-The v1 importer converts frame-based params using the 60 fps reference. Importing is lossless enough for v1 patches to feel the same.
-
-## Details
-- **Engine clock:** the engine keeps a tempo (120 BPM by default) and a beat position that advances every 240 Hz tick.
-  `Command::Tempo` sets the BPM and, optionally, the position. A position is projected to the next tick, so a host
-  block boundary between ticks renders identically to the native engine.
-- **Tempo source:** a patch may set `tempo` (web). The plugin sends the host's tempo every audio block, and its beat
-  position while the transport plays.
-- **Synced Emitter:** fires each time the beat crosses a multiple of `division` (1/64 note up to 4 bars). When it
-  starts mid-slot it fires at once, as a newly powered v1 emitter does.
-- **Synced Pulse:** lasts `pulseBeats`. Unsynced it lasts v1's `pulseLength`.
-- **Transport stopped:** synced blocks keep running at the host's tempo instead of freezing. BlokDust is a
-  self-playing environment, so silence when the DAW stops would surprise. They relock to the song position as soon
-  as the transport plays.
-
-- Synced divisions include triplets (1/16T, 1/8T, 1/4T, 1/2T).
-- An Emitter's `swing` (0–1) makes every second emission late by up to a third of a division.
-- A Laser can sync too: one turn every |`turnBeats`| beats, anticlockwise when negative, replacing Rotate.
-- New Emitters and Pulses from the menu start synced. Saved patches without `sync` keep v1 frame timing.
-- The web's tempo is set once, in Settings (in v1's Tour row; the tour has a row of its own under it), not on every synced block.
-- A Stereo Delay can sync: `delayBeats` at the tempo (at most 1 s), replacing Delay Time, and following tempo changes
-  with the same glide as a moved slider. New delays start synced at 1/8 (v1's 0.25 s at 120 BPM).
-- **Play resyncs the world.** When the DAW transport starts, the tick grid restarts at that sample, particles in
-  flight and pulses end, and emitters start their timing again (synced: on the next grid slot, or at once on one;
-  free: as when just added). Every take from the same position then plays the same, whatever happened before.
-- **A synced Laser is locked to the beat:** at beat 0 it points at its Angle; one turn every |`turnBeats`|. With Restart on, it counts from when it starts running instead
-  (SPEC-SIMULATION-POWER-AND-PARTICLES R9a, owner).
+- The v1 importer converts frame-based params at the 60 fps reference, close enough that v1 patches feel the same.
+- With the host transport stopped, synced blocks keep running: BlokDust plays by itself, and silence when the DAW stops
+  would surprise. Pressing play restarts the world on the beat, so every take from one position plays the same.
+- The website sets one tempo in Settings rather than one per synced block.
+- New Emitters and Pulses start synced; saved patches without `sync` keep v1 timing.

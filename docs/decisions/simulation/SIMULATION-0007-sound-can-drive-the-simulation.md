@@ -23,7 +23,6 @@ nothing by proximity; only its beam acts.
 ## Consequences
 - Deterministic for a given input (SIMULATION-0001): offline renders and goldens use recorded input or engine sources.
 - Feedback (the beam hitting the source it listens to) is allowed; hold time stops it chattering.
-- The level meter with a threshold line is shared with the Compressor.
 
 ## Alternatives considered
 - **Power block with controls:** re-powers its own source.
