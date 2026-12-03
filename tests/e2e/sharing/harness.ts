@@ -94,7 +94,7 @@ export async function open(browser: Browser, url: string): Promise<Page> {
   await page.waitForFunction(() => !document.getElementById('start'), null, { timeout: 20000 });
   return page;
 }
-/** The Patches panel's SAVE tab (header › PATCHES, CHG-0005; owner 2026-11-10). */
+/** The Patches panel's SAVE tab (header › PATCHES; owner 2026-11-10). */
 export async function openShare(page: Page): Promise<void> {
   // v1's header slides in for a couple of seconds after load and ignores clicks until then: retry.
   for (let i = 0; i < 8; i++) {
@@ -113,7 +113,7 @@ export async function openShare(page: Page): Promise<void> {
   if (tab !== 0) {
     await press(page, 'tab0');
     await page.waitForTimeout(800);
-  } // the page drops in (CHG-0035)
+  } // the page drops in
 }
 export async function press(page: Page, name: string): Promise<void> {
   const [x, y] = located(

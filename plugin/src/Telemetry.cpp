@@ -25,7 +25,7 @@ namespace {
 // (web/src/patch/samples.ts PUBLIC_SITE).
 constexpr const char* kEventsUrl = "https://blokdust.funputs.com/api/events";
 
-/** On iPad (CHG-0025): the App Group the app and both extensions share, so one switch and one
+/** On iPad: the App Group the app and both extensions share, so one switch and one
  * install id cover the iPad; each would otherwise keep its own. Empty elsewhere, or when the group
  * is missing (unsigned builds). */
 juce::File sharedDir() {

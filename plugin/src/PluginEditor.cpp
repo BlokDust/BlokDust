@@ -32,7 +32,7 @@ BlokDustEditor::BlokDustEditor(BlokDustProcessor& p)
                                    reloadPatch();
                                    sendAccount();
                                  })
-              // Plugin sign-in (CHG-0039, SHARING-0011): the page keeps the key it was given;
+              // Plugin sign-in (SHARING-0011): the page keeps the key it was given;
               // signing out drops it.
               .withEventListener("bd_accountSave",
                                  [](const juce::var& v) {
@@ -132,7 +132,7 @@ BlokDustEditor::BlokDustEditor(BlokDustProcessor& p)
                      const settings = window.__bd_probe.scene.SettingsPanel;
                      if (!settings.MenuItems[1]) { setTimeout(initialise, 50); return; }
                      settings._OpenTab = 1; settings.OpenPanel();
-                     document.getElementById('feedback-message').value = 'CHG-0036 native plugin support smoke test';
+                     document.getElementById('feedback-message').value = 'Native plugin support smoke test';
                      document.getElementById('feedback-panel').requestSubmit();
                      let tries = 0;
                      const timer = setInterval(() => {
@@ -187,7 +187,7 @@ BlokDustEditor::BlokDustEditor(BlokDustProcessor& p)
                         juce::JSON::toString(v.getProperty("order", juce::var()), true)
                             .toStdString()));
                   })
-              // Stage blocks (CHG-0038): which world the snapshots show, and what is inside each
+              // Stage blocks: which world the snapshots show, and what is inside each
               // Stage (the DAW's state).
               .withEventListener("bd_stageView",
                                  [this](const juce::var& v) {
@@ -208,7 +208,7 @@ BlokDustEditor::BlokDustEditor(BlokDustProcessor& p)
                         juce::JSON::toString(v.getProperty("commands", juce::var()), true)
                             .toStdString()));
                   })
-              // Samples (CHG-0004 3.6/3.7): loaded natively; the UI only shows them.
+              // Samples: loaded natively; the UI only shows them.
               .withEventListener(
                   "bd_pickFile",
                   [this](const juce::var& v) {
@@ -265,7 +265,7 @@ BlokDustEditor::BlokDustEditor(BlokDustProcessor& p)
                                  [this](const juce::var& v) {
                                    proc_.learnCc(static_cast<int>(v.getProperty("slot", 0)));
                                  })
-              // Patches panel (CHG-0005): `.blokdust` files in ~/Music/BlokDust/Patches; replies
+              // Patches panel: `.blokdust` files in ~/Music/BlokDust/Patches; replies
               // carry the request's `req`.
               .withEventListener("bd_patchList",
                                  [this](const juce::var& v) {
@@ -283,7 +283,7 @@ BlokDustEditor::BlokDustEditor(BlokDustProcessor& p)
                     const auto title = v.getProperty("title", "").toString();
                     const int req = static_cast<int>(v.getProperty("req", 0));
 #if JUCE_IOS
-                    // iPad (CHG-0025 task 5): the document picker exports a copy of a file we write
+                    // iPad: the document picker exports a copy of a file we write
                     // first (to Files, iCloud Drive, another app's folder). The picker's URL is all
                     // we learn of where it went.
                     const auto tmp = patchfiles::saveTo(
@@ -394,7 +394,7 @@ BlokDustEditor::BlokDustEditor(BlokDustProcessor& p)
               // https only.
               .withEventListener("bd_openUrl", [this](const juce::var& v) { openLink(v); })
               // iPad: CREATE SHARE LINK sends the patch's link with the share menu (Messages,
-              // WhatsApp, Mail…), in the app and in a host (owner, 2026-11-16, CHG-0025). Elsewhere
+              // WhatsApp, Mail…), in the app and in a host (owner, 2026-11-16). Elsewhere
               // the page opens the site instead.
               .withEventListener("bd_share", [this](const juce::var& v) { share(v); })
               .withEventListener("bd_dropTarget", [this](const juce::var& v) {
@@ -417,7 +417,7 @@ BlokDustEditor::BlokDustEditor(BlokDustProcessor& p)
   };
   addAndMakeVisible(web_);
 #if JUCE_IOS
-  // iPad (CHG-0025 task 8): the host sizes the view (AUM's windows are small, GarageBand's panel
+  // iPad: the host sizes the view (AUM's windows are small, GarageBand's panel
   // wide): no corner to drag, and a smaller floor so the page lays itself out instead of being
   // clipped.
   setResizable(true, false);
@@ -444,7 +444,7 @@ bool BlokDustEditor::isInterestedInFileDrag(const juce::StringArray& files) {
 }
 
 void BlokDustEditor::filesDropped(const juce::StringArray& files, int x, int y) {
-  // A patch file dropped on the editor: the page asks Open or Insert (CHG-0005).
+  // A patch file dropped on the editor: the page asks Open or Insert.
   for (const auto& f : files)
     if (juce::File(f).hasFileExtension("blokdust")) {
       sendPatchFile(juce::File(f), "choose", -1);
@@ -492,8 +492,7 @@ void BlokDustEditor::tick() {
   }
   const Snapshot* s = proc_.snapshots().read();
   if (s)
-    proc_.syncToggles(
-        *s);  // Toggles hits switched: into the patch, and onto the page below (CHG-0013)
+    proc_.syncToggles(*s);  // Toggles hits switched: into the patch, and onto the page below
   // Dust moves (host automation, MIDI CC) show on the page's sliders, live (owner, Ableton,
   // 2026-11-12).
   proc_.flushDust();
@@ -528,7 +527,7 @@ void BlokDustEditor::tick() {
   auto* obj = new juce::DynamicObject();
   obj->setProperty(
       "view",
-      static_cast<int>(s->view));  // the world it shows (CHG-0038): the page drops another world's
+      static_cast<int>(s->view));  // the world it shows: the page drops another world's
   obj->setProperty("particles", particles);
   obj->setProperty("connections", pairs);
   obj->setProperty("powered", powered);
@@ -552,7 +551,7 @@ void BlokDustEditor::openLink(const juce::var& message) {
   if (!url.startsWith("https://"))
     return;
 #if JUCE_IOS
-  // iPadOS gives an AUv3 no way to open Safari (CHG-0025 task 7): the link goes to the clipboard,
+  // iPadOS gives an AUv3 no way to open Safari: the link goes to the clipboard,
   // with a note. The BlokDust app itself opens links as usual.
   if (juce::SystemStats::isRunningInAppExtensionSandbox()) {
     juce::SystemClipboard::copyTextToClipboard(url);

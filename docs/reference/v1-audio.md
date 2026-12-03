@@ -1,7 +1,7 @@
 # v1 audio facts (measured)
 
-What v1 actually sounds like, as found by measuring v1 itself (`pnpm bd v1 audio`, `--eval` diagnostics) during
-CHG-0002. Several differ from what v1's source code appears to say. The engine reproduces all of them
+What v1 actually sounds like, as found by measuring v1 itself (`pnpm bd v1 audio`, `--eval` diagnostics).
+Several differ from what v1's source code appears to say. The engine reproduces all of them
 (AUDIO-0001, SPEC-AUDIO-V1-PARITY); file references are to `.cache/v1/app` and v1's vendored Tone r6.
 
 ## Gain staging
@@ -65,7 +65,7 @@ CHG-0002. Several differ from what v1's source code appears to say. The engine r
 - **SampleGen** renders a 2 s random arpeggio with `Math.random` (v1 `DataToBuffer`, ported verbatim) and saves the
   recipe in `Params.seed`, so a loaded patch regenerates the same voices (its noise "roam" stays random, as in v1).
 
-## Granular (CHG-0004 3.8)
+## Granular
 v1 `Granular.GrainLoop` runs 12 `Tone.SimplePlayer`s, each with an `AmplitudeEnvelope`.
 - **Envelope:** attack and release are `grainlength × 0.4`; the release triggers `grainlength × 0.6` after the attack.
 - **Timing:** a grain starts every `round(grainlength × 2 / density × 1500)` ms.

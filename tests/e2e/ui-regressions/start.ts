@@ -220,7 +220,7 @@ export const startTests: Record<string, RegressionTest> = {
       result.blocks === 2;
     return [good(mouse) && good(touch), { mouse, touch }];
   },
-  // CHG-0035: on a phone held upright the splash title BLOKDUST 2 nearly touched the edges.
+  // On a phone held upright the splash title BLOKDUST 2 nearly touched the edges.
   async 'splash-title-fits-phone'(errors: string[]) {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },

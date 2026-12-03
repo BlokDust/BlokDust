@@ -77,7 +77,7 @@ void Engine::paramChanged(int slot, std::uint8_t param) noexcept {
     recomputeStaticPower();
 }
 
-/// LFOs (CHG-0018, AUDIO-0003). Each moves one param of one block connected to it, on that param's
+/// LFOs (AUDIO-0003). Each moves one param of one block connected to it, on that param's
 /// slider: the value the slider is set to (the base) plus depth × shape × half the slider's range.
 /// Several on one param add; the sum stops at the slider's ends, except angles, which wrap. A param
 /// no LFO moves any more goes back to its base.
@@ -258,8 +258,7 @@ void Engine::setPitch(int slot, int v, double glide) noexcept BLOKDUST_NONBLOCKI
             ? 440.0 * dmath::exp2((vo.key + controllerMods(slot) + semis + vo.bend - 69.0) / 12.0)
             : kBaseNoteHz * dmath::exp2(semis / 12.0);
     if (vo.offset != 0.0)
-      target *=
-          dmath::exp2(vo.offset / 12.0);  // CHG-0017: a Chord's interval, an Arpeggiator's octave
+      target *= dmath::exp2(vo.offset / 12.0);  // a Chord's interval, an Arpeggiator's octave
   } else if (isSampler(block.type) ||
              block.type == BlockType::SourceGranular) {  // Granular's playbackRate/detune line up
     // playbackRate = 2^((note − DefaultNote + playbackRate + detune) / 12) × buffer/engine rate
@@ -301,7 +300,7 @@ void Engine::refreshVoices(int slot) noexcept BLOKDUST_NONBLOCKING {
     if (row[order_[k]] && blocks_[order_[k]].kind() == BlockKind::Controller &&
         polyOf(blocks_[order_[k]]))
       poly = true;
-  // CHG-0017: arranged or not. Changing over starts clean: every voice let go, held keys forgotten.
+  // Arranged or not. Changing over starts clean: every voice let go, held keys forgotten.
   if (const bool arr = wantsArranged(slot); arr != block.arranged) {
     for (int v = 0; v < kVoices; ++v)
       if (block.voices[static_cast<std::size_t>(v)].active)

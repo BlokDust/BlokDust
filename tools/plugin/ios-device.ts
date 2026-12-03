@@ -1,4 +1,4 @@
-// bd plugin ios device|log — the iPadOS app (CHG-0025) on the owner's real iPad.
+// bd plugin ios device|log — the iPadOS app on the owner's real iPad.
 //   pnpm bd plugin ios device   (task 10) build for an iPad with automatic signing (team BLOKDUST_APPLE_TEAM_ID; Xcode
 //                              creates the app IDs, the App Group and profiles: needs an Apple account in Xcode →
 //                              Settings → Accounts), then install on the connected iPad (BLOKDUST_IOS_DEVICE: a name or
@@ -95,7 +95,7 @@ export function iosDevice(noBuild: boolean): void {
   if (!noBuild) {
     requiredSetting('BLOKDUST_APPLE_TEAM_ID');
     const env = configEnvironment();
-    webBuildFor('staging'); // the owner reviews against staging (CHG-0039)
+    webBuildFor('staging'); // the owner reviews against staging
     // The sites whose passkeys the app may use (SHARING-0011): the live site and the review site (local config).
     env.BLOKDUST_WEBCREDENTIALS = ['BLOKDUST_PRODUCTION_PUBLIC_URL', 'BLOKDUST_STAGING_PUBLIC_URL']
       .map((k) => setting(k))

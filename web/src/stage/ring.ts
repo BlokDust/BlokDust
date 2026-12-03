@@ -1,4 +1,4 @@
-// The multi-select ring's shape (CHG-0010), grid units from the block: its outline, or where that
+// The multi-select ring's shape, grid units from the block: its outline, or where that
 // misses drawn polygon points (v1 MIDIController's corner), the drawn shape's convex hull.
 import type { BlockDef } from '../generated/blocks.gen.ts';
 

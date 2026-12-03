@@ -4,7 +4,7 @@ import { type Patch } from '../../patch/loadPatch.ts';
 import { type GalleryState } from '../../patch/server.ts';
 import { embedId, juce } from '../boot/page.ts';
 
-/** Not a Toggle's on/off, which a running scene flips by itself (CHG-0013). */
+/** Not a Toggle's on/off, which a running scene flips by itself. */
 export const withoutLogic = (blocks: Patch['blocks']) =>
   blocks.map((block) =>
     block.type === 'power.toggle' && block.params && 'logic' in block.params

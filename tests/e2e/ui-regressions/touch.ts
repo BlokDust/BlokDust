@@ -122,7 +122,7 @@ export const touchTests: Record<string, RegressionTest> = {
       selected.length === 0;
     return [ok, { placing, atStart, after, selected }];
   },
-  /** CHG-0005, CHG-0035: each finger drags its own block; two on the stage pinch-zoom about their
+  /** Each finger drags its own block; two on the stage pinch-zoom about their
    * midpoint within 0.15×–4×; two on two sliders move each its own. */
   async multitouch(errors: string[]) {
     const context = await browser.newContext({
@@ -132,7 +132,7 @@ export const touchTests: Record<string, RegressionTest> = {
     });
     const page = await context.newPage();
     page.on('pageerror', (error) => errors.push(error.message));
-    // Distortion: an effect with two sliders (the Filter's became a graph in CHG-0010).
+    // Distortion: an effect with two sliders (the Filter's is a graph).
     await page.goto(
       `${url}/index.html?v1=${comp([blk(1, 'ToneSource', -12, 6), blk(2, 'ToneSource', 12, 6), blk(3, 'Distortion', 0, -4)])}`,
     );

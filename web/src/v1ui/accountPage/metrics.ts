@@ -3,7 +3,7 @@ import { App, sceneIfMade } from '../shim.ts';
 import { BLOCKS_BY_ID } from '../../generated/blocks.gen.ts';
 
 /** v1 SettingsPanel's menuWidth, About's text column: 4/7 of the panel; on a phone the width less
- * 80 units (owner, 2026-11-18). Settings › DOWNLOAD and ACCOUNT use it too (CHG-0035). */
+ * 80 units (owner, 2026-11-18). Settings › DOWNLOAD and ACCOUNT use it too. */
 export function pageWidth(): number {
   const sceneWidth = sceneIfMade()?.Width ?? 0;
   return App.SettingsMenuWidth(sceneWidth > 0 ? sceneWidth : App.Width);

@@ -36,7 +36,7 @@ export function insideView() {
   };
 }
 
-/** Labels on the stage (CHG-0020) with their centres. */
+/** Labels on the stage with their centres. */
 export function labelsView() {
   return labels.map((label) => {
     const rect = labelRect(measure, stage.metrics, label);
@@ -106,7 +106,7 @@ export function cornersView() {
     meBox: cornerBoxes.me && cssBox(cornerBoxes.me),
     likeAt: centreOf(cornerBoxes.like),
     creditAt: titleAt,
-    // Quick save (CHG-0033): the own patch's line and its UNSAVED / SAVE word.
+    // Quick save: the own patch's line and its UNSAVED / SAVE word.
     own:
       ownLink() && shareLink
         ? { title: shareLink.title, dirty: ownDirty, saving: quickSaving, hover: saveHover }

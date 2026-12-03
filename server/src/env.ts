@@ -21,7 +21,7 @@ export interface Env {
   BASE_PATH?: string;
   /** A former base path ("/blokdust", SHARING-0006): pages 301 to the site root, API in place. */
   LEGACY_BASE_PATH?: string;
-  /** The web build's place in the asset store: "" (root) or the base path (CHG-0005 task 10). */
+  /** The web build's place in the asset store: "" (root) or the base path. */
   ASSET_BASE?: string;
   TURNSTILE_SITE_KEY?: string;
   TURNSTILE_SECRET?: string;

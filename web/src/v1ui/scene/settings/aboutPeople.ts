@@ -1,4 +1,4 @@
-// About's three people (CHG-0035): no Twitter names; each website takes its own line, so the three
+// About's three people: no Twitter names; each website takes its own line, so the three
 // line up under blurbs of different lengths. A phone shows them one a row (drawPeoplePhone).
 import { pageWidth } from '../../accountPage/metrics.ts';
 import { App, Dimensions } from '../../shim.ts';

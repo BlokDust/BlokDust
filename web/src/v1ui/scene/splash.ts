@@ -57,7 +57,7 @@ export abstract class V1SceneSplash extends V1ScenePanels {
     startScreen.IsTransitionFinished = true;
     this.splashDone();
   }
-  /** v1 MainScene: a first visit (no link) asks about the tour (CHG-0035), welcoming with v1's
+  /** v1 MainScene: a first visit (no link) asks about the tour, welcoming with v1's
    * "Welcome to BlokDust." even over the demo; taking it clears the stage as v1's did. */
   launchTour(): void {
     if (App.IsPlugin || tourSkipped()) return;

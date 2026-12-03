@@ -3,7 +3,7 @@
 //   pnpm bd win plugin    sync web bundle + repo, build the VST3 (x64), pluginval, REAPER smoke test (load, editor, audio)
 //   pnpm bd win package   the Windows installer: Release x64 build, Inno Setup (unsigned for Release 1) →
 //                         build/plugin-release/dist/BlokDust-<version>-Windows.zip + .sha256: the installer .exe and
-//                         a README.txt with the unsigned-installer steps (CHG-0005 task 12, CHG-0010)
+//                         a README.txt with the unsigned-installer steps
 //   pnpm bd win shot out.png
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
@@ -118,7 +118,7 @@ function packageWin() {
   vm('get', remote.replace(/\\/g, '/'), local);
   if (!existsSync(local)) throw new Error('copy back failed');
   // The download is a zip: the installer plus README.txt, which says how to get past SmartScreen while the installer
-  // is unsigned (CHG-0010; the site no longer carries that text).
+  // is unsigned (the site no longer carries that text).
   const zipName = `BlokDust-${version}-Windows.zip`,
     zip = join(out, zipName),
     readme = join(out, 'README.txt');

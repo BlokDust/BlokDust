@@ -6,7 +6,6 @@ date: 2026-11-14
 domain: simulation
 tags: [particles, power, v1-deviation]
 supersedes: []
-superseded_by:
 ---
 # SIMULATION-0008: Every particle hit strikes the source again
 

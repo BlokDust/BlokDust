@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: data
 tags: [blocks, codegen]
 supersedes: []
-superseded_by:
 ---
 # DATA-0002: Block manifests are the single source of truth, with code generation
 

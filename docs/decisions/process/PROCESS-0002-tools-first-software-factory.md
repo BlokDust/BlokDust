@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: process
 tags: [agents, tooling, factory]
 supersedes: []
-superseded_by:
 ---
 # PROCESS-0002: Tools-first software factory
 

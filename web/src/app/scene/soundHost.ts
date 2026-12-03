@@ -36,7 +36,7 @@ type SoundHost = SceneHostPart<
 
 const loadFreesound: SoundHost['loadFreesound'] = (id, sound, display) => {
   const ref: FreesoundRef = { provider: 'freesound', ...sound };
-  // Plugin: the processor downloads and decodes it for its native engine (CHG-0004 3.6).
+  // Plugin: the processor downloads and decodes it for its native engine.
   if (juce) {
     juce.emitEvent('bd_loadUrl', {
       id,
@@ -55,7 +55,7 @@ const loadFreesound: SoundHost['loadFreesound'] = (id, sound, display) => {
   });
 };
 
-/** SampleGen's SOUND slider (CHG-0035): the number while it moves, the wave on release. */
+/** SampleGen's SOUND slider: the number while it moves, the wave on release. */
 const setSound: SoundHost['setSound'] = (id, soundNumber, make) => {
   if (model.get(id)?.params.sound !== soundNumber) setParams(id, { sound: soundNumber });
   if (make && soundMade.get(id) !== soundNumber) {

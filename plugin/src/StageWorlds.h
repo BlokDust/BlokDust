@@ -1,5 +1,5 @@
 #pragma once
-// Stage blocks' inner worlds in the plugin (CHG-0038, SPEC-SIMULATION-POWER-AND-PARTICLES R13). The
+// Stage blocks' inner worlds in the plugin (SPEC-SIMULATION-POWER-AND-PARTICLES R13). The
 // processor's engine owns the outer world; each Stage block's inner world is a child Engine kept
 // here. Worlds come from the patch when the engine is rebuilt, or are made when the page first
 // edits or opens a Stage that has none. Engine::attachStage is for the audio thread between process

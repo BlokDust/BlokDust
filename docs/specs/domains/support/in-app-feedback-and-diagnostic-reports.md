@@ -1,7 +1,7 @@
 ---
 id: SPEC-SUPPORT-IN-APP-FEEDBACK-AND-DIAGNOSTIC-REPORTS
 title: In-app feedback and diagnostic reports
-status: draft
+status: active
 domain: support
 adrs: [SUPPORT-0001, DATA-0005]
 updated: 2026-11-12
@@ -13,7 +13,7 @@ Let users send feedback, questions and bugs from the web app or plugin without l
 private queue for staff review within a week; the dashboard, email integration and AI classification come later.
 
 ## Requirements
-- **R1.** The General panel's second tab is FEEDBACK (CHG-0041, owner 2026-11-19: CONNECT read like connecting blocks
+- **R1.** The General panel's second tab is FEEDBACK (owner 2026-11-19: CONNECT read like connecting blocks
   or an account), beside SETTINGS, ABOUT and (web) DOWNLOAD. It holds the support form, without a second modal or page
   takeover. Use the existing canvas typography metrics, transparent DOM text layers with title-field rules, v1
   OptionSwitch and the filled coloured GUIDE-button style. At the top a row of choices drawn as the gallery's sorts
@@ -42,7 +42,7 @@ private queue for staff review within a week; the dashboard, email integration a
   recognised credential assignments. Logged objects MUST NOT be serialised. No general-purpose text redactor can
   guarantee removal of personal information in arbitrary free-form error messages; collection MUST stay narrow.
 - **R4.** The FEEDBACK form sends only on explicit submission. Existing automatic-reporting transport remains
-  disabled in this UI: the renamed attachment switch is not consent for automatic reports. Previously stored
+  disabled in this UI: the renamed attachment switch is not consent for automatic reports. Stored
   automatic-reporting preferences MUST NOT silently enable reporting without a separate visible consent control.
   The server retains compatibility with automatic reports from earlier clients only when explicit consent is sent.
 - **R5.** An offline manual send MUST show “You need to be connected to the internet to send this support query.”
@@ -82,4 +82,4 @@ shim, without editing ported code. Feedback is a deliberate new v2 feature; the 
 offline and server failures, capture, attachment selection, mobile layout and real scheduled cleanup.
 `pnpm web:typecheck`, `pnpm server:typecheck`, `pnpm test:web`, `pnpm test:sharing`, `pnpm test:ui-regressions`,
 `pnpm bd ui diff`, `pnpm bd visual diff --full`, `pnpm bd plugin test`, `pnpm test:support:plugin`.
-The `support-connect` UI regression verifies the restored tab, existing text styling and attachment switch. No native dialog API is used. See CHG-0036 tasks for recorded results.
+The `support-connect` UI regression verifies the restored tab, existing text styling and attachment switch. No native dialog API is used.

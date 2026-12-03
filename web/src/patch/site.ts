@@ -1,5 +1,5 @@
 // Where the page reaches the server (SPEC-SHARING-BACKEND): the website, the server it came from;
-// the plugins (JUCE WebView), the site chosen at build time, without cookies (CHG-0039).
+// the plugins (JUCE WebView), the site chosen at build time, without cookies.
 
 declare global {
   interface Window {

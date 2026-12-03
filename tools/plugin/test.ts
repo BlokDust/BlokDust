@@ -70,7 +70,7 @@ export function test() {
       extra: ['--state', automationState, '--param', '0=0.75'],
       noRoundTripCheck: true,
       paramName: [0, 'Dust 1 \u00b7 Filter \u00b7 Gain'],
-    }, // CHG-0004 3.9: lanes named after their target
+    }, // lanes named after their target
     // SPEC-PATCH-FORMAT-V2 R3b: a project with fields of the wrong type opens (it crashed the DAW);
     // the bad parts are dropped and the demo plays as before.
     {
@@ -86,7 +86,7 @@ export function test() {
       fixture: 'tests/golden/fx-audio-in.json',
       extra: [],
     },
-    // CHG-0004 3.4: the instrument's side-chain bus feeds Audio Input as the FX's input does.
+    // The instrument's side-chain bus feeds Audio Input as the FX's input does.
     {
       name: 'Instrument: side-chain → Audio Input',
       plugin: VST3,
@@ -108,7 +108,7 @@ export function test() {
       fixture: 'tests/golden/keyboard-host-midi.json',
       extra: ['--midi', 'on:60@4800,on:64@24000,off:60@48000,off:64@60000'],
     },
-    // CHG-0004 3.6: a project whose Sample uses the user's own file (absolute path): loaded
+    // A project whose Sample uses the user's own file (absolute path): loaded
     // natively, nothing relinked, rendering as the native engine with the same WAV.
     {
       name: "state: Sample with the user's file",
@@ -126,7 +126,7 @@ export function test() {
       native: true,
       noRoundTripCheck: true,
     },
-    // CHG-0038: a Sample inside a Stage (a website patch in a project): its file goes to the
+    // A Sample inside a Stage (a website patch in a project): its file goes to the
     // Stage's inner world, rendering as the native engine with the WAV there.
     {
       name: 'Stage: a sampler inside plays its file',
@@ -141,7 +141,7 @@ export function test() {
       native: true,
       noRoundTripCheck: true,
     },
-    // CHG-0004 3.5: the host's transport (120 BPM) ≡ the patch tempo rendered natively.
+    // The host's transport (120 BPM) ≡ the patch tempo rendered natively.
     {
       name: 'host tempo + transport',
       plugin: VST3,
@@ -186,7 +186,7 @@ export function test() {
       ...(got.editor ? { editor: got.editor } : {}),
     };
   });
-  // CHG-0004 3.10 (found by REAPER's save and reopen): Dust values are saved state.
+  // found by REAPER's save and reopen: Dust values are saved state.
   {
     const rendered = hostRender(VST3, 'tests/golden/dust-filter.json', [
       '--state',
@@ -224,7 +224,7 @@ export function test() {
       expected: '17.5',
     });
   }
-  // CHG-0004 3.9: a MIDI CC learned for Dust 1 ("cc" in automation) drives it as the lane does.
+  // A MIDI CC learned for Dust 1 ("cc" in automation) drives it as the lane does.
   {
     const st = JSON.parse(readFileSync(automationState, 'utf8')) as {
       automation: { cc?: number }[];
@@ -300,7 +300,7 @@ export function test() {
       expected: b.tailHash,
     });
   }
-  // CHG-0025: power HOST (saved with the project) powers the world while the DAW plays, off while
+  // Power HOST (saved with the project) powers the world while the DAW plays, off while
   // it is stopped; plain ON keeps running when stopped.
   {
     const fx = JSON.parse(readFileSync('tests/golden/tempo-host.json', 'utf8')) as {
@@ -356,7 +356,7 @@ export function test() {
       expected: '> 0 snapshots',
     });
   }
-  // CHG-0038: Stages' inner worlds in the processor (made on first use; freed once the engine lets
+  // Stages' inner worlds in the processor (made on first use; freed once the engine lets
   // a removed one go; macros keep the processor's sampler fields).
   {
     const { answer, stderr } = selfTest('--selftest-stages');
@@ -367,7 +367,7 @@ export function test() {
       expected: 'all checks true',
     });
   }
-  // CHG-0005: patch files (save, list) and the Open / Insert merge the processor applies.
+  // Patch files (save, list) and the Open / Insert merge the processor applies.
   {
     const { answer, stderr } = selfTest('--selftest-patches');
     renders.push({

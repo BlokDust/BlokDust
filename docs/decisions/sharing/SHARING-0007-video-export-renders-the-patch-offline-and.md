@@ -1,12 +1,11 @@
 ---
 id: SHARING-0007
 title: Video export renders the patch offline and encodes in the browser
-status: proposed
+status: accepted
 date: 2026-11-15
 domain: sharing
 tags: [sharing, video, determinism, cost]
 supersedes: []
-superseded_by:
 ---
 # SHARING-0007: Video export renders the patch offline and encodes in the browser
 

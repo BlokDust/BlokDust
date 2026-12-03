@@ -1,12 +1,12 @@
-// bd ui — interactive v1 UI states as black-box references (CHG-0002 1.8–1.10, SPEC-VISUAL-V1-PARITY).
+// bd ui — interactive v1 UI states as black-box references (SPEC-VISUAL-V1-PARITY).
 //   pnpm bd ui capture [--only a,b]   play each fixture's pointer actions in v1 (virtual clock), screenshot the settled state
 //   pnpm bd ui diff [--only a,b] [--save-all]
 //                                    play the same actions in the real v2 app (index.html?v1=…), screenshot, pixel-diff
 // Fixtures: tests/visual/fixtures/ui/*.json = { composition, viewport?, actions: [{ click | move | down | up: [x, y] }
 // | { wait: ms } | { keyDown | keyUp: 'Alt' } | { type: 'text' } | { press: 'Enter' }], settleMs?, search? }, coordinates in css
 // px. `search: [{ title, user }]` mocks the sample search on both sides: v1 gets a stub SoundCloud SDK returning those
-// tracks, v2 gets the same titles from its Freesound API (CHG-0003 R15). Same input, same UI code, same pixels expected.
-// `v2Actions` (+ `v2Reason`): v2 plays these instead, when it reaches the same v1 state another way (CHG-0005).
+// tracks, v2 gets the same titles from its Freesound API. Same input, same UI code, same pixels expected.
+// `v2Actions` (+ `v2Reason`): v2 plays these instead, when it reaches the same v1 state another way.
 // `retired`: v2 no longer has this v1 state on purpose (the reason, with the owner decision); `diff` lists it as
 // retired and does not compare it. The v1 reference stays.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';

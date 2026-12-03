@@ -1,4 +1,4 @@
-// The slice of v1's framework and global `App` its ported UI (./ported) uses (CHG-0002 1.8–1.10):
+// The slice of v1's framework and global `App` its ported UI (./ported) uses:
 // etch's DisplayObject, minerva Point/Size, Utils, tween.js and App, set to v1's values.
 import l10n from './ported/data/l10n.json';
 import menu from './ported/data/menu.json';
@@ -350,7 +350,7 @@ const appAtStart: V1AppAtStart = {
   MaxAspect: MAX_ASPECT,
   DragOffset: new Point(),
   ScaledDragOffset: new Point(),
-  /** Running inside the plugin's WebView (labels and options differ: CHG-0004). */
+  /** Running inside the plugin's WebView (labels and options differ). */
   IsPlugin: false,
   /** Settings on a phone: cross at the header's settings icon, centred page, taller rows. */
   get SettingsPhone(): boolean {
@@ -486,7 +486,7 @@ export const App = appAtStart as V1AppGlobal;
 /** The scene, or undefined before it is made (blocks can be loaded first). */
 export const sceneIfMade = (): V1Scene | undefined => (App as Partial<V1AppGlobal>).MainScene;
 
-/** Plugin-only block labels (CHG-0004 3.3): the track's audio and the DAW's MIDI. Same block
+/** Plugin-only block labels: the track's audio and the DAW's MIDI. Same block
  * types underneath, so patches move between web and plugin unchanged; the website keeps v1's. */
 export const PLUGIN_LABELS: Readonly<
   Partial<Record<string, { name: string; description: string }>>

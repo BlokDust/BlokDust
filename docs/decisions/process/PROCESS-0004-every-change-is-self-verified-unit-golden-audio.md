@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: process
 tags: [testing, agents]
 supersedes: []
-superseded_by:
 ---
 # PROCESS-0004: Every change is self-verified: unit, golden-audio, visual and black-box tests
 

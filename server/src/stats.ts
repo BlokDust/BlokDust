@@ -1,4 +1,4 @@
-// An account's stats (SPEC-SHARING-ACCOUNTS R15, CHG-0027): numbers the database already has, read
+// An account's stats (SPEC-SHARING-ACCOUNTS R15): numbers the database already has, read
 // in one D1 batch when the tab asks (`GET /api/me?stats=1`), with no extra request.
 import type { Env } from './env.ts';
 import { allBlocks } from './gallery.ts';

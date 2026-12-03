@@ -1,4 +1,4 @@
-// CHG-0015, SIMULATION-0005: the Counter, a switch with steps (SPEC-SIMULATION-POWER-AND-PARTICLES
+// SIMULATION-0005: the Counter, a switch with steps (SPEC-SIMULATION-POWER-AND-PARTICLES
 // R2c, SPEC-CONNECTIONS-PROXIMITY R2, R4).
 #include <catch2/catch_test_macros.hpp>
 #include <string>

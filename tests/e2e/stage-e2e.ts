@@ -1,4 +1,4 @@
-// pnpm test:stage (after `pnpm web:build`): the stage app (CHG-0001 0.9) black-box, with a real
+// pnpm test:stage (after `pnpm web:build`): the stage app black-box, with a real
 // pointer and AudioWorklet, observed only via the read-only probe.
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';

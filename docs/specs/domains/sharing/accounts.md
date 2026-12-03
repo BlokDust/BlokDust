@@ -1,7 +1,7 @@
 ---
 id: SPEC-SHARING-ACCOUNTS
 title: Accounts
-status: draft
+status: active
 domain: sharing
 adrs: [SHARING-0008, SHARING-0001, DATA-0005]
 updated: 2026-11-17
@@ -20,7 +20,7 @@ sharing keep working without an account. The Worker side is `server/src/auth/`; 
   CREATE WITH PASSKEY then sends it with a Turnstile token, and the device makes a discoverable passkey (WebAuthn:
   resident key required, user verification preferred, no attestation). The account is created only once the passkey
   has been verified, and is then signed in.
-- **R1b.** (CHG-0035) A network makes at most `ACCOUNTS_PER_DAY` new accounts a UTC day (default 10: a school class
+- **R1b.** A network makes at most `ACCOUNTS_PER_DAY` new accounts a UTC day (default 10: a school class
   shares one address), counted once an account exists, by passkey, Google or Apple. Over it, a new passkey account is
   refused (429, saying why) before the device makes a passkey, and a new Google or Apple account is not made: the app
   comes back with `?account=limit` and Settings › SIGN IN says why. Known accounts still sign in, and signed-in
@@ -52,7 +52,7 @@ sharing keep working without an account. The Worker side is `server/src/auth/`; 
   roots only as whole words, so names like grape or Scunthorpe stay allowed.
 - **R7.** ADD PASSKEY (ADD ANOTHER PASSKEY once the account has one) adds a passkey on this device to the signed-in
   account, beside its Google, Apple and other passkeys. No message: its row in SIGN-IN METHODS shows it (R7a).
-- **R7a.** *(CHG-0039, owner 2026-11-19)* Signed in, ACCOUNT's SIGN-IN METHODS lists every way into the account
+- **R7a.** *(owner 2026-11-19)* Signed in, ACCOUNT's SIGN-IN METHODS lists every way into the account
   (`GET /api/me` → `methods`: Google, Apple, then each passkey, with when it was added) and adds one: ADD GOOGLE and
   ADD APPLE (where the server offers them and the account hasn't got them) go to Google or Apple and back, and that
   account joins this one ("Google added."); ADD PASSKEY as R7. A Google or Apple account joins only while signed in
@@ -68,7 +68,7 @@ sharing keep working without an account. The Worker side is `server/src/auth/`; 
 - **R8.** `GET /api/me/patches` lists the account's patches, newest first. The OPEN tab lists them first ("Saved …":
   every patch there is the user's, so no "Your account"; owner, 2026-11-18), once each: this browser's own copies are
   listed after them only when they aren't the account's (a copy remembers its link; older copies are matched by name).
-- **R8a.** *(CHG-0037)* Each account patch in OPEN has a bin. Deleting asks first ("Anyone with the link will no
+- **R8a.** Each account patch in OPEN has a bin. Deleting asks first ("Anyone with the link will no
   longer be able to open this save. If it's published, it will also be removed from the gallery.") and really deletes it (SPEC-SHARING-BACKEND R4,
   R4b): it leaves the gallery, its link answers 410, and if it is on the stage the stage keeps it, unlinked (SAVE makes
   a new link). Unpublish is the way to leave the gallery and keep the link.
@@ -82,7 +82,7 @@ sharing keep working without an account. The Worker side is `server/src/auth/`; 
   handle) when it has one.
 
 **Panel**
-- **R12.** Embeds have no ACCOUNT tab. The plugins sign in with their own key (SHARING-0011, CHG-0039):
+- **R12.** Embeds have no ACCOUNT tab. The plugins sign in with their own key (SHARING-0011):
   `POST /api/device/start {name}` gives a code `XXXX-XXXX` (no vowels, no 0/O/1/I) and `…/link?code=`; signed in on
   the website, `GET /api/device/code` says what asks and `POST /api/device/approve {code, approve}` (this site's
   Origin) answers; the plugin's `POST /api/device/poll` (every 5 s, faster refused) takes the key once (`bdk_…`, 180
@@ -110,17 +110,17 @@ sharing keep working without an account. The Worker side is `server/src/auth/`; 
     2: the large heading over a rule read as a text field), a NAME field, the main button and BACK;
   - signed in: STATS in the tab type, no rule (the stage's corner already says who: owner, 2026-11-18), the page
     35 units higher than the other tabs' pages, the stats (R15, R16), then SIGN-IN METHODS · SIGN OUT (R7a), and under them
-    "Sign-in methods: Google · Apple · 2 passkeys" (the ones it has; CHG-0035); DELETE ACCOUNT (asked first) at the bottom right of
+    "Sign-in methods: Google · Apple · 2 passkeys" (the ones it has); DELETE ACCOUNT (asked first) at the bottom right of
     the screen, out of the way (owner, 2026-11-18).
   Signing in with a passkey closes Settings: back to the stage.
 - **R13a.** Back from Google or Apple there is no start screen and no intro: the stage takes input at once and the first press
   or key starts the sound. A new account opens Settings at the name step; a known one stays on the stage.
-- **R15.** (CHG-0027) Signed in, ACCOUNT shows the account's stats between STATS and SIGN-IN METHODS · SIGN
+- **R15.** Signed in, ACCOUNT shows the account's stats between STATS and SIGN-IN METHODS · SIGN
   OUT, all in the one `GET /api/me?stats=1` the tab already makes (loading the page asks `/api/me` without them):
   - PATCHES (the account's), REMIXES (its patches made from someone else's: `parent` owned by another or nobody),
     LIKES (on its gallery patches) and PLAYS (its patches opened in the app, by anyone; owner, 2026-11-16: was OPENS), each a number in the Settings sliders'
     light type over a mid-type label; numbers past 9,999 are short (12.3K, 1.2M);
-  - on a phone (CHG-0037): the two rows of four numbers, FAVOURITE BLOCKS in two rows of three (six), the most remixed
+  - on a phone: the two rows of four numbers, FAVOURITE BLOCKS in two rows of three (six), the most remixed
     line under its title, more room between the parts;
   - FAVOURITE BLOCKS: up to six block types in one row, from the account's saved patches (the latest of each): in the most of them first, then the most of them,
     each v1's menu icon over its menu name (two lines when wider than its column); or a line saying to save a patch;
@@ -128,7 +128,7 @@ sharing keep working without an account. The Worker side is `server/src/auth/`; 
     of the account's.
   The block tally is kept per patch (`patches.blocks`, "type:n" pairs) on every save, so the stats never read patch
   JSON; patches saved before it are counted, 25 at a time, when their owner next opens the tab.
-- **R16.** (CHG-0027) Under the first row of numbers, a second: MINUTES PLAYED (HOURS PLAYED from an hour, one
+- **R16.** Under the first row of numbers, a second: MINUTES PLAYED (HOURS PLAYED from an hour, one
   decimal under ten), BLOCKS ADDED, PARTICLES and LASER TURNS. They are for fun, not exact (owner, 2026-11-16: few
   requests matter more than accuracy), and only their owner sees them:
   - the website counts them (not the plugin or embeds): time while the page is shown and the sound started; each

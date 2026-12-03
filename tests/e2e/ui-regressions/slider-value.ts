@@ -1,4 +1,4 @@
-// ui-regressions: a slider's value while dragged stays readable over its own bar (CHG-0049).
+// ui-regressions: a slider's value while dragged stays readable over its own bar.
 import { PNG } from 'pngjs';
 import { THEMES } from '../../../web/src/generated/palettes.gen.ts';
 import { OUT, blk, browser, open, type RegressionTest } from './harness.ts';
@@ -6,7 +6,7 @@ import { OUT, blk, browser, open, type RegressionTest } from './harness.ts';
 const rgb = (colour: string) => (colour.match(/\d+/g) ?? []).slice(0, 3).map(Number);
 
 export const sliderValueTests: Record<string, RegressionTest> = {
-  /** CHG-0049: Tone's Note below the middle, its value over its bar: IKKO and Pencil Control
+  /** Tone's Note below the middle, its value over its bar: IKKO and Pencil Control
    * (unreadable in v1) take the panel's colour there; Fjord keeps v1's text colour. */
   async 'slider-value-readable-on-bar'(errors: string[]) {
     const cases = [

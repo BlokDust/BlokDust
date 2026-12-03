@@ -7,7 +7,7 @@ const SPLASH_START = `
         ctx.font = App.Metrics.TxtHeader;
         ctx.fillText("START", App.Width*0.5, by + (App.Height*0.5) + this._Scale + (50*units));
 `;
-// Owner (2026-11-10, CHG-0005): no "Chrome Recommended" footer (v2 runs alike in every browser and in the plugin).
+// Owner (2026-11-10): no "Chrome Recommended" footer (v2 runs alike in every browser and in the plugin).
 // Each cut removes from its start marker through the first end marker after it.
 export const CUTS: Record<string, [string, string, string][]> = {
   'UI/SettingsPanel.ts': [
@@ -23,12 +23,12 @@ export const REWRITES: Record<
   string,
   ([string, string, string] | [string, string, string, 'all'])[]
 > = {
-  // DATA-0005 / CHG-0003: the sample panel searches Freesound (SoundCloud's API is gone).
+  // DATA-0005 / the sample panel searches Freesound (SoundCloud's API is gone).
   'UI/SoundcloudPanel.ts': [
     ['searchLine: "Search SoundCloud"', 'searchLine: "Search Freesound"', 'provider name'],
   ],
   'UI/SettingsPanel.ts': [
-    // Owner (2026-11-18, CHG-0037): on a phone the page is nearly the screen's width (App.SettingsMenuWidth), the tabs
+    // Owner (2026-11-18): on a phone the page is nearly the screen's width (App.SettingsMenuWidth), the tabs
     // share the width left of the close cross, and the rows are taller (App.SettingsRow). Desktop keeps v1's sizes.
     [
       'var menuWidth = (this.DrawTo.Width/7)*5;',
@@ -74,7 +74,7 @@ export const REWRITES: Record<
       'slider rows can be taller (note bars)',
     ],
   ],
-  // CHG-0049 (owner, 2026-11-27): a dragged slider's value stays readable over its own bar when
+  // owner, 2026-11-27: a dragged slider's value stays readable over its own bar when
   // text and slider colours match (shim.ts TextOverBar).
   'UI/Options/OptionSlider.ts': [
     [
@@ -83,7 +83,7 @@ export const REWRITES: Record<
       'value readable over its bar',
     ],
   ],
-  // CHG-0050 (owner, 2026-11-29): a selected tab's name stays readable over the tab's colour
+  // owner, 2026-11-29: a selected tab's name stays readable over the tab's colour
   // (settings tabs and the header's block categories; shim.ts TextOverBar).
   'UI/MenuCategory.ts': [
     [
@@ -112,7 +112,7 @@ export const REWRITES: Record<
     [SPLASH_TRIANGLE_FILL, SPLASH_TRIANGLE_FILL + SPLASH_START, 'START under the button'],
     // Owner (2026-11-14): the app is called BLOKDUST 2.
     ['this.Ctx.fillText("BLOKDUST",dx,', 'this.Ctx.fillText("BLOKDUST 2",dx,', 'title'],
-    // Owner (2026-11-17, CHG-0035): on a phone held upright the title nearly touched the edges; it is at most 80% of
+    // Owner (2026-11-17): on a phone held upright the title nearly touched the edges; it is at most 80% of
     // the screen's width (v1's size wherever that fits).
     [
       '        var headerType = 100*units;\n',
@@ -121,7 +121,7 @@ export const REWRITES: Record<
       'title fits a phone',
     ],
   ],
-  // Owner (2026-11-17, CHG-0035): zoom out one step further, to 0.15 (v1 stopped at 0.25); 1 is then the fourth slot.
+  // Owner (2026-11-17): zoom out one step further, to 0.15 (v1 stopped at 0.25); 1 is then the fourth slot.
   'UI/ZoomButtons.ts': [
     [
       'this._ZoomSlots = [0.25,0.5,1,2,4];\n        this.CurrentSlot = 2;',

@@ -49,7 +49,7 @@ export const readMacros = (list: unknown): Macro[] =>
 /** Show a patch. `ids` (plugin): the processor's engine ids by patch block id, which may have
  * gaps. */
 export function showPatch(shown: Patch, ids?: Record<string, number>): void {
-  // The website's Audio In is a Microphone (CHG-0041).
+  // The website's Audio In is a Microphone.
   const patch = juce ? shown : audioInAsMicrophone(shown);
   if (inside) leaveStage(false);
   for (const id of [...model.keys()]) {
@@ -103,7 +103,7 @@ export function init(): void {
     stage.setView(start.view.zoom ?? 1, start.view.drag ?? { x: 0, y: 0 });
   showPatch(start.patch);
   keepBlocksInView(); // its saved view may be far from its blocks
-  // Someone else's patch from a link, or an embed, is guarded (CHG-0041); your own is not.
+  // Someone else's patch from a link, or an embed, is guarded; your own is not.
   setGuarded(
     !!embedId ||
       (start.source === 'link' && !(start.id && (start.mine === true || canOverwrite(start.id)))),

@@ -1,5 +1,5 @@
 {
- "description": "Host tempo (CHG-0004 3.5): synced emitter on 8th notes into a synced Pulse at 120 BPM. Natively the patch tempo; in bd plugin test the host transport reports 120 BPM and its beat each block, and must render identically.",
+ "description": "Host tempo: synced emitter on 8th notes into a synced Pulse at 120 BPM. Natively the patch tempo; in bd plugin test the host transport reports 120 BPM and its beat each block, and must render identically.",
  "render": {
   "seconds": 5,
   "sampleRate": 48000

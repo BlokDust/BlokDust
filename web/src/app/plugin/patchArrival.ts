@@ -23,7 +23,7 @@ export interface PatchMessage {
   patch: string;
   /** The processor's engine ids, by patch block id. */
   ids?: Record<string, number>;
-  /** The engine ids inside each Stage (CHG-0038), by the Stage's patch id. */
+  /** The engine ids inside each Stage, by the Stage's patch id. */
   innerIds?: Record<string, Record<string, number>>;
   standalone?: boolean;
   ios?: boolean;
@@ -42,7 +42,7 @@ interface SavedAutomation {
 function adaptToHost(message: PatchMessage): void {
   setStandalone(!!message.standalone);
   setIos(!!message.ios);
-  // DAW plugins have the power switch's HOST cell; a standalone app has no transport (CHG-0025).
+  // DAW plugins have the power switch's HOST cell; a standalone app has no transport.
   scene.hostPower = !standalone;
   scene.setHostState(message.powerMode ?? 1, !!message.hostPlaying);
   if (ios && !standalone && !App.NoLinks) hideLinks(); // an iPad extension can't open Safari
@@ -78,7 +78,7 @@ export function onPatchArrived(message: PatchMessage): void {
   adaptToHost(message);
   const patch = JSON.parse(message.patch) as Patch & { automation?: SavedAutomation[] };
   showPatch(patch, message.ids);
-  // A reopened editor edits the blocks the processor has inside each Stage (CHG-0038).
+  // A reopened editor edits the blocks the processor has inside each Stage.
   for (const [uid, ids] of Object.entries(message.innerIds ?? {}))
     innerIds.set(uid, { ids, nextId: Math.max(0, ...Object.values(ids)) + 1 });
   setSentMacros(JSON.stringify(toPatch().macros ?? []));

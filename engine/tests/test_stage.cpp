@@ -1,4 +1,4 @@
-// CHG-0021 (SCOPE-0006): the Stage block: a patch inside a block. Its inner world is an Engine of
+// SCOPE-0006: the Stage block: a patch inside a block. Its inner world is an Engine of
 // its own, attached by the host, running in step with the outer one
 // (SPEC-SIMULATION-POWER-AND-PARTICLES R13).
 #include <algorithm>

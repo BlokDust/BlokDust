@@ -14,7 +14,7 @@ import { ART, FX_ART, FX_VST3, VST3 } from './paths.ts';
 import { build } from './build.ts';
 
 /**
- * REAPER on macOS (CHG-0004 3.10): an isolated REAPER (its own resource folder via -cfgfile: your REAPER settings are
+ * REAPER on macOS: an isolated REAPER (its own resource folder via -cfgfile: your REAPER settings are
  * untouched) loads the built plugins from the build folder and runs tools/reaper/__startup.lua plans: instrument
  * playback, an MPE MIDI item, the FX on a tone generator, and a project saved and reopened with Dust 1 set.
  */

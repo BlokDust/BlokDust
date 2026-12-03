@@ -4,7 +4,7 @@ import { SUPPORT } from '../../../shared/support.ts';
 import type { SupportClient } from './client.ts';
 import './support.css';
 
-/** FEEDBACK's choices (CHG-0041, owner 2026-11-19): what the message is about. */
+/** FEEDBACK's choices (owner 2026-11-19): what the message is about. */
 export type FeedbackChoice = 'suggestion' | 'bug' | 'report';
 const CHOICES: { key: FeedbackChoice; label: string }[] = [
   { key: 'suggestion', label: 'Suggestion' },

@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: architecture
 tags: [engine, ui, plugin]
 supersedes: []
-superseded_by:
 ---
 # ARCHITECTURE-0002: The engine owns the patch model; the UI is a view that sends commands
 

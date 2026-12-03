@@ -9,7 +9,8 @@ updated: {{date}}
 # {{title}}
 
 ## Purpose
-One paragraph: what behaviour this spec owns and why it matters.
+One paragraph: what behaviour this spec owns and why it matters. Only what the code can't tell a reader
+(PROCESS-0007): tests cite the requirement IDs, so don't list them here.
 
 ## Requirements
 Numbered, testable statements using MUST / SHOULD / MAY.
@@ -21,8 +22,5 @@ Numbered, testable statements using MUST / SHOULD / MAY.
 
 ## v1 reference
 Where v1 implements this (`app/<file>.ts`), and any intentional deviations from v1.
-
-## Verification
-Which automated tests prove each requirement (unit / golden-audio / visual / black-box).
 
 ## Open questions

@@ -1,4 +1,4 @@
-// Two-finger pinch zoom on the stage and on waveforms (CHG-0005 task 8).
+// Two-finger pinch zoom on the stage and on waveforms.
 import { type WavePinch, moveWavePinch } from '../../v1ui/waveZoom.ts';
 import { stage } from '../boot/pixi.ts';
 import { type XY } from '../editing/undoSteps.ts';
@@ -6,7 +6,7 @@ import { dpr } from './pointerState.ts';
 import { ZOOM_MAX, ZOOM_MIN } from '../model/view.ts';
 import { scene } from '../scene/scene.ts';
 
-// Multi-touch (CHG-0005 task 8): the first finger is v1's pointer; each further finger takes the
+// Multi-touch: the first finger is v1's pointer; each further finger takes the
 // block or panel slider it lands on. A second finger on a stage drag makes a pinch (zoom and pan).
 export type Extra =
   | { kind: 'block'; id: number; grabX: number; grabY: number; from: XY }

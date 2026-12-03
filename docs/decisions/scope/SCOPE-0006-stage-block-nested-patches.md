@@ -1,17 +1,16 @@
 ---
 id: SCOPE-0006
 title: Stage block: a patch inside a block (macros, depth 2)
-status: proposed
+status: accepted
 date: 2026-11-13
 domain: scope
 tags: [scope, macros, stage]
 supersedes: [SCOPE-0002]
-superseded_by:
 ---
 # SCOPE-0006: Stage block: a patch inside a block (macros, depth 2)
 
 ## Context
-SCOPE-0002 deferred macros (grouped blocks) until after v1 parity. Parity shipped. The owner wants a **Stage** source
+Macros (grouped blocks) waited for v1 parity, which shipped. The owner wants a **Stage** source
 block that holds a whole patch: made from selected blocks or from a shared patch, entered to edit, and running at the
 same time as the stage around it.
 
@@ -23,7 +22,7 @@ Depth is limited to 2: inside a Stage, Stage is missing from the Source menu. Th
 fixed pools; users may push their machines. The bottom world POWER switch (UI-0008) stays global.
 
 ## Consequences
-- The patch format's reserved `macros` key (SPEC-PATCH-FORMAT-V2 R7) carries the inner patches (CHG-0021).
+- The patch format's reserved `macros` key (SPEC-PATCH-FORMAT-V2 R7) carries the inner patches.
 - The inside view is UI-0009.
 
 ## Alternatives considered

@@ -1,6 +1,6 @@
 # Opens BlokDust in REAPER on the VM's desktop, plays it, and prints REAPER's JSON report (loaded, peak level).
 #   powershell -File reaper-smoke.ps1 [-Seconds 6] [-Mode play|mpe|fx|state] [-Fx VST3i:BlokDust] [-Quit] [-Stop]
-# Modes: tools/reaper/__startup.lua (CHG-0004 3.10).
+# Modes: tools/reaper/__startup.lua.
 # Leaves REAPER running so `bd win shot` can capture the editor; -Stop closes it.
 param([int] $Seconds = 6, [switch] $Stop, [string] $Mode = 'play', [string] $Fx = 'VST3i:BlokDust', [switch] $Quit)
 $ErrorActionPreference = 'Stop'

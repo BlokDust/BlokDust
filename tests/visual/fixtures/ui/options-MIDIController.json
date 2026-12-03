@@ -32,5 +32,5 @@
       540
     ]
   ],
-  "maskReason": "CHG-0004 (owner, 2026-11-07): the MIDI Input panel adds an MPE switch and Channel/Device rows (MPE adds Pressure/Slide/Bend), so it is taller than v1's; checked by ui-regressions midi-input-options instead. The rest of the screen still matches v1."
+  "maskReason": "owner, 2026-11-07: the MIDI Input panel adds an MPE switch and Channel/Device rows (MPE adds Pressure/Slide/Bend), so it is taller than v1's; checked by ui-regressions midi-input-options instead. The rest of the screen still matches v1."
 }

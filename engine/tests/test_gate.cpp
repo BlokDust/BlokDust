@@ -1,4 +1,4 @@
-// CHG-0032: the Gate, a Void that power opens (SPEC-SIMULATION-POWER-AND-PARTICLES R5c, R7c;
+// The Gate, a Void that power opens (SPEC-SIMULATION-POWER-AND-PARTICLES R5c, R7c;
 // SIMULATION-0011; SPEC-CONNECTIONS-PROXIMITY R2d).
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>

@@ -6,7 +6,6 @@ date: 2026-11-11
 domain: simulation
 tags: [particles, release-1, v1-deviation]
 supersedes: []
-superseded_by:
 ---
 # SIMULATION-0004: A particle that enters another emitter fires it
 

@@ -1,4 +1,4 @@
-// The Filter's options panel (CHG-0010), from v1's pieces: the EQ's graph with one handle and a
+// The Filter's options panel, from v1's pieces: the EQ's graph with one handle and a
 // width bar, plotting the real response (engine/effects.hpp), and a TYPE row of icon buttons.
 import { App, Point } from './shim.ts';
 import type { V1Block } from './blocks/v1Block.ts';

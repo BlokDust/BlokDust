@@ -6,12 +6,11 @@ date: 2026-11-16
 domain: ui
 tags: [power, plugin, ipad]
 supersedes: []
-superseded_by:
 ---
 # UI-0015: HOST: the power switch's third cell hands power to the DAW transport
 
 ## Context
-Owner (GarageBand on iPad, 2026-11-16, CHG-0025): in a DAW only the player's keys are recorded (MIDI); the particles
+Owner (GarageBand on iPad, 2026-11-16): in a DAW only the player's keys are recorded (MIDI); the particles
 are not. A take played back with the world powered sounds as played (Play resyncs the world, so a take from a position
 plays alike), but on Stop the world keeps running, and with it off the take loses its particles. The owner also wants
 to play with emitters and lasers without running the transport. Of the mock-ups (a three-cell switch; a FOLLOW PLAY

@@ -52,7 +52,7 @@ void systemLog(const juce::String& message) {
   os_log(log, "%{public}s", message.toRawUTF8());
 #if TARGET_OS_IOS
   // An iPad's system log needs Console and a cable; this copy sits in the App Group, where `bd
-  // plugin ios log` reads it over the network (CHG-0025). Never called from the audio thread; kept
+  // plugin ios log` reads it over the network. Never called from the audio thread; kept
   // under 256 KB.
   static std::mutex lock;
   const std::scoped_lock hold(lock);
@@ -137,7 +137,7 @@ KeyUpsToHost::~KeyUpsToHost() {
   [m release];
 }
 #else
-// iPadOS (AUv3 and the Standalone app, CHG-0025): no DAW window to share keys with and no Finder
+// iPadOS (AUv3 and the Standalone app): no DAW window to share keys with and no Finder
 // drags with paths. Files come from the document picker (Files app); key-ups need no help.
 bool routeFileDropsToEditor(juce::Component&) {
   return true;

@@ -8,7 +8,7 @@ import { model, v1Blocks } from '../model/patchModel.ts';
 import { samples, useBuffer } from './userSamples.ts';
 
 // v1 SampleGen's own generator (ported verbatim) renders a random arpeggio, its recipe saved. With
-// a SOUND number (CHG-0035) the random is seeded by it; without, the saved recipe plays as in v1.
+// a SOUND number the random is seeded by it; without, the saved recipe plays as in v1.
 
 /** The sound each SampleGen's wave was last made from (a release on the same number makes nothing
  * new). */

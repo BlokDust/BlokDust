@@ -6,7 +6,6 @@ date: 2026-11-11
 domain: process
 tags: []
 supersedes: []
-superseded_by:
 ---
 # PROCESS-0005: Keep personal configuration outside checkouts
 

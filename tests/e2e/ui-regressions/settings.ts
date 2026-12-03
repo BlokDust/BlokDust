@@ -4,7 +4,7 @@ import type { SettingsFooter, SettingsOpenTab } from './v1Views.ts';
 
 export const settingsTests: Record<string, RegressionTest> = {
   /** v1's Tour row is the patch Tempo (web), set once for every synced block, and the panel stays
-   * open; the tour (CHG-0035) has its own row under it. */
+   * open; the tour has its own row under it. */
   async 'settings-tempo-and-tour'(errors: string[]) {
     const page = await open(browser, [], errors);
     for (
@@ -33,7 +33,7 @@ export const settingsTests: Record<string, RegressionTest> = {
     const after = await tempo(),
       saved = (await state(page)).patch.tempo;
     const still = await page.evaluate(() => window.__bd_probe.scene.SettingsPanel.Open);
-    // CHG-0035: the tour has a row of its own under Tempo; LAUNCH TOUR closes Settings and asks.
+    // The tour has a row of its own under Tempo; LAUNCH TOUR closes Settings and asks.
     const btn = await page.evaluate(() =>
       (window.__bd_probe.scene.SettingsPanel as unknown as SettingsFooter).tourButton(),
     );
@@ -85,7 +85,7 @@ export const settingsTests: Record<string, RegressionTest> = {
     await context.close();
     return [first === 0 && reloaded === 3 && another === 3, { first, reloaded, another }];
   },
-  // CHG-0035: a first visit gets a random theme matching the system's light or dark setting, and
+  // A first visit gets a random theme matching the system's light or dark setting, and
   // keeps it; a kept theme wins.
   async 'first-theme-follows-system'(errors: string[]) {
     const DARK = new Set([0, 3, 6, 10]);
@@ -210,7 +210,6 @@ export const settingsTests: Record<string, RegressionTest> = {
       };
     });
     await page.close();
-    // SIGN IN: CHG-0023.
     const ok =
       JSON.stringify(tabs.names) ===
         JSON.stringify(['SETTINGS', 'FEEDBACK', 'ABOUT', 'DOWNLOAD', 'SIGN IN']) &&
@@ -232,7 +231,7 @@ export const settingsTests: Record<string, RegressionTest> = {
       { tabs, aboutTab, ...result, links, shipped, hoverUnderlines: !idle.equals(hover) },
     ];
   },
-  /** CHG-0005, CHG-0010: Settings › DOWNLOAD says "Coming soon." with its buttons off before a
+  /** Settings › DOWNLOAD says "Coming soon." with its buttons off before a
    * release, and once published opens the installers (?source=download-page) in one row. */
   async 'settings-download'(errors: string[]) {
     const page = await open(browser, [], errors);
@@ -335,7 +334,7 @@ export const settingsTests: Record<string, RegressionTest> = {
     const ok =
       JSON.stringify(names) ===
         JSON.stringify(['SETTINGS', 'FEEDBACK', 'ABOUT', 'DOWNLOAD', 'SIGN IN']) &&
-      openTab === 3 && // SIGN IN: CHG-0023; CONNECT: CHG-0036
+      openTab === 3 && // SIGN IN, CONNECT
       before.includes('Coming soon.') &&
       openedBefore === 0 &&
       before.includes(

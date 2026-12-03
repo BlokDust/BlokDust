@@ -6,7 +6,7 @@ export const SAVE_WARNING =
   "Note: Recorder recordings and your own audio samples aren't saved in the link. " +
   'To share audio, download a recording from its options panel or use samples from Freesound.';
 
-/** The header's Share slot reads PATCHES and opens Patches (CHG-0005). v1's Header sizes its
+/** The header's Share slot reads PATCHES and opens Patches. v1's Header sizes its
  * button from measureText("SHARE"), so the label is swapped while it draws and hit-tests. */
 const SHARE_SLOT_LABEL = 'PATCHES';
 const relabel = (text: string) => (text === 'SHARE' ? SHARE_SLOT_LABEL : text);

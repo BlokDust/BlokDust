@@ -108,7 +108,7 @@ export const playingTests: Record<string, RegressionTest> = {
       { linked, before, held, after },
     ];
   },
-  // CHG-0009: holding one key and pressing another (legato) fired nothing; every key fires one.
+  // Holding one key and pressing another (legato) fired nothing; every key fires one.
   async 'keyboard-legato-fires-emitter'(errors: string[]) {
     const page = await open(
       browser,
@@ -190,7 +190,7 @@ export const playingTests: Record<string, RegressionTest> = {
       { unpowered, withPower, demoSelfPowered: selfPowered },
     ];
   },
-  // CHG-0035: a Microphone played unpowered (though every other source needs power), and trashing
+  // A Microphone played unpowered (though every other source needs power), and trashing
   // the last one left the browser showing the microphone in use.
   async 'microphone-needs-power-and-lets-go'(errors: string[]) {
     const b = await chromium.launch({

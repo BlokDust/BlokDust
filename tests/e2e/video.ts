@@ -1,4 +1,4 @@
-// pnpm test:video [--only a,b] [--chromium]: video export (CHG-0022, SPEC-SHARING-VIDEO-EXPORT)
+// pnpm test:video [--only a,b] [--chromium]: video export (SPEC-SHARING-VIDEO-EXPORT)
 // in Google Chrome (its H.264 + AAC encoders) unless --chromium; the MP4 is checked with ffprobe.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -88,7 +88,7 @@ async function open(
       return Promise.resolve();
     };
   }, share);
-  // video=1: MAKE VIDEO is hidden by default (CHG-0035).
+  // video=1: MAKE VIDEO is hidden by default.
   await page.goto(`${url}/index.html?video=1&v1=${comp(blocks)}`);
   await page.waitForFunction(() => window.__bd_probe);
   await page.click('#start');

@@ -6,12 +6,11 @@ date: 2026-11-05
 domain: data
 tags: [samples, files, freesound, plugin, cost]
 supersedes: [DATA-0003]
-superseded_by:
 ---
 # DATA-0005: Sample sources: user files on native and web, Freesound as portable fallback
 
 ## Context
-DATA-0003 made Freesound the default sample source. The owner pointed out that the most valuable audio is the user's own: stems and recordings from their DAW project, dropped into Sample or Granular and mangled. That audio belongs to the user, already lives on their disk or in their DAW project, and never needs to touch our servers.
+The most valuable audio is the user's own: stems and recordings from their DAW project, dropped into Sample or Granular and mangled. That audio belongs to the user, already lives on their disk or in their DAW project, and never needs to touch our servers.
 
 ## Decision
 Patches store **references**, never audio, in `refs` (SPEC-PATCH-FORMAT-V2). Providers in priority order:
@@ -30,10 +29,10 @@ A patch that references `file` samples still saves and shares, but recipients se
 - Optional "embed audio into DAW project state" for small samples can come later. That is the user's project file, not our server, so it stays consistent with this decision.
 
 ## Alternatives considered
-- **Freesound only** (DATA-0003): portable but ignores the user's own material, which is the most compelling use in a DAW.
+- **Freesound only**: portable but ignores the user's own material, which is the most compelling use in a DAW.
 - **Upload to our storage:** cost, liability, and against the owner's constraints.
 
-## Implementation notes (2026-11-07, CHG-0003)
+## Implementation notes (2026-11-07)
 - **Web:**
   - `file` refs keep name, size, duration and a SHA-256 fingerprint of the first and last 64 KB.
   - Chromium keeps a File System Access handle in IndexedDB, keyed by that fingerprint.

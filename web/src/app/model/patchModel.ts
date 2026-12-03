@@ -19,7 +19,7 @@ export const model = new Map<number, ModelBlock>();
 export const v1Blocks = new Map<number, V1Block>();
 /** Dust 1–8 (plugin): "<id>:<param>" → slot. */
 export const automation = new Map<string, number>();
-/** Dust slot → learned MIDI CC (CHG-0004 3.9). */
+/** Dust slot → learned MIDI CC. */
 export const ccBySlot = new Map<number, number>();
 
 export let seed = 1;
@@ -36,7 +36,7 @@ export const refs = new Map<string, SampleRef>();
 // It follows the engine's snapshots; patches save it, and loading replays it (Relink).
 export let connectionOrder: [string, string][] = [];
 
-/** Labels (CHG-0020, UI-0011): words on the stage, kept in the patch. */
+/** Labels (UI-0011): words on the stage, kept in the patch. */
 export const labels: Label[] = [];
 /** Selected labels by id: they move, copy, delete and go into a Stage with the selected blocks. */
 export const selectedLabels = new Set<string>();

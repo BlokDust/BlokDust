@@ -19,7 +19,7 @@ const NEW_DEFS: BlockDef[] = Object.values(MENU)
 const BY_NAME = new Map(NEW_DEFS.map((definition) => [definition.name.toLowerCase(), definition]));
 const BY_MENU_ID = new Map(BLOCKS.map((definition) => [definition.menuId, definition]));
 
-/** Menu order by menu id (CHG-0035). Ids not on this branch are skipped. */
+/** Menu order by menu id. Ids not on this branch are skipped. */
 export const MENU_ORDER: Partial<Record<string, string[]>> = {
   Source: [
     'ToneSource',
@@ -65,13 +65,13 @@ export function installNewBlockMenu(): void {
       if (def && !category.items.some((item) => item.id === def.menuId))
         category.items.push({ name: def.name, id: def.menuId, description: def.description });
     }
-    // Label (CHG-0020): not a block, but it is made from the Interaction menu like one.
+    // Label: not a block, but it is made from the Interaction menu like one.
     if (
       category.name === 'Interaction' &&
       !category.items.some((item) => item.id === LABEL_MENU_ID)
     )
       category.items.push({ name: 'Label', id: LABEL_MENU_ID, description: 'A text box.' });
-    // Every block's hint (the menu's ?) is its manifest's description, v1's too (CHG-0035); the
+    // Every block's hint (the menu's ?) is its manifest's description, v1's too; the
     // plugin keeps its own words for Audio Input and MIDI Input.
     for (const item of category.items) {
       const def = BY_MENU_ID.get(item.id);
@@ -95,7 +95,7 @@ export function installNewBlockMenu(): void {
 let fullMenu: Map<string, MenuEntry[]> | null = null;
 /** Menu ids offered only inside a Stage block. */
 export const ONLY_INSIDE = new Set(['StageIn']);
-/** Hide these menu ids (inside a Stage block: no Stage; outside: no Stage In; CHG-0021). The
+/** Hide these menu ids (inside a Stage block: no Stage; outside: no Stage In). The
  * header is populated again by the scene's next sync. */
 export function setMenuHidden(hidden: Set<string>): void {
   const categories = App.BlockCreator.MenuJson.categories;

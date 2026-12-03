@@ -62,7 +62,7 @@ export const passkeyTests: AccountTests = {
     await settled(a.page);
     const asked = await pp(a.page);
     check(
-      'R1, R13: one CONTINUE WITH PASSKEY, no CREATE ACCOUNT; with no passkey on the device it asks for a name (CHG-0035)',
+      'R1, R13: one CONTINUE WITH PASSKEY, no CREATE ACCOUNT; with no passkey on the device it asks for a name',
       noCreate === null &&
         asked.view === 'create' &&
         asked.account === null &&
@@ -88,7 +88,7 @@ export const passkeyTests: AccountTests = {
       st,
     );
     check(
-      'R7, R13: ACCOUNT lists its ways in (1 passkey) and offers ADD ANOTHER PASSKEY (CHG-0035)',
+      'R7, R13: ACCOUNT lists its ways in (1 passkey) and offers ADD ANOTHER PASSKEY',
       st.methods.join(',') === '1 passkey' && st.addLabel === 'Add Another Passkey',
       st,
     );

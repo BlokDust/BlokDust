@@ -1,4 +1,4 @@
-// The BlokDust iPad app (CHG-0025 task 4): the container of the AUv3 extension, and a playable
+// The BlokDust iPad app: the container of the AUv3 extension, and a playable
 // BlokDust on its own.
 //
 // JUCE's own standalone app opens a play-and-record audio session as soon as it starts
@@ -262,7 +262,7 @@ class ContainerApp : public juce::JUCEApplication, private juce::Timer {
 
   // The plugin's log (the app's and the extensions', WebViewDrops.mm) is in the App Group, which
   // devicectl cannot read on an iPad; a copy in the app's own container can be (`bd plugin ios
-  // log`, CHG-0025).
+  // log`).
   static void mirrorLogs() {
     const auto from = blokdust::plugin::patchfiles::root().getChildFile("Logs");
     const auto to = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory)

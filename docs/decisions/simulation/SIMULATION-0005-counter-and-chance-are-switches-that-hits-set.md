@@ -1,12 +1,11 @@
 ---
 id: SIMULATION-0005
 title: Counter and Chance are switches that hits set
-status: proposed
+status: accepted
 date: 2026-11-13
 domain: simulation
 tags: [simulation, particles, lasers, post-2-0]
 supersedes: []
-superseded_by:
 ---
 # SIMULATION-0005: Counter and Chance are switches that hits set
 

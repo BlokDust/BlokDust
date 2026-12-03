@@ -6,12 +6,11 @@ date: 2026-11-15
 domain: licensing
 tags: [license, juce, ios, app-store]
 supersedes: []
-superseded_by:
 ---
 # LICENSING-0003: Use the JUCE 8 Starter licence for the iPad App Store build
 
 ## Context
-The iPad AUv3 (CHG-0025) ships on the App Store. App Store terms add restrictions that the (A)GPL forbids, so JUCE's
+The iPad AUv3 ships on the App Store. App Store terms add restrictions that the (A)GPL forbids, so JUCE's
 AGPL option cannot cover that build (LICENSING-0002). The owner already holds a JUCE 8 licence for FUNPUTS: that
 project's launch audit (2026-08-28) records the JUCE account as **JUCE 8 Starter, Active**, and its third-party
 notices ship JUCE 8.0.15 under the JUCE 8 EULA. The Starter tier lets an individual with up to $20,000 of

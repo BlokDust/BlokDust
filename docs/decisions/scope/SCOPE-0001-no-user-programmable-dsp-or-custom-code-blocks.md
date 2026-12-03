@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: scope
 tags: [scope, blocks]
 supersedes: []
-superseded_by:
 ---
 # SCOPE-0001: No user-programmable DSP or custom code blocks
 

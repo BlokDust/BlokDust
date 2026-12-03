@@ -1,4 +1,4 @@
-// Tempo sync rows (CHG-0004 3.5, SIMULATION-0003) in v1's option styles: a Tempo Sync switch after
+// Tempo sync rows (SIMULATION-0003) in v1's option styles: a Tempo Sync switch after
 // the first row, then musical steps ("1/8T", "1 BAR") in place of the free-running rows they hide.
 import type { FormParameter, FormSwitch } from '../optionsTypes.ts';
 import type { V1Block } from './v1Block.ts';
@@ -48,7 +48,7 @@ export const DELAY_STEPS: BeatStep[] = [
   { beats: 1.5, label: '1/4D' },
   { beats: 2, label: '1/2' },
 ];
-/** A synced Pulse's Delay (CHG-0029): off, then the musical lengths up to a bar. */
+/** A synced Pulse's Delay: off, then the musical lengths up to a bar. */
 export const PULSE_DELAY_STEPS: BeatStep[] = [
   { beats: 0, label: 'OFF' },
   ...BEAT_STEPS.filter((step) => step.beats <= 4),
@@ -191,13 +191,13 @@ export function extendSyncForm(block: V1Block): void {
   const free = new Set(synced ? FREE_ROWS[kind] : []);
   const kept = form.parameters.filter((param) => !free.has(param.setting));
   if (kind === 'emitter') {
-    // Offset (CHG-0014), a share of the interval: after Swing if synced, else after Fire Rate.
+    // Offset, a share of the interval: after Swing if synced, else after Fire Rate.
     const offset = percentSlider('Offset', 'offset', Number(params.offset ?? 0));
     if (synced) syncRows.push(offset);
     else kept.splice(kept.findIndex((param) => param.setting === 'rate') + 1, 0, offset);
   }
   if (kind === 'pulse' && !synced)
-    // Delay (CHG-0029, SIMULATION-0010): each hit waits this long before it powers the sources.
+    // Delay (SIMULATION-0010): each hit waits this long before it powers the sources.
     kept.splice(kept.findIndex((param) => param.setting === 'pulseLength') + 1, 0, {
       type: 'slider',
       name: 'Delay',

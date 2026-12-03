@@ -7,7 +7,7 @@ import { scene } from '../scene/scene.ts';
 import { setUiSync } from '../stage/overlays.ts';
 import { model } from './patchModel.ts';
 
-/** v1 ZoomButtons' range, out to 0.15 (CHG-0035). */
+/** v1 ZoomButtons' range, out to 0.15. */
 export const ZOOM_MIN = 0.15;
 export const ZOOM_MAX = 4;
 

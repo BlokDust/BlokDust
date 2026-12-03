@@ -12,7 +12,7 @@
   "scripts": {
     "bd": "node tools/bd.ts",
     "index": "node tools/bd.ts index",
-    "check": "node tools/bd.ts index --check && node tools/bd.ts codegen --check",
+    "check": "node tools/bd.ts index --check && node tools/bd.ts docs check && node tools/bd.ts codegen --check",
     "codegen": "node tools/bd.ts codegen",
     "web:dev": "pnpm -C web dev",
     "web:build": "node tools/bd.ts wasm build && pnpm -C web build",

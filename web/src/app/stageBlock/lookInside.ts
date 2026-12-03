@@ -1,4 +1,4 @@
-// Looking into a Stage block (CHG-0021, UI-0009).
+// Looking into a Stage block (UI-0009).
 import { setMenuHidden } from '../../v1ui/newBlocks/menu.ts';
 import { endLabelEdit } from '../labels/labelEditing.ts';
 import { frameFor } from '../../stage/insideView.ts';
@@ -39,7 +39,7 @@ import { missing, resolveSample, samples } from '../samples/userSamples.ts';
 import { scene } from '../scene/scene.ts';
 import { setUiSync } from '../stage/overlays.ts';
 
-// Inside a Stage block (CHG-0021, UI-0009).
+// Inside a Stage block (UI-0009).
 
 /** Menu items not offered inside a Stage: Stage itself (one level, SCOPE-0006). Stage In is offered
  * only there. */
@@ -75,7 +75,7 @@ export function clearWorld(): void {
 }
 
 /** Look into Stage block `id`: its inner world takes the page (in a window over the outer stage).
- * The plugins too (CHG-0038). */
+ * The plugins too. */
 export function enterStage(id: number): void {
   const b = model.get(id);
   if (inside || embedId || b?.type !== 'source.stage') return;

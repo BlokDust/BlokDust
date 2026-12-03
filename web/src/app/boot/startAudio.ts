@@ -54,7 +54,7 @@ async function startEngine(ctx: AudioContext): Promise<void> {
   setEngine(engine);
   engine.onSnapshot(onSnapshot);
   for (const [id, buffer] of samples) if (model.has(id)) engine.sendSample(id, buffer);
-  engine.setGuard(guarded); // someone else's patch: the safety limit (CHG-0041)
+  engine.setGuard(guarded); // someone else's patch: the safety limit
   if ([...model.values()].some((block) => needsInput(block.type))) listen();
   // Each Stage's inner world was built with the engine: now its samplers' audio.
   for (const [id, block] of model)
@@ -66,7 +66,7 @@ export async function begin(showsSplash: boolean): Promise<void> {
   begun = true;
   let introShown = !showsSplash;
   let audioReady = false;
-  // A first visit is offered v1's tour (CHG-0035); automated browsers only with `tour=1`.
+  // A first visit is offered v1's tour; automated browsers only with `tour=1`.
   const offerTour =
     !juce &&
     !embedId &&

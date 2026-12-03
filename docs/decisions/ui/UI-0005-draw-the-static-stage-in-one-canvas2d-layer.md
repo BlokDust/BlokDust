@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: ui
 tags: [rendering, parity, pixi, canvas2d]
 supersedes: []
-superseded_by:
 ---
 # UI-0005: Draw the static stage in one Canvas2D layer composited by Pixi
 
@@ -17,7 +16,7 @@ The owner wants v2 to be as pixel-perfect as possible against v1. v1 draws every
 The stage's static content — background, connection lines, blocks and block overlays — is drawn with the same Canvas2D path calls v1 makes, in v1's order, into **one opaque canvas** that Pixi composites as a single texture. It is redrawn only when something changes (block added/moved/removed, topology, power, theme, view). Fast-changing content (particles, later laser beams) stays native Pixi on top.
 
 ## Evidence
-`pnpm bd visual bakeoff` (CHG-0001 task 0.10) renders every v1 reference scene through the real v2 Stage and diffs against the v1 screenshots (66 scenes: 32 blocks + 1 composed scene with lines, at 1× and 2×), plus a 100-block / 2000-particle frame benchmark. Results in `docs/engineering/renderer-bakeoff.md`:
+`pnpm bd visual bakeoff` renders every v1 reference scene through the real v2 Stage and diffs against the v1 screenshots (66 scenes: 32 blocks + 1 composed scene with lines, at 1× and 2×), plus a 100-block / 2000-particle frame benchmark. Results in `docs/engineering/renderer-bakeoff.md`:
 
 | Candidate | Bit-identical | Passing 0.5% | Max channel Δ | Median frame |
 |---|---|---|---|---|

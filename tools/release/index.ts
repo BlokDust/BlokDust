@@ -1,4 +1,4 @@
-// bd release — publish the plugin installers (CHG-0005 task 12; owner 2026-11-11: served from downloads.funputs.com).
+// bd release — publish the plugin installers (owner 2026-11-11: served from downloads.funputs.com).
 //   pnpm bd release check              the installers for package.json's version exist, match their .sha256, and the
 //                                      macOS one is notarised (stapled ticket) — nothing is uploaded
 //   pnpm bd release publish --dry-run  the same, plus where each file would go
@@ -21,7 +21,7 @@ const WRANGLER = 'server/node_modules/.bin/wrangler';
 const VERSION = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version;
 const FILES = [
   { os: 'macos' as const, file: `BlokDust-${VERSION}-Mac.pkg`, type: 'application/octet-stream' },
-  // Windows: the installer and README.txt in a zip (CHG-0010). Funputs' download-analytics Worker counts .exe/.msi and
+  // Windows: the installer and README.txt in a zip. Funputs' download-analytics Worker counts .exe/.msi and
   // BUNDLE zips only, so these downloads are not counted until it learns <PRODUCT>-<version>-Windows.zip.
   { os: 'windows' as const, file: `BlokDust-${VERSION}-Windows.zip`, type: 'application/zip' },
 ];

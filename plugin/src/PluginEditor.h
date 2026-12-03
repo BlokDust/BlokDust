@@ -6,7 +6,7 @@
 //                bd_values ({name: value})
 //   native → JS: bd_patch ({patch: "<json>"}), bd_snapshot ({particles, connections, powered}),
 //                bd_sampleInfo ({id, track, duration, preview, params, ref, missing, loading})
-//   JS → native (samples, CHG-0004): bd_pickFile ({id}), bd_loadUrl ({id, ref, display,
+//   JS → native (samples): bd_pickFile ({id}), bd_loadUrl ({id, ref, display,
 //   maxSeconds}), bd_samplesHello
 #include <juce_gui_extra/juce_gui_extra.h>
 
@@ -36,7 +36,7 @@ class BlokDustEditor : public juce::AudioProcessorEditor,
   void sendPatchFile(const juce::File& file, const juce::String& mode, int req);
   void sendPatchText(const juce::String& text, const juce::String& name, const juce::String& file,
                      const juce::String& mode, int req);
-  // Audio files dropped from Finder/Explorer or the DAW (CHG-0004 3.7): the page says which block
+  // Audio files dropped from Finder/Explorer or the DAW: the page says which block
   // is under the drop (or makes a new Sample there), then the processor loads the file by its path.
   bool isInterestedInFileDrag(const juce::StringArray& files) override;
   void filesDropped(const juce::StringArray& files, int x, int y) override;

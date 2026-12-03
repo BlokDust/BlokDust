@@ -1,4 +1,4 @@
-// Label tests (CHG-0020), run by tests/e2e/new-blocks.ts.
+// Label tests, run by tests/e2e/new-blocks.ts.
 import type { Page } from 'playwright';
 import { OUT, browser, blk, state, open, menuItems, type Tests, pointOf } from './harness.ts';
 
@@ -13,7 +13,7 @@ const selection = (page: Page) =>
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 export const labelsTests: Tests = {
-  // CHG-0020 (UI-0011): labels join the multi-selection (Shift+click, box, Cmd/Ctrl+A); a drag
+  // UI-0011: labels join the multi-selection (Shift+click, box, Cmd/Ctrl+A); a drag
   // moves all selected; Cmd/Ctrl+D copies, Delete deletes, Cmd/Ctrl+G takes them into a Stage.
   async 'label-multi-select'(errors) {
     const page = await open(browser, [blk('t', 'source.tone', 0, 0)], errors, {
@@ -229,7 +229,7 @@ export const labelsTests: Tests = {
       { made, madeUndone, madeRedone, move, binned, binUndone, binRedone, deleted, restored },
     ];
   },
-  // CHG-0020 (UI-0011): labels come with the patch and are drawn; a click edits the words, a drag
+  // UI-0011: labels come with the patch and are drawn; a click edits the words, a drag
   // moves one, the bin deletes it, the Interaction menu makes one. They never reach the engine.
   async labels(errors) {
     const page = await open(browser, [blk('t', 'source.tone', 0, 0)], errors, {

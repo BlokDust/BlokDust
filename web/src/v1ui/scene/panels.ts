@@ -43,14 +43,14 @@ export abstract class V1ScenePanels {
   readonly RecorderPanel = new RecorderPanel();
   /** v1's loading animation: a diamond spinning beside a loading block, and Share's, search's. */
   readonly AnimationsLayer = new AnimationsLayer();
-  /** v1's tour (CHG-0035): the welcome, the steps at right, the pulsing markers (tutorial.ts). */
+  /** v1's tour: the welcome, the steps at right, the pulsing markers (tutorial.ts). */
   readonly Tutorial = new Tutorial();
   readonly TutorialHotspots = new TutorialHotspots();
   /** v1's message bar (App.Message): a timed line three quarters down the stage (SAVED, errors). */
   readonly MessagePanel = new MessagePanel();
   /** v1's sample search, searching Freesound (DATA-0005, SPEC-SHARING-BACKEND R15). */
   readonly SoundcloudPanel = new SoundcloudPanel();
-  /** Patches (CHG-0005): opened from the header's Share slot, which reads PATCHES. */
+  /** Patches: opened from the header's Share slot, which reads PATCHES. */
   readonly PatchesPanel: PatchesPanel;
   protected pointer = new Point();
   protected initialised = false;
@@ -117,7 +117,7 @@ export abstract class V1ScenePanels {
   }
 
   pendingSelect: number | null = null;
-  /** Web MIDI inputs (MIDI Input block's device option, CHG-0004). */
+  /** Web MIDI inputs (MIDI Input block's device option). */
   midiDevices: { id: string; name: string }[] = [];
   setMidiDevices(list: { id: string; name: string }[]): void {
     this.midiDevices = list;

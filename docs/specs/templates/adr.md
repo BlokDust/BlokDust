@@ -6,7 +6,6 @@ date: {{date}}
 domain: {{domain}}
 tags: []
 supersedes: []
-superseded_by:
 ---
 # {{id}}: {{title}}
 

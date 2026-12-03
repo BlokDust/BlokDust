@@ -120,7 +120,7 @@ export const stageViewTests: Record<string, RegressionTest> = {
     await context.close();
     return [atStart === 2, { atStart }];
   },
-  /** CHG-0010, SPEC-PATCH-FORMAT-V2 R2: a patch keeps the view it was saved at and opens in it
+  /** SPEC-PATCH-FORMAT-V2 R2: a patch keeps the view it was saved at and opens in it
    * (links, files, autosave, presets); in the plugin the DAW project keeps it. */
   async 'patch-view'(errors: string[]) {
     const page = await open(browser, [blk(1, 'ToneSource', 0, 0)], errors);
@@ -285,7 +285,7 @@ export const stageViewTests: Record<string, RegressionTest> = {
       Math.abs(z4 / z4a - 1.5) < 0.01;
     return [ok, result];
   },
-  /** CHG-0010, CHG-0035: the wheel zooms about the pointer within 0.15×–4×, one notch ×e^0.125;
+  /** The wheel zooms about the pointer within 0.15×–4×, one notch ×e^0.125;
    * over an open panel it leaves the stage's zoom alone. */
   async 'mouse-wheel-zoom'(errors: string[]) {
     const page = await open(browser, [blk(1, 'ToneSource', -6, 0), blk(2, 'Filter', 6, 0)], errors);
@@ -339,7 +339,7 @@ export const stageViewTests: Record<string, RegressionTest> = {
       z3 === z2;
     return [ok, { z0, zNotch, z1, anchor: [g0, g1], z2, z3 }];
   },
-  // CHG-0035: the zoom goes out to 0.15 (v1 stopped at 0.25).
+  // The zoom goes out to 0.15 (v1 stopped at 0.25).
   async 'zoom-out-to-0-15'(errors: string[]) {
     const page = await open(browser, [blk(1, 'ToneSource', 0, 0)], errors);
     for (let i = 0; i < 5; i++) {
@@ -353,7 +353,7 @@ export const stageViewTests: Record<string, RegressionTest> = {
     await page.close();
     return [Math.abs(zoom - 0.15) < 1e-9, { zoom }];
   },
-  /** CHG-0025: GarageBand's ~1000×290 plugin view. Past 2:1 the height sets the unit (MAX_ASPECT),
+  /** GarageBand's ~1000×290 plugin view. Past 2:1 the height sets the unit (MAX_ASPECT),
    * so the Patches and Settings tabs are on top and switch, and chrome and stage share one unit. */
   async 'short-wide-view'(errors: string[]) {
     const context = await browser.newContext({

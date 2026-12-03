@@ -1,4 +1,4 @@
-// On the website Audio In loads as a Microphone, which needs power (CHG-0041: unpowered, an FX
+// On the website Audio In loads as a Microphone, which needs power (unpowered, an FX
 // patch played loud feedback). The plugins keep Audio In: the DAW track, needing no power.
 import type { Patch, PatchBlock } from './loadPatch.ts';
 

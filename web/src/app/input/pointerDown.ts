@@ -96,7 +96,7 @@ export function init(): void {
           return; // this press does nothing more
         }
       }
-      // A label (CHG-0020): where no panel or block is in the way, a press on one takes the pointer
+      // A label: where no panel or block is in the way, a press on one takes the pointer
       // until it lifts.
       if (
         !placing &&

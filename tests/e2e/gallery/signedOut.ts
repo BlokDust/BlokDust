@@ -1,4 +1,4 @@
-// Deleting an account takes its gallery entries; signed out, SAVE asks to sign in (CHG-0035), run
+// Deleting an account takes its gallery entries; signed out, SAVE asks to sign in, run
 // by tests/e2e/gallery.ts.
 import {
   OUT,
@@ -48,7 +48,7 @@ export async function deletionAndSignIn(
   await alice.page.waitForTimeout(300);
   await alice.page.screenshot({ path: `${OUT}/save-share.png` });
 
-  // ---- CHG-0035 (owner, 2026-11-17): signed out, SAVE / SHARE has SIGN IN; signed in from there,
+  // ---- owner, 2026-11-17: signed out, SAVE / SHARE has SIGN IN; signed in from there,
   // SAVE opens again ----
   const newbie = await device(null);
   await newbie.page.evaluate(() => {
@@ -121,7 +121,7 @@ export async function deletionAndSignIn(
     };
   });
   check(
-    'Signed out, SAVE / SHARE has SIGN IN; it opens Settings › SIGN IN, and once signed in SAVE opens again with ADD TO GALLERY on and the name kept (CHG-0035)',
+    'Signed out, SAVE / SHARE has SIGN IN; it opens Settings › SIGN IN, and once signed in SAVE opens again with ADD TO GALLERY on and the name kept',
     asked.settings &&
       asked.tab === 4 &&
       !asked.patches &&

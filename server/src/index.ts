@@ -40,7 +40,7 @@ import { like, list as galleryList, report, unpublish } from './gallery.ts';
 import { clientConfig, ingest, record } from './analytics.ts';
 import { admin } from './admin.ts';
 
-/** The plugins' page (JUCE WebView: juce://, or https://juce.backend) may call the API (CHG-0039),
+/** The plugins' page (JUCE WebView: juce://, or https://juce.backend) may call the API,
  * never with credentials, so no site cookie goes along; plugins sign in with their own key. */
 const PLUGIN_ORIGINS = new Set(['juce://juce.backend', 'https://juce.backend']);
 export const pluginOrigin = (req: Request): string | null => {
@@ -100,7 +100,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
     return Response.redirect(`${url.origin}${base}/${url.search}`, 301);
   if (base && !url.pathname.startsWith(base + '/')) {
     // Outside the base path: links made before the move (`/?c=…`, `/embed/…`) go under it; the API
-    // answers at the root too, for plugin builds that call it there (CHG-0005 task 10).
+    // answers at the root too, for plugin builds that call it there.
     const requestedPath = url.pathname;
     if (
       (httpMethod === 'GET' || httpMethod === 'HEAD') &&
@@ -212,7 +212,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   }
   if (path === '/api/auth/apple/callback' && httpMethod === 'GET')
     return appleCallback(env, req, url);
-  // ---- plugin sign-in (CHG-0039, SHARING-0011): a device code, approved on the website ----
+  // ---- plugin sign-in (SHARING-0011): a device code, approved on the website ----
   // The iPad app's native sign-in (SHARING-0011): keys in the body, no cookies, so no Origin check.
   if (path.startsWith('/api/app/')) {
     await limit(env.SAVE_LIMIT, req, 'device');
@@ -345,7 +345,7 @@ export default {
       if (new URL(req.url).pathname.endsWith('/api/support'))
         for (const [k, value] of Object.entries(supportHeaders)) response.headers.set(k, value);
     }
-    // The plugins' page reads the answer (CHG-0039); an asset's response is immutable: copy it.
+    // The plugins' page reads the answer; an asset's response is immutable: copy it.
     const plugin = pluginOrigin(req);
     if (
       plugin &&

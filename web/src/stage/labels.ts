@@ -1,4 +1,4 @@
-// Labels (CHG-0020, UI-0011): notes on the stage, a line of v1 type after a small drag dot. Not
+// Labels (UI-0011): notes on the stage, a line of v1 type after a small drag dot. Not
 // blocks: they never connect, collide or sound. Patches keep them in `labels`.
 import { gridToPx, type Metrics } from './metrics.ts';
 

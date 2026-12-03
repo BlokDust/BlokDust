@@ -14,7 +14,7 @@ declare global {
   }
 }
 
-// Multi-select (CHG-0005 task 9): Shift+click toggles a block, Shift+drag (touch: hold, then drag)
+// Multi-select: Shift+click toggles a block, Shift+drag (touch: hold, then drag)
 // boxes blocks; drag, Alt+drag, bin, Cmd/Ctrl+D act on them all. v1's one selected block stays.
 export let selection!: Set<number>;
 

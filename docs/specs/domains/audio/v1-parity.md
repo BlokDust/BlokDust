@@ -1,7 +1,7 @@
 ---
 id: SPEC-AUDIO-V1-PARITY
 title: Audio parity with v1
-status: draft
+status: active
 domain: audio
 adrs: [SCOPE-0004, PROCESS-0004, SIMULATION-0001, AUDIO-0001]
 updated: 2026-11-06
@@ -31,7 +31,7 @@ the way SPEC-VISUAL-V1-PARITY does for pixels.
 ## Verification
 `pnpm bd audio selftest` (R4); `pnpm bd audio compare` (R3) in `bd ci` once the core blocks pass.
 History: Phase 0 engine 0/18; after gain staging + Chromium compressor/oscillator 10/18; after the stereo graph and
-the core effects (CHG-0002 1.3–1.6) **32/33 pass** (33 fixtures: defaults, non-default params, noise colours, a serial
+the core effects **32/33 pass** (33 fixtures: defaults, non-default params, noise colours, a serial
 chain), one documented known gap (square-wave Scuzz). Facts found on the way: `docs/reference/v1-audio.md`.
 Per-fixture overrides with reasons live in `tests/audio/thresholds.json`. `bd ci` runs `selftest` and `compare`.
 

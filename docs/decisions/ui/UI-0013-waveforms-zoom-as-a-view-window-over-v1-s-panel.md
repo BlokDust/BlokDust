@@ -1,12 +1,11 @@
 ---
 id: UI-0013
 title: Waveforms zoom as a view window over v1's panel
-status: proposed
+status: accepted
 date: 2026-11-15
 domain: ui
 tags: [ui, options-panel, samples, post-2-0]
 supersedes: []
-superseded_by:
 ---
 # UI-0013: Waveforms zoom as a view window over v1's panel
 

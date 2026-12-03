@@ -28,7 +28,7 @@ import {
 import type { PatchesPanelState } from '../pageGlobals.ts';
 
 export const shareLinkTests: SharingTests = {
-  /** CHG-0013: the plugin's CREATE SHARE LINK opens `?c=p…&t=…&share=1` here; the page makes the
+  /** The plugin's CREATE SHARE LINK opens `?c=p…&t=…&share=1` here; the page makes the
    * link at once and the address bar shows the short server link, which opens the same patch. */
   async 'share-from-app'(browser) {
     const { deflateRawSync } = await import('node:zlib');
@@ -71,7 +71,7 @@ export const shareLinkTests: SharingTests = {
   async 'share-and-load'(browser) {
     const a = await open(browser, `${base}/?demo`);
     await a.waitForTimeout(1000);
-    // The demo's Toggles flip as it plays, and a link keeps them as they are (CHG-0013): the power
+    // The demo's Toggles flip as it plays, and a link keeps them as they are: the power
     // switch holds them still, so the patch shared is the one rendered here.
     await a.evaluate(() => {
       window.__bd_probe.scene.setWorldPower(false);

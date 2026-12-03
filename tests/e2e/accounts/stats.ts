@@ -1,4 +1,4 @@
-// The account's stats and running activity totals (CHG-0027), run by tests/e2e/accounts.ts.
+// The account's stats and running activity totals, run by tests/e2e/accounts.ts.
 import { startLocal } from '../../../tools/server/lib.ts';
 import { rates } from '../../../web/src/account/activity.ts';
 import {
@@ -21,7 +21,7 @@ import {
 import type { AppSettingsPanel } from '../pageGlobals.ts';
 
 export const statsTests: AccountTests = {
-  /** R15 (CHG-0027): ACCOUNT's stats come with the one `/api/me?stats=1` it asks; favourite blocks
+  /** R15: ACCOUNT's stats come with the one `/api/me?stats=1` it asks; favourite blocks
    * come from the tally kept on each save (older patches are counted on the way). */
   async stats() {
     const a = sharedDevice('a');
@@ -120,7 +120,7 @@ export const statsTests: AccountTests = {
     await anon.ctx.close();
   },
 
-  /** R16 (CHG-0027): running totals estimated in the page, credited with a save, and sent once
+  /** R16: running totals estimated in the page, credited with a save, and sent once
    * when the page closes; ACTIVITY_BEACON=off stops that request. */
   async activity() {
     // Rough estimates: Emitter Rate is v1 frames per particle (synced, one per Division); Laser

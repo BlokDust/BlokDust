@@ -1,4 +1,4 @@
-// bd wasm — Emscripten toolchain + WASM engine build + WASM≡native golden test (CHG-0001 task 0.8).
+// bd wasm — Emscripten toolchain + WASM engine build + WASM≡native golden test.
 //   pnpm bd wasm setup    install the pinned emsdk (engine/emsdk-version) into .cache/emsdk (needs Python ≥ 3.10)
 //   pnpm bd wasm build    build build/wasm/engine/blokdust.wasm and copy it to web/public/
 //   pnpm bd wasm test     render every tests/golden fixture through the WASM engine in Node (128-frame blocks, like

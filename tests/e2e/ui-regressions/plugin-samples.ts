@@ -8,7 +8,7 @@ import type { V1BlockView } from './v1Views.ts';
 type SentValue = Partial<Record<'id' | 'token', number>> & { on?: boolean; ref?: { id?: number } };
 
 export const pluginSamplesTests: Record<string, RegressionTest> = {
-  /** CHG-0004: the processor owns samples; the page shows its reports; drops go to the sampler
+  /** The processor owns samples; the page shows its reports; drops go to the sampler
    * under the pointer or a new Sample; YOUR FILE and Freesound picks go to the processor. */
   async 'plugin-samples'(errors: string[]) {
     const patch = {

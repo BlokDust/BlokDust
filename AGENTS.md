@@ -13,12 +13,18 @@ BlokDust 2: a faithful, much faster rebuild of BlokDust (2015), a visual music p
 5. **Blocks come from manifests** (DATA-0002): edit `blocks/*.block.json`, then `pnpm bd codegen`. Never hand-edit generated files.
 
 ## How to work (details: docs/engineering/agent-factory.md)
-1. Find or create the change: `docs/specs/changes/` (`pnpm bd new change "Title"`).
+1. Find the open change in `docs/specs/changes/`, or create one (`pnpm bd new change "Title"`) for work spanning PRs or needing sign-off first; a one-PR job uses its PR description.
 2. Read only what it links: specs in `docs/specs/domains/`, ADRs via `docs/decisions/README.md` (domain sub-indexes for targeted reading).
 3. **Before writing any script, check `tools/README.md`.** Repeated mechanical work becomes a tool (`tools/<name>/index.ts` + `tool.json`), run via `pnpm bd <name>`.
 4. Implement against requirement IDs (e.g. `SPEC-CONNECTIONS-PROXIMITY R5`) and cite them in tests.
-5. Verify before handing back: `pnpm bd index --check` plus every gate relevant to your change (see docs/engineering/testing-strategy.md). Report failures honestly with output.
-6. Record: tick `tasks.md`; new decisions → `pnpm bd new adr <domain> "Title"`; behaviour changes → update the spec; then `pnpm bd index`.
+5. Verify before handing back: `pnpm check` plus every gate relevant to your change (see docs/engineering/testing-strategy.md). Report failures honestly with output.
+6. Record: behaviour → the spec's requirements; why → an ADR (`pnpm bd new adr <domain> "Title"`). The PR that finishes a change folds it in and runs `pnpm bd docs close CHG-NNNN --apply`.
+
+## Docs (PROCESS-0007)
+- **Write only what the code can't tell you**: requirements a test proves, why, constraints, owner decisions, external facts. Never how the code works, file tours, or restated configs and usage; link the source of truth.
+- **Current truth only**: no "previously", no history, no change IDs in specs, ADRs or code; git and `pnpm bd docs show CHG-NNNN` keep the past. A reversed released decision: new ADR with `supersedes:`, delete the old file.
+- **Load detail when needed**: read indexes first, then only the spec or ADR you need.
+- `pnpm bd docs check` enforces this; doc word budgets only fall (`bd docs raise <tree>` is a deliberate, reviewed exception).
 
 Branches and releases: [docs/engineering/branches-and-releases.md](docs/engineering/branches-and-releases.md) (`main` → staging; releases are tags).
 
@@ -29,14 +35,14 @@ Keep local values, hostnames, paths and machine-specific diagnostics out of comm
 Run `pnpm bd privacy check` before committing and `pnpm bd privacy history` before pushing.
 
 ## Commands
-- `pnpm check`: docs indexes + codegen up to date (run after editing docs or `blocks/`)
+- `pnpm check`: docs indexes, `bd docs check` and codegen (run after editing docs or `blocks/`)
 - `pnpm bd codegen`: regenerate engine/web code from block manifests
 - `pnpm engine:configure && pnpm engine:build && pnpm test:engine`: C++ engine tests
 - `pnpm web:build && pnpm test:web`: web build + browser smoke test
 - `pnpm bd v1 verify`: block manifests vs v1 pixels
 - `pnpm bd visual diff --full`: the real v2 stage (whole frame, v1 chrome included) vs v1 screenshots (needs `pnpm web:build`)
 - `pnpm bd ui capture|diff`: interactive v1 UI states (same pointer actions in v1 and the v2 app)
-- `pnpm test:e2e`: build a patch with v1's UI and hear it (CHG-0002 acceptance)
+- `pnpm test:e2e`: build a patch with v1's UI and hear it
 - `pnpm test:sharing`: sharing backend + embeds + samples (local `wrangler dev`, Turnstile test key, Freesound/siteverify mocks)
 - `pnpm bd server dev|setup|secret|deploy|smoke`: the Cloudflare Worker + D1 in `server/` (staging = owner review; production only after a merge)
 - `pnpm test:gallery`: the public gallery (publish, search, likes, remixes, reports, `bd gallery` review)
@@ -58,7 +64,7 @@ Run `pnpm bd privacy check` before committing and `pnpm bd privacy history` befo
 ## Docs map
 - `docs/architecture/`: how it fits together
 - `docs/decisions/<domain>/`: ADRs (statuses: proposed, accepted, deferred, rejected, superseded, deprecated)
-- `docs/specs/{domains,changes,templates}/`: behaviour specs, work proposals, templates
+- `docs/specs/{domains,changes,templates}/`: behaviour specs, open work, templates
 - `docs/engineering/`: agent loop, testing, toolchain
 - `docs/plans/`: roadmap
 - `docs/reference/`: v1 facts (`v1-audio.md`: measured v1 sound)
@@ -70,4 +76,4 @@ Run `pnpm bd privacy check` before committing and `pnpm bd privacy history` befo
 ## Conventions
 - Node ≥ 24, pnpm. Tools are TS run directly by Node (no build); stdout = JSON, stderr = logs.
 - C++20, no exceptions or allocation on the audio thread.
-- Commits: imperative subject; reference change/spec IDs; `golden-update:` / `visual-reference:` lines when updating references.
+- Commits: imperative subject; reference change/spec IDs (commits, not code, carry change IDs); `golden-update:` / `visual-reference:` lines when updating references.

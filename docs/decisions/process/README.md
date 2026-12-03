@@ -11,3 +11,4 @@
 | [PROCESS-0004](PROCESS-0004-every-change-is-self-verified-unit-golden-audio.md) | Every change is self-verified: unit, golden-audio, visual and black-box tests | **accepted** | 2026-11-05 | testing, agents |
 | [PROCESS-0005](PROCESS-0005-keep-personal-configuration-outside-checkouts.md) | Keep personal configuration outside checkouts | **accepted** | 2026-11-11 |  |
 | [PROCESS-0006](PROCESS-0006-static-checks-with-baselines-that-only-shrink.md) | Static checks with baselines that only shrink | **accepted** | 2026-11-25 |  |
+| [PROCESS-0007](PROCESS-0007-docs-hold-only-what-the-code-cannot-tell.md) | Docs hold only what the code cannot tell; changes fold into specs and are deleted | **accepted** | 2026-12-02 | docs, agents |

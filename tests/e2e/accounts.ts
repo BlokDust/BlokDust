@@ -1,4 +1,4 @@
-// pnpm test:accounts — CHG-0023 (SPEC-SHARING-ACCOUNTS): the real app on a local Worker, mocked
+// pnpm test:accounts — SPEC-SHARING-ACCOUNTS: the real app on a local Worker, mocked
 // Turnstile, siteverify and Google, virtual WebAuthn; on localhost as passkeys need a domain.
 import { writeFileSync } from 'node:fs';
 import {

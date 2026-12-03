@@ -39,7 +39,7 @@ export interface Device {
   page: Page;
 }
 export async function device(name: string | null, query = '?demo&video=1'): Promise<Device> {
-  // video=1: MAKE VIDEO is hidden by default (CHG-0035)
+  // video=1: MAKE VIDEO is hidden by default
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await ctx.route('https://cdn.freesound.org/**', (route) =>
     route.fulfill({
@@ -97,7 +97,7 @@ export async function device(name: string | null, query = '?demo&video=1'): Prom
       await page.mouse.click(x, y);
       await page.waitForTimeout(400);
     };
-    await at('passkey'); // none on this device: CONTINUE WITH PASSKEY asks for a name (CHG-0035)
+    await at('passkey'); // none on this device: CONTINUE WITH PASSKEY asks for a name
     await page.waitForFunction(
       () =>
         (window.__bd_probe.scene.SettingsPanel as AppSettingsPanel).accountPage.View === 'create',
@@ -190,7 +190,7 @@ export async function tab(device: Device, id: number): Promise<void> {
       timeout: 5000,
     })
     .catch(() => {});
-  await press(device, `tab${id}`, 1100); // the page drops in (CHG-0035)
+  await press(device, `tab${id}`, 1100); // the page drops in
 }
 export const idle = (device: Device) =>
   device.page.waitForFunction(() => !window.__bd_probe.scene.PatchesPanel.GalleryLoading, null, {

@@ -67,7 +67,7 @@ export async function searchOpenAndRemix({
   await idle(bob);
   const top = (await panelState(bob)).items.map((item: { title: string }) => item.title);
   check(
-    'R7: POPULAR puts the liked patch first; NEW the newest; ALL TIME TOP the most liked (CHG-0035)',
+    'R7: POPULAR puts the liked patch first; NEW the newest; ALL TIME TOP the most liked',
     popular[0] === 'Glass Rain' && newest[0] === 'Bob Lasers' && top[0] === 'Glass Rain',
     { popular, newest, top },
   );

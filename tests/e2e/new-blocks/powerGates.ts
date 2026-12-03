@@ -1,4 +1,4 @@
-// Chance, the Gate and the Prism (CHG-0015, CHG-0032), run by tests/e2e/new-blocks.ts.
+// Chance, the Gate and the Prism, run by tests/e2e/new-blocks.ts.
 import {
   OUT,
   blk,
@@ -15,7 +15,7 @@ import {
 import type { OptionsBlock } from '../pageGlobals.ts';
 
 export const powerGateTests: Tests = {
-  // CHG-0015 (SPEC-SIMULATION R2d): a Chance at 100% switches the Tone beside it on and holds it
+  // SPEC-SIMULATION R2d: a Chance at 100% switches the Tone beside it on and holds it
   // (one note); at 0% it switches it off and it never sounds again.
   async 'chance-fires'(errors) {
     const page = await open(
@@ -47,7 +47,7 @@ export const powerGateTests: Tests = {
       never === 0;
     return [pass, { inMenu, connections: snapshot.connections, notes, names, never }];
   },
-  // CHG-0032 (SPEC-SIMULATION R7c, SIMULATION-0011): the Gate is in the Power menu and stops a beam
+  // SPEC-SIMULATION R7c, SIMULATION-0011: the Gate is in the Power menu and stops a beam
   // until a Power beside it opens it; Invert swaps that.
   async gate(errors) {
     const page = await open(
@@ -81,7 +81,7 @@ export const powerGateTests: Tests = {
       inMenu && closed < 0.0005 && inverted > 0.001 && names.includes('Invert') && saved === 1;
     return [pass, { inMenu, closed, inverted, names, saved }];
   },
-  // CHG-0015: a Prism splits a laser's beam into its streams, and its panel draws the exit lines on
+  // A Prism splits a laser's beam into its streams, and its panel draws the exit lines on
   // the stage.
   async 'prism-splits-beam'(errors) {
     const page = await open(

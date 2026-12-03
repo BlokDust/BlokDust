@@ -122,29 +122,29 @@ double filterRatio(int type, double hz, double gainDb = 0, double q = 1) {
 }
 }  // namespace
 
-TEST_CASE("CHG-0010 Filter types: Low pass keeps lows, cuts highs") {
+TEST_CASE("Filter types: Low pass keeps lows, cuts highs") {
   CHECK_THAT(filterRatio(1, 4000), Catch::Matchers::WithinAbs(1.0, 0.05));
   CHECK(filterRatio(1, 60) < 0.08);
 }
 
-TEST_CASE("CHG-0010 Filter types: High pass keeps highs, cuts lows") {
+TEST_CASE("Filter types: High pass keeps highs, cuts lows") {
   CHECK_THAT(filterRatio(2, 30), Catch::Matchers::WithinAbs(1.0, 0.05));
   CHECK(filterRatio(2, 1500) < 0.08);
 }
 
-TEST_CASE("CHG-0010 Filter types: Band pass passes its centre at its level, cuts away from it") {
+TEST_CASE("Filter types: Band pass passes its centre at its level, cuts away from it") {
   CHECK_THAT(filterRatio(3, 261.6), Catch::Matchers::WithinAbs(1.0, 0.05));
   CHECK_THAT(filterRatio(3, 261.6, 6.0),
              Catch::Matchers::WithinAbs(2.0, 0.1));  // gain = the band pass level
   CHECK(filterRatio(3, 4000, 0, 4) < 0.08);
 }
 
-TEST_CASE("CHG-0010 Filter: Low pass resonance is the gain, in dB") {
+TEST_CASE("Filter: Low pass resonance is the gain, in dB") {
   CHECK_THAT(filterRatio(1, 261.6, 12.0),
              Catch::Matchers::WithinAbs(3.98, 0.3));  // +12 dB at the corner
 }
 
-TEST_CASE("CHG-0010 Filter: Q sets the Peak's width (v1's Q 1 by default)") {
+TEST_CASE("Filter: Q sets the Peak's width (v1's Q 1 by default)") {
   CHECK(filterRatio(0, 523.2, 20, 14) < 1.3);   // narrow: an octave away is barely touched
   CHECK(filterRatio(0, 523.2, 20, 0.5) > 3.0);  // wide: it reaches the tone
   CHECK_THAT(filterRatio(0, 261.6, 20), Catch::Matchers::WithinAbs(10.0, 0.6));

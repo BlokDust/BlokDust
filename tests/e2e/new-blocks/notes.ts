@@ -1,4 +1,4 @@
-// Silent Keys, the note effects and Random Note's and Chord's bars (CHG-0017, CHG-0040), run by
+// Silent Keys, the note effects and Random Note's and Chord's bars (CHG-0040), run by
 // tests/e2e/new-blocks.ts.
 import type { Page } from 'playwright';
 import {
@@ -49,7 +49,7 @@ const barAt = (page: Page, bar: number, level: number, raise = 0) =>
   );
 
 export const noteTests: Tests = {
-  // CHG-0017: Silent Keys is a switch on the keyboards, off by default; on, held keys are silent
+  // Silent Keys is a switch on the keyboards, off by default; on, held keys are silent
   // and a press (power) on the Tone plays them.
   async 'keys-set-pitch'(errors) {
     const page = await open(
@@ -96,7 +96,7 @@ export const noteTests: Tests = {
       !!saved;
     return [pass, { sw: switches, held, quiet, struck, loud, saved }];
   },
-  // CHG-0017: Chord, Arpeggiator and Random Note are in the Effect menu; a Chord by a powered Tone
+  // Chord, Arpeggiator and Random Note are in the Effect menu; a Chord by a powered Tone
   // sounds three voices; the Arpeggiator's panel has Speed, and Per Hit hides it.
   async 'note-effects'(errors) {
     const page = await open(

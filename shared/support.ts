@@ -32,7 +32,7 @@ export interface SupportPatch {
   }[];
 }
 export interface SupportReport {
-  /** FEEDBACK's choice (CHG-0041: suggestion, bug; older builds: feedback), or an error report. */
+  /** FEEDBACK's choice (suggestion, bug; older builds: feedback), or an error report. */
   schema: 1;
   kind: SupportKind;
   message: string;

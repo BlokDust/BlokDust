@@ -9,7 +9,7 @@ import type { AppSettingsPanel, PanelPoint, SettingsRow } from './settingsView.t
 const tempoRow = (panel: AppSettingsPanel) =>
   panel.Options.findIndex((row) => row.Type === 'tempo');
 
-/** The TOUR row (web, CHG-0035; its last step is about the gallery): under Tempo, where v1 would
+/** The TOUR row (web; its last step is about the gallery): under Tempo, where v1 would
  * have put a fifth row. 204 units (v1's rows: 60, then 48 each); taller rows on a phone. */
 const tourY = () => 60 + 3 * App.SettingsRow;
 const tourRow = (panel: AppSettingsPanel) =>

@@ -133,7 +133,7 @@ export async function saveVideoAndScroll({
       break;
     }
   }
-  // CHG-0035 (owner, 2026-11-17): at the end of a page with more to come, SHOW MORE fetches them.
+  // owner, 2026-11-17: at the end of a page with more to come, SHOW MORE fetches them.
   await tab(carol, GALLERY);
   await carol.page.fill('#gallerySearchInput', 'pad');
   await press(carol, 'search');
@@ -149,11 +149,10 @@ export async function saveVideoAndScroll({
   await press(carol, 'showMore', 300);
   await idle(carol);
   const shown = (await panelState(carol)).items.length;
-  check(
-    'R13: SHOW MORE after the 20th row fetches the next page (CHG-0035)',
-    page1 === 20 && shown === 22,
-    { page1, shown },
-  );
+  check('R13: SHOW MORE after the 20th row fetches the next page', page1 === 20 && shown === 22, {
+    page1,
+    shown,
+  });
   await press(carol, 'search');
   await idle(carol);
   const first = await panelState(carol);

@@ -1,4 +1,4 @@
-// The Wavetable block (CHG-0031), run by tests/e2e/new-blocks.ts.
+// The Wavetable block, run by tests/e2e/new-blocks.ts.
 import {
   OUT,
   blk,
@@ -14,7 +14,7 @@ import {
 } from './harness.ts';
 
 export const wavetableTests: Tests = {
-  // CHG-0031 (SPEC-AUDIO-WAVETABLE R7): the Wavetable is in the Source menu and sounds; its panel
+  // SPEC-AUDIO-WAVETABLE R7: the Wavetable is in the Source menu and sounds; its panel
   // draws the frame it plays, which changes with Table and follows an LFO moving Position.
   async wavetable(errors) {
     const page = await open(

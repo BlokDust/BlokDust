@@ -1,5 +1,5 @@
 #pragma once
-// A signed-in plugin's key (CHG-0039, SHARING-0011), kept where only this user can read it: on
+// A signed-in plugin's key (SHARING-0011), kept where only this user can read it: on
 // macOS
 // ~/Library/Application Support/BlokDust/account.json (one for every DAW and the app; the login
 // keychain would ask each DAW for access), on Windows %APPDATA%\BlokDust\account.json, on iPad the

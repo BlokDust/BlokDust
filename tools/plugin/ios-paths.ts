@@ -1,4 +1,4 @@
-// Where the iPadOS builds, test fixtures and the App Group's files are (CHG-0025).
+// Where the iPadOS builds, test fixtures and the App Group's files are.
 export const ART = 'build/plugin-ios-sim/plugin/BlokDust_artefacts/Release';
 
 export const APP = `${ART}/Standalone/BlokDust.app`;

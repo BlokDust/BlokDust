@@ -106,7 +106,7 @@ export const patchesSaveTests: Record<string, RegressionTest> = {
     await page.close();
     return [result.field === 'Bass + Bells (2) & co.' && result.title === result.field, result];
   },
-  // CHG-0033, SPEC-SHARING-BACKEND R18
+  // SPEC-SHARING-BACKEND R18
   /** Cmd/Ctrl+S with no link of this browser's own opens Patches › SAVE and never the browser's
    * "Save page" (the key is cancelled), also while typing in a field. No corner line. */
   async 'quick-save-no-link-opens-save'(errors: string[]) {

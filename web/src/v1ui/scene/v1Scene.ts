@@ -1,4 +1,4 @@
-// v1's MainScene for the UI only (CHG-0002 1.8–1.10): the ported panels, drawn and given input in
+// v1's MainScene for the UI only: the ported panels, drawn and given input in
 // v1's order; blocks and audio stay in the engine (ARCHITECTURE-0002), reached through SceneHost.
 import { drawPrismExits, hasLiveRows, installLiveRows } from '../newBlocks/liveRows.ts';
 import { followLfos } from '../newBlocks/lfo.ts';
@@ -273,7 +273,7 @@ export class V1Scene extends V1ScenePointer {
   }
 
   /** v1 CommandManager commands the panels issue: SAVE / SAVE_AS go to the sharing backend
-   * (CHG-0003); the Share panel then shows the id exactly as v1 showed a saved composition id. */
+   *; the Share panel then shows the id exactly as v1 showed a saved composition id. */
   protected command(command: unknown): void {
     // v1 StringValue lowercases
     const named = command as { value?: string } | null | undefined;

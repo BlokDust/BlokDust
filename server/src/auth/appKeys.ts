@@ -1,4 +1,4 @@
-// Plugin sign-in (CHG-0039, SHARING-0011): a code its person approves on the website gives the
+// Plugin sign-in (SHARING-0011): a code its person approves on the website gives the
 // plugin's next poll its own key, once. Only hashes are kept (of key, device code, shown code).
 import type { Env } from '../env.ts';
 import { isC0Control, replaceChars } from '../../../shared/text.ts';

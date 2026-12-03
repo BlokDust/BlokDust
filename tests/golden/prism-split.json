@@ -1,5 +1,5 @@
 {
-  "description": "CHG-0015 (R5d, R7a): a turning Prism splits particles three ways onto a ring of Tones; a laser through a second Prism holds two more.",
+  "description": "R5d, R7a: a turning Prism splits particles three ways onto a ring of Tones; a laser through a second Prism holds two more.",
   "render": { "seconds": 8, "sampleRate": 44100 },
   "patch": {
     "format": "blokdust.patch", "version": 2, "seed": 4,

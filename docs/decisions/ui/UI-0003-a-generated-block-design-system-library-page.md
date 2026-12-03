@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: ui
 tags: [ui, design-system, blocks]
 supersedes: []
-superseded_by:
 ---
 # UI-0003: A generated block design-system library page
 

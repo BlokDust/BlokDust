@@ -1,4 +1,4 @@
-// BlokDust 2 web app (CHG-0002): boots each part of the page in order.
+// BlokDust 2 web app: boots each part of the page in order.
 import { init as initPage } from './boot/page.ts';
 import { init as initTheme } from './boot/theme.ts';
 import { init as initPixi } from './boot/pixi.ts';

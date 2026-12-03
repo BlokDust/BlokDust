@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: simulation
 tags: [simulation, determinism, timing]
 supersedes: []
-superseded_by:
 ---
 # SIMULATION-0001: Deterministic fixed-tick simulation inside the engine
 

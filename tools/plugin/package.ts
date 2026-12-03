@@ -1,5 +1,5 @@
 // bd plugin package (macOS): the universal macOS 11+ installer, signed and notarised, with its
-// .sha256 (CHG-0005 task 12).
+// .sha256.
 import { webBuildFor } from './web.ts';
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -7,7 +7,7 @@ import { VERSION, run } from './paths.ts';
 import { signBundles } from './sign.ts';
 
 /**
- * The macOS installer (CHG-0005 task 12): BlokDust-<version>-Mac.pkg with both plugins as VST3 and AU and the BlokDust Standalone app, built
+ * The macOS installer: BlokDust-<version>-Mac.pkg with both plugins as VST3 and AU and the BlokDust Standalone app, built
  * universal (arm64 + x86_64) for macOS 11+ (`plugin-release` preset), Developer ID signed, the package signed with
  * Developer ID Installer, notarised, stapled and accepted by Gatekeeper; plus its .sha256. The licences go to
  * /Library/Application Support/BlokDust. See docs/engineering/signing.md.
@@ -15,7 +15,7 @@ import { signBundles } from './sign.ts';
 export function packageMac(profile: string, appId: string, installerId: string, noBuild: boolean) {
   if (process.platform !== 'darwin') throw new Error('macOS only');
   if (!noBuild) {
-    webBuildFor('production'); // installers talk to the live site (CHG-0039)
+    webBuildFor('production'); // installers talk to the live site
     if (run('cmake', ['--preset', 'plugin-release']).status !== 0)
       throw new Error('configure failed');
     if (run('cmake', ['--build', '--preset', 'plugin-release', '-j', '8']).status !== 0)

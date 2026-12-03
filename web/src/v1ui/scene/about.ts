@@ -26,7 +26,7 @@ export type Release = {
   store?: boolean;
 } | null;
 export let RELEASE = RELEASES as { version: string | null; macos: Release; windows: Release };
-/** Settings › DOWNLOAD (web, CHG-0005 task 12): an intro of two paragraphs (CHG-0010); the unsigned
+/** Settings › DOWNLOAD (web): an intro of two paragraphs; the unsigned
  * Windows note is in the Windows zip's README.txt. */
 export const DOWNLOAD = {
   intro: [
@@ -38,7 +38,7 @@ export const DOWNLOAD = {
   ipad: 'iPadOS 16 or later. AUv3 for AUM, GarageBand, Logic Pro and other hosts, and the standalone app.',
   soon: 'Coming soon.',
 };
-/** The iPad app's App Store page (CHG-0025); null until listed (its button says Coming soon). */
+/** The iPad app's App Store page; null until listed (its button says Coming soon). */
 export const IPAD_APP_STORE_URL: string | null = null;
 /** About's footer: the code, where the licences are (NOTICE.md; builds carry NOTICE.txt and
  * LICENSE.txt). A Privacy link waits for its page. */
@@ -46,7 +46,7 @@ export const FOOTER_LINKS = [SOURCE_LINK];
 /** The footer links shown: none where links can't open (App.NoLinks). */
 export const footerLinks = () => (App.NoLinks ? [] : FOOTER_LINKS);
 
-/** A plugin inside another iPad app can't open Safari (CHG-0025): no links; About's people get
+/** A plugin inside another iPad app can't open Safari: no links; About's people get
  * empty websites and Twitter names, which v1 won't draw or hit-test. The iPad app opens them. */
 export function hideLinks(): void {
   App.NoLinks = true;

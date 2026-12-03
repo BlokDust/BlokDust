@@ -22,7 +22,7 @@ function keptTheme(): number | null {
   }
 }
 
-/** A first visit gets a random theme of the system's lightness, kept (CHG-0035). */
+/** A first visit gets a random theme of the system's lightness, kept. */
 function firstTheme(): number | null {
   // Automated browsers keep theme 0 for their screenshots unless asked (`firsttheme=1`).
   if (juce || embedId || (navigator.webdriver && params.get('firsttheme') !== '1')) return null;

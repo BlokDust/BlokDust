@@ -1,5 +1,5 @@
 {
-  "description": "CHG-0021 (R13): two Stage blocks. One, held by a Power, holds a synced emitter hitting a Tone through a Stereo Delay; the other holds a Laser on a Tone and is struck by outer particles through a Reverb.",
+  "description": "R13: two Stage blocks. One, held by a Power, holds a synced emitter hitting a Tone through a Stereo Delay; the other holds a Laser on a Tone and is struck by outer particles through a Reverb.",
   "render": {
     "seconds": 6,
     "sampleRate": 44100

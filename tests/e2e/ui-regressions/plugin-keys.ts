@@ -46,7 +46,7 @@ export const pluginKeysTests: Record<string, RegressionTest> = {
       { preventedWithKeyboard: withKeyboard, preventedWithout: without },
     ];
   },
-  /** CHG-0013: the page keeps note-key repeats, and in the standalone app every plain key outside a
+  /** The page keeps note-key repeats, and in the standalone app every plain key outside a
    * text field (no macOS beep); Cmd/Ctrl reach the menus, and in a DAW unused keys reach it. */
   async 'plugin-key-repeat-no-beep'(errors: string[]) {
     const press = (
@@ -140,7 +140,7 @@ export const pluginKeysTests: Record<string, RegressionTest> = {
     await close();
     return [notes.length === 2 && notes[0] === 'on:48' && notes[1] === 'off:48', { notes }];
   },
-  /** CHG-0004: the plugin names Microphone "Audio Input" and MIDI Controller "MIDI Input", with no
+  /** The plugin names Microphone "Audio Input" and MIDI Controller "MIDI Input", with no
    * Device option (the DAW track picks it); the website keeps v1's names. */
   async 'plugin-labels'(errors: string[]) {
     const patch = {

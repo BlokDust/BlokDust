@@ -1,4 +1,4 @@
-// bd server — the sharing backend (CHG-0003, SPEC-SHARING-BACKEND): Cloudflare Worker + D1 in server/.
+// bd server — the sharing backend (SPEC-SHARING-BACKEND): Cloudflare Worker + D1 in server/.
 //   pnpm bd server dev [--port 8787] [--real]      local Worker on web/dist (local D1 in .cache/server/dev). Default: test
 //                                                   Turnstile keys; --real uses the Freesound key from ~/.config/blokdust
 //   pnpm bd server setup --env staging|production  create the D1 database and the Turnstile widget (Cloudflare API via

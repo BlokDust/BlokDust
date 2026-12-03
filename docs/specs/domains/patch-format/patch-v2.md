@@ -1,9 +1,9 @@
 ---
 id: SPEC-PATCH-FORMAT-V2
 title: Patch format v2
-status: draft
+status: active
 domain: patch-format
-adrs: [DATA-0001, DATA-0005, DATA-0004, SCOPE-0002, PLUGIN-0003]
+adrs: [DATA-0001, DATA-0005, DATA-0004, SCOPE-0006, PLUGIN-0003]
 updated: 2026-11-10
 ---
 # Patch format v2
@@ -31,14 +31,14 @@ The single, portable representation of a BlokDust creation, used by the web app,
   ```
 - **R2a.** `view` is the view the patch was saved at (`x`, `y`: the stage offset in grid units; `zoom`). Saving
   (files, share links, the autosave, the plugin's DAW state) records it; opening shows it; Insert ignores it; the engine
-  never reads it (owner, 2026-11-12, CHG-0010).
+  never reads it (owner, 2026-11-12).
 - **R2b.** Params hold a block's state as it is now, including state the engine changes by itself: a Toggle's `logic`
   (on/off) follows its particle and laser hits, so a file, share link, autosave or DAW project reopens with each Toggle
-  as it was (v1's Toggle kept `Params.logic`). That change alone is not an unsaved edit (owner, 2026-11-13, CHG-0013;
+  as it was (v1's Toggle kept `Params.logic`). That change alone is not an unsaved edit (owner, 2026-11-13;
   test `toggle-state-saved`).
-- **R2c.** *(CHG-0020, UI-0011)* `labels` (optional) is a list of notes on the stage: `{ id, text, x, y }`, `x`/`y` in grid units (half cells allowed), `text` at most 200 characters. Readers that do not know it ignore it; the engine never reads it. Insert brings a patch's labels along, moved with its blocks.
+- **R2c.** *(UI-0011)* `labels` (optional) is a list of notes on the stage: `{ id, text, x, y }`, `x`/`y` in grid units (half cells allowed), `text` at most 200 characters. Readers that do not know it ignore it; the engine never reads it. Insert brings a patch's labels along, moved with its blocks.
 - **R3.** Block `type` MUST be a stable namespaced id from the manifests (`source.*`, `fx.*`, `power.*`, `input.*`). Params MUST be in real units declared by the manifest; unknown params are dropped with a warning; missing params take defaults.
-- **R3a.** *(CHG-0018, AUDIO-0003)* An LFO names what it moves in its `target` param, a string `"<block id>:<param key>"` (patch ids, so it survives renumbering; Insert rewrites it when a block's id changes). Loaders turn it into the engine's `targetBlock`/`targetParam` once every block is known; those two are session-only and MUST NOT be read from a patch. A target that cannot be resolved leaves the LFO idle.
+- **R3a.** *(AUDIO-0003)* An LFO names what it moves in its `target` param, a string `"<block id>:<param key>"` (patch ids, so it survives renumbering; Insert rewrites it when a block's id changes). Loaders turn it into the engine's `targetBlock`/`targetParam` once every block is known; those two are session-only and MUST NOT be read from a patch. A target that cannot be resolved leaves the LFO idle.
 - **R3b.** *(CHG-0045)* The plugin never fails on a patch field of the wrong type (a DAW project, an opened file): it drops the field, as if absent, and loads the rest (a block without a string `id` and `type` is dropped whole). Test: `bd plugin test` "state: malformed fields dropped" and `--selftest-patches` `wellFormed`.
 - **R4.** Connections MUST NOT be stored (SPEC-CONNECTIONS-PROXIMITY R7). Their order is: optional
   `connectionOrder`, `[[blockId, blockId], …]`, the connected pairs oldest first (SPEC-CONNECTIONS-PROXIMITY R4a). Loaders
@@ -52,15 +52,15 @@ The single, portable representation of a BlokDust creation, used by the web app,
   Only refs used by a block are kept. A patch with any `file` ref is marked non-portable when shared
   (SPEC-SHARING-BACKEND R12–R14).
 - **R5a.** `automation` maps the 8 host slots to block params (PLUGIN-0003). An entry may carry `cc` (0–127): a
-  MIDI CC learned for that slot (CHG-0004 3.9). entries pointing at missing blocks are dropped on load. The plugin editor edits it (right-click a slider → DUST n / CLEAR): one entry per slot and per block param.
+  MIDI CC learned for that slot. entries pointing at missing blocks are dropped on load. The plugin editor edits it (right-click a slider → DUST n / CLEAR): one entry per slot and per block param.
 - **R5b.** A patch can travel in a URL as `?c=p<base64url(deflate-raw(JSON))>` (`web/src/patch/share.ts`); tokens without the `p` prefix are server share ids (SPEC-SHARING-BACKEND R1). Patches never contain audio: a Sample keeps `track`/`trackName` of the user's file only (DATA-0005).
 - **R6.** Serialized size MUST be <= 64 KB; typical patches are a few KB. Compressed patches <= ~2 KB SHOULD be shareable in a URL fragment (`#p=`).
 - **R6a.** `tempo` (BPM) is optional; it is written once the user sets one (SIMULATION-0003). In the plugin, the
   host's tempo overrides it.
-- **R7.** *(CHG-0021, SCOPE-0006)* `macros` (optional) holds what is inside each Stage block: `{ block, blocks, connectionOrder?, labels?, view? }`, where `block` is the Stage's patch id and the rest read as the same keys of a patch (R2a, R2b, R2c, R3, R4). Ids inside a macro are their own namespace; an LFO `target` (R3a) there names a block of the same macro. A macro whose `block` is not a `source.stage` in `blocks` is dropped; a `source.stage` inside a macro has no world (one level). Refs are patch-wide. Insert brings the macros of the Stages it adds.
+- **R7.** *(SCOPE-0006)* `macros` (optional) holds what is inside each Stage block: `{ block, blocks, connectionOrder?, labels?, view? }`, where `block` is the Stage's patch id and the rest read as the same keys of a patch (R2a, R2b, R2c, R3, R4). Ids inside a macro are their own namespace; an LFO `target` (R3a) there names a block of the same macro. A macro whose `block` is not a `source.stage` in `blocks` is dropped; a `source.stage` inside a macro has no world (one level). Refs are patch-wide. Insert brings the macros of the Stages it adds.
 - **R8.** Migrations are pure functions `migrate_vN_to_vN+1`; the v1 importer is `import_v1` (DATA-0004).
 - **R9.** Serialization MUST be canonical (stable key order, ids sorted by z then id) so identical patches hash identically.
-- **R10.** Patch files (CHG-0005): a `.blokdust` file is a v2 patch as UTF-8 JSON, its title in `meta.title`. The
+- **R10.** Patch files: a `.blokdust` file is a v2 patch as UTF-8 JSON, its title in `meta.title`. The
   same file opens in the plugin and on the web; v1 save files (`{Composition: […]}`) open too (R8 import).
   - **Open** replaces the scene: blocks, refs and tempo (the plugin keeps the host's tempo, R6a); `automation` is dropped.
   - **Insert** adds the file's blocks, keeping their layout, with ids that don't clash; their refs come along; the
@@ -79,7 +79,7 @@ The single, portable representation of a BlokDust creation, used by the web app,
     (mouse wheel or a drag, as the gallery's; owner, 2026-11-16: no pages of five).
   - The plugin's SAVE tab has SAVE TO COMPUTER, then CREATE SHARE LINK, which opens the public site with the patch in
     the address (`?c=p…&t=<title>&share=1`); the site makes the link as it loads (as SAVE would) and the address bar
-    shows it, short, to copy; START shows the scene (owner, 2026-11-13, CHG-0013; it used to open Patches on SAVE).
+    shows it, short, to copy; START shows the scene (owner, 2026-11-13; it used to open Patches on SAVE).
   - Patches opens on the tab last chosen. OPEN FROM YOUR DEVICE is a bordered button like RANDOMISE TITLE at the right
     of the row under OPEN's list (where GALLERY has its sorts; owner, 2026-11-18), except in a phone's browser, where it
     opens nothing useful (owner, 2026-11-16). OPEN has no hint line; its list and GALLERY's start 175 units over the
@@ -114,7 +114,7 @@ The single, portable representation of a BlokDust creation, used by the web app,
   - SAVE TO COMPUTER (the web's DOWNLOAD PATCH) lets the user choose where: the plugin's save dialog starts in `~/Music/BlokDust/Patches`; on the
     web the browser's save dialog where there is one (starting in Music, then the folder last used for patches), else a
     download. Patch names may use any characters; the file name drops only those a file system can't hold.
-  - iPad (CHG-0025): the patches folder is `BlokDust/Patches` in an App Group shared by the app and its AUv3, so both
+  - iPad: the patches folder is `BlokDust/Patches` in an App Group shared by the app and its AUv3, so both
     list the same patches. SAVE TO COMPUTER exports a copy through the document picker (to Files, iCloud Drive or
     another app's folder), and FROM YOUR COMPUTER opens a file picked there.
   - Built-in presets ship as `.blokdust` files (`web/src/patch/presets/`); `pnpm bd gallery presets` publishes them as @blokdust's.

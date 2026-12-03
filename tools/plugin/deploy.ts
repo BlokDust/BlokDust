@@ -11,7 +11,7 @@ export function deploy(noBuild: boolean, force = false): void {
   if (!noBuild) {
     webBuildFor('staging');
     build();
-  } else resignAdHoc(); // the owner reviews against staging (CHG-0039)
+  } else resignAdHoc(); // the owner reviews against staging
   for (const b of BUNDLES())
     if (!existsSync(b)) throw new Error(`no ${b}: build first (pnpm bd plugin build)`);
   const ssh = (cmd: string) =>

@@ -59,7 +59,7 @@ struct Command {
   /// Apply at the first tick boundary at or after this sample (-1 = as soon as possible). Lets
   /// offline renders and tests schedule edits sample-exactly, independent of audio buffer size.
   std::int64_t atSample = -1;
-  /// NoteOn/NoteOff/NoteExpression from outside a Stage block (CHG-0021, UI-0012): the note reaches
+  /// NoteOn/NoteOff/NoteExpression from outside a Stage block (UI-0012): the note reaches
   /// every controller of this inner world (its Keyboards, MIDI Inputs, Touchpads and Stage Ins)
   /// except those of type `blockType`, which heard it already (the computer's keys and MIDI reach
   /// every world). Made by the engine only, never by a host.
@@ -143,10 +143,10 @@ struct Command {
     command.atSample = at;
     return command;
   }
-  /// The app's power switch (owner, 2026-11-11, CHG-0005): off, nothing in the world powers
+  /// The app's power switch (owner, 2026-11-11): off, nothing in the world powers
   /// anything (Power and Toggle blocks, emitters, lasers; particles in flight vanish). What the
   /// player does still plays: held blocks, keys, MIDI. WorldPower: value = on; x = 1: when off,
-  /// particles in flight carry on (a Stage's Keep Particles, CHG-0021); else they vanish.
+  /// particles in flight carry on (a Stage's Keep Particles); else they vanish.
   static Command worldPower(bool on, std::int64_t at = -1, bool keepParticles = false) {
     Command command;
     command.type = Type::WorldPower;
@@ -193,7 +193,7 @@ struct Command {
 };
 
 struct Event {
-  /// Pass / Block (CHG-0015): a Chance's roll for a hit: it fired, or it did not.
+  /// Pass / Block: a Chance's roll for a hit: it fired, or it did not.
   /// Split: a Prism turned a particle into its streams.
   enum class Type : std::uint8_t {
     Emit,
@@ -222,7 +222,7 @@ struct Beam {
   double x0, y0, x1, y1;
 };
 
-/// Decoded audio for a source.sample block (CHG-0002 1.7). Host-owned memory (the engine never
+/// Decoded audio for a source.sample block. Host-owned memory (the engine never
 /// allocates or decodes on the audio thread, DATA-0005: samples are the user's own files); it must
 /// outlive the attachment.
 struct SampleBuffer {
@@ -242,7 +242,7 @@ struct EngineConfig {
   /// Plugins: v1's Microphone is the DAW track ("Audio Input"), so it is passed through like Audio
   /// In (stereo, unity × gain, skipping the master stage). The website keeps v1's Microphone level.
   bool hostInput = false;
-  /// A Stage block's inner world (CHG-0021, SCOPE-0006): no master stage of its own (its output is
+  /// A Stage block's inner world (SCOPE-0006): no master stage of its own (its output is
   /// a source in the outer patch), a quarter of the effect pools, and no Stage blocks of its own
   /// (depth 2). `parent`: the engine it will be attached to, whose oscillator tables and built-in
   /// impulse response it shares (so making one is cheap).
@@ -335,10 +335,10 @@ class Engine {
   };
   int playheads(Playhead* out, int max) const noexcept BLOKDUST_NONBLOCKING;
   /// Live readouts for open options panels, one entry per block that has any (visual only; returns
-  /// the count ≤ max). fx.compressor (CHG-0014): v[0] input level in dB (peak, falling slowly),
-  /// v[1] gain reduction in dB (≤ 0). fx.lfo (CHG-0018): v[0] the target block's id (0: none), v[1]
-  /// the target param's index, v[2] its value now. power.sound-laser (CHG-0016): v[0] the level it
-  /// hears in dB, v[1] 1 while its beam is on. power.counter (CHG-0015): v[0] the step the next hit
+  /// the count ≤ max). fx.compressor: v[0] input level in dB (peak, falling slowly),
+  /// v[1] gain reduction in dB (≤ 0). fx.lfo: v[0] the target block's id (0: none), v[1]
+  /// the target param's index, v[2] its value now. power.sound-laser: v[0] the level it
+  /// hears in dB, v[1] 1 while its beam is on. power.counter: v[0] the step the next hit
   /// lands on, v[1] 1 if the last hit passed. power.prism: v[0] its exit angle now (it may be
   /// rotating).
   struct Monitor {
@@ -390,7 +390,7 @@ class Engine {
   // v1 Source voices (Source.NoteOn/NoteOff/GetVoice/RemoveVoice/SetPitch)
   void voiceOn(int slot, BlockId controller, int key, bool poly, double glide, bool envFromChain,
                int channel = 0, double offset = 0.0) noexcept BLOKDUST_NONBLOCKING;
-  // Arranged sources (CHG-0017, AUDIO-0002): see Block::arranged.
+  // Arranged sources (AUDIO-0002): see Block::arranged.
   struct NoteFx {
     int random = -1, chord = -1, arp = -1;
   };
@@ -518,7 +518,7 @@ class Engine {
   std::vector<dsp::MasterCompressor>
       compressors_;  // fx.compressor instances (pooled like the convolvers)
   std::vector<std::int16_t> compressorOwner_;
-  // power.sound-laser (CHG-0016, SIMULATION-0007): what each hears this segment (mono), pooled.
+  // power.sound-laser (SIMULATION-0007): what each hears this segment (mono), pooled.
   std::vector<float> listenBuf_;
   std::array<std::int16_t, kMaxListeners> listenerOwner_{};
   double listenDecay_ = 1.0;
@@ -539,15 +539,15 @@ class Engine {
   int inOffset_ = 0;
   dsp::MasterCompressor compressor_;
   std::shared_ptr<const dsp::TableBank>
-      tables_;  // the Wavetable block's tables (CHG-0031), built once like wavetables_
+      tables_;  // the Wavetable block's tables, built once like wavetables_
   std::shared_ptr<const dsp::WavetableBank>
       wavetables_;  // oscillator tables, built once (allocates here only); a child shares its
                     // parent's
-  // source.stage (CHG-0021): inner worlds by pool index, and what each rendered this segment
+  // source.stage: inner worlds by pool index, and what each rendered this segment
   // (stereo).
   std::array<Engine*, kMaxStages> stages_{};
   std::array<std::int16_t, kMaxStages> stageOwner_{};
-  // Notes an outer controller is holding inside each Stage (CHG-0021, UI-0012): the key as played
+  // Notes an outer controller is holding inside each Stage (UI-0012): the key as played
   // and as sent in (with the outer controller's octave), so its NoteOff and expression reach the
   // same inner key.
   struct StageNote {

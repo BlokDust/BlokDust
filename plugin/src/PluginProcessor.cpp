@@ -11,7 +11,7 @@ namespace blokdust::plugin {
 namespace {
 #if BLOKDUST_FX  // BlokDust FX (PLUGIN-0002): audio in → Audio In block; start patch =
                  // web/src/demo/fx.patch.json (Audio In alone); the instrument starts empty:
-                 // web/src/demo/plugin-start.patch.json (CHG-0010)
+                 // web/src/demo/plugin-start.patch.json
 constexpr bool kFx = true;
 #else
 constexpr bool kFx = false;
@@ -21,7 +21,7 @@ constexpr bool kFx = false;
 juce::AudioProcessor::BusesProperties BlokDustProcessor::buses() {
   auto b = BusesProperties();
   // FX: the track's audio. Instrument: an optional side-chain (off until the host enables it),
-  // which also feeds the Audio Input block (CHG-0004 3.3/3.4).
+  // which also feeds the Audio Input block.
   if (kFx)
     b = b.withInput("Input", juce::AudioChannelSet::stereo(), true);
   // Every format, the AU too (owner, Logic, 2026-11-12): without this input Logic 11 lists the
@@ -51,7 +51,7 @@ BlokDustProcessor::BlokDustProcessor() : AudioProcessor(buses()) {
                : nlohmann::json::parse(
                      BinaryData::pluginstart_patch_json,
                      BinaryData::pluginstart_patch_json + BinaryData::pluginstart_patch_jsonSize);
-  // The standalone app's first launch (owner, 2026-11-13, CHG-0013): the Rotating Sequencer, a
+  // The standalone app's first launch (owner, 2026-11-13): the Rotating Sequencer, a
   // simple patch to start from. JUCE's standalone wrapper restores the last session over it on
   // every later launch (setStateInformation).
   if (!kFx && wrapperType == wrapperType_Standalone) {
@@ -115,13 +115,12 @@ void BlokDustProcessor::rebuildEngine() {
                                                     loaded.seed, true, /*hostInput=*/true});
   for (const auto& c : loaded.commands)
     next->push(c);
-  next->prime();  // blocks exist now, so samples attach before the first audio block (CHG-0004 3.6)
-  // Stage blocks' inner worlds (CHG-0021): made here, off the audio thread, and kept for as long as
+  next->prime();  // blocks exist now, so samples attach before the first audio block
+  // Stage blocks' inner worlds: made here, off the audio thread, and kept for as long as
   // the engine.
   auto nextStages =
       patch::attachStagesById(*next, loaded, static_cast<int>(std::lround(sampleRate_)));
-  std::map<BlockId, std::map<BlockId, std::string>>
-      innerKeys;  // each world's blocks' patch ids (CHG-0038)
+  std::map<BlockId, std::map<BlockId, std::string>> innerKeys;  // each world's blocks' patch ids
   for (const auto& [stage, inner] : loaded.stages)
     if (nextStages.count(stage))
       for (const auto& [k, id] : inner->ids)
@@ -366,7 +365,7 @@ void BlokDustProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mid
     return;
   }
   applyAutomation();
-  // Host tempo and transport (SIMULATION-0003, CHG-0004 3.5): synced emitters and pulses follow the
+  // Host tempo and transport (SIMULATION-0003): synced emitters and pulses follow the
   // DAW's tempo, and lock to its beat position while it plays. Stopped, they keep running at its
   // tempo.
   if (auto* ph = getPlayHead())
@@ -409,7 +408,7 @@ void BlokDustProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mid
     if (meta.numBytes < 2 || d[0] < 0x80 || d[0] >= 0xF0)
       continue;
     if ((d[0] & 0xF0) == 0xB0 &&
-        meta.numBytes > 2) {  // MIDI CC → Dust (CHG-0004 3.9): learn, then drive the bound slots
+        meta.numBytes > 2) {  // MIDI CC → Dust: learn, then drive the bound slots
       if (const int learn = learnSlot_.exchange(0); learn >= 1) {
         learnedSlot_.store(learn);
         learnedCc_.store(d[1] & 0x7F);
@@ -426,7 +425,7 @@ void BlokDustProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mid
                         [this](const Command& c) { engine_->applyNow(c); });
     // Computer Keyboard blocks play from the DAW's computer keyboard (Logic's Musical Typing,
     // Live's Computer MIDI Keyboard), which arrives as host MIDI: in a DAW the keys belong to the
-    // host (owner, CHG-0004).
+    // host (owner).
     const int kind = d[0] & 0xF0, key = d[1] & 0x7F, vel = meta.numBytes > 2 ? (d[2] & 0x7F) : 0;
     if (kind == 0x90 && vel > 0)
       engine_->applyNow(Command::noteOn(BlockType::InputComputerKeyboard,
@@ -447,7 +446,7 @@ void BlokDustProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mid
 void BlokDustProcessor::publishSnapshot() noexcept {
   auto& s = snapshots_.writeBuffer();
   s.seq = ++snapshotSeq_;
-  // The world on show (CHG-0038): a Stage block's inner world while the editor looks into it, else
+  // The world on show: a Stage block's inner world while the editor looks into it, else
   // the outer one.
   const Engine* engine = engine_.get();
   s.view = 0;
@@ -515,7 +514,7 @@ std::string BlokDustProcessor::patchJson() {
   return patch_.dump();
 }
 
-// ---- samples (CHG-0004 3.6/3.7) ----
+// ---- samples ----
 namespace {
 bool isSampler(const std::string& type) {
   return type == "source.sample" || type == "source.granular" || type == "fx.convolver" ||
@@ -566,7 +565,7 @@ void BlokDustProcessor::applyUiCommands(const nlohmann::json& commands) {
     command.y = j.value("y", 0.0);
     command.param = static_cast<std::uint8_t>(j.value("param", 0));
     command.value = j.value("value", 0.0);
-    // Inside Stage block `st` (CHG-0038): its inner world, made on first use. The page sends what
+    // Inside Stage block `st`: its inner world, made on first use. The page sends what
     // is inside (setMacros).
     if (const BlockId st = j.value("stage", 0u); st != 0) {
       Engine* engine = engine_ ? stages_.world(*engine_, st, childConfig(),
@@ -687,8 +686,8 @@ void BlokDustProcessor::setPowerMode(int mode) noexcept {
 }
 
 void BlokDustProcessor::getStateInformation(juce::MemoryBlock& dest) {
-  // The patch, plus what only the plugin has: the Dust 1–8 values (hosts restore them from this,
-  // CHG-0004 3.10). Block params follow Dust (flushDust touches the patch, so only on the message
+  // The patch, plus what only the plugin has: the Dust 1–8 values (hosts restore them from this).
+  // Block params follow Dust (flushDust touches the patch, so only on the message
   // thread, where hosts usually ask).
   if (juce::MessageManager::existsAndIsCurrentThread())
     flushDust();
@@ -751,7 +750,7 @@ void BlokDustProcessor::applyPatch(const nlohmann::json& part, bool open) {
 
 namespace {
 /// The block saved as `key` in `patch`: an outer block, or "<stage>/<block>" inside a Stage's macro
-/// (CHG-0038).
+///.
 template <typename J>
 J* findBlock(J& patch, const std::string& key) {
   const auto slash = key.find('/');
@@ -878,7 +877,7 @@ void BlokDustProcessor::pickFile(BlockId id, BlockId stage) {
       // NOLINTNEXTLINE(bugprone-exception-escape): copying its strings throws only out of memory
       [this, key](const juce::FileChooser& fc) {
 #if JUCE_IOS
-        // iPad (CHG-0025 task 6): the picked file is copied into the shared Samples folder and the
+        // iPad: the picked file is copied into the shared Samples folder and the
         // copy is what the patch references, so the app and the extension in any host can read it
         // later.
         if (const auto url = fc.getURLResult(); !url.isEmpty())
@@ -1010,7 +1009,7 @@ void BlokDustProcessor::useSample(const std::string& key,
   for (const auto& blk : patch_["blocks"])
     uses(blk);
   if (patch_.contains("macros") &&
-      patch_["macros"].is_array())  // samplers inside Stages use refs too (CHG-0038)
+      patch_["macros"].is_array())  // samplers inside Stages use refs too
     for (const auto& m : patch_["macros"])
       if (m.contains("blocks"))
         for (const auto& blk : m["blocks"])
@@ -1084,7 +1083,7 @@ void BlokDustProcessor::restoreSamples() {
   }
   for (const auto& [key, b] : innerSamplers())
     if (!samples_.count(key))
-      restoreSample(key, *b);  // inside Stages (CHG-0038)
+      restoreSample(key, *b);  // inside Stages
 }
 
 void BlokDustProcessor::restoreSample(const std::string& key, const nlohmann::json& b) {
@@ -1105,7 +1104,7 @@ void BlokDustProcessor::restoreSample(const std::string& key, const nlohmann::js
   }
   const auto t = track.get<std::string>();
   // A block that went into a Stage, or a copy of a Stage, brings the sound it had: the loaded audio
-  // is reused (CHG-0038).
+  // is reused.
   if (key.find('/') != std::string::npos) {
     std::shared_ptr<LoadedSample> had;
     for (const auto& [k, smp] : samples_)
@@ -1182,7 +1181,7 @@ nlohmann::json BlokDustProcessor::sampleInfo(const std::string& key) const {
                       {"missing", missing_.count(key) > 0},
                       {"loading", loading_.count(key) > 0}};
   if (at.stage != 0)
-    j["stage"] = at.stage;  // inside that Stage block (CHG-0038)
+    j["stage"] = at.stage;  // inside that Stage block
   if (const auto it = samples_.find(key); it != samples_.end()) {
     j["track"] = it->second->track;
     j["duration"] = it->second->duration;
@@ -1207,7 +1206,7 @@ nlohmann::json BlokDustProcessor::sampleInfos() const {
     if (isSampler(b.value("type", std::string{})))
       all.push_back(sampleInfo(b.value("id", std::string{})));
   for (const auto& [key, b] : innerSamplers())
-    all.push_back(sampleInfo(key));  // inside Stages (CHG-0038)
+    all.push_back(sampleInfo(key));  // inside Stages
   return all;
 }
 

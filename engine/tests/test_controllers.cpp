@@ -189,7 +189,7 @@ std::vector<int> particleHeadings(const Engine& engine) {
 
 TEST_CASE(
     "SPEC-CONNECTIONS-PROXIMITY R2 S5: every key pressed fires the keyboard's Emitter at its own "
-    "angle, legato too (owner, CHG-0009)") {
+    "angle, legato too (owner)") {
   auto engine = makeEngine(48000, 1, false);
   engine->push(Command::add(1, BlockType::InputComputerKeyboard, 0, 0));
   engine->push(Command::add(2, BlockType::PowerEmitter, 3, 0));
@@ -339,7 +339,7 @@ TEST_CASE("Microphone gain scales its v1 level (owner review 2)") {
 
 TEST_CASE(
     "SPEC-SIMULATION-POWER-AND-PARTICLES R1a: the website's Microphone is silent until it is "
-    "powered (CHG-0035)") {
+    "powered") {
   std::vector<float> in(48128), outL(48128), outR(48128);  // whole 128-frame blocks from 24000
   for (std::size_t i = 0; i < in.size(); ++i)
     in[i] = static_cast<float>(0.25 * dmath::sin(dmath::kTwoPi * 440.0 * double(i) / 48000.0));

@@ -16,7 +16,7 @@ import { locationOf } from '../located.ts';
 import type { AppSettingsPanel } from '../pageGlobals.ts';
 
 export const guardTests: AccountTests = {
-  /** R1b (CHG-0035): a network makes ACCOUNTS_PER_DAY (here 2) new accounts a day, then is refused
+  /** R1b: a network makes ACCOUNTS_PER_DAY (here 2) new accounts a day, then is refused
    * by passkey and Google; known accounts still sign in; back from Google the app says why. */
   async 'new-account-limit'() {
     const vars = {

@@ -1,4 +1,4 @@
-// ui-regressions: a first visit and v1's tour (CHG-0035, SPEC-VISUAL-V1-PARITY R12).
+// ui-regressions: a first visit and v1's tour (SPEC-VISUAL-V1-PARITY R12).
 import { OUT, browser, maxOver, toCss, url, type RegressionTest } from './harness.ts';
 import type { TutorialText } from './v1Views.ts';
 

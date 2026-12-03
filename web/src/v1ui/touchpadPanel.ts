@@ -1,4 +1,4 @@
-// The Touchpad (CHG-0019, UI-0010): Push-style pads in v1's options panel, with two rows of its own
+// The Touchpad (UI-0010): Push-style pads in v1's options panel, with two rows of its own
 // (the keys, the pads) and more height. Every finger plays its pad; sliding to another bends there.
 import { App, Dimensions, Point } from './shim.ts';
 import { Device } from './ported/Device';

@@ -88,7 +88,7 @@ export async function useSample(
       v1Block._WaveForm = new Waveform().GetWaveformFromBuffer(buffer, 200, 5, 95);
       v1Block.RefreshOptionsPanel();
     }
-    // Granular plays it (CHG-0004 3.8); Convolver uses it as the impulse response
+    // Granular plays it; Convolver uses it as the impulse response
     sendSample(id, buffer);
     stage.redraw();
     return;

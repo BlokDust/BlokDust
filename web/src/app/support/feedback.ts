@@ -1,4 +1,4 @@
-// The FEEDBACK panel and what it reports about the system (CHG-0036, CHG-0041).
+// The FEEDBACK panel and what it reports about the system.
 import { toPatch } from '../model/toPatch.ts';
 import { openAccountSettings } from '../scene/hostParts.ts';
 import { SupportClient } from '../../support/client.ts';
@@ -13,7 +13,7 @@ export const hostSystem: Record<string, unknown> = {};
 
 export let supportClient!: SupportClient | null;
 
-// FEEDBACK's REPORT A PATCH (CHG-0041): the gallery patch on the stage that isn't yours; the
+// FEEDBACK's REPORT A PATCH: the gallery patch on the stage that isn't yours; the
 // gallery's moderation.
 export let feedbackPanel!: FeedbackPanel | null;
 

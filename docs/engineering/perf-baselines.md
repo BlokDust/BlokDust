@@ -1,4 +1,4 @@
-# Performance baselines (CHG-0001 0.12)
+# Performance baselines
 
 Anonymized reference measurements. Raw local reports are saved under `.cache/perf/`. Wall-clock, best of 3, single thread. A baseline to compare future
 changes against, not a gate: rerun on the same machine before and after a change.

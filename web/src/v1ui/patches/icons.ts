@@ -1,7 +1,7 @@
 // Small v1-style marks the panels draw: the like chevron, the bin, the upload mark.
 import { App } from '../shim.ts';
 
-/** The gallery's like control (CHG-0024): v1's triangle-wave icon's first peak as an up chevron
+/** The gallery's like control: v1's triangle-wave icon's first peak as an up chevron
  * (45°, not a star) at (x, y), `s` wide, in v1's 2 px line; liked, in the options colour. */
 export function drawUpArrow(
   ctx: CanvasRenderingContext2D,

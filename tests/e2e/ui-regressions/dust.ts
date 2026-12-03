@@ -10,10 +10,10 @@ interface DustMessage {
 import { openPlugin } from './pluginPage.ts';
 
 export const dustTests: Record<string, RegressionTest> = {
-  /** PLUGIN-0003, CHG-0004: right-clicking a plugin slider opens the Dust menu: DUST n assigns it,
+  /** PLUGIN-0003: right-clicking a plugin slider opens the Dust menu: DUST n assigns it,
    * LEARN MIDI CC asks the processor to bind the next CC, and a learned CC shows. */
   async 'dust-menu'(errors: string[]) {
-    // A block with sliders (the Filter's became a graph in CHG-0010: filter-dust).
+    // A block with sliders (the Filter's became a graph in filter-dust).
     const patch = {
       format: 'blokdust.patch',
       version: 2,
@@ -107,7 +107,7 @@ export const dustTests: Record<string, RegressionTest> = {
       learnedLabel === 'CC 21 · LEARN AGAIN';
     return [ok, { items: items.slice(0, 3), assigned, learnLabel, learn, learnedLabel }];
   },
-  /** CHG-0010: the Filter's graph takes the Dust menu: right-click the graph for Frequency, the
+  /** The Filter's graph takes the Dust menu: right-click the graph for Frequency, the
    * handle for Gain, the width bar for Width (the title names it). */
   async 'filter-dust'(errors: string[]) {
     const patch = {

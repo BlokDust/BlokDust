@@ -1,5 +1,5 @@
 {
-  "description": "CHG-0034 (R9a): an emitter fires a Pulse that powers a turning Laser with Restart on: every pulse sweeps the beam from its Angle across the Tone.",
+  "description": "R9a: an emitter fires a Pulse that powers a turning Laser with Restart on: every pulse sweeps the beam from its Angle across the Tone.",
   "render": { "seconds": 6, "sampleRate": 44100 },
   "patch": {
     "format": "blokdust.patch", "version": 2, "seed": 2,

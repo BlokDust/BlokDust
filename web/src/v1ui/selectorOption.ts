@@ -1,4 +1,4 @@
-// A selector row for options panels (CHG-0010): an arrow either side of the choice, as v1's
+// A selector row for options panels: an arrow either side of the choice, as v1's
 // Settings theme row. Forms declare it as a slider; installSelectors adapts the row after Populate.
 import { App, Dimensions } from './shim.ts';
 import type { PanelOption, V2OptionsPanel } from './optionsTypes.ts';

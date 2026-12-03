@@ -1,4 +1,4 @@
-// CHG-0002 acceptance: build a patch with v1's UI and hear it (real pointer and AudioWorklet): Tone
+// Build a patch with v1's UI and hear it (real pointer and AudioWorklet): Tone
 // and Power from the menus sound; a slider sets a param; autosave, share links, local files work.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium, type Page } from 'playwright';
@@ -129,7 +129,7 @@ try {
   await page.click('#start');
   await page.waitForTimeout(500);
 
-  // Share (CHG-0005): header › PATCHES › CREATE SHARE LINK puts ?c=<patch> in its link field; a
+  // Share: header › PATCHES › CREATE SHARE LINK puts ?c=<patch> in its link field; a
   // fresh browser opens the same patch.
   await page.mouse.click(1138, 45);
   await page.waitForTimeout(1500);

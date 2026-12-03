@@ -1,4 +1,4 @@
-// pnpm test:new-blocks [--only name,name]: the post-2.0 blocks (SCOPE-0005, CHG-0014 … CHG-0021)
+// pnpm test:new-blocks [--only name,name]: the post-2.0 blocks (SCOPE-0005)
 // in the real app; each test opens a `?c=p…` link, so the blocks also load from a shared patch.
 import { writeFileSync } from 'node:fs';
 import { OUT, browser, server, type Tests } from './new-blocks/harness.ts';

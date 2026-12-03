@@ -6,12 +6,11 @@ date: 2026-11-14
 domain: ui
 tags: [stage, controllers, selection]
 supersedes: []
-superseded_by:
 ---
 # UI-0012: A Stage is played from outside through its controllers and Stage In
 
 ## Context
-Owner review 2 of CHG-0021 (2026-11-14). A Stage could only be powered: Keyboards, Touchpads and MIDI Inputs outside it
+A Stage could only be powered: Keyboards, Touchpads and MIDI Inputs outside it
 did not reach the blocks inside, and a Keyboard inside it played only while the Stage was open. The owner also wanted
 any selection to go into a Stage whole (samplers and the Microphone were left out, cutting their connections), and an
 obvious way to make a Stage from a selection.
@@ -42,7 +41,7 @@ We will let notes into a Stage (SPEC-SIMULATION-POWER-AND-PARTICLES R13a):
 - The engine keeps, per Stage, the notes each outer controller holds inside, so they end on the key they started on.
 - Web: inner samplers' audio is kept by the app and sent to the inner world (WASM `bd_attach_sample_stage`); MIDI
   Inputs inside Stages get Web MIDI from outside.
-- The plugins play notes into Stages (the engine does it) and attach audio to samplers inside a Stage (CHG-0038).
+- The plugins play notes into Stages (the engine does it) and attach audio to samplers inside a Stage.
 - Stage In's look is a placeholder until the owner designs it in the block designer.
 - Tests: `test_stage.cpp` (UI-0012 cases), `pnpm test:new-blocks --only make-stage-button,stage-keys,stage-opens-on-blocks`.
 

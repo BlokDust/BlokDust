@@ -32,7 +32,7 @@ export abstract class PatchesLayout extends PatchesState {
     return this.OffsetY + this.pageDy[this.Tab] + App.Height;
   }
   /** Each tab's page offset (v1 SettingsPanel's category YOffset): 0 shown, −height away; a new
-   * tab's page drops in as the old one lifts out, as Settings' tabs do (CHG-0035). */
+   * tab's page drops in as the old one lifts out, as Settings' tabs do. */
   protected pageDy: number[] = [0, 0, 0];
   protected leaving: Tab | null = null;
   /** A list window's height: whole rows and a half (the half row says there is more below). */
@@ -190,7 +190,7 @@ export abstract class PatchesLayout extends PatchesState {
     const unit = App.Unit;
     return { x: this.margin, y: this.cy - 72 * unit, w: 60 * unit, h: 60 * unit };
   }
-  /** SIGN IN (signed out): bordered, right of ADD TO GALLERY, under RANDOMISE TITLE (CHG-0035). */
+  /** SIGN IN (signed out): bordered, right of ADD TO GALLERY, under RANDOMISE TITLE. */
   protected signInButton() {
     const unit = App.Unit;
     return this.bordered(COPY.signIn, App.Width * 0.5 + 210 * unit, this.cy - 61 * unit);
@@ -364,7 +364,7 @@ export abstract class PatchesLayout extends PatchesState {
     return Math.max(0, lengthValue * this.rowH + 10 * App.Unit - (layout.bottom - layout.top));
   }
 
-  /** GALLERY (CHG-0024, v1 SoundcloudPanel's layout): SEARCH and its rule at the top, the sorts at
+  /** GALLERY (v1 SoundcloudPanel's layout): SEARCH and its rule at the top, the sorts at
    * the bottom, the list between; on a phone right under the tabs and at the screen's foot. */
   protected galleryLayout() {
     const unit = App.Unit,
@@ -378,7 +378,7 @@ export abstract class PatchesLayout extends PatchesState {
     };
   }
   /** The list's window: from the search rule (rows scroll under it; a row's top is 2 units over its
-   * divider) to 45 units above the sorts, holding whole rows and a half (CHG-0035). */
+   * divider) to 45 units above the sorts, holding whole rows and a half. */
   protected galleryWindow() {
     const unit = App.Unit,
       layout = this.galleryLayout(),

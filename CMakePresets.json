@@ -87,7 +87,7 @@
     },
     {
       "name": "plugin-ios-sim",
-      "displayName": "iPadOS AUv3 + app for the Simulator (CHG-0025; Xcode generator)",
+      "displayName": "iPadOS AUv3 + app for the Simulator (Xcode generator)",
       "binaryDir": "${sourceDir}/build/plugin-ios-sim",
       "generator": "Xcode",
       "cacheVariables": {
@@ -102,7 +102,7 @@
     },
     {
       "name": "plugin-ios",
-      "displayName": "iPadOS AUv3 + app for an iPad (CHG-0025 task 10; Xcode generator, automatic signing with the team in local config)",
+      "displayName": "iPadOS AUv3 + app for an iPad (Xcode generator, automatic signing with the team in local config)",
       "binaryDir": "${sourceDir}/build/plugin-ios",
       "generator": "Xcode",
       "cacheVariables": {
@@ -120,7 +120,7 @@
     },
     {
       "name": "plugin-ios-release",
-      "displayName": "iPadOS app for the App Store (CHG-0025 task 12b; bd plugin ios archive: the live site, its own build folder)",
+      "displayName": "iPadOS app for the App Store (bd plugin ios archive: the live site, its own build folder)",
       "binaryDir": "${sourceDir}/build/plugin-ios-release",
       "generator": "Xcode",
       "cacheVariables": {

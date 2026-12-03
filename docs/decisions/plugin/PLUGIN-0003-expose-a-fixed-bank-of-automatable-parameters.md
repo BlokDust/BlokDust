@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: plugin
 tags: [plugin, automation, midi]
 supersedes: []
-superseded_by:
 ---
 # PLUGIN-0003: Expose a fixed bank of automatable parameters mapped onto block params
 

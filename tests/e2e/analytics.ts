@@ -1,4 +1,4 @@
-// pnpm test:analytics: CHG-0026 acceptance (SPEC-SHARING-USAGE-ANALYTICS R2–R11), black-box through
+// pnpm test:analytics: SPEC-SHARING-USAGE-ANALYTICS R2–R11, black-box through
 // the local Worker (wrangler dev, local D1, a stand-in for Access and the SQL API) and Chromium.
 import { createServer, type Server } from 'node:http';
 import { generateKeyPairSync, createSign, randomUUID, type KeyObject } from 'node:crypto';

@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { run } from './paths.ts';
 import { build } from './build.ts';
 
-/** Copy every bundle (both plugins × VST3, AU; the Standalone app is BlokDust's only, CHG-0010) from a build tree into `dist` and Developer ID sign each
+/** Copy every bundle (both plugins × VST3, AU; the Standalone app is BlokDust's only) from a build tree into `dist` and Developer ID sign each
  * with hardened runtime and a secure timestamp. */
 export function signBundles(
   buildDir: string,

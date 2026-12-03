@@ -1,5 +1,5 @@
 {
-  "description": "CHG-0016 (R7b): an emitter blips a Tone; a Sound Laser hears it and its beam holds a second Tone for each blip (hold 0.2 s).",
+  "description": "R7b: an emitter blips a Tone; a Sound Laser hears it and its beam holds a second Tone for each blip (hold 0.2 s).",
   "render": { "seconds": 6, "sampleRate": 44100 },
   "patch": {
     "format": "blokdust.patch", "version": 2, "seed": 6,

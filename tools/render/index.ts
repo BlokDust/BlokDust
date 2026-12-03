@@ -1,4 +1,4 @@
-// bd render — offline renders + golden tests (CHG-0001 task 0.7).
+// bd render — offline renders + golden tests.
 //   pnpm bd render <fixture.json> [--wav out.wav] [--events out.jsonl] [--config release]
 //   pnpm bd render --check  [--configs release,dev]   compare every tests/golden/*.json with expected/ (exact hashes)
 //   pnpm bd render --update [--configs release]       rewrite expected/ (commit with a `golden-update: <reason>` line)

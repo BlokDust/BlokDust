@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: process
 tags: [agents, docs]
 supersedes: []
-superseded_by:
 ---
 # PROCESS-0001: AGENTS.md is the canonical agent instruction file
 

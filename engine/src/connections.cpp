@@ -6,7 +6,7 @@ namespace blokdust {
 bool ConnectionGraph::shouldConnect(const Block& a, const Block& b) noexcept {
   if (!a.alive || !b.alive || &a == &b)
     return false;
-  // A modulator (LFO, CHG-0018) connects to any block within its catchment, whatever its kind.
+  // A modulator (LFO) connects to any block within its catchment, whatever its kind.
   if (a.kind() == BlockKind::Modulator || b.kind() == BlockKind::Modulator) {
     const double c = (a.kind() == BlockKind::Modulator ? a : b).info().catchment;
     const double dx = a.x - b.x, dy = a.y - b.y;

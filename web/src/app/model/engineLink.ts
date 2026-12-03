@@ -9,7 +9,7 @@ export let engine: EngineNode | null = null;
 /** The plugin runs as the standalone app: no DAW to pass keys on to. */
 export let standalone = false;
 
-/** The plugin runs on iPad (CHG-0025): no Trash. */
+/** The plugin runs on iPad: no Trash. */
 export let ios = false;
 
 /** Run once audio has started and the stage shows (a panel opened before never slides in). */
@@ -32,7 +32,7 @@ export const viewWorld = (id: number) => {
   juce?.emitEvent('bd_stageView', { stage: id });
 };
 
-/** Plugin messages name a block's world: `stage` while looking into one (CHG-0038). */
+/** Plugin messages name a block's world: `stage` while looking into one. */
 export const atStage = () => (inside ? { stage: inside.stageId } : {});
 
 /** Audio to block `id` in the world on show. */

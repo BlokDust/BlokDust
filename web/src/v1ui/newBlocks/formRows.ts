@@ -62,7 +62,7 @@ export const percent = (value: number) => `${Math.round(value * 100)}%`;
 /** Scales shared by Random Note and the Touchpad (engine kScales), and the twelve keys. */
 export const SCALES = ['MAJOR', 'MINOR', 'DORIAN', 'LYDIAN', 'MIXOLYDIAN', 'PENTATONIC'];
 export const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-/** The Wavetable's built-in tables, in the engine's order (TableBank::names, CHG-0031). */
+/** The Wavetable's built-in tables, in the engine's order (TableBank::names). */
 export const WAVETABLES = [
   'BELL',
   'CHIME',

@@ -1,4 +1,4 @@
-// pnpm test:gallery — CHG-0024 (SPEC-SHARING-GALLERY) through the real app and a local Worker,
+// pnpm test:gallery — SPEC-SHARING-GALLERY through the real app and a local Worker,
 // with mocked siteverify and Chrome's virtual passkey authenticator for the accounts.
 import { writeFileSync } from 'node:fs';
 import { OUT, browser, check, mocks, results, server } from './gallery/harness.ts';

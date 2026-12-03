@@ -6,13 +6,12 @@ date: 2026-11-11
 domain: ui
 tags: [touch, input, release-1]
 supersedes: []
-superseded_by:
 ---
 # UI-0006: Multi-touch: the first finger is v1's pointer; more fingers take blocks, sliders or a pinch
 
 ## Context
 v1 took one pointer: its ported UI (`web/src/v1ui/ported/`, not edited) keeps one hover point, one selected block, one
-dragged block, and moves every "selected" slider to that pointer. Release 1 (CHG-0005 task 8, owner) asks for pinch
+dragged block, and moves every "selected" slider to that pointer. Release 1 (owner) asks for pinch
 zoom and one block or slider per finger on touch screens.
 
 ## Decision

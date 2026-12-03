@@ -1,5 +1,5 @@
 # BlokDust plugin shell (PLUGIN-0001): JUCE 8 → VST3 / AU / Standalone on macOS and Windows, AUv3 + its container app
-# on iPadOS (CHG-0025), WebView editor hosting web/dist.
+# on iPadOS, WebView editor hosting web/dist.
 # Build via `pnpm bd plugin build` (needs `pnpm web:build` first: the web bundle is embedded as BinaryData).
 include(FetchContent)
 FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 8.0.15 GIT_SHALLOW TRUE
@@ -7,7 +7,7 @@ FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.
 FetchContent_MakeAvailable(JUCE)
 
 set(BLOKDUST_WEB_DIST "${CMAKE_SOURCE_DIR}/web/dist")
-# iPad: the App Group the app and its AUv3 extension share (CHG-0025 task 5). Registered in the owner's Apple Developer
+# iPad: the App Group the app and its AUv3 extension share. Registered in the owner's Apple Developer
 # team for device builds; the Simulator does not check it.
 set(BLOKDUST_APP_GROUP "group.com.funputs.blokdust")
 if(NOT EXISTS "${BLOKDUST_WEB_DIST}/index.html")
@@ -20,11 +20,11 @@ juce_add_binary_data(blokdust_plugin_resources
   SOURCES "${BLOKDUST_WEB_DIST}/index.html" ${BLOKDUST_WEB_ASSETS}
           # The engine as WASM: the page draws the Wavetable's frames with it (owner, iPad 2026-11-20: it spun forever).
           "${BLOKDUST_WEB_DIST}/blokdust.wasm"
-          # Start patches (CHG-0010): the instrument opens an empty scene, FX opens Audio In alone; the standalone app's
-          # first launch opens the Rotating Sequencer preset (CHG-0013; later launches restore the last session).
+          # Start patches: the instrument opens an empty scene, FX opens Audio In alone; the standalone app's
+          # first launch opens the Rotating Sequencer preset (later launches restore the last session).
           "${CMAKE_SOURCE_DIR}/web/src/demo/plugin-start.patch.json" "${CMAKE_SOURCE_DIR}/web/src/demo/fx.patch.json"
           "${CMAKE_SOURCE_DIR}/web/src/patch/presets/04-rotating-sequencer.blokdust"
-          # The licences travel inside every plugin (CHG-0005 task 11): v1's MIT notice and the others, and the AGPL.
+          # The licences travel inside every plugin: v1's MIT notice and the others, and the AGPL.
           "${BLOKDUST_WEB_DIST}/NOTICE.txt" "${BLOKDUST_WEB_DIST}/LICENSE.txt")
 
 # Two plugins from one codebase (PLUGIN-0002): BlokDust (instrument) and BlokDust FX (audio effect, Audio In).
@@ -44,14 +44,14 @@ function(blokdust_plugin target)
   # Bundle IDs under Funputs, lowercase like FUNPUTS' plug-ins (owner, 2026-11-15; blokdust.com is not the owner's):
   # com.funputs.blokdust, com.funputs.blokdustfx. Hosts find AUs and VST3s by their codes, which do not change.
   string(TOLOWER "com.funputs.${target}" bundle_id)
-  # iPadOS rounds the icon itself and shows transparency as white: a full-bleed square there (CHG-0025).
+  # iPadOS rounds the icon itself and shows transparency as white: a full-bleed square there.
   if(IOS)
     set(icon "${CMAKE_SOURCE_DIR}/assets/app-icon-ios.png")
   else()
     set(icon "${CMAKE_SOURCE_DIR}/assets/app-icon.png")
   endif()
   if(IOS AND ARG_FX)
-    # On iPad FX is a second extension inside the BlokDust app, so its ID must sit under the app's (CHG-0025 task 9):
+    # On iPad FX is a second extension inside the BlokDust app, so its ID must sit under the app's:
     # the extension is com.funputs.blokdust.fx (set below; JUCE would name it com.funputs.blokdust.fx.fxAUv3).
     set(bundle_id "com.funputs.blokdust.fx")
   endif()
@@ -63,7 +63,7 @@ function(blokdust_plugin target)
   endif()
   set(platform_args "")
   if(IOS)
-    # App Store Connect (CHG-0025 task 12b): standard HTTPS only, so no export-compliance question on each upload.
+    # App Store Connect: standard HTTPS only, so no export-compliance question on each upload.
     list(APPEND platform_args PLIST_TO_MERGE "<plist><dict><key>ITSAppUsesNonExemptEncryption</key><false/></dict></plist>")
     set(mic FALSE)
     set(app_groups TRUE)
@@ -78,7 +78,7 @@ function(blokdust_plugin target)
     PLUGIN_MANUFACTURER_CODE Bldt
     PLUGIN_CODE ${ARG_CODE}
     FORMATS ${ARG_FORMATS}
-    # The app icon (CHG-0010): the site favicon's style, assets/app-icon.svg; JUCE makes the .icns / .ico from it.
+    # The app icon: the site favicon's style, assets/app-icon.svg; JUCE makes the .icns / .ico from it.
     ICON_BIG "${icon}"
     IS_SYNTH ${synth}
     NEEDS_MIDI_INPUT ${midi_in}
@@ -91,11 +91,11 @@ function(blokdust_plugin target)
     # Audio In (FX) in the Standalone uses the microphone/line input: hardened runtime needs the entitlement and
     # macOS needs a usage string, or input is silently denied.
     HARDENED_RUNTIME_OPTIONS com.apple.security.device.audio-input
-    # Not on iPad (CHG-0025 task 4): the app plays output only, and an AUv3 hears its host's audio without the mic.
+    # Not on iPad: the app plays output only, and an AUv3 hears its host's audio without the mic.
     MICROPHONE_PERMISSION_ENABLED ${mic}
     MICROPHONE_PERMISSION_TEXT "BlokDust FX uses audio input for its Audio In block."
     VST3_CATEGORIES ${vst3_cat}
-    # iPadOS (CHG-0025): iPad only (UI-0004); the AUv3 extension lives in the Standalone app. Hosts (AUM, GarageBand,
+    # iPadOS: iPad only (UI-0004); the AUv3 extension lives in the Standalone app. Hosts (AUM, GarageBand,
     # Logic for iPad, Cubasis) list it under the manufacturer name.
     TARGETED_DEVICE_FAMILY 2
     IPAD_SCREEN_ORIENTATIONS UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
@@ -105,7 +105,7 @@ function(blokdust_plugin target)
     FILE_SHARING_ENABLED TRUE
     DOCUMENT_BROWSER_ENABLED TRUE
     LAUNCH_STORYBOARD_FILE "${CMAKE_CURRENT_SOURCE_DIR}/ios/LaunchScreen.storyboard"
-    # Patches, recordings and SampleGen audio shared by the app and the AUv3 (CHG-0025 task 5; PatchFiles.h).
+    # Patches, recordings and SampleGen audio shared by the app and the AUv3 (PatchFiles.h).
     APP_GROUPS_ENABLED ${app_groups}
     APP_GROUP_IDS ${BLOKDUST_APP_GROUP}
     BUILD_VERSION "${build_version}"
@@ -141,11 +141,11 @@ file(GLOB BLOKDUST_PLUGIN_OWN_SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.mm src/i
 blokdust_strict_warnings_for_sources(${BLOKDUST_PLUGIN_OWN_SOURCES})
 
 if(IOS)
-  # iPadOS (CHG-0025): the instrument as an AUv3 inside the BlokDust app (JUCE needs the Standalone as its container),
+  # iPadOS: the instrument as an AUv3 inside the BlokDust app (JUCE needs the Standalone as its container),
   # and BlokDust FX as a second AUv3 in the same app (task 9): one App Store product holds both.
   blokdust_plugin(BlokDust PRODUCT "BlokDust" CODE Bdst FORMATS AUv3 Standalone)
   blokdust_plugin(BlokDustFX PRODUCT "BlokDust FX" CODE Bdfx FX TRUE FORMATS AUv3)
-  # The App Store wants an extension's ID to be the app's plus ONE part (CHG-0025 task 12b: it refused
+  # The App Store wants an extension's ID to be the app's plus ONE part (it refused
   # com.funputs.blokdust.fx.fxAUv3, JUCE's <target ID>.<last part>AUv3). JUCE writes the Info.plist while configuring,
   # so it is rewritten here, and Xcode's setting with it. The instrument's com.funputs.blokdust.blokdustAUv3 is fine.
   set(fx_appex_id "com.funputs.blokdust.fx")
@@ -156,13 +156,13 @@ if(IOS)
   set_target_properties(BlokDustFX_AUv3 PROPERTIES XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "${fx_appex_id}")
   add_dependencies(BlokDust_Standalone BlokDustFX_AUv3)
   set_target_properties(BlokDust_Standalone PROPERTIES XCODE_EMBED_APP_EXTENSIONS "BlokDust_AUv3;BlokDustFX_AUv3")
-  # The privacy manifest (CHG-0025 task 12c): the App Store wants one in the app and in each extension.
+  # The privacy manifest: the App Store wants one in the app and in each extension.
   set(privacy "${CMAKE_CURRENT_SOURCE_DIR}/ios/PrivacyInfo.xcprivacy")
   foreach(t BlokDust_Standalone BlokDust_AUv3 BlokDustFX_AUv3)
     target_sources(${t} PRIVATE "${privacy}")
     set_property(TARGET ${t} APPEND PROPERTY RESOURCE "${privacy}")
   endforeach()
-  # The app is our own, output only (CHG-0025 task 4; plugin/src/ios/ContainerApp.mm): JUCE's standalone app opens a
+  # The app is our own, output only (plugin/src/ios/ContainerApp.mm): JUCE's standalone app opens a
   # play-and-record session at launch (a microphone prompt; a Core Audio deadlock in the Simulator).
   target_compile_definitions(BlokDust_Standalone PRIVATE JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1)
   target_sources(BlokDust_Standalone PRIVATE src/ios/ContainerApp.mm)
@@ -191,7 +191,7 @@ if(IOS)
   return()
 endif()
 
-# BlokDust FX is a plug-in only (CHG-0010): an effect needs a host track, so it has no Standalone app.
+# BlokDust FX is a plug-in only: an effect needs a host track, so it has no Standalone app.
 blokdust_plugin(BlokDust PRODUCT "BlokDust" CODE Bdst FORMATS VST3 AU Standalone)
 blokdust_plugin(BlokDustFX PRODUCT "BlokDust FX" CODE Bdfx FX TRUE FORMATS VST3 AU)
 

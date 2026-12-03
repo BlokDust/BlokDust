@@ -1,5 +1,5 @@
 {
-  "description": "CHG-0017 (R10f, R10g): left, a Power-held Tone with a minor-seventh Chord and a synced Arpeggiator (1/16, up and down, 2 octaves); right, particles step a per-hit Arpeggiator through a sus4 Chord.",
+  "description": "R10f, R10g: left, a Power-held Tone with a minor-seventh Chord and a synced Arpeggiator (1/16, up and down, 2 octaves); right, particles step a per-hit Arpeggiator through a sus4 Chord.",
   "render": {
     "seconds": 6,
     "sampleRate": 44100

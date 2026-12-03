@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: data
 tags: [v1, import]
 supersedes: []
-superseded_by:
 ---
 # DATA-0004: Import v1 compositions (low priority)
 

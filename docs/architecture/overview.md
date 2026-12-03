@@ -1,6 +1,6 @@
 # Architecture overview
 
-> Status: target architecture, validated by CHG-0001 spikes. Decisions are recorded in [docs/decisions](../decisions/README.md); this page explains how they fit together.
+> Decisions are recorded in [docs/decisions](../decisions/README.md); this page explains how they fit together.
 
 ## The system in one picture
 

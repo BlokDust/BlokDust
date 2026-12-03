@@ -1,12 +1,11 @@
 ---
 id: UI-0011
 title: Labels are text on the stage
-status: proposed
+status: accepted
 date: 2026-11-13
 domain: ui
 tags: [ui, stage, post-2-0]
 supersedes: []
-superseded_by:
 ---
 # UI-0011: Labels are text on the stage
 

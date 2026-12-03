@@ -21,7 +21,7 @@ export interface PluginSampleInfo {
 }
 
 export function applyPluginSample(pluginSampleInfo: PluginSampleInfo): void {
-  // A sampler in a world not on show (CHG-0038).
+  // A sampler in a world not on show.
   if ((pluginSampleInfo.stage ?? 0) !== (inside?.stageId ?? 0)) return;
   const b = model.get(pluginSampleInfo.id),
     v1Block = v1Blocks.get(pluginSampleInfo.id);

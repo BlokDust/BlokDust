@@ -1,4 +1,4 @@
-// The Patches panel (CHG-0005): opening, closing and choosing tabs. Its layout, and the v1 pieces
+// The Patches panel: opening, closing and choosing tabs. Its layout, and the v1 pieces
 // each part is drawn with: docs/architecture/patches-panel.md.
 import { App, sceneIfMade } from '../shim.ts';
 import type { PickedFile } from './hosts.ts';

@@ -1,5 +1,5 @@
 // A particle that hits another Particle Emitter is consumed and that emitter fires one particle at
-// once (owner, 2026-11-11, CHG-0005; SPEC-SIMULATION-POWER-AND-PARTICLES R5b, SIMULATION-0004). v1
+// once (owner, 2026-11-11; SPEC-SIMULATION-POWER-AND-PARTICLES R5b, SIMULATION-0004). v1
 // let particles pass through.
 #include <catch2/catch_test_macros.hpp>
 

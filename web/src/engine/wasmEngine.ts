@@ -44,8 +44,8 @@ export interface Command {
   value?: number;
   /** Apply at the first tick boundary at or after this sample; -1 = as soon as possible. */
   atSample?: number;
-  /** The command is for the inner world of this Stage block (its engine id in the outer world;
-   * CHG-0021). */
+  /** The command is for the inner world of this Stage block (its engine id in the outer
+   * world). */
   stage?: number;
   /** AddBlock in the plugin: the block's patch id (the processor keeps the patch; the engine
    * ignores it). */
@@ -58,8 +58,8 @@ export interface EngineEvent {
   type: EventType;
   block: number;
   other: number;
-  /** Logic events, from the worklet: the block's first param after the quantum (a Toggle's on/off;
-   * CHG-0013). */
+  /** Logic events, from the worklet: the block's first param after the quantum (a Toggle's
+   * on/off). */
   value?: number;
 }
 
@@ -177,7 +177,7 @@ export async function defaultImpulse(
   };
 }
 
-/** source.wavetable (CHG-0031): frames of the built-in tables as the engine reads them, `n` points
+/** source.wavetable: frames of the built-in tables as the engine reads them, `n` points
  * across two note cycles (one table cycle for the harmonic tables). */
 export type TablePicture = (table: number, position: number) => Float32Array;
 export async function tablePictures(
@@ -226,7 +226,7 @@ export class WasmEngine {
   }
 
   /** Give a source.sample block its decoded audio (copied into WASM memory; the previous buffer is
-   * freed). `stage`: the block is inside that Stage block (CHG-0021). */
+   * freed). `stage`: the block is inside that Stage block. */
   attachSample(
     blockId: number,
     left: Float32Array,
@@ -255,7 +255,7 @@ export class WasmEngine {
   }
 
   push(command: Command): boolean {
-    // A Stage block's inner world (CHG-0021) is made and attached the first time a command names
+    // A Stage block's inner world is made and attached the first time a command names
     // it.
     if (command.stage)
       return (

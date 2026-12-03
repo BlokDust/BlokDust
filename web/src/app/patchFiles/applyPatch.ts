@@ -37,7 +37,7 @@ export function applyPatch(
   mode: 'open' | 'insert',
   from?: Omit<PatchSource, 'blocks'>,
 ): void {
-  // the website's Audio In is a Microphone (CHG-0041)
+  // the website's Audio In is a Microphone
   if (!juce) incoming = audioInAsMicrophone(incoming);
   if (inside && mode === 'insert') {
     insertInStage(incoming);

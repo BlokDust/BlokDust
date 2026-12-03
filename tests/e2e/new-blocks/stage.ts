@@ -1,4 +1,4 @@
-// Stage block tests: making a Stage and going into it (CHG-0021, UI-0012); run by
+// Stage block tests: making a Stage and going into it (UI-0012); run by
 // tests/e2e/new-blocks.ts.
 import type { Page } from 'playwright';
 import type { AppSettingsPanel } from '../pageGlobals.ts';
@@ -43,7 +43,7 @@ const sortedTypes = (blocks: { type: string }[]) =>
     .join();
 
 export const stageTests: Tests = {
-  // CHG-0021 (SCOPE-0006, UI-0009): a Stage block plays what is inside it when powered; OPEN STAGE
+  // SCOPE-0006, UI-0009: a Stage block plays what is inside it when powered; OPEN STAGE
   // shows the inner world in a window; an edit inside is kept; ×, Esc and a press outside go out.
   async stage(errors) {
     const macros = [
@@ -179,7 +179,7 @@ export const stageTests: Tests = {
       },
     ];
   },
-  // CHG-0021: selected blocks become what is inside a new Stage (Cmd/Ctrl+G); a copy of a Stage has
+  // Selected blocks become what is inside a new Stage (Cmd/Ctrl+G); a copy of a Stage has
   // its own inside.
   async 'stage-from-selection'(errors) {
     const page = await open(

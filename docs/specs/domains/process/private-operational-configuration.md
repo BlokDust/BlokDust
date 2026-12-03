@@ -16,7 +16,7 @@ Keep local agents able to operate deployed services and test machines without pu
 - **R2.** Tools MUST parse dotenv without shell evaluation, prefer the process environment, reject a configuration directory inside the checkout, and name missing settings without printing values. Public builds and mock tests MUST work without private configuration.
 - **R3.** Signing, notarization and deployment MUST retain credentials in Keychain, SSH or existing external credential files. Private configuration MUST NOT be imported into the frontend.
 - **R4.** Remote Worker commands MUST generate account-specific Wrangler configuration outside the checkout, preserve absolute entrypoint/assets/migration paths, and save setup results outside tracked files. Local/mock Worker commands MUST use only test settings.
-- **R5.** Privacy checks MUST report locations and categories without matched values, scan the commits a branch adds before it is pushed (history already on the public base was audited once, CHG-0044), and detect private hosts, personal paths, emails and signing identities. Raw machine reports MUST remain ignored. Public project credits and required notices remain intact.
+- **R5.** Privacy checks MUST report locations and categories without matched values, scan the commits a branch adds before it is pushed (history already on the public base was audited once), and detect private hosts, personal paths, emails and signing identities. Raw machine reports MUST remain ignored. Public project credits and required notices remain intact.
 
 ## Scenarios
 - **S1.** A local agent reads the private notes and runs the existing deploy/sign/test commands using external settings (R1–R3).

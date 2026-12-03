@@ -1,6 +1,6 @@
 # Signing and notarisation (macOS)
 
-`pnpm bd plugin sign` builds both plugins, signs all five bundles (BlokDust × VST3 / AU / Standalone, BlokDust FX × VST3 / AU; FX has no Standalone since CHG-0010)
+`pnpm bd plugin sign` builds both plugins, signs all five bundles (BlokDust × VST3 / AU / Standalone, BlokDust FX × VST3 / AU; FX has no Standalone)
 with the **Developer ID Application** certificate and the hardened runtime, verifies them, then notarises with Apple,
 staples the tickets and runs Gatekeeper's check on the apps. The result is `build/plugin/dist/BlokDust-macOS.zip`.
 
@@ -19,7 +19,7 @@ staples the tickets and runs Gatekeeper's check on the apps. The result is `buil
 Use the values from private configuration. Keep passwords in Keychain, and record machine-specific setup status
 in the external `LOCAL.md`. `bd plugin sign` and `bd plugin package` use the configured identities and profile.
 
-## Release installers (CHG-0005 task 12, PLUGIN-0005)
+## Release installers (PLUGIN-0005)
 
 - `pnpm bd plugin package`: the `plugin-release` preset (universal arm64 + x86_64, macOS 11+), all five bundles signed,
   then `BlokDust-<version>-Mac.pkg` (VST3 → /Library/Audio/Plug-Ins/VST3, AU → …/Components, apps → /Applications,

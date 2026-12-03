@@ -1,4 +1,4 @@
-// pnpm test:sharing [--base] [--remote <url>] — CHG-0003 (SPEC-SHARING-BACKEND) on a local Worker
+// pnpm test:sharing [--base] [--remote <url>] — SPEC-SHARING-BACKEND on a local Worker
 // with mocked Turnstile and Freesound, or on a deployed one (`bd server smoke`, mocks skipped).
 import { chromium } from 'playwright';
 import { startLocal, type LocalServer } from '../../tools/server/lib.ts';

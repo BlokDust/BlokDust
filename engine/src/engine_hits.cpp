@@ -140,7 +140,7 @@ void Engine::logicHit(Block& block) noexcept BLOKDUST_NONBLOCKING {
   }
   if (block.type == BlockType::PowerPulse) {
     log(Event::Type::Logic, block.id);
-    // R2b (CHG-0029, SIMULATION-0010): with a Delay, the hit waits that long (`delayBeats` at the
+    // R2b (SIMULATION-0010): with a Delay, the hit waits that long (`delayBeats` at the
     // tempo when synced); each hit keeps its own wait, up to kMaxPulseDelays at once. 0 is v1: at
     // once.
     const bool synced = block.params[P::PowerPulse::sync] != 0.0;
@@ -177,7 +177,7 @@ void Engine::logicHit(Block& block) noexcept BLOKDUST_NONBLOCKING {
 }
 
 /// A Pulse fires: v1 Pulse powers the connected sources for `pulseLength` s (its slider); synced,
-/// `pulseBeats` at the current tempo (CHG-0004 3.5).
+/// `pulseBeats` at the current tempo.
 void Engine::firePulse(Block& block) noexcept BLOKDUST_NONBLOCKING {
   pulseConnected(
       block,
@@ -240,8 +240,7 @@ void Engine::runLasers() noexcept BLOKDUST_NONBLOCKING {
   } recheck{*this, wasCut};
   for (int k = 0; k < orderCount_; ++k) {
     Block& l = blocks_[order_[k]];
-    const bool sound =
-        l.type == BlockType::PowerSoundLaser;  // CHG-0016: its beam is gated by what it hears
+    const bool sound = l.type == BlockType::PowerSoundLaser;  // its beam is gated by what it hears
     if (l.type != BlockType::PowerLaser && !sound)
       continue;
     const bool running =

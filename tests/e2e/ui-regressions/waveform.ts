@@ -1,4 +1,4 @@
-// ui-regressions: waveform zoom in the options panel (CHG-0028; web/src/v1ui/waveZoom.ts).
+// ui-regressions: waveform zoom in the options panel (web/src/v1ui/waveZoom.ts).
 import { OUT, blk, blockAt, browser, comp, toCss, type RegressionTest, url } from './harness.ts';
 import { openPlugin, plugPatch } from './pluginPage.ts';
 import { burstWav, decayWav } from './wav.ts';

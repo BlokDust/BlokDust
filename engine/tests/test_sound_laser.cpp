@@ -1,4 +1,4 @@
-// CHG-0016: the Sound Laser (SPEC-SIMULATION-POWER-AND-PARTICLES R7b, SIMULATION-0007): a laser
+// The Sound Laser (SPEC-SIMULATION-POWER-AND-PARTICLES R7b, SIMULATION-0007): a laser
 // whose beam is on while the sources connected to it are louder (or, inverted, quieter) than its
 // threshold.
 #include <catch2/catch_test_macros.hpp>
@@ -126,7 +126,7 @@ TEST_CASE("SPEC-CONNECTIONS-PROXIMITY R2b: a Sound Laser connects to audio sourc
 }
 
 TEST_CASE(
-    "R12 (CHG-0016): a Sound Laser renders bit-identically whatever the buffer size; more than the "
+    "R12: a Sound Laser renders bit-identically whatever the buffer size; more than the "
     "pool stay dark") {
   const auto run = [](std::uint32_t block) {
     auto engine = makeEngine(48000, 1, false);

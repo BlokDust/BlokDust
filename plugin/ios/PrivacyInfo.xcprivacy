@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  BlokDust's privacy manifest for the iPad app and its two AUv3 extensions (CHG-0025 task 12c). It must match what the
+  BlokDust's privacy manifest for the iPad app and its two AUv3 extensions. It must match what the
   page and the plugin send (SPEC-SHARING-USAGE-ANALYTICS, SPEC-SHARING-ACCOUNTS, SPEC-SHARING-SUPPORT) and the App
   Store Connect privacy answers. No tracking, no tracking domains, no third-party SDKs (Sentry runs on the website only).
 -->

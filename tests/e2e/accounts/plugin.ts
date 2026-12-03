@@ -22,7 +22,7 @@ import type { AppSettingsPanel } from '../pageGlobals.ts';
 import type { ApiAnswer } from './answers.ts';
 
 export const pluginTests: AccountTests = {
-  /** SHARING-0011 (CHG-0039): a plugin signs in with a device code approved on the website; its key
+  /** SHARING-0011: a plugin signs in with a device code approved on the website; its key
    * reads and saves, never deletes, changes methods or approves; the website can sign it out. */
   async 'plugin-device-code'() {
     const PLUGIN_ORIGIN = 'juce://juce.backend';
@@ -203,7 +203,7 @@ export const pluginTests: AccountTests = {
     );
     await nora.ctx.close();
   },
-  /** SHARING-0011 (CHG-0039) in the apps: the plugin's code, APPROVE on the website, the key, OPEN
+  /** SHARING-0011 in the apps: the plugin's code, APPROVE on the website, the key, OPEN
    * and SAVE to the account, its row in SIGN-IN METHODS, and SIGN OUT dropping the key. */
   async 'plugin-sign-in'() {
     const pia = await device();

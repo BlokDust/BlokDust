@@ -1,4 +1,4 @@
-// The power switch (owner, 2026-11-11, CHG-0005): Command::worldPower(false) stops everything the
+// The power switch (owner, 2026-11-11): Command::worldPower(false) stops everything the
 // world powers (Power and Toggle blocks, emitters, lasers; particles in flight vanish) and keeps
 // what the player does (held blocks).
 #include <catch2/catch_test_macros.hpp>

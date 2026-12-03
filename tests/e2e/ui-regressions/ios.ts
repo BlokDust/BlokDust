@@ -156,7 +156,7 @@ export const iosTests: Record<string, RegressionTest> = {
       before(mic, 'type=play-and-record', 'getUserMedia');
     return [ok, { plain, mic }];
   },
-  /** CHG-0025: a plugin inside an iPad app can't open Safari, so it shows no links: About keeps the
+  /** A plugin inside an iPad app can't open Safari, so it shows no links: About keeps the
    * blurbs, the footer's GitHub link goes, and pressing where they were opens nothing. */
   async 'ipad-extension-no-links'(errors: string[]) {
     const page = await open(browser, [], errors);

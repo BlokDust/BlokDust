@@ -1,4 +1,4 @@
-// Sharing backend client (CHG-0003, SPEC-SHARING-BACKEND): v1's SAVE / SAVE_AS against the Worker.
+// Sharing backend client (SPEC-SHARING-BACKEND): v1's SAVE / SAVE_AS against the Worker.
 // As v1 kept a SessionId (the right to overwrite) in localStorage, v2 keeps the edit token there.
 import { apiUrl } from './site.ts';
 import type { Patch } from './loadPatch.ts';

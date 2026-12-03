@@ -44,7 +44,7 @@ export function linkSaved(id: string, title: string, at = contentOf(toPatch())):
   const url = `${juce ? PLUGIN_SITE : `${location.origin}${location.pathname}`}?c=${id}&t=${encodeURIComponent(title)}`;
   if (!juce) history.replaceState(null, '', url); // v1 AddressBarManager.UpdateURL
   setShareLink({ url, owned: isServerId(id) && !!App.SessionId, at, title });
-  setGuarded(false); // saved: it is yours now (CHG-0041)
+  setGuarded(false); // saved: it is yours now
   setBaseline(at); // a shared patch counts as saved
   keepMine(title, id);
   setCredit(null); // saved: it is yours now (a remix keeps `parent`)
@@ -80,7 +80,7 @@ export function openSaveTab(): void {
   else scene.PatchesPanel.OpenPanel(0);
 }
 
-/** Cmd/Ctrl+S or SAVE (CHG-0033, SPEC-SHARING-BACKEND R18–R20): over the own link, same title and
+/** Cmd/Ctrl+S or SAVE (SPEC-SHARING-BACKEND R18–R20): over the own link, same title and
  * gallery; else Patches › SAVE. Never a new self-contained link: offline, it stays unsaved. */
 export async function quickSave(): Promise<void> {
   if (quickSaving || scene.PatchesPanel.Saving) return;

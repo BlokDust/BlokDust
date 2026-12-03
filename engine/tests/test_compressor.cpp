@@ -1,4 +1,4 @@
-// CHG-0014: the Compressor block (Chromium's DynamicsCompressor, as the master bus uses) and the
+// The Compressor block (Chromium's DynamicsCompressor, as the master bus uses) and the
 // emitter's Offset (SPEC-SIMULATION-POWER-AND-PARTICLES R4).
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
@@ -49,7 +49,7 @@ std::vector<std::int64_t> emits(Engine& engine, double seconds) {
 }
 }  // namespace
 
-TEST_CASE("CHG-0014 Compressor: levels 20 dB apart come out about 5 dB apart at ratio 4") {
+TEST_CASE("Compressor: levels 20 dB apart come out about 5 dB apart at ratio 4") {
   const double loud = levelThrough(0.5, -40, 0, 4), quiet = levelThrough(0.05, -40, 0, 4);
   CHECK(loud - quiet > 3.0);
   CHECK(loud - quiet < 8.0);
@@ -57,12 +57,12 @@ TEST_CASE("CHG-0014 Compressor: levels 20 dB apart come out about 5 dB apart at 
   CHECK(std::abs(levelThrough(0.5, -40, 0, 1) - levelThrough(0.05, -40, 0, 1) - 20.0) < 0.5);
 }
 
-TEST_CASE("CHG-0014 Compressor: below the threshold the dynamics are untouched") {
+TEST_CASE("Compressor: below the threshold the dynamics are untouched") {
   const double a = levelThrough(0.01, -20, 0, 8), b = levelThrough(0.001, -20, 0, 8);
   CHECK(std::abs(a - b - 20.0) < 0.5);
 }
 
-TEST_CASE("CHG-0014 Compressor block: sounds, and reports its input level and gain reduction") {
+TEST_CASE("Compressor block: sounds, and reports its input level and gain reduction") {
   auto engine = toneInto(BlockType::FxCompressor);
   engine->push(Command::setParam(3, P::FxCompressor::threshold, -40));
   engine->push(Command::setParam(3, P::FxCompressor::ratio, 12));
@@ -84,7 +84,7 @@ TEST_CASE("CHG-0014 Compressor block: sounds, and reports its input level and ga
 }
 
 TEST_CASE(
-    "CHG-0014 Compressor block: more than the pool holds pass audio through; removing one frees "
+    "Compressor block: more than the pool holds pass audio through; removing one frees "
     "its place") {
   auto engine = makeEngine(48000, 1, false);
   engine->push(Command::add(1, BlockType::SourceTone, 0, 0));
@@ -100,8 +100,7 @@ TEST_CASE(
   CHECK(engine->block(99)->poolIndex >= 0);
 }
 
-TEST_CASE(
-    "R4 Offset (CHG-0014): a synced emitter's grid is late by that fraction of its division") {
+TEST_CASE("R4 Offset: a synced emitter's grid is late by that fraction of its division") {
   auto engine = makeEngine(48000, 1, false);
   engine->push(Command::add(1, BlockType::PowerEmitter, 0, 0));
   engine->push(Command::setParam(1, P::PowerEmitter::selfPoweredMode, 1));
@@ -115,7 +114,7 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "R4 Offset (CHG-0014): an unsynced emitter waits that fraction of its interval after power "
+    "R4 Offset: an unsynced emitter waits that fraction of its interval after power "
     "arrives") {
   for (const double offset : {0.0, 0.5}) {
     auto engine = makeEngine(48000, 1, false);

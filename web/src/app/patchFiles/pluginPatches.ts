@@ -1,9 +1,9 @@
-// The plugin's patch files and requests to its processor (CHG-0005).
+// The plugin's patch files and requests to its processor.
 import { patchTitle, parsePatchFile, PATCH_EXT } from '../../patch/files.ts';
 import { juce } from '../boot/page.ts';
 import { showPicked } from './openPatch.ts';
 
-// ---- patch files (CHG-0005, SPEC-PATCH-FORMAT-V2 R10) ----
+// ---- patch files (SPEC-PATCH-FORMAT-V2 R10) ----
 /** Built-in presets: `web/src/patch/presets/*.blokdust`, listed by their title. */
 export let PRESETS!: { file: string; text: string; name: string }[];
 

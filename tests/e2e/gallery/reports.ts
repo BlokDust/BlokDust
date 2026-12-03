@@ -22,7 +22,7 @@ export async function reportAndReview({
   anon,
   bob,
 }: Pick<Cast, 'aliceId' | 'anon' | 'bob'>): Promise<Pick<Cast, 'carol' | 'dave' | 'fay' | 'gus'>> {
-  // ---- R9, R10: Settings › FEEDBACK › REPORT A PATCH reports the patch on the stage (CHG-0041);
+  // ---- R9, R10: Settings › FEEDBACK › REPORT A PATCH reports the patch on the stage;
   // five reports hide it; the site owner reviews them with bd gallery ----
   const carol = await device('carol_g'),
     dave = await device('dave_g');
@@ -54,7 +54,7 @@ export async function reportAndReview({
       const after = await onScreen(),
         opened = await device.page.evaluate(() => window.__bd_probe.scene.PatchesPanel.Open);
       check(
-        'CHG-0041: a right-click on the credit does nothing (no report; the stage stays put)',
+        'A right-click on the credit does nothing (no report; the stage stays put)',
         before > 0 && after === before && !opened,
         { before, after, opened },
       );
@@ -79,7 +79,7 @@ export async function reportAndReview({
       await device.page.waitForTimeout(300);
       await device.page.screenshot({ path: `${OUT}/report-feedback.png` });
       check(
-        'CHG-0041: FEEDBACK › REPORT A PATCH names the patch on the stage and its maker, without saying how many reports hide it',
+        'FEEDBACK › REPORT A PATCH names the patch on the stage and its maker, without saying how many reports hide it',
         /GLASS RAIN/i.test(intro ?? '') &&
           (intro ?? '').includes('@alice_g') &&
           !/three|five|hidden/i.test(intro ?? ''),

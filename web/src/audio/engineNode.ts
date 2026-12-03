@@ -69,7 +69,7 @@ export class EngineNode {
     return new EngineNode(node);
   }
 
-  /** Look inside Stage block `stage` (CHG-0021): snapshots come from its inner world; 0: back to
+  /** Look inside Stage block `stage`: snapshots come from its inner world; 0: back to
    * the outer one. */
   setView(stage: number): void {
     this.node.port.postMessage({ type: 'view', stage } satisfies ToWorklet);
@@ -77,7 +77,7 @@ export class EngineNode {
   send(commands: Command[]): void {
     this.node.port.postMessage({ type: 'commands', commands } satisfies ToWorklet);
   }
-  /** `stage`: the block is inside that Stage block (CHG-0021); 0: the outer world. */
+  /** `stage`: the block is inside that Stage block; 0: the outer world. */
   sendSample(id: number, buffer: AudioBuffer, stage = 0): void {
     const left = buffer.getChannelData(0).slice(),
       right = buffer.numberOfChannels > 1 ? buffer.getChannelData(1).slice() : undefined;
@@ -120,7 +120,7 @@ export class EngineNode {
     return asked;
   }
   /** No block listens any more: stop the microphone, so the browser no longer shows it in use
-   * (CHG-0035). The next Microphone or Audio In asks again. */
+   *. The next Microphone or Audio In asks again. */
   disconnectMicrophone(): void {
     if (!this.input) return;
     this.input = null;
@@ -130,7 +130,7 @@ export class EngineNode {
     this.stream = null;
     setAudioSession('playback');
   }
-  /** Someone else's patch on the website (CHG-0041): a slow compressor then a peak limiter before
+  /** Someone else's patch on the website: a slow compressor then a peak limiter before
    * the speakers, after the engine so its sound (and every golden hash) is untouched. */
   private guardNodes: AudioNode[] | null = null;
   setGuard(on: boolean): void {

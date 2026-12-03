@@ -6,7 +6,6 @@ date: 2026-11-05
 domain: sharing
 tags: [embed, oembed, social]
 supersedes: []
-superseded_by:
 ---
 # SHARING-0002: Embeds are first-class: iframe player, oEmbed and Open Graph
 
