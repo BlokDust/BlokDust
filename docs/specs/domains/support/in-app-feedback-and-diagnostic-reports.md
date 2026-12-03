@@ -4,80 +4,69 @@ title: In-app feedback and diagnostic reports
 status: active
 domain: support
 adrs: [SUPPORT-0001, DATA-0005]
-updated: 2026-11-12
+updated: 2026-12-03
 ---
 # In-app feedback and diagnostic reports
 
 ## Purpose
-Let users send feedback, questions and bugs from the web app or plugin without leaving their patch. Prepare a
-private queue for staff review within a week; the dashboard, email integration and AI classification come later.
+Let users send feedback, questions and bugs from the web app or plugin without leaving their patch, into a private
+queue that staff review (SUPPORT-0001).
 
 ## Requirements
-- **R1.** The General panel's second tab is FEEDBACK (owner: CONNECT read like connecting blocks
-  or an account), beside SETTINGS, ABOUT and (web) DOWNLOAD. It holds the support form, without a second modal or page
-  takeover. Use the existing canvas typography metrics, transparent DOM text layers with title-field rules, v1
-  OptionSwitch and the filled coloured GUIDE-button style. At the top a row of choices drawn as the gallery's sorts
-  (a word, underlined when chosen): SUGGESTION (first) · BUG · REPORT A PATCH, each with its line under the row.
-  SUGGESTION and BUG: message, EMAIL (optional), an initially enabled “Share patch and diagnostics” switch and SEND;
-  the report's kind is the choice (stored as `feedback` with that `topic`). REPORT A PATCH: the gallery patch on the
-  stage that isn't yours, by name and maker ("Report TITLE by @NAME.", with no examples of what to report: owner), a WHY (optional) field and REPORT, which reports it to the gallery (SPEC-SHARING-GALLERY R9); signed out,
-  SIGN IN; with no such patch, a line saying to open it first and no fields. Message and email inputs MUST use the
-  same text size; email MUST be a compact single line. Switch halves MUST be square with the same glyph clearance as
-  a 60-unit OptionsPanel switch row. Success MUST say only “Message sent” (a report: “Thank you. The patch was
-  reported.”), in v1's message bar (owner: not a line under the form); the API reference MUST NOT be
-  displayed. The page slides in and out under the tabs with FEEDBACK, as the other tabs' pages do. No attachment
-  disclosure paragraph or automatic-reporting checkbox is shown.
-- **R2.** Every report MUST include version/build and the message. When the inclusion switch is on, include the
-  sanitised current patch (including unsaved changes), available system details and recent diagnostics. When off,
-  both client and server MUST omit all three (`patch: null`, empty diagnostics/system). The switch MUST NOT enable
-  background error reporting or reuse automatic-reporting consent. Independently rebuild attachments from known
-  block definitions, preserving release effect connection order with remapped block IDs, excluding audio, refs metadata, paths, custom identifiers, arbitrary string/object parameters,
-  credentials, edit tokens and other saved patches. Freesound numeric IDs MAY remain; other tracks MUST be
-  `file:redacted`. These are diagnostic configurations, not portable sample-containing saves. No browser-storage
-  enumeration is permitted.
-- **R3.** A memory-only diagnostic ring MUST retain at most 100 events no older than 15 minutes. Capture unexpected
-  JavaScript errors, unhandled rejections and console errors. Do not capture ordinary logs, audio glitches or missing
-  samples. Diagnostic strings MUST be bounded and redact URLs, local paths, sample filenames, email addresses and
-  recognised credential assignments. Logged objects MUST NOT be serialised. No general-purpose text redactor can
-  guarantee removal of personal information in arbitrary free-form error messages; collection MUST stay narrow.
-- **R4.** The FEEDBACK form sends only on explicit submission. Existing automatic-reporting transport remains
-  disabled in this UI: the renamed attachment switch is not consent for automatic reports. Stored
-  automatic-reporting preferences MUST NOT silently enable reporting without a separate visible consent control.
-  The server retains compatibility with automatic reports from earlier clients only when explicit consent is sent.
-- **R5.** An offline manual send MUST show “You need to be connected to the internet to send this support query.”
-  Other delivery failures MUST show a retry message. The message MUST remain available in the FEEDBACK page on failure.
-  Sending MUST time out after 15 seconds, disable duplicate clicks and permit manual retry. No persistent draft or
-  queue is required. Automatic delivery failure MUST be silent and MUST NOT recursively generate more reports.
-- **R6.** `POST /api/support` MUST write only to a dedicated support database. A streamed request MUST be limited to
-  128 KiB and its sanitised patch to 64 KiB. Validate schema, build strings, message and email, ignore unrecognised
-  fields, use parameterised SQL and reject the honeypot. A mandatory rate-limit binding MUST limit each source IP to
-  five attempts per minute. No IP or user identifier is persisted. The public endpoint MUST expose no report reads,
-  listing or staff actions. Credential-free CORS MUST permit plugin WebViews, including preflight and errors.
-- **R7.** Daily scheduled cleanup MUST remove detailed system data, diagnostic events and patch attachments after
-  90 days, and report text, email and related triage history after 365 days. These are live database retention limits;
-  provider recovery/backups follow the provider's own retention policy. A seven-day review deadline MUST be recorded.
-- **R8.** Immutable submissions MUST be separated from triage fields and append-only triage events. Prepare status,
-  category, severity, priority, spam confidence, duplicate link, assignment, review timestamp, version, surface and
-  error fingerprint for future filtering. AI suggestions MUST remain distinguishable from human decisions; no AI
-  execution, auto-discarding, automatic replies or dashboard is part of this release. All report text is untrusted data
-  and MUST be rendered as plain text by future consumers. Replies are manual through a support mailbox.
+- **R1.** *(owner)* The General panel's second tab is FEEDBACK (CONNECT read like connecting blocks or an account),
+  beside SETTINGS, ABOUT and (web) DOWNLOAD, drawn with v1's panel pieces: no second modal or page takeover.
+  - At the top, choices drawn as the gallery's sorts (a word, underlined when chosen): SUGGESTION (first) · BUG ·
+    REPORT A PATCH, each with its line under the row.
+  - SUGGESTION and BUG: message, EMAIL (optional, one compact line, the message's text size), the SHARE PATCH AND
+    DIAGNOSTICS switch (on by default; v1's OptionSwitch) and SEND. The report's kind is the choice.
+  - REPORT A PATCH: the gallery patch on the stage that isn't yours, by name and maker ("Report TITLE by @NAME.", with
+    no examples of what to report), a WHY (optional) field and REPORT, which reports it to the gallery
+    (SPEC-SHARING-GALLERY R9); signed out, SIGN IN; with no such patch, a line saying to open it first and no fields.
+  - Success says only "Message sent" (a report: "Thank you. The patch was reported."), in v1's message bar, never a
+    line under the form or the API's reference. No disclosure paragraph or automatic-reporting checkbox.
+  - The page slides in and out under the tabs, as the other tabs' pages do.
+- **R2.** Every report includes the version, build and message. With the switch on, it also includes the sanitised
+  current patch (unsaved changes included), available system details and recent diagnostics; off, client and server
+  both omit all three. The switch never enables background error reporting. Attachments are rebuilt from known block
+  definitions, keeping effect connection order under new block ids, and exclude audio, refs metadata, paths, custom
+  identifiers, free-form string or object params, credentials, edit tokens and other saved patches. Freesound ids may
+  remain; other tracks are redacted. Browser storage is never enumerated.
+- **R3.** Diagnostics are a small, recent, memory-only ring of unexpected JavaScript errors, unhandled rejections and
+  console errors (not ordinary logs, audio glitches or missing samples). Strings are bounded and redact URLs, local
+  paths, sample file names, email addresses and recognised credentials; logged objects are never serialised. No
+  redactor can promise to remove personal data from free-form errors, so collection stays narrow.
+- **R4.** The form sends only when the user sends. The attachment switch is not consent for automatic reports, and a
+  stored automatic-reporting preference never enables reporting without its own visible consent control. The server
+  accepts automatic reports only with explicit consent sent.
+- **R5.** Offline, sending says "You need to be connected to the internet to send this support query."; other
+  failures say to retry. The message stays in the page on failure. Sending times out, ignores duplicate clicks and
+  can be retried by hand. Nothing is queued, and a failed automatic send is silent and never reports itself.
+- **R6.** `POST /api/support` writes only to the dedicated support database. Requests and attached patches are
+  size-limited, validated (schema, build strings, message, email), unknown fields ignored, SQL parameterised and the
+  honeypot rejected. A rate-limit binding, required, limits each source IP. No IP or user id is kept. The endpoint
+  exposes no reads, listing or staff actions. Credential-free CORS lets plugin WebViews send, preflight and errors
+  included.
+- **R7.** A daily cleanup removes system details, diagnostics and attached patches after 90 days, and report text,
+  email and triage history after 365 days (the live database; the provider's backups keep their own retention). Each
+  report records a review deadline.
+- **R8.** Submissions are immutable, apart from triage fields and append-only triage events (status, category,
+  severity, priority, spam confidence, duplicate link, assignment, review time, version, surface, error fingerprint).
+  AI suggestions stay distinguishable from human decisions; nothing is classified, discarded or answered
+  automatically. Report text is untrusted and shown as plain text. Replies are by hand from a support mailbox.
 
 ## Scenarios
-- **S1.** Open General → FEEDBACK, send a suggestion with an optional email; a private report and sanitised current patch are
-  saved, “Message sent” appears, and shared patch storage remains unchanged (R1, R2, R6, R8).
-- **S2.** Disconnect and press Send; the message remains, reconnection does not send anything, and manual retry works
-  (R5). A server failure also preserves the message.
-- **S3.** Turn inclusion off and send a message: no patch, diagnostics or system context is stored. Trigger errors: no
-  background report is sent by the attachment switch (R2–R4).
-- **S4.** Invoke scheduled cleanup on expired context and then an expired report: context expires independently and
-  report deletion cascades to triage history (R7).
+- **S1.** Open General › FEEDBACK and send a suggestion with an email: a private report and sanitised patch are saved,
+  "Message sent" appears, and shared patch storage is unchanged (R1, R2, R6, R8).
+- **S2.** Disconnect and press SEND: the message stays, reconnecting sends nothing, and retrying by hand works (R5). A
+  server failure also keeps the message.
+- **S3.** Turn the switch off and send: no patch, diagnostics or system details are stored. Errors then send no
+  background report (R2–R4).
+- **S4.** Run the cleanup on expired details and then on an expired report: details expire on their own, and deleting
+  the report deletes its triage history (R7).
 
 ## v1 reference
-SettingsPanel, OptionSwitch and the Connect GUIDE button supply the layout/style reference. Connect's body is replaced in the shim (its Tempo row stays), without editing ported code. Feedback is a deliberate new v2 feature; the rest of the workspace stays unchanged.
+None: feedback is new in v2; it is drawn with SettingsPanel, OptionSwitch and the Connect GUIDE button's style.
 
 ## Verification
-`pnpm test:support`: real Worker + separate local D1, input/size/rate/privacy guards, General/FEEDBACK pointer actions,
-offline and server failures, capture, attachment selection, mobile layout and real scheduled cleanup.
-`pnpm web:typecheck`, `pnpm server:typecheck`, `pnpm test:web`, `pnpm test:sharing`, `pnpm test:ui-regressions`,
-`pnpm bd ui diff`, `pnpm bd visual diff --full`, `pnpm bd plugin test`, `pnpm test:support:plugin`.
-The `support-connect` UI regression verifies the FEEDBACK tab, existing text styling and attachment switch. No native dialog API is used.
+`pnpm test:support` (real Worker and its own local D1: guards, pointer actions, failures, capture, attachments, phone
+layout, the real cleanup) and `pnpm test:support:plugin`.

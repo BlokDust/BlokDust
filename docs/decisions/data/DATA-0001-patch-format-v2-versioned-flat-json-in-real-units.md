@@ -16,7 +16,7 @@ under minification), and store parameters as UI slider values (e.g. `rate = 510 
 ## Decision
 Patches are flat, versioned JSON (SPEC-PATCH-FORMAT-V2): a list of blocks, each with a stable namespaced type
 (`fx.reverb`), a position and params in real units. Connections are **never stored**; they follow from positions
-(SIMULATION-0002). Typical size is a few KB, capped at 64 KB.
+(SIMULATION-0002). Typical size is a few KB, under a hard cap.
 
 ## Consequences
 - Small patches fit in a URL, so sharing works without the backend.

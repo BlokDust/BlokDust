@@ -16,15 +16,15 @@ by click, box and touch, and moved, duplicated and deleted together. The ported 
 ## Decision
 We will keep v1's one selected block as it is, and add a separate selection set in the app:
 - **Choose:** Shift+click adds or removes a block; Shift+drag on the stage draws a box; on a touch screen a finger
-  held still on the stage for 450 ms, then dragged, draws a box (and does not move the stage). Cmd/Ctrl+A selects all.
+  held still on the stage for a moment, then dragged, draws a box (and does not move the stage). Cmd/Ctrl+A selects all.
   An Insert is not selected (owner).
 - **Act:** dragging a selected block moves them all; Alt+drag copies them all (v1's Alt-copy, for the group) and the
   copies become the selection; Cmd/Ctrl+D duplicates them two cells down and right; Delete/Backspace or dropping them
   on the trash deletes them all.
 - **Let go:** Esc, a tap on the stage, a plain click on a block outside the selection, or a plain click (no drag) on a
   selected block, which is v1's click (its options panel).
-- **Look:** each selected block is ringed by its own outline moved out 4 units on every side (each edge shifted along
-  its normal, so the gap is even all round), dashed, in v1's 2 px text-colour line at half strength; the box is drawn
+- **Look:** each selected block is ringed by its own outline moved out a little on every side (each edge shifted along
+  its normal, so the gap is even all round), dashed, in v1's text-colour line at half strength; the box is drawn
   the same way. v1 has no selection mark; this is built from v1's outline and line (owner).
 - **Labels** (owner) are in the set too: chosen and acted on as blocks are (the box takes a label
   by its dot), and a dragged label leads the group in whole cells. Each is ringed by a dashed box round its dot and
@@ -35,7 +35,7 @@ We will keep v1's one selected block as it is, and add a separate selection set 
 - Further fingers (UI-0006) still move only the block they hold.
 - Undo (owner): Cmd/Ctrl+Z brings back what was deleted (one block or a whole selection, by key or on the
   trash; a trashed block returns where its drag began, with its settings and sound), takes out the last Insert, or
-  takes blocks back out of a Stage they were put in (UI-0012), most recent first (up to 100 steps; loading or clearing a patch empties it).
+  takes blocks back out of a Stage they were put in (UI-0012), most recent first (a bounded history; loading or clearing a patch empties it).
 
 ## Alternatives considered
 - **Selected blocks at 50% alpha** (v1's pressed look): reads as "being dragged" and is used for exactly that.

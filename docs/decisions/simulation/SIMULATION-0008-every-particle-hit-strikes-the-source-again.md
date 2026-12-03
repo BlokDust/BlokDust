@@ -22,7 +22,7 @@ source (AUDIO-0002) lets its notes go and plays them as a new trigger, so Random
 Arpeggiator moves on. The pulse still lengthens the power as before; the gate goes off when the last pulse ends.
 
 ## Consequences
-- A v1 deviation: patches with hits closer than 0.15 s sound more articulated than in v1.
+- A v1 deviation: patches with hits closer than a pulse sound more articulated than in v1.
 - Sources held by anything other than earlier pulses are untouched, so Power + particles and lasers sound as in v1.
 
 ## Alternatives considered

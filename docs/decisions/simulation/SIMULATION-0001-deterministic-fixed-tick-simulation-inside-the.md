@@ -13,7 +13,7 @@ supersedes: []
 In v1, emitters count rendered frames (`ParticleEmitter.Update`: `_rateCounter += 1`), particles move a fixed distance per frame, and particle hits schedule audio with `setTimeout` (`Source.ParticleCollision`). Tempo therefore varied with frame rate and machine load.
 
 ## Decision
-The engine advances the world at a **fixed tick (240 Hz)** on the audio thread, driven by the sample clock. Collisions emit events with **sample offsets** inside the current audio block. All randomness comes from a per-patch seeded PRNG. Given the same patch, seed and inputs, output is bit-identical on every platform.
+The engine advances the world at a **fixed tick** on the audio thread, driven by the sample clock. Collisions emit events with **sample offsets** inside the current audio block. All randomness comes from a per-patch seeded PRNG. Given the same patch, seed and inputs, output is bit-identical on every platform.
 
 ## Consequences
 - The UI only interpolates and draws snapshots and never decides gameplay.

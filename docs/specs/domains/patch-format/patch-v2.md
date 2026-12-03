@@ -24,7 +24,7 @@ state and files, and the backend.
   `logic` follows its hits, so every reopened patch has each Toggle as it was (v1 kept `Params.logic`). That change
   alone is not an unsaved edit.
 - **R2c.** *(UI-0011)* `labels` are notes on the stage: `{ id, text, x, y }`, `x`/`y` in grid units (half cells
-  allowed), `text` at most 200 characters. The engine never reads them; Insert brings them along, moved with the blocks.
+  allowed), `text` length-limited. The engine never reads them; Insert brings them along, moved with the blocks.
 - **R3.** Block `type` is a stable namespaced id from the manifests (`source.*`, `fx.*`, `power.*`, `input.*`). Params
   are in the manifest's real units; unknown params are dropped with a warning; missing ones take defaults.
 - **R3a.** *(AUDIO-0003)* An LFO names what it moves in `target`, `"<block id>:<param key>"` (patch ids; Insert rewrites
@@ -39,12 +39,12 @@ state and files, and the backend.
   `freesound:<id>` (portable) or `file:<name>` (the user's own file, with a fingerprint; native builds add its path).
   Only refs a block uses are kept. A patch with a `file` ref is marked non-portable when shared
   (SPEC-SHARING-BACKEND R12–R14).
-- **R5a.** *(PLUGIN-0003)* `automation` maps the 8 host slots to block params, one entry per slot and per param; an
-  entry may carry a learned MIDI `cc` (0–127). Entries for missing blocks are dropped on load. The plugin editor sets
+- **R5a.** *(PLUGIN-0003)* `automation` maps the plugins' fixed host slots to block params, one entry per slot and per
+  param; an entry may carry a learned MIDI CC. Entries for missing blocks are dropped on load. The plugin editor sets
   it (right-click a slider → DUST n / CLEAR).
 - **R5b.** A patch can travel in a URL as `?c=p<base64url(deflate-raw(JSON))>`; tokens without the `p` are server share
   ids (SPEC-SHARING-BACKEND R1).
-- **R6.** The server refuses a patch over 64 KB; typical patches are a few KB.
+- **R6.** The server refuses a patch over its size limit; typical patches are a few KB.
 - **R6a.** `tempo` (BPM) is written once the user sets one (SIMULATION-0003). In the plugins the host's tempo wins.
 - **R7.** *(SCOPE-0006)* `macros` holds what is inside each Stage: `{ block, blocks, connectionOrder?, labels?, view? }`,
   `block` being the Stage's id and the rest read as in a patch (R2a–R4). Ids inside a macro are their own namespace; an
@@ -71,14 +71,14 @@ state and files, and the backend.
     links untouched); the plugins move the file to the Trash (iPad deletes it).
   - *(owner)* Patches opens on the tab last chosen. OPEN FROM YOUR DEVICE is a bordered button like RANDOMISE TITLE at
     the right of the row under OPEN's list, not shown in a phone's browser. OPEN has no hint line; its list and
-    GALLERY's start 175 units over the centre (at least 50 under the tabs), in same-size windows. On a phone (portrait)
+    GALLERY's start at the same height, clear of the tabs, in same-size windows. On a phone (portrait)
     OPEN and GALLERY run from the tabs to the foot of the screen with taller rows in larger type, and the video view from
     the tabs down.
   - *(owner)* The web's SAVE tab is SAVE · SAVE AS · DOWNLOAD PATCH, no help lines. SAVE makes the link the first time
     and then saves changes onto it (v1 SAVE; a link made elsewhere gets a new one); unchanged, it is off. SAVE AS makes
     a new link, leaving the old one, and is offered only while the patch differs from its link. While saving the button
     reads SAVING (no spinner). SAVE and SAVE AS take v1 SharePanel's colours; DOWNLOAD PATCH is black on v1's third
-    options colour, or the options colour most readable with black where that is under 4.5:1 (all 13 palettes).
+    options colour, or the options colour most readable with black where that falls below WCAG AA (every palette).
   - *(owner)* Saved and unchanged, SAVE gives way to "Saved. Share your creation with this unique URL:", the link small
     on a rule (a click copies it) and a bordered COPY LINK; on a phone COPY LINK and SHARE (the share sheet) go under it.
     Changed since, SAVE CHANGES (SAVE for a link this device can't save over) returns and the link dims under it. v1's
@@ -88,7 +88,7 @@ state and files, and the backend.
   - *(owner)* The video view (SAVE with MAKE VIDEO on) shows the player, its button and the link to copy, with BACK at
     the top left and no name or RANDOMISE TITLE.
   - *(owner)* The plugins' SAVE tab has SAVE TO COMPUTER, then CREATE SHARE LINK, which opens the public site with the
-    patch in the address (`?c=p…&t=<title>&share=1`); the site makes the link as it loads and the address bar shows it.
+    patch in the address; the site makes the link as it loads and the address bar shows it.
   - A `file` sample the machine can't find shows as missing and is relinked by dropping a file on the block or with
     LOCATE FILE.
   - SAVE TO COMPUTER (the web's DOWNLOAD PATCH) asks where: the plugins start in `~/Music/BlokDust/Patches`; the web
@@ -99,7 +99,7 @@ state and files, and the backend.
   - Built-in presets are `.blokdust` files in the repo, published as @blokdust's gallery patches.
 - **R11.** *(owner)* A patch lists where its blocks came from, so a gallery family tree can follow it one day:
   - `sources`: one entry per saved (server) patch Insert brought in, `{ id, rev, title, by, blocks }`, `blocks` being
-    the ids here of its blocks still present. Entries with none left are dropped on save; the newest 32 are kept.
+    the ids here of its blocks still present. Entries with none left are dropped on save; only the newest are kept.
   - Opening keeps `sources`; inserting carries the inserted patch's `sources` along under the new ids, so the chain
     survives a local file in the middle.
   - A patch opened from a link and saved again is a remix: the server keeps `parent` (SPEC-SHARING-GALLERY R11).

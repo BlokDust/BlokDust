@@ -15,7 +15,7 @@ The most valuable audio is the user's own: stems and recordings from their DAW p
 ## Decision
 Patches store **references**, never audio, in `refs` (SPEC-PATCH-FORMAT-V2 R5). Two providers:
 
-1. **`file`: the user's own audio file**, with a fingerprint (size and a SHA-256 of its first and last 64 KB) to know it
+1. **`file`: the user's own audio file**, with a fingerprint (size and a SHA-256 of its start and end) to know it
    again.
    - **Plugins:** dropped from Finder/Explorer or the DAW, or picked. The path is kept too; a missing file is looked for
      near where it was, then shows as missing until relinked. The DAW project keeps the reference, so the audio stays

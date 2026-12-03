@@ -4,20 +4,21 @@ title: Proximity connections
 status: active
 domain: connections
 adrs: [SIMULATION-0002, ARCHITECTURE-0002]
-updated: 2026-11-05
+updated: 2026-12-03
 ---
 # Proximity connections
 
 ## Purpose
-Blocks connect by being near each other, never by cables. This spec pins v1's rules so v2 reproduces them exactly while computing them incrementally in the engine.
+Blocks connect by being near each other, never by cables. This spec pins v1's rules so v2 reproduces them exactly while computing them incrementally in the engine
+(SIMULATION-0002).
 
 ## Terms
-- **Touchpad unit (gu):** block positions are integer grid coordinates. In v1 one grid cell = 15 drawing units, and 1 unit = viewport width / 850 (`Metrics.ts`). The engine works purely in gu; screen scaling is a UI concern.
+- **Grid unit (gu):** block positions are integer grid coordinates, v1's grid cells (`Metrics.ts`). The engine works purely in gu; screen scaling is a UI concern.
 - **Source-like:** audio sources (`ToneSource`, `Noise`, `Microphone`, `Sample`, `Granular`, `Recorder`, `SampleGen`, v2 `AudioIn`) and **power sources** (`ParticleEmitter`, `Laser`). The v2 `Gate` takes power as a source does, from power effects only (R2d).
-- **Effect-like:** audio effects (17 v1 effects), **power effects** (`Power`, `Toggle`, `Pulse`, v2 `Counter`, `Chance`) and **controllers** (`ComputerKeyboard`, `MIDIController`).
+- **Effect-like:** audio effects (v1's effects), **power effects** (`Power`, `Toggle`, `Pulse`, v2 `Counter`, `Chance`) and **controllers** (`ComputerKeyboard`, `MIDIController`).
 
 ## Requirements
-- **R1.** A source-like block A MUST be connected to an effect-like block E iff the Euclidean distance between their positions is <= E's catchment radius (default **6 gu**, `Blocks/Effect.ts` `CatchmentArea`).
+- **R1.** A source-like block A MUST be connected to an effect-like block E iff the Euclidean distance between their positions is at most E's catchment radius (v1 `Blocks/Effect.ts` `CatchmentArea`), boundary included.
 - **R2.** Power sources (Emitter, Laser) MUST connect only to power effects (Power, Toggle, Pulse, Counter, Chance) and keyboards (Computer Keyboard, MIDI Input), never to audio effects. Keyboards are beyond v1 (owner): a held key powers the Emitter/Laser like a Toggle, and letting every key go turns it off; keys never change its Angle. Every key pressed (note-on) MUST fire a connected Emitter once at its own Angle, at once, including a key pressed while others are held (legato), and restarts its repeat interval; keys pressed in the same tick fire it once. While keys are held the Emitter repeats at its Rate (or synced Division), one particle at a time; a Laser stays on.
 - **R2a.** *(v2)* `Prism` connects to nothing, like `Void`: it acts only on the particles and beams that reach it (SIMULATION-0006).
 - **R2b.** *(v2)* A `Sound Laser` (kind listener) connects to audio sources within its catchment, and to nothing else. It is left out of audio chains, like power effects.
@@ -25,28 +26,23 @@ Blocks connect by being near each other, never by cables. This spec pins v1's ru
 - **R2d.** *(v2, SIMULATION-0011)* A `Gate` connects to power effects (Power, Toggle, Pulse, Counter, Chance) within their catchment, and to nothing else; they power it as they power a source. It carries no sound, so it joins no audio chain.
 - **R3.** Audio sources MAY connect to any effect-like block, including power effects (that is how a Power block powers a Tone block) and controllers (a keyboard plays connected sources).
 - **R4.** A source MAY connect to many effects and an effect MAY have many sources. A **chain** is a connected component of the proximity graph, excluding power-effect-like blocks (Power, Toggle, Pulse, Counter, Chance, controllers), as in v1's `AccumulativeConnectionMethod`. All audio sources in a chain sum into the chain's post effects **in series, in DFS pre-order**, then to master. A chain without post effects goes straight to master.
-- **R4a.** DFS order is v1's (owner): each DFS starts at the earliest-created block not yet chained (v1 `App.Blocks`), and from a block visits its neighbours **in the order they connected to it**, oldest first (v1 `Block.Connections`, appended on connect, removed on disconnect). So the effect connected last is last in the chain: Tone + Bit Crusher, then Stereo Delay, is tone → crusher → delay; take the crusher away and bring it back and it is tone → delay → crusher. Moving a block that stays connected keeps its place. A pair connected together at load connects in block order; patches save the order (`connectionOrder`, SPEC-PATCH-FORMAT-V2 R4) and loaders replay it with `Command::Relink`.
-- **R5.** When a block is added, moved or removed, the engine MUST re-evaluate only the pairs involving that block (currently an O(n) scan over ≤ 512 blocks; add a spatial index if profiling demands it) and MUST NOT mute or rebuild unrelated chains. Rewiring SHOULD crossfade (≤ 10 ms) to avoid clicks: implemented as a 5 ms fade-out of only the changed chains on the old routing, the switch, then a 5 ms fade-in; unchanged chains are bit-identical (`test_audio_graph.cpp`).
+- **R4a.** DFS order is v1's (owner): each DFS starts at the earliest-created block not yet chained (v1 `App.Blocks`), and from a block visits its neighbours **in the order they connected to it**, oldest first (v1 `Block.Connections`, appended on connect, removed on disconnect). So the effect connected last is last in the chain: Tone + Bit Crusher, then Stereo Delay, is tone → crusher → delay; take the crusher away and bring it back and it is tone → delay → crusher. Moving a block that stays connected keeps its place. A pair connected together at load connects in block order; patches save the order (`connectionOrder`, SPEC-PATCH-FORMAT-V2 R4) and loaders replay it.
+- **R5.** When a block is added, moved or removed, the engine MUST re-evaluate only the pairs involving that block and MUST NOT mute or rebuild unrelated chains. Only the changed chains fade out and back in around the switch, so rewiring never clicks; unchanged chains stay bit-identical.
 - **R6.** Connection lines MUST be drawn between connected pairs exactly as v1 draws them (thin palette-coloured line, `UI/ConnectionLines.ts`).
 - **R7.** Connections are derived state and MUST NOT be stored in patches. Only their order is (R4a).
 
 ## Scenarios
-- **S1.** Given a Tone at (0,0) and Filter at (4,-2) (distance 4.47 gu), then they are connected (R1). Fixture: `tests/visual/fixtures/v1/proximity-chain.json`.
-- **S2.** Given a Noise at (-10,5) and Reverb at (-6,8) (distance 5 gu), then they are connected.
-- **S3.** Given an Emitter within 6 gu of a Reverb, then they are NOT connected (R2).
-- **S4.** Given a connected Tone/Filter, when the Filter is dragged to distance 6.1 gu, then the connection is removed and only that chain is rewired (R5).
-- **S5.** Given a Computer Keyboard connected to an Emitter, when C is held and E is then pressed, then a second particle fires at once, at the Emitter's own Angle (R2).
-- **S6.** Given a polyphonic Computer Keyboard connected to an Emitter, when C, E and G are pressed together, then one particle fires at once, and while held it repeats at the Emitter's Rate; given a Laser, it stays on until the last key is let go (R2).
-- **S7.** Given a Tone with a Bit Crusher connected, then a Stereo Delay, when the crusher is moved away and back, then the chain is tone → delay → crusher, and a patch saved then reopened keeps that order (R4a).
+- **S1.** Given a Tone inside a Filter's catchment, then they are connected (R1); exactly on its edge, too.
+- **S2.** Given an Emitter inside a Reverb's catchment, then they are NOT connected (R2).
+- **S3.** Given a connected Tone/Filter, when the Filter is dragged just outside the catchment, then the connection is removed and only that chain is rewired (R5).
+- **S4.** Given a Computer Keyboard connected to an Emitter, when C is held and E is then pressed, then a second particle fires at once, at the Emitter's own Angle (R2).
+- **S5.** Given a polyphonic Computer Keyboard connected to an Emitter, when C, E and G are pressed together, then one particle fires at once, and while held it repeats at the Emitter's Rate; given a Laser, it stays on until the last key is let go (R2).
+- **S6.** Given a Tone with a Bit Crusher connected, then a Stereo Delay, when the crusher is moved away and back, then the chain is tone → delay → crusher, and a patch saved then reopened keeps that order (R4a).
 
 ## v1 reference
-`app/MainScene.ts` (catchment check loop, ~L525), `app/Core/Audio/Connections/ConnectionManager.ts`, `app/Blocks/Effect.ts`.
-Intentional deviation: v1 muted master and rebuilt every chain after a 35 ms timeout on any change; v2 rewires incrementally (R5).
+`app/MainScene.ts` (the catchment check loop), `app/Core/Audio/Connections/ConnectionManager.ts`, `app/Blocks/Effect.ts`.
+Intentional deviation: v1 muted master and rebuilt every chain after a timeout on any change; v2 rewires incrementally (R5).
 
 ## Verification
-- `engine/tests/test_connections.cpp`: R1–R5 including inclusive boundary, kind rules, scheduled moves, removal, chain DFS order, and a 400-step randomised check that incremental updates always equal a full O(n²) rebuild.
-- Visual parity: v1 vs v2 screenshots of connection fixtures (R6).
-- Black-box: Playwright drags a block across the catchment boundary and asserts connection events + no master dropout (R5).
-
-## Open questions
-- Should users be able to see or reorder effect order in a chain? (v1 had no UI for it.)
+`engine/tests/test_connections.cpp` (including a randomised check that incremental updates always equal a full
+rebuild), the visual diff of connection fixtures (R6), and Playwright drags across the catchment edge (R5).

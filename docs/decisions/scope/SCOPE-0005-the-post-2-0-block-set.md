@@ -11,7 +11,7 @@ supersedes: []
 
 ## Context
 After 2.0 shipped with v1's 32 blocks, the owner reviewed ideas for new blocks, drawing on modular
-systems (Max/MSP, Ableton Push). SCOPE-0004 allows new blocks when they are additive and pass the design library rules
+systems (Max/MSP, Ableton Push). SCOPE-0004 allows new blocks when they are additive and drawn in v1's visual language
 (UI-0003). This ADR records which ones are in, so each change proposal does not re-argue it.
 
 ## Decision

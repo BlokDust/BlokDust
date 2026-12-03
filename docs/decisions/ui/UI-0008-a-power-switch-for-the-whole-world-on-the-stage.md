@@ -15,14 +15,14 @@ wants to stop the sound without taking the patch apart, and then start it again.
 BlokDust looks broken. v1 has no such control.
 
 ## Decision
-We will add one switch, drawn at the bottom centre of the stage (between the zoom buttons and the trash) with v1's
-off/on switch (OptionSwitch "offOn": a dash and a diamond, the lit side underlined) at v1's own proportions (a 60u
-options row; owner). The dash and diamond sit level
-with + − and the trash (30u up). Above it, where v1's zoom shows its percentage (50u up): POWER, or, when off, POWER OFF
-on the red of v1's record button, palette 13, with its underline the same red (below would meet the screen edge). Space toggles it on the web (in a DAW, Space belongs to the transport).
-Off: Power and Toggle blocks power nothing, emitters don't emit, lasers go out, and particles
-in flight vanish. What the player does still sounds: a held block, the computer keyboard, MIDI. It is not saved with
-the patch, so a reload starts powered; a reopened plugin editor turns it back on to match its switch.
+We will add one switch at the bottom centre of the stage (between the zoom buttons and the trash): v1's off/on switch
+(OptionSwitch "offOn": a dash and a diamond, the lit side underlined) at v1's own proportions, as in an options row
+(owner). The dash and diamond sit level with + − and the trash. Above it, where v1's zoom shows its percentage: POWER,
+or, when off, POWER OFF on the red of v1's record button, its underline the same red (below would meet the screen
+edge). Space toggles it on the web (in a DAW, Space belongs to the transport).
+Off: Power and Toggle blocks power nothing, emitters don't emit, lasers go out, and particles in flight vanish. What
+the player does still sounds: a held block, the computer keyboard, MIDI. It is not saved with the patch, so a reload
+starts powered; a reopened plugin editor turns it back on to match its switch.
 
 ## Consequences
 - The switch is always on screen, so a stopped world always says why, and the same control starts it again.

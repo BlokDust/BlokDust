@@ -18,19 +18,19 @@ toggle beside the switch; a row in Settings), the owner chose the three-cell swi
 
 ## Decision
 In DAW plugins (not the standalone app, not the web) UI-0008's switch gets a third cell after OFF (dash) and ON
-(diamond): HOST, its icon the DAW's transport (▷ stopped, ■ playing). The switch is 90u wide (three 30u cells), drawn
-with the same v1 OptionSwitch pieces.
+(diamond): HOST, its icon the DAW's transport (▷ stopped, ■ playing). The switch is three cells wide, drawn with the
+same v1 OptionSwitch pieces.
 
 - OFF and ON are UI-0008's: the world off or running, whatever the transport does.
 - HOST: the world is powered while the DAW plays and off while it is stopped (so particles in flight vanish, as with
-  OFF). Label: POWER · HOST PLAYING, or SYNCED TO HOST on the red of v1's record button (palette 13, as POWER OFF);
+  OFF). Label: POWER · HOST PLAYING, or SYNCED TO HOST on the red of v1's record button (as POWER OFF);
   underline green when playing, that red when stopped.
 - The processor owns the mode: it applies the power on the audio thread after the transport resync,
   ignores the page's power commands while in HOST, and saves HOST with the project, so a project
   reopens synced. OFF is never restored (UI-0008: a project opens powered).
 - The owner asked that pressing HOST again start or stop the DAW. A plugin can't: AUv3, AU and VST3 give it no way to
   press the host's play (JUCE's `AudioPlayHead::transportPlay` works only for Inter-App Audio, which Apple removed).
-  Pressing HOST again shows USE THE HOST'S PLAY BUTTON for 2.5 s.
+  Pressing HOST again briefly shows USE THE HOST'S PLAY BUTTON.
 
 ## Consequences
 - Recording a part with HOST on and playing it back gives the same particles each time; Stop silences the world.

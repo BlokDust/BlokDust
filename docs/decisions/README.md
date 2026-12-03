@@ -12,7 +12,7 @@ Create one with `pnpm bd new adr <domain> "Title"`. Statuses: `proposed`, `accep
 |---|---|---|---|---|
 | [ARCHITECTURE-0001](architecture/ARCHITECTURE-0001-portable-cpp20-engine-with-no-framework-dependency.md) | Portable C++20 engine with no framework dependency | **accepted** | 2026-11-05 | engine, wasm, juce |
 | [ARCHITECTURE-0002](architecture/ARCHITECTURE-0002-the-engine-owns-the-patch-model-the-ui-is-a-view.md) | The engine owns the patch model; the UI is a view that sends commands | **accepted** | 2026-11-05 | engine, ui, plugin |
-| [ARCHITECTURE-0003](architecture/ARCHITECTURE-0003-one-typescript-ui-bundle-for-web-embed-plugin-and.md) | One TypeScript UI bundle for web, embed, plugin and MCP App | **accepted** | 2026-11-05 | ui, webview, mcp |
+| [ARCHITECTURE-0003](architecture/ARCHITECTURE-0003-one-typescript-ui-bundle-for-web-embed-plugin-and.md) | One TypeScript UI bundle for web, embed and plugin | **accepted** | 2026-11-05 | ui, webview, mcp |
 | [ARCHITECTURE-0004](architecture/ARCHITECTURE-0004-web-audio-wasm-engine-inside-an-audioworklet.md) | Web audio: WASM engine inside an AudioWorklet, MessagePort protocol, SharedArrayBuffer optional | **accepted** | 2026-11-05 | web, wasm, embed |
 
 ## [audio](audio/README.md)
@@ -72,7 +72,7 @@ Replaced (in git history): DATA-0003 by DATA-0005
 | [SCOPE-0001](scope/SCOPE-0001-no-user-programmable-dsp-or-custom-code-blocks.md) | No user-programmable DSP or custom code blocks | **rejected** | 2026-11-05 | scope, blocks |
 | [SCOPE-0004](scope/SCOPE-0004-faithful-v1-parity-same-blocks-same-look-same-feel.md) | Faithful v1 parity: same blocks, same look, same feel | **accepted** | 2026-11-05 | scope, parity |
 | [SCOPE-0005](scope/SCOPE-0005-the-post-2-0-block-set.md) | The post-2.0 block set | **accepted** | 2026-11-13 | scope, blocks, post-2-0 |
-| [SCOPE-0006](scope/SCOPE-0006-stage-block-nested-patches.md) | Stage block: a patch inside a block (macros, depth 2) | **accepted** | 2026-11-13 | scope, macros, stage |
+| [SCOPE-0006](scope/SCOPE-0006-stage-block-nested-patches.md) | Stage block: a patch inside a block (macros, one level) | **accepted** | 2026-11-13 | scope, macros, stage |
 
 Replaced (in git history): SCOPE-0002 by SCOPE-0006, SCOPE-0003 by SHARING-0008
 

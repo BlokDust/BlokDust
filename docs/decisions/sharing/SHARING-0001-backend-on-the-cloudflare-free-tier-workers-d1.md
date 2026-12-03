@@ -22,4 +22,4 @@ Free app and plugin, near-zero budget. Patches are small JSON.
 Specified in SPEC-SHARING-BACKEND R2–R4 and R7.
 
 ## Consequences
-- Fits Cloudflare's limits for a long time, given patches of 64 KB or less.
+- Fits Cloudflare's limits for a long time, given the patch size limit.

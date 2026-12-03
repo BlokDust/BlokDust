@@ -1,20 +1,25 @@
 ---
 id: ARCHITECTURE-0003
-title: One TypeScript UI bundle for web, embed, plugin and MCP App
+title: One TypeScript UI bundle for web, embed and plugin
 status: accepted
 date: 2026-11-05
 domain: architecture
 tags: [ui, webview, mcp]
 supersedes: []
 ---
-# ARCHITECTURE-0003: One TypeScript UI bundle for web, embed, plugin and MCP App
+# ARCHITECTURE-0003: One TypeScript UI bundle for web, embed and plugin
 
 ## Context
-Four surfaces must look identical: the website, embeds, the plugin editor and in-chat MCP Apps. Building native UIs per surface would multiply work and break visual parity.
+The website, embeds and the plugin editor must look identical. Building native UIs per surface would multiply work and
+break visual parity.
 
 ## Decision
-`web/` produces one UI codebase (TypeScript, PixiJS stage, light DOM chrome) with build entry points for: **app** (full editor), **player** (embed/MCP: stage plus play, no editing chrome) and **plugin** (app with a host bridge instead of the WASM engine). The plugin shows it through JUCE 8's WebView.
+`web/` builds one app (TypeScript, PixiJS stage, v1's ported UI) that adapts to where it runs: the full editor on the
+website, the player on an embed's page (stage and play, no editing chrome), and inside the plugins, which show it
+through JUCE 8's WebView and give it a host bridge in place of the WASM engine.
 
 ## Consequences
-- The engine transport is an interface: `WasmEngineTransport` (AudioWorklet MessagePort) or `HostEngineTransport` (JUCE WebView native functions/events).
-- Plugin UI performance depends on the system WebView (WKWebView / WebView2), so Phase 0 spikes it.
+- The engine sits behind one interface: the AudioWorklet's MessagePort on the web (ARCHITECTURE-0004), the WebView's
+  native functions and events in the plugins.
+- Plugin UI performance depends on the system WebView (WKWebView, WebView2).
+- A chat-app surface (SHARING-0003) would be one more place the same app adapts to.

@@ -15,12 +15,12 @@ with an angle setting, that can split a hit into several streams like light thro
 
 ## Decision
 We will make Prism a passive gate (no power, no proximity connections) with `angle` and `rotate` (as Laser,
-SPEC-SIMULATION-POWER-AND-PARTICLES R9), `streams` (1–4) and `spread` (degrees). Exits fan evenly across `spread`,
+SPEC-SIMULATION-POWER-AND-PARTICLES R9), `streams` and `spread`. Exits fan evenly across `spread`,
 centred on `angle`; it is a **fixed exit direction**, not a mirror.
 - **Particle:** consumed; one new particle per stream, leaving from the prism's centre at the hit particle's speed with its
   **remaining** range, so loops between prisms die out. Never caught again by the prism that made it.
-- **Beam:** continues as one beam per stream from the prism. A beam path may pass through at most 8 prisms and never the
-  same prism twice; one laser casts at most 64 beams.
+- **Beam:** continues as one beam per stream from the prism. A beam path passes through a bounded number of prisms and
+  never the same prism twice, and a laser's beams are bounded, so facing prisms end.
 - When the particle pool (`kMaxParticles`) is full, new streams are dropped (no allocation on the audio thread).
 
 ## Consequences

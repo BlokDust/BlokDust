@@ -27,7 +27,7 @@ saving, browsed in the Patches panel's GALLERY tab (search, popular or new, like
   be published (R3, R4), it is withdrawn.
 - **R6.** Switching ADD TO GALLERY off and saving takes the patch out (the account, or a browser with the edit token).
   The link keeps working.
-- **R7.** The gallery lists 20 a page, sorted POPULAR, ALL TIME TOP, NEW, EXAMPLES or TUTORIALS (R16). TOP (all time)
+- **R7.** The gallery lists a page at a time, sorted POPULAR, ALL TIME TOP, NEW, EXAMPLES or TUTORIALS (R16). TOP (all time)
   ranks by likes and remixes with no decay, newest first among equals.
   - Each row: title, `by @handle`, remixes, likes, and whether you liked it.
   - `q` words match titles, block types and names; `@name` matches exactly one person.
@@ -43,45 +43,43 @@ saving, browsed in the Patches panel's GALLERY tab (search, popular or new, like
   changed, so fast presses settle on the last (no flicker, at most two requests).
 - **R9.** Reporting is Settings › FEEDBACK › REPORT A PATCH (owner: discoverable, not a right-click on the credit),
   for the gallery patch on the stage that isn't yours, with an optional reason (it doesn't say how many reports hide a
-  patch). It needs sign-in and counts once per person. At five reports the patch is hidden (not fewer: throwaway
-  accounts are cheap). @blokdust's own patches (EXAMPLES, TUTORIALS) are never hidden by reports; their reports are
+  patch). It needs sign-in and counts once per person. Enough reports from different people hide the patch, more
+  than a few throwaway accounts make (owner). @blokdust's own patches (EXAMPLES, TUTORIALS) are never hidden by reports; their reports are
   kept for R10.
-- **R10.** `pnpm bd gallery reports|keep|hide|remove` lists reported or hidden patches with their reasons, and keeps
-  (clears reports, shows), hides or removes one.
+- **R10.** `pnpm bd gallery` lists reported or hidden patches with their reasons, and keeps (clears reports, shows),
+  hides or removes one.
 - **R11.** OPEN loads the patch as the current one. While it is fetched the panel stays up with v1's spinner (owner:
   the old stage could be changed meanwhile), then closes; if it can't be fetched, the panel says so. SAVE then makes a
   new link with `parent` set (a remix), which the original's row counts.
 - **R12.** Deleting an account removes its gallery entries, likes and reports.
-- **R13.** The tab is v1 SoundcloudPanel's layout: the search field (plain, no clear button) over its rule at −110
-  units with a bordered SEARCH above the rule at the right, the list (R7a), and POPULAR · ALL TIME TOP · NEW ·
+- **R13.** The tab is v1 SoundcloudPanel's layout: the search field (plain, no clear button) over its rule with a
+  bordered SEARCH above the rule at the right, the list (R7a), and POPULAR · ALL TIME TOP · NEW ·
   EXAMPLES along the bottom where v1 had its count and RANDOMISE (no TUTORIALS while there are none: owner), the
   chosen one underlined and remembered in this browser. The window holds whole rows and a half, rows scroll under the
-  search rule, the last ends 10 units above the window's foot, and with more to fetch the next row reads SHOW MORE.
+  search rule, the last ends just above the window's foot, and with more to fetch the next row reads SHOW MORE.
   OPEN's list is laid out the same way. Rows read `by @name · N remixes · N views` with OPEN and INSERT (owner: INSERT
   adds the blocks to yours, as OPEN's INSERT, without asking and without a credit). The plugins have GALLERY through
   the public site (the API allows their origins, never with credentials); a patch opened there goes to the processor,
   which the DAW project keeps. Embeds have no GALLERY.
 - **R14.** Opening a patch in the app counts a view, roughly (pages and previews don't).
 - **R15.** Someone else's patch, opened from the gallery or a link, shows "TITLE BY @NAME" at the stage's top left
-  (the 8-unit size of About's build line, in capitals, owner), with the like control when it is published (R8).
+  (the size of About's build line, in capitals, owner), with the like control when it is published (R8).
   @NAME (and SIGNED IN AS, top right) is underlined only under the mouse. Pressing @NAME opens
   the gallery searching `@name`. Saving it (a remix, or over a
   link of yours) removes the credit.
 - **R16.** The site's own account, @blokdust (owner), makes the EXAMPLES and TUTORIALS: its
   patches, oldest first. The web's built-in presets are its EXAMPLES; the web OPEN lists only the user's own patches.
-  Nobody can choose the name. `pnpm bd gallery presets` publishes the presets as its EXAMPLES (once each);
-  `pnpm bd gallery official <name>` hands an account made for the purpose (its sign-ins and patches) to @blokdust,
-  so the site owner signs in as @blokdust to add more; what @blokdust publishes goes in EXAMPLES, and
-  `pnpm bd gallery kind <id> tutorial|example` moves one.
+  Nobody can choose the name. `pnpm bd gallery` publishes the presets and hands an account made for the purpose to
+  @blokdust, so the site owner signs in as @blokdust to add more; what it publishes goes in EXAMPLES unless moved to
+  TUTORIALS.
 
 - **R17.** *(owner)* Someone else's patch on the website (opened from a link or the gallery and
   neither this browser's nor the signed-in account's; and every embed) is guarded until you save it as yours: its
   microphone stays off and v1's message bar says "This patch uses your microphone." with TURN ON (a Microphone you put
-  down yourself opens it at once), and its sound goes through a safety limit after the engine (a slow compressor:
-  threshold −24 dB, ratio 4, 0.25 s attack, 1 s release; then a limiter: −3 dB, ratio 20). Your own patches,
+  down yourself opens it at once), and its sound goes through a safety limit after the engine (a slow compressor,
+  then a limiter). Your own patches,
   files, presets and the plugins are neither. On the website a patch's Audio In loads as a Microphone, which needs
   power (the plugins keep Audio In: the DAW track, no power).
 
 ## Verification
-`pnpm test:gallery` covers R1–R16 (local Worker, mocked siteverify, virtual passkeys; R10 through the real tool on
-the local D1).
+`pnpm test:gallery` (local Worker, mocked siteverify, virtual passkeys; R10 through the real tool on the local D1).
