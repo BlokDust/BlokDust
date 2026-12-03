@@ -15,7 +15,7 @@ a way to strike Power-held sources again from the simulation.
 
 ## Decision
 Power gets one switch, and so an options panel: **Hits Cut Power** (off by default).
-- A particle that hits a Power with it on stops there and cuts its power for a hit's length, 0.15 s (as a particle's hit
+- A particle that hits a Power with it on stops there and cuts its power for a hit's length (as a particle's hit
   on a source). A hit during a cut starts it over.
 - A laser beam cuts it for as long as the beam touches it (a beam is continuous), and carries on through.
 - Its sources let go at once and are struck again when the power comes back.

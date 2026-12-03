@@ -14,15 +14,15 @@ v1's Pulse powers its sources for a short time the moment a particle or beam hit
 a Pulse can switch sources on after a set time and keep them on for a set time.
 
 ## Decision
-Pulse gets **Delay** (`delay`, 0–4 s; synced `delayBeats`, 0–4 beats at the tempo when the hit lands), default 0.
+Pulse gets **Delay** (free, or synced in beats at the tempo when the hit lands), off by default.
 Each hit is remembered with the tick it fires at; at the start of that tick the Pulse powers the sources connected to
 it then, for its length then. Hits do not restart each other's waits: each fires, so a stream of hits comes out in
-the same rhythm, later (a delay line, not a retriggered timer). At most 16 hits wait per Pulse (fixed storage, no
+the same rhythm, later (a delay line, not a retriggered timer). The waits per Pulse are bounded (fixed storage, no
 allocation on the audio thread); more are dropped. The world POWER switch off and a transport start forget them, as
 they end pulses already running.
 
 ## Consequences
-- Default 0 is v1 exactly, so every saved patch behaves as before.
+- No delay is v1 exactly, so every saved patch behaves as before.
 - One hit on several Pulses with different delays plays a strum or short sequence.
 - The free Delay and the synced one are separate params, like Pulse length and Length.
 

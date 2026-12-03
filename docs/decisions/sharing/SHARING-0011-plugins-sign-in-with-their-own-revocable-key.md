@@ -18,17 +18,17 @@ cookie belongs to the site. Inside a DAW, Apple's native sign-in and app passkey
 Ableton), not to BlokDust; in the iPad app they are BlokDust's own.
 
 ## Decision
-- **A plugin key per signed-in plugin.** 32 random bytes, sent as `Authorization: Bearer bdk_…` (the prefix keeps it
-  apart from a patch's edit token). D1 keeps only its SHA-256, with a name ("BlokDust on Mac"), when it was
-  made and last used; it lasts 180 days from its last use. It is never a cookie, so no CSRF: the API allows the
+- **A plugin key per signed-in plugin.** Random, sent as `Authorization: Bearer bdk_…` (the prefix keeps it
+  apart from a patch's edit token). D1 keeps only its hash, with a name ("BlokDust on Mac"), when it was
+  made and last used; it expires after long disuse. It is never a cookie, so no CSRF: the API allows the
   plugins' origins only and never with credentials.
 - **What a key can do** (endpoints opt in): read the account (its patches, stats), save and open patches,
   like and report, set the name, send activity, sign itself out. Never: delete the account, add or remove sign-in
   methods, approve another device, list or revoke other keys. Those need the website's own session.
 - **Desktop plugins and standalone apps: a device code** (RFC 8628's shape). The plugin asks for a code, shows it
-  (`XXXX-XXXX`, no vowels, no 0/O/1/I), opens the website at it (the AUv3 can't open Safari: a QR code), and asks
-  every 5 seconds (faster is refused). Signed in on the website, the person sees which device asks and presses APPROVE
-  (or CANCEL); the next poll takes the key, once. Codes last 10 minutes; only hashes of both codes are kept; starting
+  (short, with no vowels or easily misread characters), opens the website at it (the AUv3 can't open Safari: a QR code), and asks
+  at a rate the server sets (faster is refused). Signed in on the website, the person sees which device asks and presses APPROVE
+  (or CANCEL); the next poll takes the key, once. Codes expire after a few minutes; only hashes of both codes are kept; starting
   is rate limited.
 - **The iPad app: Sign in with Apple and passkeys natively**, then the same kind of key. Apple's answer is checked by
   exchanging its code at Apple with the app's id as client (as the website does with its Services ID, which is grouped

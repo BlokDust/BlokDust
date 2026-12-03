@@ -20,8 +20,7 @@ Build two plugin variants from one codebase:
 ## Consequences
 - New block `source.audio-in`. On the web it maps to the microphone or line input. It uses the Microphone visual unless the design library defines a variant.
 - **Audio Input is a true bypass.** Audio In, and in the plugins v1's Microphone
-  (labelled Audio Input, `EngineConfig::hostInput`), carry the host input in stereo at unity × `gain`. Their chain
+  (labelled Audio Input), carry the host input in stereo at unity times `gain`. Their chain
   skips v1's master compressor and master volume (its other sources take the master volume before the chain's
-  effects), so an Audio Input alone passes the track through bit-identically. Both blocks have one Gain row (dB,
-  −40 = off, up to +6). The website's Microphone keeps v1's level and mono sum.
+  effects), so an Audio Input alone passes the track through bit-identically. Both blocks have one Gain row, whose bottom is off. The website's Microphone keeps v1's level and mono sum.
 - Simulation timing follows host tempo and transport (SIMULATION-0003).

@@ -16,22 +16,22 @@ over MIDI 1.0 by giving every sounding note its own channel. Adding per-note exp
 layers are built would mean reworking voices, the command protocol and golden fixtures.
 
 ## Decision
-- **The engine owns per-note expression** (ARCHITECTURE-0002). Each voice keeps bend in semitones (±48 by default,
-  per-zone overrides allowed), pressure (0–1) and slide (CC74, 0–1). New engine commands carry note expression. The
+- **The engine owns per-note expression** (ARCHITECTURE-0002). Each voice keeps bend in semitones (MPE's default
+  range, per-zone overrides allowed), pressure and slide (CC74). New engine commands carry note expression. The
   engine reads them at a fixed tick, so renders stay deterministic and identical on every target.
 - **One MPE parser** (TypeScript for the web, C++ for the plugin, tested on the same recorded streams). It handles the
   MPE Configuration Message (RPN 6), lower and upper zones, master-channel messages applying to every note in the zone,
   and plain MIDI as a fallback (channel pitch bend and aftertouch apply to all notes).
 - **Mapping per block, with defaults** (owner): pressure sets the note's volume. Slide sets brightness on
   Tone, grain position on Granular and sample start on Sample. Each block can change these.
-  Pressure swells a note from its velocity's level to full, gliding over about 5 ms. A light touch
+  Pressure swells a note from its velocity's level to full, gliding briefly. A light touch
   is never silent, and the strike is heard before the first pressure message. Pressure belongs to its note: a
   channel's next note does not inherit it, while slide and bend, sent before a note, do carry over. A MIDI Input
-  note starts at 0.2 + 0.8 × velocity² in both modes (1 at full velocity, never silent); MPE pressure swells it
-  from there to full, and with pressure mapping off velocity alone sets it. The Computer Keyboard keeps v1's fixed
+  note starts at a level set by its velocity on a curve that is never silent and full at full velocity, in both modes;
+  MPE pressure swells it from there to full, and with pressure mapping off velocity alone sets it. The Computer Keyboard keeps v1's fixed
   level.
 - **MIDI Input block:** an MPE switch, with the zone detected automatically from the configuration message. Channel is
-  Omni or 1–16. On the web the block also chooses a device; in a DAW the track picks the device.
+  Omni or one channel. On the web the block also chooses a device; in a DAW the track picks the device.
 - **Sources:** Web MIDI on Chromium (a virtual port such as IAC for Funputs), the DAW's MIDI in the plugin, and the
   Standalone app's devices.
 

@@ -17,17 +17,15 @@ be stored or uploaded (DATA-0005), and the block must sound the same on the web,
 
 ## Decision
 We will add **Wavetable** (`source.wavetable`, Sources menu) with four params: **Table** (a carousel of built-in
-tables), **Position** (0–1, fades between neighbouring frames), **Note** and **Fine** (as the Tone). Keys, MIDI,
-power and particles play it with the Tone's voice rules. Modulation stays with other blocks (LFO, Envelope, Dust
-automation).
+tables), **Position** (fades between neighbouring frames), **Note** and **Fine** (as the Tone). Keys, MIDI, power and
+particles play it with the Tone's voice rules. Modulation stays with other blocks (LFO, Envelope, Dust automation).
 
-Tables are **made from maths in the engine** (`tablebank.cpp`): each frame is a spectrum of up to 512 harmonics,
-band-limited per octave with the Tone's deterministic inverse FFT. Nine tables, 64 frames each: BELL, CHIME, GLASS,
-GONG (inharmonic: one table cycle spans 20, 8, 48 or 24 note cycles, so partials can sit at bell and bar ratios),
-VOICE, SWEEP, SYNC, FOLD, PULSE. Bands are stored at four samples per top harmonic (2048 … 64), so memory is about
-1.1 MB per table **at any sample rate** (≈ 10 MB in all), built in ≈ 20 ms (native) with the engine and shared by
-every voice and every Stage world. A voice reads 2 frames × 2 bands with linear interpolation. Position glides over
-5 ms so stepped modulation does not click; Position changes never re-pitch a voice.
+Tables are **made from maths in the engine**: each frame is a spectrum, band-limited per octave with the Tone's
+deterministic inverse FFT. The inharmonic tables (BELL, CHIME, GLASS, GONG) span several note cycles per table cycle,
+so partials can sit at bell and bar ratios; VOICE, SWEEP, SYNC, FOLD and PULSE are harmonic. Band sizes follow their
+top harmonic, so memory does not grow with the sample rate; the tables are built once with the engine and shared by
+every voice and every Stage world. Position glides, so stepped modulation does not click, and never re-pitches a
+voice.
 
 ## Consequences
 - No files and no audio anywhere: a patch stores the table's index and the position.
@@ -35,7 +33,7 @@ every voice and every Stage world. A voice reads 2 frames × 2 bands with linear
   golden hashes of fixtures that use it.
 - The options panel draws the frame with the WASM module on the main thread (as the Convolver draws its built-in
   impulse), so the picture is the engine's own table.
-- Inharmonic tables repeat every `period` note cycles: very slow, inaudible as a pitch, heard as the beating real
+- Inharmonic tables repeat over many note cycles: very slow, inaudible as a pitch, heard as the beating real
   bells and bowls have.
 
 ## Alternatives considered

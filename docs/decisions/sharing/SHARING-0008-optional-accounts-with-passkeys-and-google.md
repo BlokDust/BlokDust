@@ -19,7 +19,7 @@ with an edit token kept in the browser. Constraints: the Cloudflare free tier, n
 - **No passwords and no email addresses.** Users sign in with:
   - a **passkey** (WebAuthn), using `@simplewebauthn/server` and `@simplewebauthn/browser` (MIT, widely used). The
     credentials are discoverable, so signing in needs no name. New accounts pass the Turnstile bot check.
-  - **Google** (OpenID Connect authorisation code flow with PKCE S256), using `arctic` (MIT) with Google's endpoints.
+  - **Google** (OpenID Connect authorisation code flow with PKCE), using `arctic` (MIT) with Google's endpoints.
     Only Google's stable subject id is kept. The ID token comes straight from Google's token endpoint over TLS, so the
     Worker checks its issuer, audience and expiry but not its signature (OIDC Core 3.1.3.7).
   - **Apple** (Sign in with Apple, authorisation code flow), alongside Google: no scopes, so no name or email, and
@@ -29,20 +29,20 @@ with an edit token kept in the browser. Constraints: the Cloudflare free tier, n
   - One account can have any of them: Google, Apple and passkeys are added to (or removed from) the same account,
     never the last one.
 - **Sessions are server-side.**
-  - The token is 32 random bytes in an HttpOnly, SameSite=Lax cookie, with `__Host-` and Secure on https. D1 keeps
-    only its SHA-256.
-  - A session lasts 30 days and slides forward once half used.
+  - The token is random, in an HttpOnly, SameSite=Lax cookie, with `__Host-` and Secure on https. D1 keeps only its
+    hash.
+  - A session expires unless used and slides forward while it is.
   - Signing out deletes the row; signing out everywhere deletes all of the user's sessions.
   - These are not JWTs, so a session can always be revoked.
 - **Changes need our Origin.** Every cookie-authenticated request that changes something must carry this site's
   `Origin`, on top of SameSite (CSRF defence).
-- **Handles** are 3–20 of `a-z 0-9 _`, unique, checked against a reserved list and a small word check
+- **Handles** are short and unique, checked against a reserved list and a small word check
   (SPEC-SHARING-ACCOUNTS R6).
 - **Patches** get an `owner_id`.
   - Signing in claims the patches this browser holds edit tokens for (each token's hash is checked).
   - The owner can save over their patches from any device without the token.
   - Deleting an account deletes its patches.
-- **D1 limits:** at most 90 patches are claimed per request, in one select and one batch, because D1 allows few
+- **D1 limits:** patches are claimed in bounded batches, in one select and one batch, because D1 allows few
   queries and 100 bound values per request.
 
 ## Consequences

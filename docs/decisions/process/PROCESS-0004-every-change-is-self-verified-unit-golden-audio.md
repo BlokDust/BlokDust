@@ -12,6 +12,7 @@ supersedes: []
 ## Decision
 A change is done only when an agent can prove it without a human:
 - C++ unit tests (engine, sim).
-- **Golden-audio tests**: offline-render fixture patches and compare against references with tolerance.
+- **Golden-audio tests**: offline-render fixture patches and compare their hashes exactly; v1 parity is measured
+  against v1 references within limits (SPEC-AUDIO-V1-PARITY).
 - **Visual tests**: v2 versus v1 reference screenshots, and the block library.
 - **Black-box E2E tests**: Playwright drives the real web app (drag blocks, check connections and that audio is produced). The plugin is tested headlessly through pluginval and a host harness.

@@ -19,5 +19,5 @@ The WASM engine runs inside an `AudioWorkletProcessor`. Commands and snapshots t
 The engine builds to a 31.8 KB standalone WASM with no imports. All golden fixtures render bit-identically in Node (`pnpm bd wasm test`) and through the real AudioWorklet in headless Chromium (`pnpm test:worklet`, OfflineAudioContext). This needs `blokdust/dmath.hpp` (no libm) and a matching TS hash/patch loader.
 
 ## Consequences
-- Snapshot rate is capped (~60 Hz) and snapshots are compact: particles as Float32Array, transferred.
+- Snapshot rate is capped and snapshots are compact: particles as Float32Array, transferred.
 - Embeds need a "tap to start" gesture before an AudioContext can run (browser autoplay policy).

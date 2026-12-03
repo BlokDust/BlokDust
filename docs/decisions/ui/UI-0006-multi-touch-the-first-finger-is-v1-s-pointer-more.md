@@ -20,7 +20,7 @@ lands on:
 - a block (not under the UI): dragged by that finger, powered while held and drawn pressed, as v1's pressed block;
 - a slider of the open options panel: moved with v1's `SliderSet`, without marking it selected (v1 would move every
   selected slider to the first finger);
-- anything while the first finger drags the stage: a pinch. Zoom follows the fingers' spread within the zoom buttons' 0.15×–4×
+- anything while the first finger drags the stage: a pinch. Zoom follows the fingers' spread within the zoom buttons' range
   and the stage point under their midpoint stays under it (it pans as the midpoint moves). The zoom readout shows as
   with v1's zoom buttons; afterwards the buttons step on from the nearest of v1's levels.
 When a pinch ends, the finger left down does nothing until it lifts (no jump into a stage drag).
@@ -28,7 +28,7 @@ When a pinch ends, the finger left down does nothing until it lifts (no jump int
 ## Consequences
 - One finger and the mouse behave exactly as before; v1 parity of the single-pointer UI is untouched.
 - Further fingers don't select, open panels, or drop on the trash (the trash belongs to the first finger's block).
-- Pinch zoom is continuous; the buttons are stepped (0.15, 0.25, 0.5, 1, 2, 4).
+- Pinch zoom is continuous; the buttons are stepped.
 - Trackpad (owner): a two-finger pinch zooms the same way, about the pointer. Chrome and Firefox send it
   as wheel events with `ctrlKey` (Ctrl + a mouse wheel does the same); Safari on macOS as `gesturestart/change`
   (ignored while fingers are down, as iOS sends them for a touch pinch too). A plain wheel still does nothing, as in

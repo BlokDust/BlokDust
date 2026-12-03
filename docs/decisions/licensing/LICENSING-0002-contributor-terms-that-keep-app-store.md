@@ -15,7 +15,7 @@ The Apple App Store terms add restrictions the (A)GPL forbids, which is why VLC 
 ## Decision (deferred)
 The owner prefers a **short Contributor License Agreement (CLA)**: contributors keep their copyright but grant the maintainer the right to distribute their contributions under other terms too, such as app stores. No per-commit sign-off (DCO) is required.
 
-Deferred until the first external pull request is expected. Before then: pick a standard short CLA (e.g. the Apache ICLA, shortened) and enforce it with a CLA bot. For iOS, also buy a JUCE Starter or commercial licence if JUCE's AGPL terms block App Store distribution.
+Deferred until the first external pull request is expected. Before then: pick a standard short CLA (e.g. the Apache ICLA, shortened) and enforce it with a CLA bot. The iPad build's JUCE licence is LICENSING-0003.
 
 ## Consequences
 The repo is single-author until this is done, which is fine for now.

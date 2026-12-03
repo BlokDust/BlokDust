@@ -19,14 +19,14 @@ verbatim, and is never edited.
 
 ## Decision
 We will place the Envelope's time handles on a curved axis, applied around v1's panel:
-a log axis by default (10 ms → 5 s, each tenfold step the same width), with the graph drawn by v1's own code on those
+a log axis over v1's time range (each tenfold step the same width), with the graph drawn by v1's own code on those
 positions. A held handle follows the pointer from where it was grabbed (Shift: a tenth as fast), a press takes only the
 nearest handle, and the held value is written just above the graph's top-right corner in the title's type. The owner tried log,
 squared and straight axes and picked log.
 
 ## Consequences
-- Short times get most of the room: on the log axis 10–100 ms is 37 % of the track, 1 s sits at 74 %.
-- The graph does not picture time linearly: a 1 s attack looks wider than in v1. The shape (rise, fall, sustain
+- Short times, where percussive attacks live, get most of the room.
+- The graph does not picture time linearly: a long attack looks wider than in v1. The shape (rise, fall, sustain
   plateau, release) is unchanged, and the readout gives the real value.
 - Patches and the engine are unchanged: the axis is only how handle positions map to the same parameter values.
 

@@ -16,22 +16,22 @@ Instagram, TikTok and other apps from the web app, without any server (SHARING-0
 **Playing the patch**
 - **R1.** The video plays the patch as it is now, from the beginning (never a replay of the user's session: owner),
   in a fresh WASM engine built as the worklet is at START (same
-  seed and sample rate), its samples attached after the first quantum, in 128-frame quanta.
+  seed and sample rate), its samples attached after the first quantum, quantum by quantum.
 - **R2.** The same patch, length and shape MUST give the same audio and the same frames (determinism,
   SIMULATION-0001).
 
 **Rendering**
-- **R5.** The video runs whole cycles of the patch's longest timer, 10 to 30 seconds (owner: a fixed 15 s was
-  arbitrary): tempo-synced Laser turns, Particle Emitter and Pulse divisions, LFO divisions or free rates, and a
-  Counter's steps of the shortest tick. Without timers, 15 seconds. Then the end card.
-- **R6.** Each video frame (30 fps) MUST show the engine's state at the quantum boundary nearest to that frame's time:
+- **R5.** *(owner)* The video runs whole cycles of the patch's longest timer, within a length range: tempo-synced
+  Laser turns, Particle Emitter and Pulse divisions, LFO divisions or free rates, and a Counter's steps of the shortest
+  tick. Without timers, a fixed length. Then the end card.
+- **R6.** Each video frame MUST show the engine's state at the quantum boundary nearest to that frame's time:
   connections, blocks, beams, overlays, particles and labels, drawn by the same code as the live stage, in the current
   theme, without the v1 menus or panels.
 - **R7.** The camera is fixed for the whole video and frames every block that is on the stage during it, with a
   margin.
-- **R8.** After the chosen length, a 3-second end card shows the patch title, the share link (or the site address) and
+- **R8.** After the chosen length, a short end card shows the patch title, the share link (or the site address) and
   credits for every Freesound sound used, while the audio carries on (reverb tails).
-- **R9.** Portrait, 1080×1920 (owner: the shape Instagram and TikTok use).
+- **R9.** Portrait, the shape Instagram and TikTok use (owner).
 - **R10.** Output: MP4 with H.264 video and AAC audio (stereo, the session's sample rate). Where the browser cannot
   encode AAC, the WASM AAC encoder is used. Where it cannot encode H.264, the panel says so.
 - **R11.** Rendering MUST NOT stop the live audio or the page: work is done in slices that yield to the page, and
@@ -48,9 +48,9 @@ Instagram, TikTok and other apps from the web app, without any server (SHARING-0
 **Panel**
 - **R15.** Patches › SAVE / SHARE has a MAKE VIDEO switch beside ADD TO GALLERY (owner): on by
   default where the browser can share files, off elsewhere. It is hidden, and off, until the export gets its own round
-  of work (owner): `?video=1` shows it. SAVE with it on saves, then makes the video: the tab's
+  of work (owner); a URL switch shows it. SAVE with it on saves, then makes the video: the tab's
   lower half shows the progress (CANCEL stops it at once), then the video in a small portrait player with SHARE VIDEO
-  (DOWNLOAD VIDEO) under it; BACK (top right) returns. With nothing to save, the main button reads MAKE VIDEO.
+  (DOWNLOAD VIDEO) under it; BACK returns (SPEC-PATCH-FORMAT-V2 R10). With nothing to save, the main button reads MAKE VIDEO.
 - **R16.** The plugins have no MAKE VIDEO.
 
 ## Scenarios
@@ -63,6 +63,5 @@ Instagram, TikTok and other apps from the web app, without any server (SHARING-0
 None: v1 had no video export (its Recorder block records audio only, which v2 keeps).
 
 ## Verification
-- `pnpm test:video`: R2 (repeatable frames), R5–R10 (MP4 checked with ffprobe/ffmpeg: codecs, size, duration, frame
-  rate, sound, moving particles), R11 (cancel), R13 (share sheet; download fallback), the panel (R15) by pointer.
+- `pnpm test:video` checks the MP4 with ffprobe/ffmpeg and drives the panel by pointer.
 - `pnpm test:ui-regressions`, `pnpm bd visual diff --full`: the live stage, drawn by the same code.

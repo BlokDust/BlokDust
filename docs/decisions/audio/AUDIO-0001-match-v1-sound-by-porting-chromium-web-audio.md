@@ -32,8 +32,8 @@ designing our own DSP that "sounds similar". Ports keep the algorithm and consta
 
 ## Consequences
 - Parity becomes measurable and close to exact; each block is "port, compare, pass".
-- The engine carries some Chromium structure (32-frame compressor divisions, 36 wavetable bands per waveform, ~1.8 MB of
-  tables at 48 kHz built once per engine).
+- The engine carries some Chromium structure (the compressor's processing divisions, band-limited wavetable sets built
+  once per engine).
 - Chromium changes over time; references record the Chromium build they were captured with, and re-capturing is an
   explicit `audio-reference:` commit.
 - The Compressor block is Chromium's DynamicsCompressor as it is, automatic make-up gain included: a default

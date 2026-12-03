@@ -26,7 +26,7 @@ The stage's static content — background, connection lines, blocks and block ov
 | Pixi Graphics, 2× supersampled | 0/66 | 41/66 | 91 | 50 ms |
 
 ## Consequences
-- v2 is bit-identical to v1 for every block and for connection lines (`pnpm bd visual diff`). The 0.5% threshold remains as a safety net, and today's margin is 0.
+- v2 is bit-identical to v1 for every block and for connection lines (`pnpm bd visual diff`). The diff threshold remains as a safety net, with none of its margin used.
 - Any change redraws and re-uploads a full-screen texture. That was cheaper than per-block re-baking in the benchmark;
   dirty-rectangle uploads are the answer if a device shows it.
 - Benchmarks ran in headless Chromium with software GL; absolute times are pessimistic, the relative ranking is what counts.

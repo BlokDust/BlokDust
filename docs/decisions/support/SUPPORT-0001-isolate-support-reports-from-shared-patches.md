@@ -16,9 +16,11 @@ opt-in automatic errors, no offline queue, and a future staff dashboard with cla
 
 ## Decision
 Use a dedicated `SUPPORT_DB` D1 database, its own migrations and a write-only `/api/support` route in the existing
-Worker. Keep 90-day context separate from 365-day submission/triage records. Rebuild patch and system context with
-shared allowlists on the client and server; never copy raw browser storage or audio. Keep immutable submissions
-separate from mutable triage state and append-only staff/automation events.
+Worker. Keep the short-lived context (patch, system, diagnostics) apart from the longer-kept submission and triage
+records. Rebuild patch and system context from shared allowlists on the client and server; never copy raw browser
+storage or audio. Keep immutable submissions apart from mutable triage state and append-only staff or automation
+events. The patch and diagnostics are attached by a switch, on by default (owner), which is never consent to automatic
+reports.
 
 ## Consequences
 Existing Worker operations and deployment tools can provision and migrate support independently. There is no
@@ -31,9 +33,3 @@ retention is separate from live-row cleanup. Browser/JS error capture does not c
 - **Shared patch tables:** public serving paths, different access and retention requirements.
 - **Third-party reporting SDK:** adds collection/configuration and external routing beyond the requested simple flow.
 - **Persistent delivery queue:** explicitly declined by the owner; manual retry is sufficient.
-
-## Owner decisions
-
-The form lives in Settings › FEEDBACK (SPEC-SUPPORT-IN-APP-FEEDBACK-AND-DIAGNOSTIC-REPORTS R1). An “Include current patch and diagnostics” switch (owner) replaces an
-automatic-reporting checkbox. This is an attachment choice, initially on, enforced by the API;
-it does not confer automatic-reporting consent. The form displays only “Thank you”, keeping identifiers internal.

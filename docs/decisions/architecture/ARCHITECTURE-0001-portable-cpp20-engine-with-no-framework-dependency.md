@@ -16,8 +16,8 @@ The same audio and simulation must run in the browser (WebAssembly), in DAW plug
 `engine/` is plain C++20 with no JUCE, no OS APIs and no allocation or locks on the audio thread. It compiles with Emscripten for web and natively for the plugin and headless tools. JUCE appears only in `plugin/`.
 
 ## Consequences
-- DSP building blocks come from permissively licensed libraries (e.g. Signalsmith DSP, DaisySP), from our own code, or are ported from the Tone.js algorithms v1 used, to keep its sound.
-- A native headless renderer (CLI) shares the code. It powers golden-audio tests, previews and the MCP `render_preview` tool.
+- DSP is our own code or ported from the Chromium and Tone.js algorithms v1 used, to keep its sound (AUDIO-0001).
+- A native headless renderer (CLI) shares the code. It powers golden-audio tests and offline renders.
 - The plugin shell can be swapped (JUCE / CLAP / iPlug2) without touching the engine.
 
 ## Alternatives considered
