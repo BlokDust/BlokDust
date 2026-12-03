@@ -55,7 +55,7 @@ interface Mocks {
   key: KeyObject;
   kid: string;
 }
-/** CHG-0051: time on page, sign-ins and download clicks, as the SQL API would answer. */
+/** Time on page, sign-ins and download clicks, as the SQL API would answer. */
 const MOCK_ROWS: [string, Record<string, unknown>[]][] = [
   ['quantileExactWeighted', [{ surface: 'web', p25: 9, p50: 33, p75: 169, p90: 1209, n: 215 }]],
   ['blob9 AS account', [{ method: 'google', account: 'new', n: 2 }]],
@@ -382,7 +382,7 @@ async function main() {
     await eventsFrom(app);
     const clicks = sent.flatMap((b) => b.events).filter((event) => event.e === 'download_clicked');
     check(
-      'CHG-0051 a download button press is counted, by platform',
+      'A download button press is counted, by platform',
       clicks.length === 1 && clicks[0].s?.platform === 'macos',
       clicks,
     );
@@ -423,7 +423,7 @@ async function main() {
       after,
     );
     check(
-      'CHG-0051 turning it off tells the server, whose own events (shares, sign-ins) skip it',
+      'Turning it off tells the server, whose own events (shares, sign-ins) skip it',
       after.cookie.split('; ').includes('bd_no_stats=1'),
       after.cookie,
     );

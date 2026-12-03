@@ -30,4 +30,3 @@
 |---|---|---|---|
 | [CHG-0040](changes/0040-note-bars-for-random-note-and-chord/proposal.md) | Note bars for Random Note and Chord | **in-progress** |  |
 | [CHG-0045](changes/0045-linting-formatting-and-code-structure/proposal.md) | Empty the lint and size baselines | **in-progress** |  |
-| [CHG-0051](changes/0051-analytics-dashboard-no-test-traffic-accounts-and/proposal.md) | Analytics dashboard: no test traffic, accounts and patches, tidier tables | **proposed** | SPEC-SHARING-USAGE-ANALYTICS |

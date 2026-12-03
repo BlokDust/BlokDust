@@ -1,4 +1,4 @@
-// pnpm test:analytics, CHG-0051: SPEC-SHARING-USAGE-ANALYTICS R13 (test traffic not counted),
+// pnpm test:analytics: SPEC-SHARING-USAGE-ANALYTICS R13 (test traffic not counted),
 // R14 (accounts, filter) and R11 (long lists).
 import { createHash } from 'node:crypto';
 import type { Browser } from 'playwright';
@@ -128,10 +128,10 @@ export async function audienceChecks(
     { before, after },
   );
   const charts = await page.evaluate(() => document.querySelectorAll('.chart').length);
-  check('CHG-0051 the daily charts are gone', charts === 0, charts);
+  check('The daily charts are gone', charts === 0, charts);
   const shown = await page.evaluate(() => document.querySelector('main')?.textContent ?? '');
   check(
-    'CHG-0051 time on page, sign-ins and download clicks are shown',
+    'Time on page, sign-ins and download clicks are shown',
     ['33sTypical visit (median)', '20m 9s', 'Google · new account', 'macOS32'].every((text) =>
       shown.includes(text),
     ),
