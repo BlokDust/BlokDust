@@ -16,5 +16,6 @@ Proximity connection is BlokDust's core mechanic. Blocks connect when they are w
 Keep v1's connection rules unchanged (see SPEC-CONNECTIONS-PROXIMITY), but compute them in the engine incrementally. Only the moved block's neighbourhood is re-evaluated, through a spatial hash, and only the affected audio chain is rewired. This replaces v1's global mute, disconnect-all and rebuild-all (`ConnectionManager.Update`).
 
 ## Consequences
-- Moving a block causes no clicks or dropouts elsewhere. Rewiring uses short crossfades.
-- The MCP layout solver (SHARING-0003) must respect catchment radii to avoid unintended connections.
+- Moving a block causes no clicks or dropouts elsewhere: rewired chains fade in.
+- Anything that places blocks (the v1 importer, a generator) must respect catchment radii to avoid unintended
+  connections.

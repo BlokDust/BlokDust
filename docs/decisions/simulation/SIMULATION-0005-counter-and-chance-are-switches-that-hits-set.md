@@ -23,8 +23,8 @@ structures (beats, bars, phrases, sections) without new routing.
 - Each hit takes the next step. On an active step it is on: it powers its connected blocks as a Toggle that is on
   does, with no timing of its own. A hit that lands on an empty step turns it off. 2 steps with 2 hits is on from the
   first hit and stays on.
-- The pattern is Euclidean (Steps, Hits, Rotate) or set by hand per step. "Step i is active iff i × hits mod steps <
-  hits": 3 in 8 is x..x..x.; 5 in 8 is x.x.xx.x (Rotate reaches the cinquillo's other rotations).
+- The pattern is Euclidean (Steps, Hits, Rotate) or set by hand per step: 3 in 8 is x..x..x.; 5 in 8 is x.x.xx.x
+  (Rotate reaches the cinquillo's other rotations).
 - The count goes back to step 1, off, when its world powers on (the world POWER switch, a transport start, or its
   Stage gaining power) and when the panel's Reset button is pressed.
 
@@ -40,7 +40,6 @@ Granular's grains), so it is deterministic (SIMULATION-0001) and the patch seed 
 - Beside a Tone, consecutive active steps are one held note; a note starts each time the Counter turns on. Beside an
   Emitter or Laser, they run as a Toggle would run them.
 - The Counter's sources need not sit in the line of fire; it plays what is near it.
-- Counter and Chance share Toggle's connection rules and hit handling.
 
 ## Alternatives considered
 - **Carry and reset as inputs on the Counter** (extra hit areas or a second connection role): harder to read on the

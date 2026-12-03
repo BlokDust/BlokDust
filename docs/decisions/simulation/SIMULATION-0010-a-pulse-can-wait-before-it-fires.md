@@ -22,8 +22,8 @@ allocation on the audio thread); more are dropped. The world POWER switch off an
 they end pulses already running.
 
 ## Consequences
-- Default 0 is v1 exactly: every saved patch and golden is unchanged.
-- One hit on several Pulses with different delays plays a strum or short sequence (golden `pulse-strum`).
+- Default 0 is v1 exactly, so every saved patch behaves as before.
+- One hit on several Pulses with different delays plays a strum or short sequence.
 - The free Delay and the synced one are separate params, like Pulse length and Length.
 
 ## Alternatives considered
