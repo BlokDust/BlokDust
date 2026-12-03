@@ -11,7 +11,7 @@ supersedes: []
 
 ## Context
 The owner wants the plugins (DAW plugins, standalone apps, the iPad app and its AUv3) to share the website's accounts:
-patches made in the browser open in the plugin, and saving in the plugin adds to the account (2026-11-19). SHARING-0008
+patches made in the browser open in the plugin, and saving in the plugin adds to the account. SHARING-0008
 left the plugin without an ACCOUNT tab. The website's sign-in can't simply run there: a passkey is bound to the
 site's domain and the plugin's page is `juce://juce.backend`; Google refuses embedded web views; the site's session
 cookie belongs to the site. Inside a DAW, Apple's native sign-in and app passkeys belong to the host app (Logic,

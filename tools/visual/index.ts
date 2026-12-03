@@ -1,6 +1,6 @@
 // bd visual — v2 stage vs v1 reference screenshots (SPEC-VISUAL-V1-PARITY) and the UI-0005 renderer bake-off.
 //   pnpm bd visual diff [--renderer baked|canvas|msaa|ss2] [--dpr 1,2] [--only name,...] [--save-all]
-//   pnpm bd visual bakeoff        diff all four renderers + frame-time benchmark → docs/engineering/renderer-bakeoff.md
+//   pnpm bd visual bakeoff        diff all four renderers + frame-time benchmark → tests/visual/output/renderer-bakeoff.md
 // Requires `pnpm web:build`. Compares the region covering blocks, overlays and lines (v1 chrome is out of scope).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -170,7 +170,7 @@ try {
         )
         .join('\n') +
       '\n';
-    writeFileSync('docs/engineering/renderer-bakeoff.md', md);
+    writeFileSync('tests/visual/output/renderer-bakeoff.md', md);
     console.log(JSON.stringify(rows.map(({ worst, ...r }) => r)));
   } else {
     console.error(

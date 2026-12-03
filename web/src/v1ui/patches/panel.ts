@@ -1,5 +1,4 @@
-// The Patches panel: opening, closing and choosing tabs. Its layout, and the v1 pieces
-// each part is drawn with: docs/architecture/patches-panel.md.
+// The Patches panel: opening, closing and choosing tabs (SPEC-PATCH-FORMAT-V2 R10).
 import { App, sceneIfMade } from '../shim.ts';
 import type { PickedFile } from './hosts.ts';
 import { PatchesInput } from './input.ts';

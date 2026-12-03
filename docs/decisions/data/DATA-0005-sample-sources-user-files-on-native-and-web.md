@@ -32,7 +32,7 @@ A patch that references `file` samples still saves and shares, but recipients se
 - **Freesound only**: portable but ignores the user's own material, which is the most compelling use in a DAW.
 - **Upload to our storage:** cost, liability, and against the owner's constraints.
 
-## Implementation notes (2026-11-07)
+## Implementation notes
 - **Web:**
   - `file` refs keep name, size, duration and a SHA-256 fingerprint of the first and last 64 KB.
   - Chromium keeps a File System Access handle in IndexedDB, keyed by that fingerprint.

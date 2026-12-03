@@ -12,7 +12,7 @@ supersedes: []
 ## Context
 A particle hit and a Pulse each power what they reach for a short pulse (0.15 s, or the Pulse's
 length). Hits closer than that keep it on, so a Laser's beam arrives once and an Emitter on it runs on its own clock;
-a Tone held by a Pulse sounds one long note. In the owner's patches (review, 2026-11-17) a 1/16 stream came out of a
+a Tone held by a Pulse sounds one long note. In the owner's patches (owner) a 1/16 stream came out of a
 Laser chain at a fraction of its rate. SIMULATION-0008 already makes every
 particle strike an audio source again.
 

@@ -1,5 +1,5 @@
 // The dashboard's fixed queries (SPEC-SHARING-USAGE-ANALYTICS R10): only the dataset name and days
-// vary. Data layout: docs/architecture/usage-analytics-events.md.
+// vary. Data layout: SPEC-SHARING-USAGE-ANALYTICS R2a.
 
 const DATASET_RE = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 /** Sum of weights: a point stands for _sample_interval (AE sampling) × double1 (client rate). */

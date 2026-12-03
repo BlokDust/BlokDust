@@ -11,7 +11,7 @@ supersedes: []
 
 ## Context
 The owner wants a button that turns a patch into a video (sound and visuals) that can be shared to Instagram, TikTok
-and other apps (2026-11-15). Those apps take MP4 (H.264 video, AAC audio), ideally portrait 9:16.
+and other apps. Those apps take MP4 (H.264 video, AAC audio), ideally portrait 9:16.
 
 Recording the screen while it plays (`canvas.captureStream()` + `MediaRecorder`) drops frames on slow devices, gives
 WebM in some browsers, and records menus and pointers too. BlokDust's engine is deterministic (SIMULATION-0001): the
@@ -37,7 +37,7 @@ means hosting video, which costs money and goes against the spirit of DATA-0005.
 - The video always matches what was heard, at full frame rate, on any device; slow devices just take longer to make it.
 - What the user does while playing (keys, drags) is not in the video. A first version also offered "just played": the
   worklet logged every command with the frame it applied it, and a replay of that log was bit-identical to what was
-  heard (tested). The owner dropped it in review (2026-11-15) for simplicity; this ADR's approach supports bringing it
+  heard (tested). The owner dropped it in review for simplicity; this ADR's approach supports bringing it
   back.
 - Live input (Microphone, Audio In) is silent in the video.
 - Mediabunny and the AAC encoder are new dependencies (MPL-2.0 is compatible with AGPL-3.0-or-later). They are loaded

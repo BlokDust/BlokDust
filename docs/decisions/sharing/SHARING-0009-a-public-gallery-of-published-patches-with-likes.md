@@ -10,7 +10,7 @@ supersedes: []
 # SHARING-0009: A public gallery of published patches with likes and reports
 
 ## Context
-The owner wants a page where everyone's patches can be found and voted on (2026-11-15). It should use up votes only,
+The owner wants a page where everyone's patches can be found and voted on. It should use up votes only,
 be filterable by block, and show who made each patch. That encourages people to make patches and puts them in front
 of other BlokDust users, not only the creator's social followers.
 

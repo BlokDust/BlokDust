@@ -11,7 +11,7 @@ supersedes: []
 
 ## Context
 Random Note and Chord (AUDIO-0002, CHG-0040) need a value for each of the 12 notes and Random Note needs a pitch
-range. One slider per note would fill the panel, and two sliders for a range let the ends cross. Owner, 2026-11-19:
+range. One slider per note would fill the panel, and two sliders for a range let the ends cross. Owner:
 vertical bars, no circles: BlokDust's shapes are straight lines at 45° angles.
 
 ## Decision

@@ -31,10 +31,10 @@ The single, portable representation of a BlokDust creation, used by the web app,
   ```
 - **R2a.** `view` is the view the patch was saved at (`x`, `y`: the stage offset in grid units; `zoom`). Saving
   (files, share links, the autosave, the plugin's DAW state) records it; opening shows it; Insert ignores it; the engine
-  never reads it (owner, 2026-11-12).
+  never reads it (owner).
 - **R2b.** Params hold a block's state as it is now, including state the engine changes by itself: a Toggle's `logic`
   (on/off) follows its particle and laser hits, so a file, share link, autosave or DAW project reopens with each Toggle
-  as it was (v1's Toggle kept `Params.logic`). That change alone is not an unsaved edit (owner, 2026-11-13;
+  as it was (v1's Toggle kept `Params.logic`). That change alone is not an unsaved edit (owner;
   test `toggle-state-saved`).
 - **R2c.** *(UI-0011)* `labels` (optional) is a list of notes on the stage: `{ id, text, x, y }`, `x`/`y` in grid units (half cells allowed), `text` at most 200 characters. Readers that do not know it ignore it; the engine never reads it. Insert brings a patch's labels along, moved with its blocks.
 - **R3.** Block `type` MUST be a stable namespaced id from the manifests (`source.*`, `fx.*`, `power.*`, `input.*`). Params MUST be in real units declared by the manifest; unknown params are dropped with a warning; missing params take defaults.
@@ -62,42 +62,44 @@ The single, portable representation of a BlokDust creation, used by the web app,
 - **R9.** Serialization MUST be canonical (stable key order, ids sorted by z then id) so identical patches hash identically.
 - **R10.** Patch files: a `.blokdust` file is a v2 patch as UTF-8 JSON, its title in `meta.title`. The
   same file opens in the plugin and on the web; v1 save files (`{Composition: […]}`) open too (R8 import).
+  - The Patches panel (`web/src/v1ui/patches/`) is drawn only with v1 panel pieces (SettingsPanel, SharePanel,
+    Connect, SoundcloudPanel). Nothing in SAVE / SHARE can replace the current patch.
   - **Open** replaces the scene: blocks, refs and tempo (the plugin keeps the host's tempo, R6a); `automation` is dropped.
   - **Insert** adds the file's blocks, keeping their layout, with ids that don't clash; their refs come along; the
     file's tempo and automation are ignored. The blocks then follow the pointer (drawn like a pressed block) until a
     click puts them down; on a touch screen they start in the middle of the view and a finger drags them, lifting it puts
     them down. Esc cancels; Cmd/Ctrl+Z right after takes the whole Insert out again. With a Stage open, Insert (from a
     file, OPEN or the gallery) puts the blocks inside that Stage, leaving out its Stage blocks and their macros (R7: one
-    level); this is how a Stage takes a patch (owner, 2026-11-20: the Stage panel's LOAD PATCH, file only, went).
+    level); this is how a Stage takes a patch (owner: the Stage panel's LOAD PATCH, file only, went).
   - **Open** over unsaved changes (the patch differs from what was last saved, shared or opened) asks first: CANCEL ·
     SAVE FIRST · OPEN ANYWAY. Insert never asks.
   - A picked or dropped file asks Open or Insert; a file that isn't a patch says so.
   - OPEN lists the user's own patches: in the plugin, the patches folder, above the built-in presets; on the web, the
     patches this browser saved (to a file or a link), one per title, kept in the browser's local storage only, and the
-    signed-in account's (owner review 3, 2026-11-16: on the web the presets are @blokdust's EXAMPLES in the gallery,
+    signed-in account's (owner: on the web the presets are @blokdust's EXAMPLES in the gallery,
     SPEC-SHARING-GALLERY R16, so OPEN is empty until the user saves something). OPEN's rows are one list that scrolls
-    (mouse wheel or a drag, as the gallery's; owner, 2026-11-16: no pages of five).
+    (mouse wheel or a drag, as the gallery's; owner: no pages of five).
   - The plugin's SAVE tab has SAVE TO COMPUTER, then CREATE SHARE LINK, which opens the public site with the patch in
     the address (`?c=p…&t=<title>&share=1`); the site makes the link as it loads (as SAVE would) and the address bar
-    shows it, short, to copy; START shows the scene (owner, 2026-11-13; it used to open Patches on SAVE).
+    shows it, short, to copy; START shows the scene (owner).
   - Patches opens on the tab last chosen. OPEN FROM YOUR DEVICE is a bordered button like RANDOMISE TITLE at the right
-    of the row under OPEN's list (where GALLERY has its sorts; owner, 2026-11-18), except in a phone's browser, where it
-    opens nothing useful (owner, 2026-11-16). OPEN has no hint line; its list and GALLERY's start 175 units over the
-    centre (never closer than 50 units under the tabs) and their windows are the same size (owner, 2026-11-18).
-  - While SAVE saves, the button reads SAVING; there is no spinner or line under it (owner, 2026-11-18).
-  - SAVE / SHARE's link (owner, 2026-11-18, mockup options 3, 3c and 4): saved and unchanged, there is no SAVE button;
+    of the row under OPEN's list (where GALLERY has its sorts; owner), except in a phone's browser, where it
+    opens nothing useful (owner). OPEN has no hint line; its list and GALLERY's start 175 units over the
+    centre (never closer than 50 units under the tabs) and their windows are the same size (owner).
+  - While SAVE saves, the button reads SAVING; there is no spinner or line under it (owner).
+  - SAVE / SHARE's link (owner): saved and unchanged, there is no SAVE button;
     in its place "Saved. Share your creation with this unique URL:", the link small on a rule (a click copies it) and a
     bordered COPY LINK at its right; on a phone COPY LINK and SHARE (the device's share sheet) go under the link.
     Changed since, SAVE CHANGES (SAVE for a link this device can't save over) comes back and the link sits under it,
     dimmed. Copying and saving are confirmed in v1's message bar (LINK COPIED, SAVED · LINK COPIED).
-  - The user's own patches don't share a name (owner, 2026-11-18): a save that makes a new link with a name already
+  - The user's own patches don't share a name (owner): a save that makes a new link with a name already
     used by another of them (OPEN's list) gets " (2)", " (3)"…, put in the name field before it saves; saving over a
     link may keep its own name.
   - On a phone (portrait) OPEN and GALLERY run from the tabs to the foot of the screen, with taller rows in larger type,
-    and the video view from the tabs down (owner, 2026-11-16: v1 centred its pages, leaving wide gaps on a tall screen).
+    and the video view from the tabs down (owner: v1 centred its pages, leaving wide gaps on a tall screen).
   - The video view (after SAVE with MAKE VIDEO on) shows the player, its button and the patch's link to copy; no name
-    or RANDOMISE TITLE (the name is chosen by then); BACK at the top left (owner, 2026-11-16).
-  - The web's SAVE tab is three buttons, no help lines (owner, 2026-11-11): SAVE · SAVE AS · DOWNLOAD PATCH.
+    or RANDOMISE TITLE (the name is chosen by then); BACK at the top left (owner).
+  - The web's SAVE tab is three buttons, no help lines (owner): SAVE · SAVE AS · DOWNLOAD PATCH.
     Share links (SPEC-SHARING-BACKEND): SAVE makes the link the first time; once the patch changes it puts the changes
     on the same link (v1 SAVE; a link made elsewhere gets a new one); unchanged, it is off. SAVE AS makes a new link
     and leaves the old one as it was (v1 SAVE_AS); it is offered only while the patch differs from what its link holds,
@@ -118,7 +120,7 @@ The single, portable representation of a BlokDust creation, used by the web app,
     list the same patches. SAVE TO COMPUTER exports a copy through the document picker (to Files, iCloud Drive or
     another app's folder), and FROM YOUR COMPUTER opens a file picked there.
   - Built-in presets ship as `.blokdust` files (`web/src/patch/presets/`); `pnpm bd gallery presets` publishes them as @blokdust's.
-- **R11.** A patch lists where its blocks came from (owner review 3, 2026-11-16), so how patches were combined can be
+- **R11.** A patch lists where its blocks came from (owner), so how patches were combined can be
   followed back one day (a family tree in the gallery):
   - `sources`: one entry per saved (server) patch that INSERT brought in: `{ id, rev, title, by, blocks }`, `blocks`
     being the ids, in this patch, of the blocks it brought that are still here. Entries with no blocks left are

@@ -33,7 +33,7 @@ sharing keep working without an account. The Worker side is `server/src/auth/`; 
   (R6). If the user is already signed in, Google is added to their account. Shown only when Google is configured.
   The page to return to afterwards (Google and Apple) is a path on this site only, checked as the URL parser reads it
   (tabs and newlines dropped, `\` as `/`), so it can never send the user to another site.
-- **R2b.** SIGN IN WITH APPLE (owner review 2, 2026-11-15) is the same flow without PKCE: no scopes (no name or email),
+- **R2b.** SIGN IN WITH APPLE (owner) is the same flow without PKCE: no scopes (no name or email),
   so Apple answers by redirect (`response_mode=query`); the client secret is an ES256 JWT signed with the Sign in with
   Apple key (`APPLE_PRIVATE_KEY`, a Worker secret; `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID` vars). Only
   Apple's subject id is kept. Shown only when Apple is configured.
@@ -42,7 +42,7 @@ sharing keep working without an account. The Worker side is `server/src/auth/`; 
 - **R3.** A session is a 32-byte random token in an HttpOnly, SameSite=Lax cookie (`__Host-` and Secure on https).
   Only the token's SHA-256 is stored. It lasts 30 days and slides forward once half used.
 - **R4.** SIGN OUT ends this session. `POST /api/auth/logout {everywhere: true}` ends all of the account's sessions (no
-  button: owner review 2026-11-15).
+  button: owner).
 - **R5.** Every cookie-authenticated request that changes something (POST, PUT, DELETE under `/api/auth/` and
   `/api/me`, and saving over an owned patch) MUST carry this site's `Origin`, or it gets 403.
 
@@ -52,7 +52,7 @@ sharing keep working without an account. The Worker side is `server/src/auth/`; 
   roots only as whole words, so names like grape or Scunthorpe stay allowed.
 - **R7.** ADD PASSKEY (ADD ANOTHER PASSKEY once the account has one) adds a passkey on this device to the signed-in
   account, beside its Google, Apple and other passkeys. No message: its row in SIGN-IN METHODS shows it (R7a).
-- **R7a.** *(owner 2026-11-19)* Signed in, ACCOUNT's SIGN-IN METHODS lists every way into the account
+- **R7a.** *(owner)* Signed in, ACCOUNT's SIGN-IN METHODS lists every way into the account
   (`GET /api/me` → `methods`: Google, Apple, then each passkey, with when it was added) and adds one: ADD GOOGLE and
   ADD APPLE (where the server offers them and the account hasn't got them) go to Google or Apple and back, and that
   account joins this one ("Google added."); ADD PASSKEY as R7. A Google or Apple account joins only while signed in
@@ -66,7 +66,7 @@ sharing keep working without an account. The Worker side is `server/src/auth/`; 
   the delete are one statement, so two removals at once can't leave none.
 
 - **R8.** `GET /api/me/patches` lists the account's patches, newest first. The OPEN tab lists them first ("Saved …":
-  every patch there is the user's, so no "Your account"; owner, 2026-11-18), once each: this browser's own copies are
+  every patch there is the user's, so no "Your account"; owner), once each: this browser's own copies are
   listed after them only when they aren't the account's (a copy remembers its link; older copies are matched by name).
 - **R8a.** Each account patch in OPEN has a bin. Deleting asks first ("Anyone with the link will no
   longer be able to open this save. If it's published, it will also be removed from the gallery.") and really deletes it (SPEC-SHARING-BACKEND R4,
@@ -102,23 +102,23 @@ sharing keep working without an account. The Worker side is `server/src/auth/`; 
   and names itself in the app) and SIGN IN WITH PASSKEY (`/api/app/passkey/options`, `/api/app/passkey {id, response,
   name}`: the site's passkey, through Associated Domains). Both answer with a key. The site serves
   `/.well-known/apple-app-site-association` (webcredentials for the app).
-- **R13.** Settings has a tab after ABOUT and DOWNLOAD (owner review 2026-11-15), named SIGN IN until someone is
-  signed in, then ACCOUNT, drawn with v1 panel pieces (web/src/v1ui/accountPage.ts):
+- **R13.** Settings has a tab after ABOUT and DOWNLOAD (owner), named SIGN IN until someone is
+  signed in, then ACCOUNT, drawn only with v1 panel pieces (`web/src/v1ui/accountPage/`):
   - signed out: "Sign in to keep your patches on every device.", then one full-width button each for GOOGLE, APPLE
-    and CONTINUE WITH PASSKEY, in that order (owner review 2; one passkey button, R1: owner, 2026-11-17);
-  - creating an account or naming one: a small heading in the tab type with no rule and no explanation (owner review
-    2: the large heading over a rule read as a text field), a NAME field, the main button and BACK;
-  - signed in: STATS in the tab type, no rule (the stage's corner already says who: owner, 2026-11-18), the page
+    and CONTINUE WITH PASSKEY, in that order (owner; one passkey button, R1: owner);
+  - creating an account or naming one: a small heading in the tab type with no rule and no explanation (owner: a large
+    heading over a rule reads as a text field), a NAME field, the main button and BACK;
+  - signed in: STATS in the tab type, no rule (the stage's corner already says who: owner), the page
     35 units higher than the other tabs' pages, the stats (R15, R16), then SIGN-IN METHODS · SIGN OUT (R7a), and under them
     "Sign-in methods: Google · Apple · 2 passkeys" (the ones it has); DELETE ACCOUNT (asked first) at the bottom right of
-    the screen, out of the way (owner, 2026-11-18).
+    the screen, out of the way (owner).
   Signing in with a passkey closes Settings: back to the stage.
 - **R13a.** Back from Google or Apple there is no start screen and no intro: the stage takes input at once and the first press
   or key starts the sound. A new account opens Settings at the name step; a known one stays on the stage.
 - **R15.** Signed in, ACCOUNT shows the account's stats between STATS and SIGN-IN METHODS · SIGN
   OUT, all in the one `GET /api/me?stats=1` the tab already makes (loading the page asks `/api/me` without them):
   - PATCHES (the account's), REMIXES (its patches made from someone else's: `parent` owned by another or nobody),
-    LIKES (on its gallery patches) and PLAYS (its patches opened in the app, by anyone; owner, 2026-11-16: was OPENS), each a number in the Settings sliders'
+    LIKES (on its gallery patches) and PLAYS (its patches opened in the app, by anyone), each a number in the Settings sliders'
     light type over a mid-type label; numbers past 9,999 are short (12.3K, 1.2M);
   - on a phone: the two rows of four numbers, FAVOURITE BLOCKS in two rows of three (six), the most remixed
     line under its title, more room between the parts;
@@ -129,11 +129,11 @@ sharing keep working without an account. The Worker side is `server/src/auth/`; 
   The block tally is kept per patch (`patches.blocks`, "type:n" pairs) on every save, so the stats never read patch
   JSON; patches saved before it are counted, 25 at a time, when their owner next opens the tab.
 - **R16.** Under the first row of numbers, a second: MINUTES PLAYED (HOURS PLAYED from an hour, one
-  decimal under ten), BLOCKS ADDED, PARTICLES and LASER TURNS. They are for fun, not exact (owner, 2026-11-16: few
+  decimal under ten), BLOCKS ADDED, PARTICLES and LASER TURNS. They are for fun, not exact (owner: few
   requests matter more than accuracy), and only their owner sees them:
   - the website counts them (not the plugin or embeds): time while the page is shown and the sound started; each
     block added (menu, paste, duplicate, insert: what undo removes); every particle the engine emits, however it was
-    fired (powered, pressed, hit by a laser, played from keys or MIDI; owner, 2026-11-16: the snapshot carries the
+    fired (powered, pressed, hit by a laser, played from keys or MIDI; owner: the snapshot carries the
     count of Emit events); laser turns estimated from each Laser's params (|Rotate| / 100 × 60 / 360 turns a second
     while powered, or one per Turn Beats synced; nothing with POWER off);
   - what isn't sent waits in localStorage (shared by the site's tabs) and is shown on top of the account's totals;

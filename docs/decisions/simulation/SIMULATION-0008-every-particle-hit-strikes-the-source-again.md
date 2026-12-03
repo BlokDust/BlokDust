@@ -13,7 +13,7 @@ supersedes: []
 A particle hit gives a source a 0.15 s pulse of power (SPEC-SIMULATION R5, v1 `Config.PulseLength`). In v1 a hit
 that arrives while an earlier pulse still holds the source only adds power: the note gets longer, nothing is struck.
 With fast emitters (synced at 1/16 or quicker) most hits are lost, and a Random Note picks one note for the whole
-run. The owner wants every particle to play (review, 2026-11-14).
+run. The owner wants every particle to play (owner).
 
 ## Decision
 A particle hit on an audio source that only earlier hits are holding (no Power, Toggle, laser or pointer on it)

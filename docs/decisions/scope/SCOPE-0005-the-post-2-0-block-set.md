@@ -10,7 +10,7 @@ supersedes: []
 # SCOPE-0005: The post-2.0 block set
 
 ## Context
-After 2.0 shipped with v1's 32 blocks, the owner reviewed ideas for new blocks (2026-11-13), drawing on modular
+After 2.0 shipped with v1's 32 blocks, the owner reviewed ideas for new blocks, drawing on modular
 systems (Max/MSP, Ableton Push). SCOPE-0004 allows new blocks when they are additive and pass the design library rules
 (UI-0003). This ADR records which ones are in, so each change proposal does not re-argue it.
 

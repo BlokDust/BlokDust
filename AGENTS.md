@@ -35,35 +35,15 @@ Keep local values, hostnames, paths and machine-specific diagnostics out of comm
 Run `pnpm bd privacy check` before committing and `pnpm bd privacy history` before pushing.
 
 ## Commands
-- `pnpm check`: docs indexes, `bd docs check` and codegen (run after editing docs or `blocks/`)
-- `pnpm bd codegen`: regenerate engine/web code from block manifests
-- `pnpm engine:configure && pnpm engine:build && pnpm test:engine`: C++ engine tests
-- `pnpm web:build && pnpm test:web`: web build + browser smoke test
-- `pnpm bd v1 verify`: block manifests vs v1 pixels
-- `pnpm bd visual diff --full`: the real v2 stage (whole frame, v1 chrome included) vs v1 screenshots (needs `pnpm web:build`)
-- `pnpm bd ui capture|diff`: interactive v1 UI states (same pointer actions in v1 and the v2 app)
-- `pnpm test:e2e`: build a patch with v1's UI and hear it
-- `pnpm test:sharing`: sharing backend + embeds + samples (local `wrangler dev`, Turnstile test key, Freesound/siteverify mocks)
-- `pnpm bd server dev|setup|secret|deploy|smoke`: the Cloudflare Worker + D1 in `server/` (staging = owner review; production only after a merge)
-- `pnpm test:gallery`: the public gallery (publish, search, likes, remixes, reports, `bd gallery` review)
-- `pnpm test:accounts`: optional accounts (local Worker, mocked Google/siteverify, Chrome's virtual passkey authenticator)
-- `pnpm test:video`: video export in Google Chrome (MP4 checked with ffprobe/ffmpeg; `--chromium` for the WASM AAC path)
-- `pnpm test:mpe`: the web MPE/MIDI parser on the shared streams in `tests/mpe/` (the C++ parser runs them in the engine tests; PLUGIN-0004)
-- `pnpm test:ui-regressions`: one browser test per UI bug found in review; every new bug gets a failing test here (or in engine tests) before its fix
-- `pnpm bd render --check --configs release,dev`: golden audio/event hashes
-- `pnpm bd v1 audio` / `pnpm bd audio compare|selftest`: v1 audio references and the sounds-like-v1 check (SPEC-AUDIO-V1-PARITY)
-- `pnpm bd wasm test` / `pnpm test:worklet`: WASM and browser AudioWorklet ≡ native golden hashes (`pnpm bd wasm setup` once)
-- `pnpm bd plugin test` / `pnpm bd plugin au`: JUCE plugin build, pluginval/auval, built VST3/AU ≡ native golden, editor bridge
-- `pnpm bd plugin deploy [--no-build]`: ship the plugins to the externally configured test host. **Run after every change that reaches the plugins** (plugin/, engine/, web/)
-- `pnpm bd win engine|plugin`: the same on the Windows 11 VM (tools/win-vm/README.md)
-- `pnpm lint` (`bd lint [--staged]`): tsc, Prettier, ESLint, `bd comments`, clang-format, clang-tidy; baselines may only shrink (PROCESS-0006), `bd lint prune` after fixing
-- `pnpm bd size check [--staged]`: files may hold about 5,000 tokens; ones already over (tools/size/baseline.json) may only shrink. The pre-commit hook (`pnpm bd size install`) runs it and says how to split a file
-- `pnpm bd perf`: performance baselines → docs/engineering/perf-baselines.md (not a gate)
-- `pnpm bd ci`: run all of the above locally (GitHub Actions is manual-only)
+- `pnpm check` after editing docs or `blocks/`; `pnpm lint` (baselines only shrink, PROCESS-0006); `pnpm bd ci` runs every gate.
+- Which gates a change needs: [testing-strategy.md](docs/engineering/testing-strategy.md). Every tool: `tools/README.md`.
+- Every bug gets a test that fails before the fix (`pnpm test:ui-regressions` or `engine/tests/`).
+- `pnpm bd plugin deploy` after every change that reaches the plugins (plugin/, engine/, web/).
+- `pnpm bd server deploy`: staging is for owner review; production only after a merge.
 
 ## Docs map
 - `docs/architecture/`: how it fits together
-- `docs/decisions/<domain>/`: ADRs (statuses: proposed, accepted, deferred, rejected, superseded, deprecated)
+- `docs/decisions/<domain>/`: ADRs (statuses: proposed, accepted, deferred, rejected, deprecated)
 - `docs/specs/{domains,changes,templates}/`: behaviour specs, open work, templates
 - `docs/engineering/`: agent loop, testing, toolchain
 - `docs/plans/`: roadmap

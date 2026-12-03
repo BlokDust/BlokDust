@@ -32,7 +32,7 @@ export const TREES: Record<string, RegExp> = {
   other: /^(?!docs\/specs\/changes\/)/,
 };
 const HISTORY =
-  /\b(previously|no longer|originally|formerly|used to be|at first|was changed|were changed|we first|earlier (?:we|the|design|plan|version))\b/gi;
+  /\b(previously|no longer|originally|formerly|used to be|at first|was changed|were changed|we first|earlier (?:we|the|design|plan|version)|owner,? (?:review,? )?\d{4}-\d\d-\d\d|owner review|review \d)\b|\(\d{4}-\d\d-\d\d\)/gi;
 const MD_LINK = /\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 const REPO_PATH =
   /`((?:engine|web|tools|docs|plugin|server|tests|blocks|shared|glossary|cmake|assets)\/[\w./@-]+)`/g;

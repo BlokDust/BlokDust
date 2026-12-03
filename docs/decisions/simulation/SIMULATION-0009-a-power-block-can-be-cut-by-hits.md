@@ -11,7 +11,7 @@ supersedes: []
 
 ## Context
 v1's Power block has no settings: it holds its sources on, and particles and beams pass through it. The owner wants
-a way to strike Power-held sources again from the simulation (review, 2026-11-14).
+a way to strike Power-held sources again from the simulation (owner).
 
 ## Decision
 Power gets one switch and, for the first time, an options panel: **Hits Cut Power** (off by default).
@@ -20,7 +20,7 @@ Power gets one switch and, for the first time, an options panel: **Hits Cut Powe
 - A laser beam cuts it for as long as the beam touches it (a beam is continuous), and carries on through.
 - Its sources let go at once and are struck again when the power comes back.
 
-A particle strikes the Power-held sources again; a laser sets how long the gap lasts (owner, 2026-11-20).
+A particle strikes the Power-held sources again; a laser sets how long the gap lasts (owner).
 
 ## Consequences
 - Off (the default) is v1 exactly, so every saved patch behaves as before; no golden changed.

@@ -1,5 +1,4 @@
-// Settings › SIGN IN / ACCOUNT: each view's layout and the v1 pieces it is drawn with
-// are in docs/architecture/account-page.md.
+// Settings › SIGN IN / ACCOUNT (SPEC-SHARING-ACCOUNTS R13).
 import { App, Dimensions } from '../shim.ts';
 import { COPY } from './copy.ts';
 import { type Bordered } from './metrics.ts';

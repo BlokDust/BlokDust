@@ -10,7 +10,7 @@ supersedes: [SCOPE-0003]
 # SHARING-0008: Optional accounts with passkeys, Google and Apple, sessions in D1
 
 ## Context
-The owner wants optional logins (2026-11-15): a user's saves follow them to any device, a handle shows on what they
+The owner wants optional logins: a user's saves follow them to any device, a handle shows on what they
 publish (the gallery), and the owner gains hands-on authentication experience. SHARING-0001 makes saving anonymous
 with an edit token kept in the browser. Constraints: the Cloudflare free tier, no passwords to store, only trusted and well maintained libraries, and AGPL-compatible licences.
 
