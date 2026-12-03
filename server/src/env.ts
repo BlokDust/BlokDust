@@ -71,6 +71,8 @@ export interface Env {
   /** Cloudflare Access on /admin/*: https://<team>.cloudflareaccess.com and its AUD tag. */
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD?: string;
+  /** Handles whose events are not counted and which the dashboard leaves out by default (R13). */
+  ANALYTICS_EXCLUDE_HANDLES?: string;
   /** Local tests only: the dashboard without Access. Never set on a deployed env. */
   ADMIN_LOCAL?: string;
   /** Sentry for the web app's errors (public DSN, EU region) and its environment name (R9). */

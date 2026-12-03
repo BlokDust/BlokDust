@@ -104,8 +104,8 @@ function wrapPointer(context: SettingsContext): void {
     if (!panel.Open) return;
     if (pressAboutFooter(context)) return;
     if (context.hover.download >= 0) {
-      const release = downloadButtons(panel)[context.hover.download].release;
-      if (release) openDownload(release);
+      const button = downloadButtons(panel)[context.hover.download];
+      if (button.release) openDownload(button.key, button.release);
       return;
     }
     pressAccountTab(context, point);

@@ -1,5 +1,6 @@
 // Usage analytics (SHARING-0010): allow-listed events, and the Worker's own, into Analytics Engine.
 // Nothing identifying: visitors a daily-salted hash of IP and agent; plugins a hashed install id.
+import { waitUntil } from 'cloudflare:workers';
 import type { Env } from './env.ts';
 import {
   EVENTS,
@@ -12,6 +13,7 @@ import {
   type Surface,
 } from './events.ts';
 import { HttpError, json, limit, sha256Hex } from './http.ts';
+import { audienceOf, isLeftOutAccount } from './audience.ts';
 
 /** The share of sessions that send events (R5): ANALYTICS_RATE 0 (off) to 1 (all); unset: off. */
 export function analyticsRate(env: Env): number {
@@ -90,6 +92,7 @@ export function deviceOf(ua: string): { os: string; browser: string } {
   return { os, browser };
 }
 
+const SIGNED_IN_BLOB = Object.keys(EVENTS.session_start.strings).indexOf('signed_in');
 const PLUGIN_SURFACES: readonly Surface[] = ['standalone', 'vst3', 'au', 'auv3'];
 const VERSION_RE = /^[0-9A-Za-z.+-]{1,24}$/;
 const INSTALL_RE = /^[0-9a-f-]{16,64}$/i;
@@ -177,6 +180,8 @@ export async function ingest(env: Env, req: Request): Promise<Response> {
   if (!version) throw new HttpError(400, 'bad version');
   const events = Array.isArray(body.events) ? body.events : null;
   if (!events || events.length > MAX_EVENTS_PER_BATCH) throw new HttpError(400, 'bad events');
+  const audience = await audienceOf(env, req);
+  if (!audience.counted) return json({ accepted: 0, excluded: true }, 200);
   const isPlugin = PLUGIN_SURFACES.includes(surface);
   const install =
     isPlugin && typeof body.install === 'string' && INSTALL_RE.test(body.install)
@@ -204,6 +209,8 @@ export async function ingest(env: Env, req: Request): Promise<Response> {
     const point = pointOf(fields.e, fields.s, fields.n, false);
     if (!point) continue;
     if (point.e.startsWith('plugin_') && !install) continue; // R8: plugin events only from a plugin
+    if (point.e === 'session_start')
+      point.strings[SIGNED_IN_BLOB] = audience.signedIn ? 'yes' : 'no';
     write(env, common, point);
     accepted++;
   }
@@ -220,6 +227,7 @@ export async function record(
 ): Promise<void> {
   try {
     if (analyticsRate(env) <= 0) return;
+    if (!(await audienceOf(env, req)).counted) return;
     const point = pointOf(name, strings, numbers, true);
     if (!point) return;
     const device = deviceOf(req.headers.get('user-agent') ?? '');
@@ -238,4 +246,25 @@ export async function record(
   } catch (failure) {
     console.error('analytics record', failure);
   }
+}
+
+export interface SignIn {
+  method: 'google' | 'apple' | 'passkey';
+  fresh: boolean;
+}
+
+/** R6: a finished website sign-in, by method; never who signed in. Runs after the response. */
+export function recordSignIn(env: Env, req: Request, userId: string, how: SignIn): void {
+  waitUntil(signInEvent(env, req, userId, how));
+}
+
+async function signInEvent(env: Env, req: Request, userId: string, how: SignIn): Promise<void> {
+  try {
+    if (await isLeftOutAccount(env, userId)) return;
+  } catch (failure) {
+    console.error('analytics sign_in', failure);
+    return;
+  }
+  const account = how.fresh ? 'new' : 'existing';
+  await record(env, req, 'sign_in', { method: how.method, account });
 }

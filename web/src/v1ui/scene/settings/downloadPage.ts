@@ -1,5 +1,6 @@
 // Settings › DOWNLOAD (web only, tab 3): v1 draws nothing for it, so its page is drawn here,
 // following its tab's YOffset.
+import { track } from '../../../analytics/client.ts';
 import { pageWidth } from '../../accountPage/metrics.ts';
 import { App, Dimensions } from '../../shim.ts';
 import { DOWNLOAD, IPAD_APP_STORE_URL, RELEASE, type Release } from '../about.ts';
@@ -61,7 +62,8 @@ export function downloadButtons(panel: AppSettingsPanel): DownloadButton[] {
 }
 
 /** The installers carry ?source=download-page; the App Store page opens as it is. */
-export function openDownload(release: NonNullable<Release>): void {
+export function openDownload(key: DownloadButton['key'], release: NonNullable<Release>): void {
+  track('download_clicked', { platform: key });
   window.open(release.store ? release.url : `${release.url}?source=download-page`, '_blank');
 }
 

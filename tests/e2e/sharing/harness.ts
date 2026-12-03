@@ -33,6 +33,28 @@ export const VIEW = { viewport: { width: 1280, height: 800 } };
 export const OUT = 'tests/e2e/output/sharing';
 mkdirSync(OUT, { recursive: true });
 
+/** Test traffic stays out of usage analytics (SPEC-SHARING-USAGE-ANALYTICS R13). */
+export const NO_STATS_COOKIE = 'bd_no_stats=1';
+export function leaveOutOfStats(browser: Browser): Browser {
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (options) => {
+    const ctx = await newContext(options);
+    const secure = base.startsWith('https:');
+    await ctx.addCookies([
+      {
+        name: 'bd_no_stats',
+        value: '1',
+        url: new URL(base).origin,
+        httpOnly: true,
+        secure,
+        sameSite: secure ? 'None' : 'Lax',
+      },
+    ]);
+    return ctx;
+  };
+  return browser;
+}
+
 export async function api(
   method: string,
   path: string,
@@ -43,6 +65,7 @@ export async function api(
     method,
     headers: {
       'content-type': 'application/json',
+      cookie: NO_STATS_COOKIE,
       ...(token ? { authorization: `Bearer ${token}` } : {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),

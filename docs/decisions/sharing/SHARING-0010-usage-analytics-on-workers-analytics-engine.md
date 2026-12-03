@@ -43,6 +43,8 @@ dashboard at `/admin/analytics` behind Cloudflare Access (plus `pnpm bd analytic
 - Harder: we own the dashboard and its queries. Counts are estimates (unauthenticated endpoint, sampling). Raw data is
   kept 3 months; longer trends need a D1 roll-up (follow-up).
 - Analytics adds about two requests per session to the account's Workers usage; the rate setting is the lever.
+- Our own traffic would swamp the counts (the release smoke tests, the owner's accounts), so it is left out at the
+  Worker (SPEC-SHARING-USAGE-ANALYTICS R13).
 
 ## Alternatives considered
 - **PostHog**: would keep analytics off the Cloudflare quota, but adds a third-party processor and script, needs its

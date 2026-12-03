@@ -1,5 +1,12 @@
 // Usage analytics and error reports for a page session (SHARING-0010): the website and embeds.
-import { flushAnalytics, hostOf, pageRate, startAnalytics, track } from '../../analytics/client.ts';
+import {
+  flushAnalytics,
+  hostOf,
+  pageRate,
+  startAnalytics,
+  tellServerAnalyticsChoice,
+  track,
+} from '../../analytics/client.ts';
 import { startSentry } from '../../analytics/sentry.ts';
 import { embedId, juce, start } from './page.ts';
 
@@ -16,6 +23,7 @@ function embeddingPage(): string | undefined {
 export function startSessionAnalytics(): void {
   if (juce) return;
   const surface = embedId ? 'embed' : 'web';
+  if (!embedId) tellServerAnalyticsChoice();
   void startSentry(surface).catch(() => {
     /* no error reports: nothing to do */
   });
