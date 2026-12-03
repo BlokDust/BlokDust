@@ -1,4 +1,4 @@
-// ui-regressions: Settings › ABOUT links to the BlokDust 2 guide (CHG-0047).
+// ui-regressions: Settings › ABOUT links to the BlokDust 2 guide.
 import type { Page } from 'playwright';
 import { OUT, browser, open, type RegressionTest } from './harness.ts';
 import type { SettingsFooter } from './v1Views.ts';
@@ -49,7 +49,7 @@ const guideButton = (page: Page) =>
   );
 
 export const aboutGuideTests: Record<string, RegressionTest> = {
-  /** CHG-0047, SPEC-SHARING-BLOKDUST-GLOSSARY R5: v1's guide button between the people and the
+  /** SPEC-SHARING-BLOKDUST-GLOSSARY R5: v1's guide button between the people and the
    * footer at laptop, GarageBand and phone sizes; hover points at it, a press opens the guide. */
   async 'about-guide-link'(errors: string[]) {
     const sizes = [

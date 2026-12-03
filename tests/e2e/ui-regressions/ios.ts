@@ -206,7 +206,7 @@ export const iosTests: Record<string, RegressionTest> = {
       const texts = window.__texts ?? [];
       return {
         github: texts.includes('View the code on GitHub'),
-        guide: texts.some((x) => x.includes('BlokDust 2 guide')), // CHG-0047
+        guide: texts.some((x) => x.includes('BlokDust 2 guide')), // SPEC-SHARING-BLOKDUST-GLOSSARY R5
         twitter: texts.some((x) => x.startsWith('@')),
         blurb: texts.some((x) => x.includes('Luke')),
         opened: window.__opened ?? [],

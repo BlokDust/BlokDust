@@ -1,4 +1,4 @@
-// About's link to the BlokDust 2 guide (CHG-0047): v1's Connect guide line and GUIDE BUTTON
+// About's link to the BlokDust 2 guide: v1's Connect guide line and GUIDE BUTTON
 // (SettingsPanel tab 2), moved under the people: centred above the footer, or 40 units under them.
 import { pageWidth } from '../../accountPage/metrics.ts';
 import { App, Dimensions } from '../../shim.ts';

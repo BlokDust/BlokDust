@@ -1,10 +1,5 @@
-<<<<<<< HEAD
 // Release 1's changes to v1's Settings panel, made around the ported code: the tabs,
-// About's words and links, DOWNLOAD, ACCOUNT, Tempo and TOUR, and FEEDBACK in Connect's tab.
-=======
-// Release 1's changes to v1's Settings panel (CHG-0005), made around the ported code: the tabs,
 // About's words, links and guide, DOWNLOAD, ACCOUNT, Tempo and TOUR, and FEEDBACK in Connect's tab.
->>>>>>> 95c95603 (About: link to the BlokDust 2 guide under the people (CHG-0047))
 import { AccountPage } from '../../accountPage/accountPage.ts';
 import { App } from '../../shim.ts';
 import type { SettingsPanel } from '../../ported/UI/SettingsPanel';
