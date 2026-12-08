@@ -28,6 +28,7 @@ export const ORDER = [
   'sample-region-spinner',
   'midi-input-options',
   'midi-device-selector',
+  'midi-asked-only-with-midi-block',
   'plugin-labels',
   'tempo-sync-options',
   'plugin-samples',

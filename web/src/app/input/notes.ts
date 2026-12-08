@@ -42,10 +42,24 @@ export const parsers = new Map<string, MpeParser>();
 // by "<stage>:<block id>" (0: the outer world)
 export let midiDevices: MidiDevice[] = [];
 
+let listenToMidi = () => {};
+
+const isMidi = (block: { type?: string }) => block.type === 'input.midi-controller';
+
+/** The browser asks for MIDI access only once a patch has a MIDI Input, here or in a Stage. */
+export function listenToMidiIfUsed(): void {
+  const worlds = [model.values(), inside?.outer.model.values() ?? []];
+  if (
+    worlds.some((world) => [...world].some(isMidi)) ||
+    [...macros.values()].some((macro) => macro.blocks.some(isMidi))
+  )
+    listenToMidi();
+}
+
 export function init(): void {
   keyboardType = typeIndex('input.computer-keyboard');
   midiType = typeIndex('input.midi-controller');
-  attachNoteInputs({
+  ({ listenToMidi } = attachNoteInputs({
     key: (midiNote, down) => {
       if (down && !usage.keys) {
         usage.keys = true;
@@ -120,6 +134,7 @@ export function init(): void {
       midiDevices = list;
       scene.setMidiDevices(list);
     },
-  });
+  }));
+  listenToMidiIfUsed();
   window.__bd_midiDevices = () => midiDevices;
 }

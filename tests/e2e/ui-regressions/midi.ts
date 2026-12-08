@@ -208,4 +208,42 @@ export const midiTests: Record<string, RegressionTest> = {
       { type: first.type, seen, back: back.device, textWidth: long.textWidth, room: long.room },
     ];
   },
+  /** The browser asks for MIDI access only once a patch has a MIDI Input (owner): not on load. */
+  async 'midi-asked-only-with-midi-block'(errors: string[]) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await context.addInitScript(() => {
+      const asks = { count: 0 };
+      Object.assign(window, { __midiAsks: asks });
+      Object.assign(navigator, {
+        requestMIDIAccess: () => {
+          asks.count++;
+          return Promise.resolve({ inputs: new Map(), onstatechange: null });
+        },
+      });
+    });
+    const page = await context.newPage();
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(
+      `${url}/index.html?v1=${comp([blk(1, 'ToneSource', 0, 0), blk(2, 'Power', -3, 0)])}`,
+    );
+    await page.waitForFunction(() => window.__bd_probe);
+    await page.click('#start');
+    await page.waitForFunction(() => window.__bd_probe.state.snapshots > 10);
+    const asks = () =>
+      page.evaluate(
+        () => (window as unknown as { __midiAsks: { count: number } }).__midiAsks.count,
+      );
+    const withoutMidi = await asks();
+    await page.evaluate(() => window.__bd_probe.scene.host.createBlock('MIDIController', 4, 4));
+    await page.waitForTimeout(300);
+    const withMidi = await asks();
+    await page.evaluate(() => window.__bd_probe.scene.host.createBlock('MIDIController', -4, 4));
+    await page.waitForTimeout(300);
+    const withTwo = await asks();
+    await context.close();
+    return [
+      withoutMidi === 0 && withMidi === 1 && withTwo === 1,
+      { withoutMidi, withMidi, withTwo },
+    ];
+  },
 };

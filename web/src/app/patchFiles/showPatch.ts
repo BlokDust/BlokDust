@@ -1,4 +1,5 @@
 // Showing a patch on the stage, and the one the page opened with.
+import { listenToMidiIfUsed } from '../input/notes.ts';
 import { readSources } from '../model/toPatch.ts';
 import { type Macro, type Patch } from '../../patch/loadPatch.ts';
 import { audioInAsMicrophone } from '../../patch/webInputs.ts';
@@ -83,6 +84,7 @@ export function showPatch(shown: Patch, ids?: Record<string, number>): void {
   innerIds.clear();
   innerSamples.clear();
   for (const macro of readMacros(patch.macros)) macros.set(macro.block, macro);
+  listenToMidiIfUsed();
   setSources(readSources(patch.sources));
   if (juce) applyView(patch.view); // on the web, init shows the opened patch's view
   for (const id of model.keys()) void resolveSample(id);
