@@ -7,7 +7,7 @@
 |---|---|---|---|---|
 | [SHARING-0001](SHARING-0001-backend-on-the-cloudflare-free-tier-workers-d1.md) | Backend on Cloudflare Workers + D1, saving with v1's semantics | **accepted** | 2026-11-05 | backend, cloudflare, cost |
 | [SHARING-0002](SHARING-0002-embeds-are-first-class-iframe-player-oembed-and.md) | Embeds are first-class: iframe player, oEmbed and Open Graph | **accepted** | 2026-11-05 | embed, oembed, social |
-| [SHARING-0003](SHARING-0003-mcp-server-with-mcp-apps-for-in-chat-playback-only.md) | MCP server with MCP Apps for in-chat playback only | **deferred** | 2026-11-05 | mcp, ai |
+| [SHARING-0003](SHARING-0003-mcp-server-with-mcp-apps-for-in-chat-playback-only.md) | MCP server with MCP Apps for in-chat playback only | **proposed** | 2026-12-07 | mcp, ai |
 | [SHARING-0004](SHARING-0004-one-public-base-url-and-a-configurable-base-path.md) | One public base URL and a configurable base path | **accepted** | 2026-11-05 | hosting, domain |
 | [SHARING-0006](SHARING-0006-host-at-blokdust-funputs-com-with-funputs-com.md) | Host at blokdust.funputs.com with funputs.com/blokdust redirecting | **accepted** | 2026-11-12 | hosting, domain, release-1 |
 | [SHARING-0007](SHARING-0007-video-export-renders-the-patch-offline-and.md) | Video export renders the patch offline and encodes in the browser | **accepted** | 2026-11-15 | sharing, video, determinism, cost |
