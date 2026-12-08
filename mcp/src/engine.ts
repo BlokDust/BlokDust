@@ -1,9 +1,12 @@
 // ARCHITECTURE-0002, SPEC-SHARING-MCP R5a: the engine decides connections and power.
-import { EventType, WasmEngine } from '../../web/src/engine/wasmEngine.ts';
+import { BLOCKS } from '../../web/src/generated/blocks.gen.ts';
+import { CommandType, EventType, WasmEngine } from '../../web/src/engine/wasmEngine.ts';
 import { loadPatch, type Patch } from '../../web/src/patch/loadPatch.ts';
 
 const SAMPLE_RATE = 48000;
 const FRAMES = 128;
+/** At least one simulation tick, so queued commands have applied. */
+const TICK_FRAMES = 256;
 
 export interface EngineRun {
   /** Connected pairs of patch block ids. */
@@ -68,4 +71,56 @@ export function typesConnect(module: WebAssembly.Module, a: string, b: string): 
   engine.dispose();
   probed.set(key, connects);
   return connects;
+}
+
+const typeIndex = new Map(BLOCKS.map((block, index) => [block.id, index]));
+
+/** An empty world to try positions in: add blocks once, move them, read their connections. */
+export class Sandbox {
+  private readonly engine: WasmEngine;
+  private readonly ids = new Map<string, number>();
+  private readonly names = new Map<number, string>();
+
+  constructor(module: WebAssembly.Module) {
+    this.engine = WasmEngine.fromModule(module, SAMPLE_RATE, 1);
+  }
+
+  private settle() {
+    this.engine.process(TICK_FRAMES);
+  }
+
+  add(id: string, type: string, x: number, y: number): void {
+    const engineId = this.ids.size + 1;
+    this.ids.set(id, engineId);
+    this.names.set(engineId, id);
+    this.engine.push({
+      type: CommandType.AddBlock,
+      id: engineId,
+      blockType: typeIndex.get(type) ?? 0,
+      x,
+      y,
+    });
+    this.settle();
+  }
+
+  move(id: string, x: number, y: number): void {
+    this.engine.push({ type: CommandType.MoveBlock, id: this.ids.get(id) ?? 0, x, y });
+    this.settle();
+  }
+
+  neighbours(id: string): Set<string> {
+    const packed = this.engine.connections();
+    const own = this.ids.get(id);
+    const found = new Set<string>();
+    for (let index = 0; index < packed.length; index += 2) {
+      const [a, b] = [packed[index], packed[index + 1]];
+      if (a === own) found.add(this.names.get(b) ?? '');
+      if (b === own) found.add(this.names.get(a) ?? '');
+    }
+    return found;
+  }
+
+  dispose(): void {
+    this.engine.dispose();
+  }
 }

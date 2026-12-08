@@ -28,6 +28,8 @@ export interface ValidationReport {
   connections: Pair[];
   missing: Pair[];
   unexpected: Pair[];
+  /** Blocks that had power during the check run. */
+  powered: string[];
   link?: string;
 }
 export interface ValidateOptions {
@@ -267,12 +269,14 @@ export async function validatePatch(
     connections: [],
     missing: [],
     unexpected: [],
+    powered: [],
   };
   if (errors.length) return report;
   const patch = input as Patch;
   const byId = new Map(blocks.map((block) => [block.id, block]));
   const run = runPatch(module, patch, RUN_SECONDS);
   report.connections = run.connections.map(([a, b]) => pairOf(byId, a, b));
+  report.powered = [...run.powered].sort();
   warnings.push(...runWarnings(blocks, run.connections, run));
   if (options.intended) {
     const made = new Set(run.connections.map(([a, b]) => keyOf(a, b)));
