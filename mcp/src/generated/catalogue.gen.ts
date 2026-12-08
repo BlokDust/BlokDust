@@ -1869,7 +1869,9 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
     "kind": "power-source",
     "description": "Fires energy particles. When a particle hits a source or a power, that block is momentarily triggered.",
     "catchment": 0,
-    "internalKeys": [],
+    "internalKeys": [
+      "selfPoweredMode"
+    ],
     "params": [
       {
         "key": "angle",
@@ -1909,13 +1911,6 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
         "min": 50,
         "max": 2000,
         "integer": true
-      },
-      {
-        "key": "selfPoweredMode",
-        "label": null,
-        "description": "true emits without a Power block; false (default) needs a connected Power, Toggle, Pulse, Counter, Chance or keyboard",
-        "unit": null,
-        "default": false
       },
       {
         "key": "sync",
@@ -1978,7 +1973,9 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
     "kind": "power-source",
     "description": "A laser beam that gives energy to sources, particle emitters & other lasers in its path.",
     "catchment": 0,
-    "internalKeys": [],
+    "internalKeys": [
+      "selfPoweredMode"
+    ],
     "params": [
       {
         "key": "angle",
@@ -2009,13 +2006,6 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
         "min": -500,
         "max": 500,
         "integer": true
-      },
-      {
-        "key": "selfPoweredMode",
-        "label": null,
-        "description": "true shines without a Power block; false (default) needs a connected Power, Toggle, Pulse, Counter, Chance or keyboard",
-        "unit": null,
-        "default": false
       },
       {
         "key": "sync",

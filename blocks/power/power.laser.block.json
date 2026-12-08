@@ -124,7 +124,7 @@
     },
     {
       "key": "selfPoweredMode",
-      "description": "true shines without a Power block; false (default) needs a connected Power, Toggle, Pulse, Counter, Chance or keyboard",
+      "internal": true,
       "default": false,
       "unit": null,
       "v1": {

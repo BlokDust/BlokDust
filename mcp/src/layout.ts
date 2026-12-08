@@ -293,7 +293,7 @@ export async function layoutPatch(
       .map(([from, to]) => ({
         from,
         to,
-        reason: `${to} never got power from ${from}: is ${from} running (selfPoweredMode or a Power within reach), and is its path clear?`,
+        reason: `${to} never got power from ${from}: is ${from} powered (a Power, Toggle or Pulse within reach), and is its path clear?`,
       })),
     errors: report.errors,
     warnings: report.warnings,

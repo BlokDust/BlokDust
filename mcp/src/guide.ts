@@ -7,21 +7,38 @@ export const GUIDE_EXAMPLE = {
   version: 2,
   seed: 1,
   blocks: [
-    { id: 'power', type: 'power.power', x: 0, y: -5 },
-    { id: 'pad', type: 'source.tone', x: 0, y: -2, params: { waveform: 0 } },
-    { id: 'env', type: 'fx.envelope', x: 3, y: -2, params: { attack: 3, release: 4 } },
-    { id: 'filter', type: 'fx.filter', x: 0, y: 1, params: { frequency: 600 } },
+    { id: 'power', type: 'power.power', x: 1, y: -8 },
+    {
+      id: 'emitter',
+      type: 'power.emitter',
+      x: 1,
+      y: -5,
+      params: { sync: false, rate: 240, speed: 2, angle: 81, range: 106 },
+    },
+    { id: 'pulse', type: 'power.pulse', x: 2, y: 1, params: { pulseLength: 2 } },
+    { id: 'pad', type: 'source.tone', x: 2, y: 4, params: { waveform: 0 } },
+    { id: 'notes', type: 'fx.random-note', x: 5, y: 4, params: { low: 48, high: 67 } },
+    {
+      id: 'env',
+      type: 'fx.envelope',
+      x: 2,
+      y: 7,
+      params: { attack: 1.5, decay: 0.5, sustain: 0.8, release: 4 },
+    },
+    { id: 'filter', type: 'fx.filter', x: -1, y: 4, params: { type: 1, frequency: 700 } },
     {
       id: 'lfo',
       type: 'fx.lfo',
-      x: 1,
-      y: 4,
-      params: { target: 'filter:frequency', rate: 0.1, depth: 0.6 },
+      x: -5,
+      y: 6,
+      params: { target: 'filter:frequency', rate: 0.08, depth: 0.5 },
     },
-    { id: 'reverb', type: 'fx.reverb', x: -3, y: -2, params: { roomSize: 0.9, mix: 0.6 } },
+    { id: 'reverb', type: 'fx.reverb', x: -1, y: 1, params: { roomSize: 0.9, mix: 0.6 } },
   ],
   connectionOrder: [
-    ['power', 'pad'],
+    ['power', 'emitter'],
+    ['pulse', 'pad'],
+    ['pad', 'notes'],
     ['pad', 'env'],
     ['pad', 'filter'],
     ['lfo', 'filter'],
@@ -113,9 +130,9 @@ A sound source is silent until it gets power:
 
 - **Power** within reach powers it continuously (a drone).
 - **Toggle** powers it while on; each particle or beam that hits the Toggle flips it.
-- **Pulse** powers it briefly each time a particle or beam hits the Pulse.
+- **Pulse** powers it for \`pulseLength\` seconds each time a particle or beam hits the Pulse.
 - **Emitter** fires particles at its \`angle\` (degrees: 0 right, -90 up, 90 down, 180 left). A particle that hits a
-  source plays it once. An Emitter itself needs power (a Power within reach) or \`selfPoweredMode: true\`.
+  source plays a short note. An Emitter itself needs power: a Power, Toggle or Pulse within reach.
 - **Laser** casts a beam that plays every source it crosses; \`rotate\` turns it like a sequencer arm.
 - A **keyboard** (Computer Keyboard, MIDI Input, Touchpad) within reach lets the listener play the source.
 - Counter and Chance turn on and off with hits, for rhythms and randomness.
@@ -128,6 +145,9 @@ All sources and effects that are connected together form a chain. Every source i
 in the chain, **in series, in the order they connected**. \`connectionOrder\` lists connected pairs oldest first and
 sets that order: list a source's effects in the order the sound should pass through them. Pre-effects (Envelope,
 Chord, Arpeggiator, Random Note, Scuzz, Vibrato) change how a source plays; post-effects process its sound.
+
+An Envelope only shapes notes that a Pulse, Emitter, Laser or keyboard starts and stops. A source held on by Power, a
+Toggle, Counter or Chance plays with the default envelope, so fades need one of those triggers.
 
 ## LFO targets
 
@@ -163,8 +183,9 @@ never contain audio.
 
 ## Example
 
-A slow, dreamy pad: Power drones a sine Tone; an Envelope fades it in and out; a Filter, swept by a slow LFO, and a
-big Reverb shape it.
+A slow, dreamy pad. Power runs an Emitter that fires a slow particle at a Pulse every 4 s; each hit powers a sine Tone
+for 2 s, and Random Note picks a new note each time. The Envelope swells every note in and lets it ring out across the
+next one; a low-pass Filter, swept by a slow LFO, and a big Reverb shape the sound.
 
 \`\`\`json
 ${JSON.stringify(GUIDE_EXAMPLE, null, 1)}

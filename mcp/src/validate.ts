@@ -238,12 +238,12 @@ function runWarnings(
     if (block.type === 'power.emitter' && !run.fired.has(block.id))
       warnings.push({
         block: block.id,
-        message: `${block.id} never fires in the first ${RUN_SECONDS} s: set selfPoweredMode or put a Power within reach`,
+        message: `${block.id} never fires in the first ${RUN_SECONDS} s: put a Power, Toggle or Pulse within reach`,
       });
     if (block.type === 'power.laser' && !self && !run.powered.has(block.id))
       warnings.push({
         block: block.id,
-        message: `${block.id} never shines: set selfPoweredMode or put a Power within reach`,
+        message: `${block.id} never shines: put a Power, Toggle or Pulse within reach`,
       });
   }
   for (const [index, block] of blocks.entries())
