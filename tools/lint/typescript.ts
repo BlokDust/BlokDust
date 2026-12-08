@@ -17,6 +17,12 @@ const TYPESCRIPT_PROJECTS: TypeScriptProject[] = [
   { directory: 'web', owns: /^web\//, command: TSC, args: ['-p', 'web'] },
   { directory: 'server', owns: /^server\//, command: TSC, args: ['-p', 'server'] },
   {
+    directory: 'mcp',
+    owns: /^(mcp|web\/src\/(patch|engine))\//,
+    command: TSC,
+    args: ['-p', 'mcp'],
+  },
+  {
     directory: '.',
     owns: /^(tools|shared)\/|^eslint\.config\.ts$/,
     command: TSC,

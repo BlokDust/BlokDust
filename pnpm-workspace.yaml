@@ -2,6 +2,7 @@ packages:
   - web
   - server
   - glossary
+  - mcp
 minimumReleaseAgeExclude:
   - vite@8.3.6
 allowBuilds:

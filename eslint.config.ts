@@ -76,7 +76,7 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.serviceworker } },
   },
   {
-    files: ['tools/**/*.ts', 'tests/**/*.ts', 'shared/**/*.ts', 'eslint.config.ts'],
+    files: ['tools/**/*.ts', 'tests/**/*.ts', 'shared/**/*.ts', 'mcp/**/*.ts', 'eslint.config.ts'],
     languageOptions: { globals: { ...globals.node } },
   },
   ...astro.configs['flat/recommended'],

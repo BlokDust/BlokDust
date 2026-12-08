@@ -21,6 +21,7 @@
     "engine:configure": "cmake --preset dev",
     "engine:build": "cmake --build --preset dev -j 8",
     "test:engine": "ctest --preset dev",
+    "test:mcp": "pnpm -C mcp test",
     "ci": "node tools/bd.ts ci",
     "test:worklet": "node tests/e2e/worklet-golden.ts",
     "test:stage": "node tests/e2e/stage-e2e.ts",
