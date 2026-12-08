@@ -28,7 +28,7 @@ import {
   v1Blocks,
 } from '../model/patchModel.ts';
 import { innerIds, innerSamples, inside, macros } from '../model/stageWorlds.ts';
-import { applyView, keepBlocksInView } from '../model/view.ts';
+import { applyView, fittedView, keepBlocksInView } from '../model/view.ts';
 import { missing, resolveSample, samples } from '../samples/userSamples.ts';
 import { scene } from '../scene/scene.ts';
 import { setUiSync } from '../stage/overlays.ts';
@@ -92,12 +92,16 @@ export function showPatch(shown: Patch, ids?: Record<string, number>): void {
 }
 
 export function init(): void {
-  // A link, file or autosave shows the view it was saved at; a v1 composition's own view wins.
-  if (start.view.zoom === undefined && !start.view.drag && start.patch.view)
+  // A link, file or autosave shows the view it was saved at, or fits its blocks without one; a v1
+  // composition's own view wins.
+  const saved =
+    start.patch.view ??
+    fittedView(start.patch.blocks.map((block) => ({ x: block.x ?? 0, y: block.y ?? 0 })));
+  if (start.view.zoom === undefined && !start.view.drag && saved)
     start.view = {
       ...start.view,
-      zoom: start.patch.view.zoom,
-      drag: { x: start.patch.view.x, y: start.patch.view.y },
+      zoom: saved.zoom,
+      drag: { x: saved.x, y: saved.y },
     };
   if (start.view.zoom !== undefined || start.view.drag)
     stage.setView(start.view.zoom ?? 1, start.view.drag ?? { x: 0, y: 0 });

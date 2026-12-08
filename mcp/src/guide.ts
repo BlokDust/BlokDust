@@ -43,7 +43,7 @@ export const GUIDE_EXAMPLE = {
     ['pad', 'filter'],
     ['lfo', 'filter'],
     ['pad', 'reverb'],
-  ],
+  ] as [string, string][],
   meta: { title: 'Dreamy pad' },
 };
 

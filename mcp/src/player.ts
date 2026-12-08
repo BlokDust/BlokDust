@@ -14,7 +14,6 @@ export function playerHtml(site: string): string {
   html, body { margin: 0; background: #1a1f21; color: #fff4d6; font: 14px/1.4 system-ui, sans-serif; }
   iframe { display: block; width: 100%; aspect-ratio: 16 / 10; border: 0; }
   p { margin: 8px 12px; letter-spacing: .04em; }
-  button { background: none; border: 1px solid #fff4d6; color: #fff4d6; padding: 4px 10px; font: inherit; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -48,11 +47,7 @@ function show(result) {
   }
   player.src = data.embed;
   player.hidden = false;
-  note.textContent = 'Press play, then open it in BlokDust to change it. ';
-  const open = document.createElement('button');
-  open.textContent = 'OPEN IN BLOKDUST';
-  open.addEventListener('click', () => request('ui/open-link', { url: data.link }));
-  note.append(open);
+  note.remove();
   resize();
 }
 

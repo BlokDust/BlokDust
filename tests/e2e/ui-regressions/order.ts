@@ -130,6 +130,7 @@ export const ORDER = [
   'tab-text-readable-on-tab',
   'button-text-readable-on-fill',
   'embed-keeps-animating',
+  'patch-without-view-fits',
   'panels-draw-without-sync-wasm',
   'wavetable-drag-survives-wasm-load',
 ];

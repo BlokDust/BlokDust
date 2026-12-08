@@ -24,7 +24,7 @@ import {
 } from '../model/patchModel.ts';
 import { inside, macros } from '../model/stageWorlds.ts';
 import { setBaseline } from '../model/unsavedChanges.ts';
-import { applyView, keepBlocksInView } from '../model/view.ts';
+import { applyView, fittedView, keepBlocksInView } from '../model/view.ts';
 import { viewCentre } from './openPatch.ts';
 import { readMacros } from './showPatch.ts';
 import { scene } from '../scene/scene.ts';
@@ -132,7 +132,7 @@ export function applyPatch(
   if (mode === 'open') {
     setConnectionOrder([...(incoming.connectionOrder ?? [])]);
     send(relinks(incoming, uidToId()));
-    applyView(incoming.view);
+    applyView(incoming.view ?? fittedView([...model.values()]));
     keepBlocksInView();
   }
   if (mode === 'open') setBaseline();

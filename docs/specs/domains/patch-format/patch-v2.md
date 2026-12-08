@@ -19,7 +19,8 @@ state and files, and the backend.
   optional `refs` (R5), `connectionOrder` (R4), `labels` (R2c), `macros` (R7), `sources` (R11), `automation` (R5a) and
   `meta.title` (R10).
 - **R2a.** *(owner)* `view` is the view the patch was saved at (`x`, `y`: the stage offset in grid units; `zoom`).
-  Every save records it; opening shows it; Insert ignores it; the engine never reads it.
+  Every save records it; opening shows it; Insert ignores it; the engine never reads it. Without one, opening fits
+  the blocks: centred at the closest zoom showing them all, at most one zoom step past the default.
 - **R2b.** *(owner)* Params hold a block's state as it is now, including what the engine changes itself: a Toggle's
   `logic` follows its hits, so every reopened patch has each Toggle as it was (v1 kept `Params.logic`). That change
   alone is not an unsaved edit.

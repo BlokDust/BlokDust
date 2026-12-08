@@ -9,8 +9,7 @@ updated: 2026-12-07
 # MCP server for making patches
 
 ## Purpose
-Lets any MCP client turn an idea into a patch that plays: the model learns blocks and rules from the server and
-checks its patch against the real engine.
+Lets any MCP client turn an idea into a patch that plays, checked against the real engine.
 
 ## Requirements
 **Serving**
@@ -22,8 +21,7 @@ checks its patch against the real engine.
 - **R2.** *(owner)* Everything the server says about a block or param comes from its manifest (DATA-0002). Every param
   has a plain-English description; codegen refuses a manifest without one.
 - **R3.** Resources: a patch guide (the format, the grid, how proximity connects blocks, what powers a source, chain
-  order, LFO targets, sample refs, a worked example), a catalogue of every block, and one resource per block. Each
-  catchment, range and default in them is the manifest's.
+  order, LFO targets, sample refs, a worked example), a catalogue of every block, and one resource per block.
 - **R4.** `find_blocks` answers any block question in one call: it filters by free text, kind, category, param (key,
   label or description) and ids, together, and returns a summary or full detail per block.
 

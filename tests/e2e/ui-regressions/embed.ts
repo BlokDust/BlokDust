@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { OUT, browser, maxChange, type RegressionTest, url } from './harness.ts';
 import type { Patch } from '../../../web/src/patch/loadPatch.ts';
 import { encodePatch } from '../../../web/src/patch/share.ts';
+import { GUIDE_EXAMPLE } from '../../../mcp/src/guide.ts';
 
 export const embedTests: Record<string, RegressionTest> = {
   async 'embed-keeps-animating'(errors) {
@@ -29,5 +30,35 @@ export const embedTests: Record<string, RegressionTest> = {
     await page.screenshot({ path: `${OUT}/embed-keeps-animating.png` });
     await page.close();
     return [change > 0, { change }];
+  },
+  /** SPEC-PATCH-FORMAT-V2 R2a: a patch saved without a view opens with its blocks filling the
+   * window, closer than the default zoom when they fit. */
+  async 'patch-without-view-fits'(errors) {
+    const token = await encodePatch(GUIDE_EXAMPLE);
+    const viewport = { width: 672, height: 420 };
+    const page = await browser.newPage({ viewport });
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.route(`${url}/index.html`, async (route) => {
+      const response = await route.fetch();
+      const html = (await response.text()).replace(
+        '<head>',
+        `<head><meta name="blokdust-embed" content="${token}">`,
+      );
+      await route.fulfill({ response, body: html });
+    });
+    await page.goto(`${url}/index.html`);
+    await page.waitForFunction(() => window.__bd_probe);
+    await page.waitForTimeout(1000);
+    const points = await page.evaluate(() =>
+      window.__bd_probe.state.blocks.map((block) => window.__bd_probe.blockPoint(block.id)),
+    );
+    await page.screenshot({ path: `${OUT}/patch-without-view-fits.png` });
+    await page.close();
+    const ys = points.map((point) => point?.[1] ?? Number.NaN);
+    const xs = points.map((point) => point?.[0] ?? Number.NaN);
+    const inside =
+      xs.every((x) => x > 0 && x < viewport.width) && ys.every((y) => y > 0 && y < viewport.height);
+    const filled = (Math.max(...ys) - Math.min(...ys)) / viewport.height;
+    return [inside && filled > 0.55, { inside, filled, points }];
   },
 };
