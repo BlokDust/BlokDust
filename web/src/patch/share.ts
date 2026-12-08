@@ -1,54 +1,21 @@
-// Sharing without a server: `?c=p<base64url(deflate-raw(JSON))>` (server ids never
-// start with "p"). Autosave keeps the working patch in localStorage (DATA-0005).
+// Sharing without a server: the patch in the link (shared/patchToken.ts).
+// Autosave keeps the working patch in localStorage (DATA-0005).
+import { decodePatchToken, encodePatchToken } from '../../../shared/patchToken.ts';
 import type { Patch } from './loadPatch.ts';
 
-const PREFIX = 'p';
 const AUTOSAVE_KEY = 'blokdust2.autosave';
 const SESSION_KEY = 'blokdust2.session';
-
-async function pipe(
-  bytes: Uint8Array,
-  stream: CompressionStream | DecompressionStream,
-): Promise<Uint8Array> {
-  const out = new Blob([bytes as BlobPart]).stream().pipeThrough(stream);
-  return new Uint8Array(await new Response(out).arrayBuffer());
-}
-const b64url = (bytes: Uint8Array) =>
-  btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
-const unb64url = (token: string) =>
-  Uint8Array.from(atob(token.replace(/-/g, '+').replace(/_/g, '/')), (char) => char.charCodeAt(0));
 
 const isPatch = (value: unknown): value is Patch =>
   typeof value === 'object' &&
   value !== null &&
   (value as { format?: unknown }).format === 'blokdust.patch';
 
-export async function encodePatch(patch: Patch): Promise<string> {
-  return (
-    PREFIX +
-    b64url(
-      await pipe(
-        new TextEncoder().encode(JSON.stringify(patch)),
-        new CompressionStream('deflate-raw'),
-      ),
-    )
-  );
-}
+export const encodePatch = (patch: Patch): Promise<string> => encodePatchToken(patch);
 
 export async function decodePatch(token: string): Promise<Patch | null> {
-  if (!token.startsWith(PREFIX)) return null;
-  try {
-    const json = new TextDecoder().decode(
-      await pipe(unb64url(token.slice(PREFIX.length)), new DecompressionStream('deflate-raw')),
-    );
-    const parsed: unknown = JSON.parse(json);
-    return isPatch(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
+  const parsed = await decodePatchToken(token);
+  return isPatch(parsed) ? parsed : null;
 }
 
 /** The share URL v1's Share panel shows: this page + `?c=<token>` (+ `&t=Title` added by the

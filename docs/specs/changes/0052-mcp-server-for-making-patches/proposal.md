@@ -44,10 +44,9 @@ must be to connect, what makes a block sound, and a way to check their patch aga
 ## Acceptance
 - `pnpm test:mcp` passes: every requirement of SPEC-SHARING-MCP cited by at least one test.
 - `pnpm check`, `pnpm lint`, `pnpm bd size check`, `pnpm test:sharing` pass.
-- `pnpm bd mcp inspect validate_patch --file tests/golden/emitter-tone.json` reports the engine's connections and a
-  share link that opens the same patch.
-- `pnpm bd mcp inspect layout_patch --file mcp/test/fixtures/dreamy-synth.layout.json` returns a patch whose engine
-  connections equal the requested ones.
+- `pnpm bd mcp inspect validate_patch --file web/src/patch/presets/05-step-sequencer.blokdust` reports the engine's
+  connections and a share link that opens the same patch.
+- `pnpm test:mcp` lays out multi-chain requests whose engine connections equal the requested ones.
 - On staging, Claude.ai with `<staging>/mcp` as a custom connector turns "dreamy synth with a slow filter" into a
   valid patch that plays in the chat (owner check).
 
@@ -58,5 +57,7 @@ must be to connect, what makes a block sound, and a way to check their patch aga
   reaching others); it must say which connections it couldn't make rather than return a wrong layout.
 - MCP Apps hosts sandbox the player: audio needs a click inside the frame, and the embed origin must be allowed as a
   frame domain. ChatGPT's support may differ from Claude's.
+- Claude.ai calls `/mcp` from a few shared addresses, so the per-IP limit is shared by all its users; watch 429s on
+  staging before production.
 - 34 manifests are still drafts with `unit: null`; their param descriptions must come from v1 source and the engine,
   not guesses.

@@ -42,8 +42,8 @@ state and files, and the backend.
 - **R5a.** *(PLUGIN-0003)* `automation` maps the plugins' fixed host slots to block params, one entry per slot and per
   param; an entry may carry a learned MIDI CC. Entries for missing blocks are dropped on load. The plugin editor sets
   it (right-click a slider → DUST n / CLEAR).
-- **R5b.** A patch can travel in a URL as `?c=p<base64url(deflate-raw(JSON))>`; tokens without the `p` are server share
-  ids (SPEC-SHARING-BACKEND R1).
+- **R5b.** A patch can travel in a URL as `?c=p<base64url(deflate-raw(JSON))>`, and `/embed/p<…>` plays it as an embed;
+  tokens without the `p` are server share ids (SPEC-SHARING-BACKEND R1).
 - **R6.** The server refuses a patch over its size limit; typical patches are a few KB.
 - **R6a.** `tempo` (BPM) is written once the user sets one (SIMULATION-0003). In the plugins the host's tempo wins.
 - **R7.** *(SCOPE-0006)* `macros` holds what is inside each Stage: `{ block, blocks, connectionOrder?, labels?, view? }`,

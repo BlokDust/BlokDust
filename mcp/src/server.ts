@@ -196,7 +196,7 @@ function registerTools(server: McpServer, options: ServerOptions) {
       const input = readPatch(patch);
       const report = await validatePatch(options.engine, input, { site: options.site });
       if (!report.link) return answer({ errors: report.errors }, true);
-      const embed = await embedLink(options.site, input as Parameters<typeof embedLink>[1]);
+      const embed = await embedLink(options.site, input);
       return {
         content: [{ type: 'text' as const, text: `Open it in BlokDust: ${report.link}` }],
         structuredContent: { link: report.link, embed, warnings: report.warnings },

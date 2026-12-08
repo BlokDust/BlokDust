@@ -9,8 +9,8 @@ updated: 2026-12-07
 # MCP server for making patches
 
 ## Purpose
-Lets any MCP client turn an idea into a BlokDust patch: the model learns the blocks and the rules from the server,
-checks its patch against the real engine, and hands the user something that plays.
+Lets any MCP client turn an idea into a patch that plays: the model learns blocks and rules from the server and
+checks its patch against the real engine.
 
 ## Requirements
 **Serving**

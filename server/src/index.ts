@@ -5,6 +5,7 @@ import type { Env } from './env.ts';
 import { beaconOn } from './activity.ts';
 import { HttpError, assetBase, basePath, errorResponse, json, limit, prefix } from './http.ts';
 import { createPatch, deletePatch, getPatch, getThumb, mayEdit, savePatch } from './patches.ts';
+import { mcp } from './mcp.ts';
 import { oembed, page } from './pages.ts';
 import { search, sound } from './freesound.ts';
 import {
@@ -127,6 +128,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   const embed = /^\/embed\/([^/]+)\/?$/.exec(path);
   if (embed && httpMethod === 'GET') return page(env, req, url, embed[1]);
   if (path === '/oembed' && httpMethod === 'GET') return oembed(env, req, url);
+  if (path === '/mcp') return mcp(env, req);
   // Where a plugin sends people to approve its code (SHARING-0011): the app (Settings › ACCOUNT).
   if (path === '/link' && (httpMethod === 'GET' || httpMethod === 'HEAD')) {
     const code = url.searchParams.get('code');
