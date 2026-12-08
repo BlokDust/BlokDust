@@ -55,6 +55,7 @@
   "params": [
     {
       "key": "mix",
+      "description": "Wet/dry balance, 0 (dry) to 1 (only the shifted sound)",
       "default": 0.5,
       "unit": null,
       "v1": {
@@ -74,6 +75,7 @@
     },
     {
       "key": "pitchOffset",
+      "description": "Shift in semitones, -12 to 12 (7 = a fifth up, 12 = an octave)",
       "default": 6.9,
       "unit": null,
       "v1": {
@@ -93,6 +95,7 @@
     },
     {
       "key": "windowSize",
+      "internal": true,
       "default": 0.07,
       "unit": null,
       "v1": {

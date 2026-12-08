@@ -57,6 +57,7 @@
   "params": [
     {
       "key": "rate",
+      "description": "Wobble speed in Hz, 0 to 20",
       "default": 2,
       "unit": null,
       "v1": {
@@ -76,6 +77,7 @@
     },
     {
       "key": "depth",
+      "description": "Wobble depth in cents, 0 to 200",
       "default": 20,
       "unit": null,
       "v1": {
@@ -95,6 +97,7 @@
     },
     {
       "key": "waveform",
+      "description": "Wobble shape: 0 sine, 1 square, 2 triangle (default), 3 sawtooth",
       "default": 2,
       "unit": null,
       "v1": {

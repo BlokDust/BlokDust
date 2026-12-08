@@ -81,6 +81,8 @@
           "unit": { "type": ["string", "null"], "description": "Real unit (Hz, s, dB, ratio, semitones, deg, enum…). null while draft." },
           "range": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
           "curve": { "enum": ["linear", "log", "exp"] },
+          "description": { "type": "string", "description": "Plain English for people and the MCP server: what it does, its unit and useful range, each value of an enum. Required unless internal." },
+          "internal": { "type": "boolean", "description": "Engine or UI state a patch never sets (left out of the MCP catalogue)" },
           "v1": { "type": "object" }
         }
       }

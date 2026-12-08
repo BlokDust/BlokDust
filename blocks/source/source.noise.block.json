@@ -55,6 +55,7 @@
   "params": [
     {
       "key": "playbackRate",
+      "internal": true,
       "default": 1,
       "unit": null,
       "v1": {
@@ -64,6 +65,7 @@
     },
     {
       "key": "waveform",
+      "description": "Noise colour: 0 white (bright hiss), 1 pink (even, softer), 2 brown (deep rumble, default)",
       "default": 2,
       "unit": null,
       "v1": {

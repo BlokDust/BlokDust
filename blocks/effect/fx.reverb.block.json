@@ -66,6 +66,7 @@
   "params": [
     {
       "key": "dampening",
+      "description": "How dark the reverb tail is, 0.1 (dark) to 1 (bright)",
       "default": 0.7,
       "unit": null,
       "v1": {
@@ -85,6 +86,7 @@
     },
     {
       "key": "roomSize",
+      "description": "Room size and tail length, 0.1 (small) to 0.95 (huge, long)",
       "default": 0.5,
       "unit": null,
       "v1": {
@@ -104,6 +106,7 @@
     },
     {
       "key": "mix",
+      "description": "Wet/dry balance, 0 (dry) to 1 (all reverb)",
       "default": 0.5,
       "unit": null,
       "v1": {

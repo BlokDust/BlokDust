@@ -57,6 +57,7 @@
   "params": [
     {
       "key": "playbackRate",
+      "description": "Pitch offset in semitones added to every grain (0 = the sample's own pitch)",
       "default": 0,
       "unit": null,
       "v1": {
@@ -66,6 +67,7 @@
     },
     {
       "key": "detune",
+      "description": "Further pitch offset in semitones, added to playbackRate",
       "default": 0,
       "unit": null,
       "v1": {
@@ -75,6 +77,7 @@
     },
     {
       "key": "density",
+      "description": "Grains playing at once, 2 to 12: more is smoother and thicker",
       "default": 10,
       "unit": null,
       "v1": {
@@ -94,6 +97,7 @@
     },
     {
       "key": "region",
+      "description": "Where in the sample the grains are taken from, in seconds from its start; 0 picks the middle",
       "default": 0,
       "unit": null,
       "v1": {
@@ -115,6 +119,7 @@
     },
     {
       "key": "spread",
+      "description": "How far, in seconds, grains wander either side of the region: 0 keeps them on one spot, 4 is very loose",
       "default": 1.5,
       "unit": null,
       "v1": {
@@ -134,6 +139,7 @@
     },
     {
       "key": "grainlength",
+      "description": "Length of each grain in seconds, 0.03 (buzzy, glitchy) to 0.6 (smooth, washy)",
       "default": 0.25,
       "unit": null,
       "v1": {
@@ -153,6 +159,7 @@
     },
     {
       "key": "track",
+      "description": "The sample, as a key into the patch's refs: \"freesound:<id>\". Leave it out to use the built-in Freesound piano drone",
       "default": "https://files.blokdust.io/samples/sequence_fuzz_pad2.wav",
       "unit": null,
       "v1": {
@@ -162,6 +169,7 @@
     },
     {
       "key": "trackName",
+      "description": "The sample's display name (set by the app when a sound is picked)",
       "default": "Fuzz Pad 2",
       "unit": null,
       "v1": {
@@ -171,6 +179,7 @@
     },
     {
       "key": "user",
+      "description": "The sample author's name, for credit (set by the app when a sound is picked)",
       "default": "BlokDust",
       "unit": null,
       "v1": {
@@ -180,6 +189,7 @@
     },
     {
       "key": "permalink",
+      "description": "Link to the sample's page, for credit (set by the app when a sound is picked)",
       "default": "",
       "unit": null,
       "v1": {

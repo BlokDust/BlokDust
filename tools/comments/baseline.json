@@ -224,7 +224,7 @@
   },
   "tools/codegen/index.ts": {
     "comment-block-lines": 2,
-    "comment-line-length": 5
+    "comment-line-length": 3
   },
   "tools/comments/collect.ts": {
     "comment-line-length": 1

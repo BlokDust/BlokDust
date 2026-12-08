@@ -63,6 +63,7 @@
   "params": [
     {
       "key": "angle",
+      "description": "Beam direction in degrees: -90 up (default), 0 right, 90 down, 180 or -180 left",
       "default": -90,
       "unit": null,
       "v1": {
@@ -82,6 +83,7 @@
     },
     {
       "key": "range",
+      "description": "Beam length in v1 units (15 per grid cell), 50 to 1200",
       "default": 275,
       "unit": null,
       "v1": {
@@ -101,6 +103,7 @@
     },
     {
       "key": "rotate",
+      "description": "Turning speed in hundredths of a degree per 1/60 s, -500 to 500: 0 still, 100 one turn every 6 s; the sign sets the direction",
       "default": 0,
       "unit": null,
       "v1": {
@@ -121,6 +124,7 @@
     },
     {
       "key": "selfPoweredMode",
+      "description": "true shines without a Power block; false (default) needs a connected Power, Toggle, Pulse, Counter, Chance or keyboard",
       "default": false,
       "unit": null,
       "v1": {

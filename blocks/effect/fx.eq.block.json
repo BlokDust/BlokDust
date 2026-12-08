@@ -67,6 +67,7 @@
   "params": [
     {
       "key": "frequency_1",
+      "description": "Band 1 (low shelf) corner frequency in Hz, 20 to 20000",
       "default": 50,
       "unit": null,
       "v1": {
@@ -76,6 +77,7 @@
     },
     {
       "key": "Q_1",
+      "description": "Band 1 width (Q), 1 to 20",
       "default": 1,
       "unit": null,
       "v1": {
@@ -85,6 +87,7 @@
     },
     {
       "key": "gain_1",
+      "description": "Band 1 boost or cut in dB, -50 to 50 (0 = flat)",
       "default": 0,
       "unit": null,
       "v1": {
@@ -94,6 +97,7 @@
     },
     {
       "key": "frequency_2",
+      "description": "Band 2 (peak) centre frequency in Hz, 20 to 20000",
       "default": 440,
       "unit": null,
       "v1": {
@@ -103,6 +107,7 @@
     },
     {
       "key": "Q_2",
+      "description": "Band 2 width (Q), 0.5 (wide) to 14 (narrow)",
       "default": 1,
       "unit": null,
       "v1": {
@@ -112,6 +117,7 @@
     },
     {
       "key": "gain_2",
+      "description": "Band 2 boost or cut in dB, -50 to 50 (0 = flat)",
       "default": 0,
       "unit": null,
       "v1": {
@@ -121,6 +127,7 @@
     },
     {
       "key": "frequency_3",
+      "description": "Band 3 (peak) centre frequency in Hz, 20 to 20000",
       "default": 2000,
       "unit": null,
       "v1": {
@@ -130,6 +137,7 @@
     },
     {
       "key": "Q_3",
+      "description": "Band 3 width (Q), 0.5 (wide) to 14 (narrow)",
       "default": 2.5,
       "unit": null,
       "v1": {
@@ -139,6 +147,7 @@
     },
     {
       "key": "gain_3",
+      "description": "Band 3 boost or cut in dB, -50 to 50 (0 = flat)",
       "default": 0,
       "unit": null,
       "v1": {
@@ -148,6 +157,7 @@
     },
     {
       "key": "frequency_4",
+      "description": "Band 4 (high shelf) corner frequency in Hz, 20 to 20000",
       "default": 10000,
       "unit": null,
       "v1": {
@@ -157,6 +167,7 @@
     },
     {
       "key": "Q_4",
+      "description": "Band 4 width (Q), 1 to 20",
       "default": 1,
       "unit": null,
       "v1": {
@@ -166,6 +177,7 @@
     },
     {
       "key": "gain_4",
+      "description": "Band 4 boost or cut in dB, -50 to 50 (0 = flat)",
       "default": 0,
       "unit": null,
       "v1": {

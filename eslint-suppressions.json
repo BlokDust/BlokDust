@@ -76,25 +76,25 @@
   },
   "tools/codegen/index.ts": {
     "@typescript-eslint/no-explicit-any": {
-      "count": 7
+      "count": 6
     },
     "@typescript-eslint/no-unsafe-argument": {
       "count": 16
     },
     "@typescript-eslint/no-unsafe-assignment": {
-      "count": 34
+      "count": 27
     },
     "@typescript-eslint/no-unsafe-call": {
-      "count": 12
+      "count": 11
     },
     "@typescript-eslint/no-unsafe-member-access": {
-      "count": 81
+      "count": 71
     },
     "@typescript-eslint/no-unsafe-return": {
       "count": 2
     },
     "id-length": {
-      "count": 26
+      "count": 23
     }
   },
   "tools/gallery/index.ts": {
