@@ -1,7 +1,17 @@
 {
   "name": "mcp",
-  "summary": "The BlokDust MCP server (SPEC-SHARING-MCP): serve it over stdio for a local client, call any of its tools, resources or prompts from the command line through an in-memory client, or print a client config. Needs the built engine (`pnpm bd wasm build`); links point at BLOKDUST_SITE or the public site. The public endpoint is /mcp on the Worker (`pnpm bd server dev` serves it locally).",
-  "usage": ["pnpm bd mcp stdio", "pnpm bd mcp inspect list", "pnpm bd mcp inspect validate_patch --file web/src/patch/presets/05-step-sequencer.blokdust", "pnpm bd mcp inspect layout_patch --file request.json", "pnpm bd mcp inspect find_blocks --json '{\"param\":\"frequency\"}'", "pnpm bd mcp inspect resource blokdust://guide", "pnpm bd mcp inspect prompt make_patch dreamy synth with a slow filter", "pnpm bd mcp config"],
-  "outputs": "inspect: the tool's structured result, the resource or the prompt as JSON on stdout; config: an mcpServers entry for a local client; stdio: the MCP protocol on stdin/stdout",
-  "deterministic": true
+  "summary": "The BlokDust MCP server (SPEC-SHARING-MCP): serve it over stdio for a local client, call any of its tools, resources or prompts from the command line through an in-memory client, print a client config, or preview show_patch in a minimal MCP Apps host (the player under the CSP its frameDomains give, screenshots in .cache/mcp-preview). Needs the built engine (`pnpm bd wasm build`); links point at BLOKDUST_SITE or the public site. The public endpoint is /mcp on the Worker (`pnpm bd server dev` serves it locally).",
+  "usage": [
+    "pnpm bd mcp stdio",
+    "pnpm bd mcp inspect list",
+    "pnpm bd mcp inspect validate_patch --file web/src/patch/presets/05-step-sequencer.blokdust",
+    "pnpm bd mcp inspect layout_patch --file request.json",
+    "pnpm bd mcp inspect find_blocks --json '{\"param\":\"frequency\"}'",
+    "pnpm bd mcp inspect resource blokdust://guide",
+    "pnpm bd mcp inspect prompt make_patch dreamy synth with a slow filter",
+    "pnpm bd mcp config",
+    "pnpm bd mcp preview [--site <url>] [--file patch.json] [--width 720]"
+  ],
+  "outputs": "inspect: the tool's structured result, the resource or the prompt as JSON on stdout; config: an mcpServers entry for a local client; stdio: the MCP protocol on stdin/stdout; preview: screenshot paths, the host messages and console errors",
+  "deterministic": false
 }
