@@ -54,24 +54,24 @@ export function runPatch(module: WebAssembly.Module, patch: Patch, seconds: numb
   }
 }
 
-const probed = new Map<string, boolean>();
+const tables = new WeakMap<WebAssembly.Module, Set<string>>();
+const pairKey = (a: string, b: string) => [a, b].sort().join(' ');
 
-/** Whether two block types connect at all when they sit on the same spot. */
-export function typesConnect(module: WebAssembly.Module, a: string, b: string): boolean {
-  const key = [a, b].sort().join(' ');
-  const known = probed.get(key);
-  if (known !== undefined) return known;
+/** Every pair of block types that connect: one of each type on the same spot, read once. */
+export function connectingTypes(module: WebAssembly.Module): Set<string> {
+  const known = tables.get(module);
+  if (known) return known;
   const { engine, name } = started(module, {
-    blocks: [
-      { id: 'a', type: a, x: 0, y: 0 },
-      { id: 'b', type: b, x: 0, y: 0 },
-    ],
+    blocks: BLOCKS.map((block) => ({ id: block.id, type: block.id, x: 0, y: 0 })),
   });
-  const connects = pairsOf(engine, name).length > 0;
+  const table = new Set(pairsOf(engine, name).map(([a, b]) => pairKey(a, b)));
   engine.dispose();
-  probed.set(key, connects);
-  return connects;
+  tables.set(module, table);
+  return table;
 }
+
+export const typesConnect = (module: WebAssembly.Module, a: string, b: string): boolean =>
+  connectingTypes(module).has(pairKey(a, b));
 
 const typeIndex = new Map(BLOCKS.map((block, index) => [block.id, index]));
 
