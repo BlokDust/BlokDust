@@ -1,7 +1,41 @@
 // ui-regressions: The MIDI Input block's options and device selector.
+import type { Page } from 'playwright';
 import { OUT, blk, browser, comp, state, type RegressionTest, url } from './harness.ts';
 import type { FakeMidiInput } from '../pageGlobals.ts';
 import type { V1BlockView } from './v1Views.ts';
+
+/** Drag the menu item `name` out of its category onto the stage at `to` (css px). */
+async function dragFromMenu(page: Page, name: string, to: readonly [number, number]) {
+  const where = () =>
+    page.evaluate((itemName) => {
+      const probe = window.__bd_probe,
+        pixelRatio = probe.v1App.Metrics.PixelRatio;
+      for (const category of probe.scene.Header.MenuItems)
+        for (const item of category.Items)
+          if (item.Name.toLowerCase() === itemName.toLowerCase())
+            return {
+              category: category.Position.x / pixelRatio,
+              item: item.Position.x / pixelRatio,
+            };
+      return null;
+    }, name);
+  const found = await where();
+  if (!found) throw new Error(`no menu item ${name}`);
+  await page.mouse.click(found.category, 45);
+  await page.waitForTimeout(700);
+  let item = (await where())?.item ?? 0;
+  for (let i = 0; i < 6 && item > 1280 - 60; i++) {
+    await page.mouse.click(1265, 180);
+    await page.waitForTimeout(800);
+    item = (await where())?.item ?? 0;
+  }
+  await page.mouse.move(item, 180);
+  await page.mouse.down();
+  await page.mouse.move(item, 400, { steps: 6 });
+  await page.mouse.move(...to, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+}
 
 export const midiTests: Record<string, RegressionTest> = {
   /** PLUGIN-0004: MIDI Input options (MPE, Channel, Device; MPE adds Pressure
@@ -208,8 +242,10 @@ export const midiTests: Record<string, RegressionTest> = {
       { type: first.type, seen, back: back.device, textWidth: long.textWidth, room: long.room },
     ];
   },
-  /** The browser asks for MIDI access only once a patch has a MIDI Input (owner): not on load. */
+  /** The browser asks for MIDI access once a patch has a MIDI Input (owner): not on load, nor
+   * for a link whose MIDI Input is in a macro no Stage owns. */
   async 'midi-asked-only-with-midi-block'(errors: string[]) {
+    const { encodePatch } = await import('../../../web/src/patch/share.ts');
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     await context.addInitScript(() => {
       const asks = { count: 0 };
@@ -221,29 +257,62 @@ export const midiTests: Record<string, RegressionTest> = {
         },
       });
     });
-    const page = await context.newPage();
-    page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(
-      `${url}/index.html?v1=${comp([blk(1, 'ToneSource', 0, 0), blk(2, 'Power', -3, 0)])}`,
+    const asksOn = async (path: string, build?: (page: Page) => Promise<number[]>) => {
+      const page = await context.newPage();
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.goto(`${url}/index.html?${path}`);
+      await page.waitForFunction(() => window.__bd_probe);
+      await page.click('#start');
+      await page.waitForFunction(() => window.__bd_probe.state.snapshots > 10);
+      const asks = () =>
+        page.evaluate(
+          () => (window as unknown as { __midiAsks: { count: number } }).__midiAsks.count,
+        );
+      const counts = [await asks(), ...(build ? await build(page) : [])];
+      await page.close();
+      return counts;
+    };
+    const midiInput = { id: 'm', type: 'input.midi-controller', x: 0, y: 0, params: {} };
+    const tone = { id: 't', type: 'source.tone', x: 0, y: 0, params: {} };
+    const link = async (stage: boolean) =>
+      `c=${await encodePatch({
+        format: 'blokdust.patch',
+        version: 2,
+        seed: 1,
+        blocks: [
+          tone,
+          ...(stage ? [{ id: 's', type: 'source.stage', x: 4, y: 0, params: {} }] : []),
+        ],
+        macros: [{ block: stage ? 's' : 'gone', blocks: [midiInput] }],
+      })}`;
+    const built = await asksOn(
+      `v1=${comp([blk(1, 'ToneSource', 0, 0), blk(2, 'Power', -3, 0)])}`,
+      async (page) => {
+        const counts: number[] = [];
+        for (const to of [
+          [800, 550],
+          [500, 550],
+        ] as const) {
+          await dragFromMenu(page, 'MIDI Controller', to);
+          counts.push(
+            await page.evaluate(
+              () => (window as unknown as { __midiAsks: { count: number } }).__midiAsks.count,
+            ),
+          );
+        }
+        const types = await page.evaluate(() =>
+          window.__bd_probe.state.patch.blocks.map((block) => block.type),
+        );
+        counts.push(types.filter((type) => type === 'input.midi-controller').length);
+        return counts;
+      },
     );
-    await page.waitForFunction(() => window.__bd_probe);
-    await page.click('#start');
-    await page.waitForFunction(() => window.__bd_probe.state.snapshots > 10);
-    const asks = () =>
-      page.evaluate(
-        () => (window as unknown as { __midiAsks: { count: number } }).__midiAsks.count,
-      );
-    const withoutMidi = await asks();
-    await page.evaluate(() => window.__bd_probe.scene.host.createBlock('MIDIController', 4, 4));
-    await page.waitForTimeout(300);
-    const withMidi = await asks();
-    await page.evaluate(() => window.__bd_probe.scene.host.createBlock('MIDIController', -4, 4));
-    await page.waitForTimeout(300);
-    const withTwo = await asks();
+    const [orphan] = await asksOn(await link(false));
+    const [inStage] = await asksOn(await link(true));
     await context.close();
     return [
-      withoutMidi === 0 && withMidi === 1 && withTwo === 1,
-      { withoutMidi, withMidi, withTwo },
+      JSON.stringify(built) === JSON.stringify([0, 1, 1, 2]) && orphan === 0 && inStage === 1,
+      { built, orphan, inStage },
     ];
   },
 };

@@ -48,10 +48,13 @@ const isMidi = (block: { type?: string }) => block.type === 'input.midi-controll
 
 /** The browser asks for MIDI access only once a patch has a MIDI Input, here or in a Stage. */
 export function listenToMidiIfUsed(): void {
-  const worlds = [model.values(), inside?.outer.model.values() ?? []];
+  const blocks = [...model.values(), ...(inside?.outer.model.values() ?? [])];
   if (
-    worlds.some((world) => [...world].some(isMidi)) ||
-    [...macros.values()].some((macro) => macro.blocks.some(isMidi))
+    blocks.some(
+      (block) =>
+        isMidi(block) ||
+        (block.type === 'source.stage' && !!macros.get(block.uid)?.blocks.some(isMidi)),
+    )
   )
     listenToMidi();
 }
