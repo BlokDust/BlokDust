@@ -244,3 +244,104 @@ void test('SPEC-SHARING-MCP R5: Audio In needs no power, so it gets no silence w
   );
   assert.deepEqual(report.warnings, []);
 });
+
+const stacked = (count: number, prefix = 't') =>
+  Array.from({ length: count }, (_, index) => ({
+    id: `${prefix}${index}`,
+    type: 'source.tone',
+    x: 0,
+    y: 0,
+  }));
+
+void test('SPEC-SHARING-MCP R5: more blocks than one engine world holds, Stage contents included, is an error', async () => {
+  const report = await validatePatch(
+    engine,
+    patchOf([...stacked(400), { id: 'stage', type: 'source.stage', x: 9, y: 9 }], {
+      macros: [{ block: 'stage', blocks: stacked(200, 'inner') }],
+    }),
+    { site: SITE },
+  );
+  assert.match(messages(report.errors), /more than \d+ blocks/);
+  assert.deepEqual(report.connections, []);
+});
+
+void test('SPEC-SHARING-MCP R5: what is inside a Stage is checked like the patch', async () => {
+  const report = await validatePatch(
+    engine,
+    patchOf([...powered, { id: 'stage', type: 'source.stage', x: 6, y: 0 }], {
+      macros: [
+        {
+          block: 'stage',
+          blocks: [
+            { id: 'inner', type: 'source.nope', x: 0, y: 0 },
+            { id: 'filter', type: 'fx.filter', x: 3, y: 0, params: { frequency: 99999 } },
+          ],
+        },
+      ],
+    }),
+    { site: SITE },
+  );
+  const text = messages(report.errors);
+  assert.match(text, /unknown block type "source\.nope"/);
+  assert.match(text, /filter\.frequency = 99999 is out of range/);
+});
+
+void test('SPEC-SHARING-MCP R5: a crowded patch gets a bounded report', async () => {
+  const report = await validatePatch(engine, patchOf(stacked(500)), { site: SITE });
+  assert.ok(report.warnings.length <= 101, `${report.warnings.length} warnings`);
+  assert.match(report.warnings.at(-1)?.message ?? '', /more warnings/);
+});
+
+void test('SPEC-SHARING-MCP R5: a SampleGen recipe bigger than the app makes is an error', async () => {
+  const voice = { VoiceType: 0, Sequence: [] };
+  const report = await validatePatch(
+    engine,
+    patchOf([
+      ...powered,
+      {
+        id: 'gen',
+        type: 'source.sample-gen',
+        x: 3,
+        y: 0,
+        params: {
+          seed: {
+            seconds: 2,
+            sequenceLength: 4,
+            waveVoices: Array.from({ length: 200 }, () => voice),
+          },
+        },
+      },
+    ]),
+    { site: SITE },
+  );
+  assert.match(messages(report.errors), /gen\.seed/);
+});
+
+void test('SPEC-SHARING-MCP R5: a sample ref must be a whole Freesound reference on its CDN', async () => {
+  const sample = (id: string, track: string) => ({
+    id,
+    type: 'source.sample',
+    x: id === 'a' ? 3 : -3,
+    y: 0,
+    params: { track },
+  });
+  const report = await validatePatch(
+    engine,
+    patchOf([...powered, sample('a', 'freesound:1'), sample('b', 'freesound:2')], {
+      refs: {
+        'freesound:1': {
+          provider: 'freesound',
+          id: 1,
+          name: 'one',
+          username: 'someone',
+          preview: 'https://elsewhere.example/one.mp3',
+        },
+        'freesound:2': { provider: 'freesound', id: '../x' },
+      },
+    }),
+    { site: SITE },
+  );
+  const text = messages(report.errors);
+  assert.match(text, /a: .*Freesound's CDN/);
+  assert.match(text, /b: .*id, name and username/);
+});

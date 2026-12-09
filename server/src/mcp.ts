@@ -1,6 +1,7 @@
 // SPEC-SHARING-MCP R1a: the public MCP endpoint. Stateless, no sign-in, nothing stored.
 import engine from '../../web/public/blokdust.wasm';
 import { mcpFetch } from '../../mcp/src/http.ts';
+import { MAX_PATCH_BYTES } from '../../shared/patchToken.ts';
 import type { Env } from './env.ts';
 import { errorResponse, HttpError, limit, publicBase } from './http.ts';
 
@@ -14,16 +15,49 @@ const CORS = {
 
 const handlers = new Map<string, (request: Request) => Promise<Response>>();
 
+/** One call's patch, even sent as an escaped JSON string, plus its envelope. */
+const MAX_BODY_BYTES = 2 * MAX_PATCH_BYTES + 16 * 1024;
+
+/** The body, read no further than the limit. */
+async function boundedBody(req: Request): Promise<string> {
+  if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY_BYTES)
+    throw new HttpError(413, 'request too large');
+  const reader: ReadableStreamDefaultReader<Uint8Array> | undefined = req.body?.getReader();
+  if (!reader) return '';
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = '';
+  for (let read = await reader.read(); !read.done; read = await reader.read()) {
+    size += read.value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel();
+      throw new HttpError(413, 'request too large');
+    }
+    text += decoder.decode(read.value, { stream: true });
+  }
+  return text + decoder.decode();
+}
+
 async function answer(env: Env, req: Request): Promise<Response> {
-  if (!env.MCP_LIMIT) throw new HttpError(503, 'the MCP endpoint has no rate limit configured');
+  if (!env.MCP_LIMIT || !env.MCP_ALL_LIMIT)
+    throw new HttpError(503, 'the MCP endpoint has no rate limit configured');
   await limit(env.MCP_LIMIT, req, 'mcp');
+  if (!(await env.MCP_ALL_LIMIT.limit({ key: 'mcp' })).success)
+    throw new HttpError(503, 'the BlokDust MCP server is busy; try again in a minute');
+  let forwarded = req;
+  if (req.method === 'POST') {
+    const body = await boundedBody(req);
+    if (body.trimStart().startsWith('['))
+      throw new HttpError(400, 'send one JSON-RPC message per request');
+    forwarded = new Request(req, { body });
+  }
   const site = publicBase(env, req);
   let handler = handlers.get(site);
   if (!handler) {
     handler = mcpFetch({ engine, site });
     handlers.set(site, handler);
   }
-  return handler(req);
+  return handler(forwarded);
 }
 
 export async function mcp(env: Env, req: Request): Promise<Response> {

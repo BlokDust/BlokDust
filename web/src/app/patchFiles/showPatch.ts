@@ -3,7 +3,7 @@ import { readSources } from '../model/toPatch.ts';
 import { type Macro, type Patch } from '../../patch/loadPatch.ts';
 import { audioInAsMicrophone } from '../../patch/webInputs.ts';
 import { CommandType } from '../../engine/wasmEngine.ts';
-import { type SampleRef } from '../../patch/samples.ts';
+import { readRef } from '../../patch/sampleRefs.ts';
 import { BLOCKS_BY_ID } from '../../generated/blocks.gen.ts';
 import { canOverwrite } from '../../patch/server.ts';
 import { setGuarded } from '../audio/microphone.ts';
@@ -65,9 +65,10 @@ export function showPatch(shown: Patch, ids?: Record<string, number>): void {
   setNextId(1);
   setTempo(typeof patch.tempo === 'number' ? patch.tempo : undefined);
   if (tempo !== undefined) sendRaw([{ type: CommandType.Tempo, id: 0, value: tempo, x: -1 }]);
-  for (const [key, value] of Object.entries(patch.refs ?? {}))
-    if (value && typeof value === 'object' && 'provider' in value)
-      refs.set(key, value as SampleRef);
+  for (const [key, value] of Object.entries(patch.refs ?? {})) {
+    const ref = readRef(value);
+    if (ref) refs.set(key, ref);
+  }
   for (const block of patch.blocks)
     if (BLOCKS_BY_ID.has(block.type)) {
       const fixed = ids?.[block.id];

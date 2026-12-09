@@ -27,6 +27,8 @@ export const ORDER = [
   'convolver-downloads-only-what-it-uses',
   'sample-region-spinner',
   'patch-region-kept-on-load',
+  'sample-preview-only-from-freesound',
+  'samplegen-oversized-recipe-not-run',
   'midi-input-options',
   'midi-device-selector',
   'plugin-labels',

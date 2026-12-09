@@ -1,27 +1,9 @@
 // Sample references (DATA-0005, SPEC-SHARING-BACKEND R12–R15): patches name audio, never hold it:
 // `freesound:<id>` (anyone can fetch it) or `file:<name>` (fingerprinted; a kept handle reloads).
+import { onFreesoundCdn } from './sampleRefs.ts';
 import { PLUGIN_SITE, apiUrl } from './site.ts';
-export interface FreesoundSound {
-  id: number;
-  name: string;
-  username: string;
-  license: 'CC0' | 'CC-BY' | 'CC-BY-NC';
-  licenseUrl: string;
-  duration: number;
-  preview: string;
-  url: string;
-}
-export interface FreesoundRef extends FreesoundSound {
-  provider: 'freesound';
-}
-export interface FileRef {
-  provider: 'file';
-  name: string;
-  bytes: number;
-  durationSec: number;
-  hash: string;
-}
-export type SampleRef = FreesoundRef | FileRef;
+export type { FileRef, FreesoundRef, FreesoundSound, SampleRef } from './sampleRefs.ts';
+import type { FreesoundRef, FreesoundSound, SampleRef } from './sampleRefs.ts';
 
 /** v2's default sounds: v1's are gone and we host no audio (DATA-0005), so new Sample and Granular
  * blocks start with a portable CC0 Freesound sound. Convolver keeps the engine's built-in hall. */
@@ -90,12 +72,15 @@ export async function fetchFreesound(ref: FreesoundRef, maxSeconds?: number): Pr
   const headers: Record<string, string> = maxSeconds
     ? { range: `bytes=0-${Math.ceil((maxSeconds + 0.5) * 40_000)}` }
     : {};
-  try {
-    const response = await fetch(ref.preview, { headers });
-    if (response.ok) return await response.arrayBuffer();
-  } catch {
-    /* fall through to a lookup */
-  }
+  if (onFreesoundCdn(ref.preview))
+    try {
+      const response = await fetch(ref.preview, { headers });
+      if (response.ok) return await response.arrayBuffer();
+    } catch {
+      /* fall through to a lookup */
+    }
+  if (!Number.isSafeInteger(ref.id) || ref.id <= 0)
+    throw new Error(`Freesound sound id ${String(ref.id)} is not a number`);
   const soundResponse = await fetch(api(`freesound/sounds/${ref.id}`));
   if (!soundResponse.ok)
     throw new Error(`Freesound sound ${ref.id} unavailable (${soundResponse.status})`);

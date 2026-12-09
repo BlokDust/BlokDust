@@ -113,6 +113,34 @@ export const mcpTests: SharingTests = {
     const huge = await status({ ...PATCH, meta: { title: 'big', notes: 'x'.repeat(200 * 1024) } });
     check('mcp: an embed token over the patch size limit → 404', huge === 404, huge);
   },
+  /** SPEC-SHARING-MCP R1a: one request is one call of bounded size, so the rate limit bounds the
+   * work. */
+  async mcpRequestLimits() {
+    const post = (body: string) =>
+      fetch(`${base}/mcp`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream',
+        },
+        body,
+      });
+    const call = (id: number) => ({
+      jsonrpc: '2.0',
+      id,
+      method: 'tools/call',
+      params: { name: 'validate_patch', arguments: { patch: PATCH } },
+    });
+    const batch = await post(JSON.stringify([call(1), call(2)]));
+    check('mcp: a batch of calls → 400', batch.status === 400, batch.status);
+    const huge = await post(
+      JSON.stringify({
+        ...call(3),
+        params: { ...call(3).params, padding: 'x'.repeat(300 * 1024) },
+      }),
+    );
+    check('mcp: a request body over the limit → 413', huge.status === 413, huge.status);
+  },
   /** SPEC-SHARING-MCP R1a: a refused /mcp request still carries CORS, so browsers can read it. */
   async mcpRateLimitCors() {
     let last: Response | null = null;

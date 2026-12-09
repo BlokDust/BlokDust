@@ -14,6 +14,7 @@ import { touchTests } from './ui-regressions/touch.ts';
 import { playingTests } from './ui-regressions/playing.ts';
 import { powerTests } from './ui-regressions/power.ts';
 import { samplersTests } from './ui-regressions/samplers.ts';
+import { patchSamplesTests } from './ui-regressions/patch-samples.ts';
 import { soundSourcesTests } from './ui-regressions/sound-sources.ts';
 import { recorderTests } from './ui-regressions/recorder.ts';
 import { midiTests } from './ui-regressions/midi.ts';
@@ -52,6 +53,7 @@ const byName: Record<string, RegressionTest> = {
   ...playingTests,
   ...powerTests,
   ...samplersTests,
+  ...patchSamplesTests,
   ...soundSourcesTests,
   ...recorderTests,
   ...midiTests,

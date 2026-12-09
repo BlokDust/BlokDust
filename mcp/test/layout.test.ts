@@ -176,3 +176,20 @@ void test('SPEC-SHARING-MCP R6: a layout request over the patch size limit is re
     /over the \d+ KiB limit/,
   );
 });
+
+void test('SPEC-SHARING-MCP R6: a layout request with more blocks than the engine holds is refused', async () => {
+  await assert.rejects(
+    layoutPatch(
+      engine,
+      {
+        blocks: Array.from({ length: 513 }, (_, index) => ({
+          id: `t${index}`,
+          type: 'source.tone',
+        })),
+        connections: [],
+      },
+      { site: SITE },
+    ),
+    /more than \d+ blocks/,
+  );
+});

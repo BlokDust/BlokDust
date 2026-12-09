@@ -1,7 +1,7 @@
 // SPEC-SHARING-MCP R6: place blocks so the engine makes exactly the connections asked for.
 import { blockById } from './catalogue.ts';
 import { Sandbox, typesConnect } from './engine.ts';
-import { oversize, validatePatch, type Issue, type Pair } from './validate.ts';
+import { ENGINE_MAX_BLOCKS, oversize, validatePatch, type Issue, type Pair } from './validate.ts';
 
 const MIN_SPACING = 3;
 const SEARCH_RADIUS = 12;
@@ -88,6 +88,10 @@ function spiral(centre: Point, radius: number): Point[] {
 function checkRequest(request: LayoutRequest): void {
   const tooBig = oversize('the request', request);
   if (tooBig) throw new Error(tooBig);
+  if (request.blocks.length > ENGINE_MAX_BLOCKS)
+    throw new Error(
+      `${request.blocks.length} blocks: more than ${ENGINE_MAX_BLOCKS} blocks is more than the engine holds`,
+    );
   const ids = new Set<string>();
   for (const block of request.blocks) {
     if (!blockById(block.type)) throw new Error(`${block.id}: unknown block type "${block.type}"`);

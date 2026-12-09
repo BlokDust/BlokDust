@@ -5,7 +5,7 @@ import { audioInAsMicrophone } from '../../patch/webInputs.ts';
 import { BLOCKS_BY_ID } from '../../generated/blocks.gen.ts';
 import { insertBlocks } from '../../patch/files.ts';
 import { CommandType } from '../../engine/wasmEngine.ts';
-import { type SampleRef } from '../../patch/samples.ts';
+import { readRef } from '../../patch/sampleRefs.ts';
 import { addBlock } from '../blocks/addBlock.ts';
 import { juce } from '../boot/page.ts';
 import { stage } from '../boot/pixi.ts';
@@ -103,9 +103,10 @@ export function applyPatch(
       sendRaw([{ type: CommandType.Tempo, id: 0, value: tempo, x: -1 }]);
     }
   }
-  for (const [k, value] of Object.entries(part.refs))
-    if (value && typeof value === 'object' && 'provider' in value && !refs.has(k))
-      refs.set(k, value as SampleRef);
+  for (const [k, value] of Object.entries(part.refs)) {
+    const ref = readRef(value);
+    if (ref && !refs.has(k)) refs.set(k, ref);
+  }
   for (const macro of readMacros(
     mode === 'open' ? incoming.macros : 'macros' in part ? part.macros : [],
   ))
@@ -155,9 +156,10 @@ export function insertInStage(patch: Patch): void {
     at,
   );
   endPlacing(false);
-  for (const [k, value] of Object.entries(part.refs))
-    if (value && typeof value === 'object' && 'provider' in value && !refs.has(k))
-      refs.set(k, value as SampleRef);
+  for (const [k, value] of Object.entries(part.refs)) {
+    const ref = readRef(value);
+    if (ref && !refs.has(k)) refs.set(k, ref);
+  }
   const ids = part.blocks.map((b) => addBlock(b.type, b.x ?? 0, b.y ?? 0, b.params ?? {}, b.id));
   addLabels(readLabels(part.labels));
   startPlacing(ids, touch, at);

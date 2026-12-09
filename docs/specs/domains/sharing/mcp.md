@@ -15,18 +15,18 @@ Lets any MCP client turn an idea into a patch that plays, checked against the re
 **Serving**
 - **R1.** One server definition serves stdio and HTTP alike.
 - **R1a.** *(owner)* The public endpoint is `/mcp` on the site's Worker: stateless, no sign-in, nothing stored,
-  rate-limited per IP like the API (SPEC-SHARING-BACKEND R5a).
+  rate-limited per IP like the API (SPEC-SHARING-BACKEND R5a) and in total; a request is one bounded call.
 
 **What the model can learn**
 - **R2.** *(owner)* Everything the server says about a block or param comes from its manifest (DATA-0002). Every param
   has a plain-English description; codegen refuses a manifest without one.
 - **R3.** Resources: a patch guide (format, grid, proximity, power, chain order, LFO targets, sample refs, a worked
   example), a catalogue of every block, and one resource per block.
-- **R4.** `find_blocks` answers any block question in one call: it filters by free text, kind, category, param (key,
-  label or description) and ids, together, and returns a summary or full detail per block.
+- **R4.** `find_blocks` answers any block question in one call, filtering by text, kind, category, param and ids
+  together, with a summary or full detail per block.
 
 **Checking a patch**
-- **R5.** `validate_patch` reports errors (it would not load as meant: wrong format or version, over the size
+- **R5.** `validate_patch` reports errors (it would not load as meant: wrong format or version, over the size or block
   limit, unknown block type, duplicate id, unknown or out-of-range param, LFO target that resolves to nothing, Stage
   contents on a block that isn't a Stage) and warnings (it loads but likely isn't what was meant), each naming the
   block and field.

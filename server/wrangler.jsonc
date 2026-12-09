@@ -15,7 +15,7 @@
     "directory": "../web/dist",
     "binding": "ASSETS",
     // Only these reach the Worker; every other file is served straight from the asset store (no request cost).
-    "run_worker_first": ["/", "/index.html", "/embed/*", "/oembed", "/mcp", "/api/*", "/admin/*"]
+    "run_worker_first": ["/", "/index.html", "/embed/*", "/oembed", "/mcp", "/api/*", "/admin/*"],
   },
   // Per-IP limits (SPEC-SHARING-BACKEND R5a); bindings are per environment.
   "triggers": { "crons": ["17 3 * * *"] },
@@ -24,13 +24,24 @@
     { "name": "SEARCH_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } },
     { "name": "EVENTS_LIMIT", "namespace_id": "1003", "simple": { "limit": 30, "period": 60 } },
     { "name": "SUPPORT_LIMIT", "namespace_id": "1004", "simple": { "limit": 5, "period": 60 } },
-    { "name": "MCP_LIMIT", "namespace_id": "1005", "simple": { "limit": 120, "period": 60 } }
+    { "name": "MCP_LIMIT", "namespace_id": "1005", "simple": { "limit": 30, "period": 60 } },
+    { "name": "MCP_ALL_LIMIT", "namespace_id": "1006", "simple": { "limit": 300, "period": 60 } },
   ],
   // Usage analytics (SHARING-0010): one Analytics Engine dataset per environment.
   "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "blokdust_events_dev" }],
   "d1_databases": [
-    { "binding": "DB", "database_name": "blokdust-dev", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" },
-    { "binding": "SUPPORT_DB", "database_name": "blokdust-support-dev", "database_id": "00000000-0000-0000-0000-000000000001", "migrations_dir": "support-migrations" }
+    {
+      "binding": "DB",
+      "database_name": "blokdust-dev",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+    {
+      "binding": "SUPPORT_DB",
+      "database_name": "blokdust-support-dev",
+      "database_id": "00000000-0000-0000-0000-000000000001",
+      "migrations_dir": "support-migrations",
+    },
   ],
   "vars": {
     "PUBLIC_BASE_URL": "",
@@ -41,7 +52,7 @@
     // (ADMIN_LOCAL) is not here: only the local Worker's env file sets it (tools/server/lib.ts startLocal), so no
     // deployed config can carry it.
     "ANALYTICS_RATE": "1",
-    "ANALYTICS_DATASET": "blokdust_events_dev"
+    "ANALYTICS_DATASET": "blokdust_events_dev",
   },
   "observability": { "enabled": true },
   "env": {
@@ -53,22 +64,60 @@
       "assets": {
         "directory": "../.cache/server/site",
         "binding": "ASSETS",
-        "run_worker_first": ["/", "/index.html", "/embed/*", "/oembed", "/mcp", "/api/*", "/blokdust", "/blokdust/", "/blokdust/index.html", "/blokdust/embed/*", "/blokdust/oembed", "/blokdust/mcp", "/blokdust/api/*", "/admin/*", "/blokdust/admin/*"]
+        "run_worker_first": [
+          "/",
+          "/index.html",
+          "/embed/*",
+          "/oembed",
+          "/mcp",
+          "/api/*",
+          "/blokdust",
+          "/blokdust/",
+          "/blokdust/index.html",
+          "/blokdust/embed/*",
+          "/blokdust/oembed",
+          "/blokdust/mcp",
+          "/blokdust/api/*",
+          "/admin/*",
+          "/blokdust/admin/*",
+        ],
       },
       "ratelimits": [
         { "name": "SAVE_LIMIT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } },
         { "name": "SEARCH_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } },
         { "name": "EVENTS_LIMIT", "namespace_id": "1003", "simple": { "limit": 30, "period": 60 } },
         { "name": "SUPPORT_LIMIT", "namespace_id": "1004", "simple": { "limit": 5, "period": 60 } },
-        { "name": "MCP_LIMIT", "namespace_id": "1005", "simple": { "limit": 120, "period": 60 } }
+        { "name": "MCP_LIMIT", "namespace_id": "1005", "simple": { "limit": 30, "period": 60 } },
+        {
+          "name": "MCP_ALL_LIMIT",
+          "namespace_id": "1006",
+          "simple": { "limit": 300, "period": 60 },
+        },
       ],
       // Usage analytics (SHARING-0010): one Analytics Engine dataset per environment.
       "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "blokdust_events_dev" }],
       "d1_databases": [
-        { "binding": "DB", "database_name": "blokdust-dev", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" },
-        { "binding": "SUPPORT_DB", "database_name": "blokdust-support-dev", "database_id": "00000000-0000-0000-0000-000000000001", "migrations_dir": "support-migrations" }
+        {
+          "binding": "DB",
+          "database_name": "blokdust-dev",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations",
+        },
+        {
+          "binding": "SUPPORT_DB",
+          "database_name": "blokdust-support-dev",
+          "database_id": "00000000-0000-0000-0000-000000000001",
+          "migrations_dir": "support-migrations",
+        },
       ],
-      "vars": { "PUBLIC_BASE_URL": "", "BASE_PATH": "/blokdust", "ASSET_BASE": "/blokdust", "TURNSTILE_SITE_KEY": "1x00000000000000000000BB", "ANALYTICS_RATE": "1", "ANALYTICS_DATASET": "blokdust_events_dev" }
+      "vars": {
+        "PUBLIC_BASE_URL": "",
+        "BASE_PATH": "/blokdust",
+        "ASSET_BASE": "/blokdust",
+        "TURNSTILE_SITE_KEY": "1x00000000000000000000BB",
+        "ANALYTICS_RATE": "1",
+        "ANALYTICS_DATASET": "blokdust_events_dev",
+      },
     },
     "staging": {
       "triggers": { "crons": ["17 3 * * *"] },
@@ -78,20 +127,45 @@
       "assets": {
         "directory": "../web/dist",
         "binding": "ASSETS",
-        "run_worker_first": ["/", "/index.html", "/embed/*", "/oembed", "/mcp", "/api/*", "/admin/*", "/blokdust", "/blokdust/*"]
+        "run_worker_first": [
+          "/",
+          "/index.html",
+          "/embed/*",
+          "/oembed",
+          "/mcp",
+          "/api/*",
+          "/admin/*",
+          "/blokdust",
+          "/blokdust/*",
+        ],
       },
       "ratelimits": [
         { "name": "SAVE_LIMIT", "namespace_id": "2001", "simple": { "limit": 20, "period": 60 } },
         { "name": "SEARCH_LIMIT", "namespace_id": "2002", "simple": { "limit": 60, "period": 60 } },
         { "name": "EVENTS_LIMIT", "namespace_id": "2003", "simple": { "limit": 30, "period": 60 } },
         { "name": "SUPPORT_LIMIT", "namespace_id": "2004", "simple": { "limit": 5, "period": 60 } },
-        { "name": "MCP_LIMIT", "namespace_id": "2005", "simple": { "limit": 120, "period": 60 } }
+        { "name": "MCP_LIMIT", "namespace_id": "2005", "simple": { "limit": 30, "period": 60 } },
+        {
+          "name": "MCP_ALL_LIMIT",
+          "namespace_id": "2006",
+          "simple": { "limit": 300, "period": 60 },
+        },
       ],
       // Usage analytics (SHARING-0010): one Analytics Engine dataset per environment.
       "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "blokdust_events_staging" }],
       "d1_databases": [
-        { "binding": "DB", "database_name": "blokdust-staging", "database_id": "REMOTE_DATABASE_ID", "migrations_dir": "migrations" },
-        { "binding": "SUPPORT_DB", "database_name": "blokdust-support-staging", "database_id": "REMOTE_SUPPORT_DATABASE_ID", "migrations_dir": "support-migrations" }
+        {
+          "binding": "DB",
+          "database_name": "blokdust-staging",
+          "database_id": "REMOTE_DATABASE_ID",
+          "migrations_dir": "migrations",
+        },
+        {
+          "binding": "SUPPORT_DB",
+          "database_name": "blokdust-support-staging",
+          "database_id": "REMOTE_SUPPORT_DATABASE_ID",
+          "migrations_dir": "support-migrations",
+        },
       ],
       "vars": {
         "PUBLIC_BASE_URL": "https://staging.example.invalid",
@@ -101,8 +175,8 @@
         // Usage analytics (SHARING-0010): on for owner review. Access and Sentry settings come from local config.
         "ANALYTICS_RATE": "1",
         "ANALYTICS_DATASET": "blokdust_events_staging",
-        "SENTRY_ENVIRONMENT": "staging"
-      }
+        "SENTRY_ENVIRONMENT": "staging",
+      },
     },
     "production": {
       "triggers": { "crons": ["17 3 * * *"] },
@@ -114,25 +188,50 @@
       // redirects (302) to the same page on blokdust.funputs.com; the rest of funputs.com stays funputs-site's.
       "routes": [
         { "pattern": "blokdust.funputs.com", "custom_domain": true },
-        { "pattern": "funputs.com/blokdust*", "zone_name": "funputs.com" }
+        { "pattern": "funputs.com/blokdust*", "zone_name": "funputs.com" },
       ],
       "assets": {
         "directory": "../web/dist",
         "binding": "ASSETS",
-        "run_worker_first": ["/", "/index.html", "/embed/*", "/oembed", "/mcp", "/api/*", "/admin/*", "/blokdust", "/blokdust/*"]
+        "run_worker_first": [
+          "/",
+          "/index.html",
+          "/embed/*",
+          "/oembed",
+          "/mcp",
+          "/api/*",
+          "/admin/*",
+          "/blokdust",
+          "/blokdust/*",
+        ],
       },
       "ratelimits": [
         { "name": "SAVE_LIMIT", "namespace_id": "3001", "simple": { "limit": 20, "period": 60 } },
         { "name": "SEARCH_LIMIT", "namespace_id": "3002", "simple": { "limit": 60, "period": 60 } },
         { "name": "EVENTS_LIMIT", "namespace_id": "3003", "simple": { "limit": 30, "period": 60 } },
         { "name": "SUPPORT_LIMIT", "namespace_id": "3004", "simple": { "limit": 5, "period": 60 } },
-        { "name": "MCP_LIMIT", "namespace_id": "3005", "simple": { "limit": 120, "period": 60 } }
+        { "name": "MCP_LIMIT", "namespace_id": "3005", "simple": { "limit": 30, "period": 60 } },
+        {
+          "name": "MCP_ALL_LIMIT",
+          "namespace_id": "3006",
+          "simple": { "limit": 300, "period": 60 },
+        },
       ],
       // Usage analytics (SHARING-0010): one Analytics Engine dataset per environment.
       "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "blokdust_events" }],
       "d1_databases": [
-        { "binding": "DB", "database_name": "blokdust", "database_id": "REMOTE_DATABASE_ID", "migrations_dir": "migrations" },
-        { "binding": "SUPPORT_DB", "database_name": "blokdust-support-production", "database_id": "REMOTE_SUPPORT_DATABASE_ID", "migrations_dir": "support-migrations" }
+        {
+          "binding": "DB",
+          "database_name": "blokdust",
+          "database_id": "REMOTE_DATABASE_ID",
+          "migrations_dir": "migrations",
+        },
+        {
+          "binding": "SUPPORT_DB",
+          "database_name": "blokdust-support-production",
+          "database_id": "REMOTE_SUPPORT_DATABASE_ID",
+          "migrations_dir": "support-migrations",
+        },
       ],
       "vars": {
         "PUBLIC_BASE_URL": "https://blokdust.funputs.com",
@@ -143,8 +242,8 @@
         // in local config overrides it at deploy); the kill switch is setting it back to "0".
         "ANALYTICS_RATE": "0",
         "ANALYTICS_DATASET": "blokdust_events",
-        "SENTRY_ENVIRONMENT": "production"
-      }
-    }
-  }
+        "SENTRY_ENVIRONMENT": "production",
+      },
+    },
+  },
 }

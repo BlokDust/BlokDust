@@ -3,13 +3,20 @@ import type { Patch } from '../../web/src/patch/loadPatch.ts';
 import { blockById, type CatalogueBlock } from './catalogue.ts';
 import { runPatch, typesConnect } from './engine.ts';
 import { MAX_PATCH_BYTES } from '../../shared/patchToken.ts';
+import { usableRecipe } from '../../web/src/patch/sampleGenRecipe.ts';
+import { onFreesoundCdn, readRef } from '../../web/src/patch/sampleRefs.ts';
 import { shareLink } from './links.ts';
 
 /** Long enough for a slow emitter's first particles to land. */
 const RUN_SECONDS = 6;
 const CONTROLLER_KIND = 'controller';
 const STAGE_TYPE = 'source.stage';
+const SAMPLE_GEN_TYPE = 'source.sample-gen';
 const ALWAYS_ON_TYPE = 'source.audio-in';
+/** What one engine world holds; more are dropped. */
+export const ENGINE_MAX_BLOCKS = 512;
+/** The longest list a report holds. */
+const MAX_LISTED = 100;
 
 export interface Issue {
   block?: string;
@@ -109,33 +116,36 @@ function checkTarget(block: PlacedBlock, byId: Map<string, PlacedBlock>, errors:
 function checkRefs(block: PlacedBlock, refs: unknown, errors: Issue[]) {
   const track = block.params.track;
   if (typeof track !== 'string' || !/^(freesound|file):/.test(track)) return;
-  if (!isRecord(refs) || !(track in refs))
+  const issue = (message: string) =>
+    errors.push({ block: block.id, field: 'params.track', message: `${block.id}: ${message}` });
+  if (!isRecord(refs) || !(track in refs)) {
+    issue(
+      `track "${track}" has no entry in refs; leave track out to use the block's default sound`,
+    );
+    return;
+  }
+  const ref = readRef(refs[track]);
+  if (!ref)
+    issue(`refs["${track}"] needs its provider, and for Freesound a numeric id, name and username`);
+  else if (ref.provider === 'freesound' && 'preview' in ref && !onFreesoundCdn(ref.preview))
+    issue(`refs["${track}"].preview must be on Freesound's CDN; leave it out to look the sound up`);
+}
+
+function checkRecipe(block: PlacedBlock, errors: Issue[]) {
+  if (block.type === SAMPLE_GEN_TYPE && 'seed' in block.params && !usableRecipe(block.params.seed))
     errors.push({
       block: block.id,
-      field: 'params.track',
-      message: `${block.id}: track "${track}" has no entry in refs; leave track out to use the block's default sound`,
+      field: 'params.seed',
+      message: `${block.id}.seed is not a recipe BlokDust makes; leave it out and set sound instead`,
     });
 }
 
-/** The shape checks: everything that would stop the patch loading as meant. */
-function structure(input: unknown) {
-  const errors: Issue[] = [];
-  const warnings: Issue[] = [];
+/** One world's blocks (the patch's, or a Stage's), checked and placed. */
+function placeBlocks(list: unknown[], field: string, refs: unknown, errors: Issue[]) {
   const blocks: PlacedBlock[] = [];
-  if (!isRecord(input))
-    return { errors: [{ message: 'a patch is a JSON object' }], warnings, blocks };
-  const tooBig = oversize('the patch', input);
-  if (tooBig) return { errors: [{ message: tooBig }], warnings, blocks };
-  if (input.format !== 'blokdust.patch')
-    errors.push({ field: 'format', message: 'format must be "blokdust.patch"' });
-  if (input.version !== 2) errors.push({ field: 'version', message: 'version must be 2' });
-  if (input.tempo !== undefined && typeof input.tempo !== 'number')
-    errors.push({ field: 'tempo', message: 'tempo must be a number (BPM)' });
-  if (!Array.isArray(input.blocks) || input.blocks.length === 0)
-    errors.push({ field: 'blocks', message: 'blocks must be a non-empty array' });
   const byId = new Map<string, PlacedBlock>();
-  for (const [index, raw] of (Array.isArray(input.blocks) ? input.blocks : []).entries()) {
-    const where = `blocks[${index}]`;
+  for (const [index, raw] of list.entries()) {
+    const where = `${field}[${index}]`;
     if (!isRecord(raw) || typeof raw.id !== 'string' || raw.id === '') {
       errors.push({ field: where, message: `${where} needs a string id` });
       continue;
@@ -183,28 +193,72 @@ function structure(input: unknown) {
     byId.set(block.id, block);
     blocks.push(block);
     checkParams(block, errors);
-    checkRefs(block, input.refs, errors);
+    checkRefs(block, refs, errors);
+    checkRecipe(block, errors);
   }
   for (const block of blocks) checkTarget(block, byId, errors);
+  return { blocks, byId };
+}
+
+/** The shape checks: everything that would stop the patch loading as meant. */
+function structure(input: unknown) {
+  const errors: Issue[] = [];
+  const warnings: Issue[] = [];
+  const blocks: PlacedBlock[] = [];
+  if (!isRecord(input))
+    return { errors: [{ message: 'a patch is a JSON object' }], warnings, blocks };
+  const tooBig = oversize('the patch', input);
+  if (tooBig) return { errors: [{ message: tooBig }], warnings, blocks };
+  if (input.format !== 'blokdust.patch')
+    errors.push({ field: 'format', message: 'format must be "blokdust.patch"' });
+  if (input.version !== 2) errors.push({ field: 'version', message: 'version must be 2' });
+  if (input.tempo !== undefined && typeof input.tempo !== 'number')
+    errors.push({ field: 'tempo', message: 'tempo must be a number (BPM)' });
+  if (!Array.isArray(input.blocks) || input.blocks.length === 0)
+    errors.push({ field: 'blocks', message: 'blocks must be a non-empty array' });
+  const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+  const macros = listOf(input.macros);
+  const total =
+    listOf(input.blocks).length +
+    macros.reduce<number>(
+      (sum, macro) => sum + listOf(isRecord(macro) ? macro.blocks : []).length,
+      0,
+    );
+  if (total > ENGINE_MAX_BLOCKS)
+    return {
+      errors: [
+        {
+          field: 'blocks',
+          message: `the patch has ${total} blocks, Stage contents included: more than ${ENGINE_MAX_BLOCKS} blocks is more than the engine holds`,
+        },
+      ],
+      warnings,
+      blocks,
+    };
+  const placed = placeBlocks(listOf(input.blocks), 'blocks', input.refs, errors);
+  const byId = placed.byId;
+  blocks.push(...placed.blocks);
   for (const pair of Array.isArray(input.connectionOrder) ? input.connectionOrder : [])
     if (!Array.isArray(pair) || !pair.every((id) => typeof id === 'string' && byId.has(id)))
       warnings.push({
         field: 'connectionOrder',
         message: `connectionOrder entry ${JSON.stringify(pair)} names unknown blocks and is ignored`,
       });
-  for (const macro of Array.isArray(input.macros) ? input.macros : []) {
+  for (const [index, macro] of macros.entries()) {
     const owner = isRecord(macro) && typeof macro.block === 'string' ? macro.block : '';
     if (byId.get(owner)?.type !== STAGE_TYPE)
       errors.push({
         field: 'macros',
         message: `macros entry for ${owner || JSON.stringify(macro)}: ${owner || 'it'} is not a Stage block in this patch`,
       });
+    else
+      placeBlocks(
+        listOf(isRecord(macro) ? macro.blocks : []),
+        `macros[${index}].blocks`,
+        input.refs,
+        errors,
+      );
   }
-  if (Array.isArray(input.macros) && input.macros.length)
-    warnings.push({
-      field: 'macros',
-      message: 'what is inside Stage blocks (macros) is not checked',
-    });
   return { errors, warnings, blocks };
 }
 
@@ -284,6 +338,26 @@ function runWarnings(
   return warnings;
 }
 
+const firstOf = <T>(list: T[], more: (count: number) => T): T[] =>
+  list.length > MAX_LISTED ? [...list.slice(0, MAX_LISTED), more(list.length - MAX_LISTED)] : list;
+
+/** The report with each list cut to its first entries, so a crowded patch answers briefly. */
+function bounded(report: ValidationReport): ValidationReport {
+  const cut = (['connections', 'missing', 'unexpected'] as const).filter(
+    (list) => report[list].length > MAX_LISTED,
+  );
+  for (const list of cut) report[list] = report[list].slice(0, MAX_LISTED);
+  if (cut.length)
+    report.warnings.push({
+      message: `only the first ${MAX_LISTED} of ${cut.join(', ')} are listed`,
+    });
+  report.errors = firstOf(report.errors, (count) => ({ message: `and ${count} more errors` }));
+  report.warnings = firstOf(report.warnings, (count) => ({
+    message: `and ${count} more warnings`,
+  }));
+  return report;
+}
+
 export async function validatePatch(
   module: WebAssembly.Module,
   input: unknown,
@@ -300,7 +374,7 @@ export async function validatePatch(
     powered: [],
     firing: [],
   };
-  if (errors.length) return report;
+  if (errors.length) return bounded(report);
   const patch = input as Patch;
   const byId = new Map(blocks.map((block) => [block.id, block]));
   const run = runPatch(module, patch, RUN_SECONDS);
@@ -312,7 +386,7 @@ export async function validatePatch(
     )
     .map((block) => block.id)
     .sort();
-  warnings.push(...runWarnings(blocks, run.connections, run));
+  for (const warning of runWarnings(blocks, run.connections, run)) warnings.push(warning);
   if (options.intended) {
     const made = new Set(run.connections.map(([a, b]) => keyOf(a, b)));
     const wanted = new Set(options.intended.map(([a, b]) => keyOf(a, b)));
@@ -331,5 +405,5 @@ export async function validatePatch(
   }
   report.valid = true;
   report.link = await shareLink(options.site, patch);
-  return report;
+  return bounded(report);
 }

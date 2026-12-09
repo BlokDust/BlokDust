@@ -1,4 +1,5 @@
 import { withSound } from '../../v1ui/blocks/sampleGenSound.ts';
+import { usableRecipe } from '../../patch/sampleGenRecipe.ts';
 import { SAMPLE_GEN } from '../../v1ui/ported/SampleGenData';
 import { noteToFrequency } from '../../v1ui/noteToFrequency.ts';
 import { BLOCKS_BY_ID } from '../../generated/blocks.gen.ts';
@@ -75,7 +76,7 @@ export function generateBuffer(params: Record<string, unknown>): Promise<AudioBu
     const sound = Number(Params.sound) || 0;
     const run = sampleGenRun({
       Params,
-      _LoadFromShare: !sound && !!(params.seed as { waveVoices?: unknown } | undefined)?.waveVoices,
+      _LoadFromShare: !sound && usableRecipe(params.seed),
       _SeedLoad: true,
       _WaveVoices: [] as unknown[],
       Sources: [{ noteToFrequency: (note: string) => noteToFrequency(note) }],
