@@ -1,5 +1,8 @@
 import { track, flushAnalytics } from '../../analytics/client.ts';
 
+const OPEN_LINK_MESSAGE = 'blokdust:open-link';
+const opensThroughPlayer = new URLSearchParams(location.search).get('open') === 'player';
+
 // Embed player chrome (SHARING-0002): a play overlay and a link to the full app, over the stage.
 export function setupEmbedChrome(id: string, title: string): void {
   const base =
@@ -15,9 +18,12 @@ export function setupEmbedChrome(id: string, title: string): void {
   link.rel = 'noopener';
   link.textContent = 'OPEN IN BLOKDUST ↗';
   link.id = 'open-in-blokdust';
-  link.addEventListener('click', () => {
+  link.addEventListener('click', (event) => {
     track('embed_opened_full');
     flushAnalytics(true);
+    if (!opensThroughPlayer) return;
+    event.preventDefault();
+    window.parent.postMessage({ type: OPEN_LINK_MESSAGE, url: link.href }, '*');
   });
   link.style.cssText =
     'position:fixed;right:10px;bottom:8px;z-index:4;color:#fff4d6;opacity:.75;font:400 11px Dosis, system-ui, sans-serif;letter-spacing:.1em;text-decoration:none';
