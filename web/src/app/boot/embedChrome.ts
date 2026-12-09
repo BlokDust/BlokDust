@@ -40,9 +40,11 @@ function stopButton(): HTMLButtonElement {
   button.title = 'Stop';
   button.setAttribute('aria-label', 'Stop');
   button.innerHTML =
-    '<svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><rect x="1" y="1" width="3" height="12" fill="currentColor"/><rect x="8" y="1" width="3" height="12" fill="currentColor"/></svg>';
+    '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 0V10M8 0V10" stroke="currentColor" stroke-width="2"/></svg>';
   button.style.cssText =
-    'position:fixed;left:6px;bottom:4px;z-index:4;padding:4px;border:0;background:none;color:#fff4d6;opacity:.75;cursor:pointer;line-height:0';
+    'position:fixed;left:6px;bottom:6px;z-index:4;padding:4px;border:0;background:none;color:#fff4d6;opacity:.75;cursor:pointer;line-height:0;transition:transform .1s';
+  button.addEventListener('pointerenter', () => (button.style.transform = 'scale(1.2)'));
+  button.addEventListener('pointerleave', () => (button.style.transform = ''));
   button.addEventListener('click', () => {
     location.reload();
   });
