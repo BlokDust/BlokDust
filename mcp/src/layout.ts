@@ -287,24 +287,27 @@ export async function layoutPatch(
   });
   const powered = new Set(report.powered);
   const firing = new Set(report.firing);
+  const aims = new Map(hits);
   return {
     patch,
     connections: report.connections,
     couldNotMake: report.missing,
     unexpected: report.unexpected,
-    couldNotHit: hits
-      .filter(([from, to]) => {
-        const kind = blockById(types.get(to) ?? '')?.kind;
-        return (
-          (kind === 'audio-source' || kind === 'power-source') &&
-          !(firing.has(from) && powered.has(to))
-        );
-      })
-      .map(([from, to]) => ({
-        from,
-        to,
-        reason: `${to} never got power from ${from}: is ${from} powered (a Power, Toggle or Pulse within reach), and is its path clear?`,
-      })),
+    couldNotHit: hits.flatMap(([from, to]) => {
+      const aimedAt = aims.get(from);
+      if (aimedAt !== to)
+        return [{ from, to, reason: `${from} aims at one block, and is aimed at ${aimedAt}` }];
+      const kind = blockById(types.get(to) ?? '')?.kind;
+      if (kind !== 'audio-source' && kind !== 'power-source') return [];
+      if (firing.has(from) && powered.has(to)) return [];
+      return [
+        {
+          from,
+          to,
+          reason: `${to} never got power from ${from}: is ${from} powered (a Power, Toggle or Pulse within reach), and is its path clear?`,
+        },
+      ];
+    }),
     errors: report.errors,
     warnings: report.warnings,
     ...(report.link ? { link: report.link } : {}),

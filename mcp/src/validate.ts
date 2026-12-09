@@ -12,6 +12,7 @@ const RUN_SECONDS = 6;
 const CONTROLLER_KIND = 'controller';
 const SAMPLE_GEN_TYPE = 'source.sample-gen';
 const ALWAYS_ON_TYPE = 'source.audio-in';
+const SELF_POWER = 'selfPoweredMode';
 /** What one engine world holds; more are dropped. */
 export const ENGINE_MAX_BLOCKS = 512;
 /** The longest list a report holds. */
@@ -78,6 +79,10 @@ function checkParams(block: PlacedBlock, errors: Issue[]) {
     const param = block.def.params.find((candidate) => candidate.key === key);
     const issue = (message: string) =>
       errors.push({ block: block.id, field: `params.${key}`, message });
+    if (key === SELF_POWER && Number(value) !== 0)
+      issue(
+        `${block.id}: selfPoweredMode is for engine tests; power it with a Power, Toggle or Pulse`,
+      );
     if (!param) {
       if (!block.def.internalKeys.includes(key))
         issue(`${block.id}: unknown param "${key}" for ${block.type}`);
@@ -273,9 +278,6 @@ function whyMissing(
   return 'the engine did not connect them';
 }
 
-const shines = (block: PlacedBlock, run: ReturnType<typeof runPatch>) =>
-  block.params.selfPoweredMode === true || run.powered.has(block.id);
-
 function runWarnings(
   blocks: PlacedBlock[],
   connections: [string, string][],
@@ -304,7 +306,7 @@ function runWarnings(
         block: block.id,
         message: `${block.id} never fires in the first ${RUN_SECONDS} s: put a Power, Toggle or Pulse within reach`,
       });
-    if (block.type === 'power.laser' && !shines(block, run))
+    if (block.type === 'power.laser' && !run.powered.has(block.id))
       warnings.push({
         block: block.id,
         message: `${block.id} never shines: put a Power, Toggle or Pulse within reach`,
@@ -364,7 +366,7 @@ export async function validatePatch(
   report.powered = [...run.powered].sort();
   report.firing = blocks
     .filter((block) =>
-      block.type === 'power.laser' ? shines(block, run) : run.fired.has(block.id),
+      block.type === 'power.laser' ? run.powered.has(block.id) : run.fired.has(block.id),
     )
     .map((block) => block.id)
     .sort();

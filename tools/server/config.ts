@@ -2,6 +2,7 @@
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
+import { parse, printParseErrorCode, type ParseError } from 'jsonc-parser';
 import { CONFIG_DIR, requiredSetting, setting } from '../lib/local-config.ts';
 
 export type EnvName = 'staging' | 'production';
@@ -20,11 +21,15 @@ interface WorkerConfig {
   env: Record<string, WorkerConfig>;
 }
 
-// The templates use standalone line comments only, so URLs inside strings remain untouched.
 const template = (file: string) => {
-  const config = JSON.parse(
-    readFileSync(resolve('server', file), 'utf8').replace(/^\s*\/\/.*$/gm, ''),
-  ) as WorkerConfig;
+  const errors: ParseError[] = [];
+  const config = parse(readFileSync(resolve('server', file), 'utf8'), errors, {
+    allowTrailingComma: true,
+  }) as WorkerConfig;
+  if (errors.length)
+    throw new Error(
+      `server/${file}: ${errors.map((error) => `${printParseErrorCode(error.error)} at ${error.offset}`).join(', ')}`,
+    );
   delete config.$schema;
   config.main = resolve('server', config.main);
   config.account_id = requiredSetting('CLOUDFLARE_ACCOUNT_ID');

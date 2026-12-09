@@ -2,6 +2,30 @@
 // only used within what the app makes itself.
 import { browser, open, state, type RegressionTest } from './harness.ts';
 import { encodePatch } from '../../../web/src/patch/share.ts';
+import type { V1BlockView } from './v1Views.ts';
+
+/** A SampleGen made from its sound number alone, as a link opens it: its params and waveform. */
+async function madeSampleGen(errors: string[], params: Record<string, unknown>) {
+  const token = await encodePatch({
+    format: 'blokdust.patch',
+    version: 2,
+    blocks: [{ id: 'gen', type: 'source.sample-gen', x: 0, y: 0, params: { sound: 7, ...params } }],
+  });
+  const page = await open(browser, [], errors);
+  await page.goto(`${page.url().split('?')[0]}?c=${token}`);
+  await page.waitForFunction(() => window.__bd_probe);
+  await page.waitForFunction(
+    () => (window.__bd_probe.v1App.Blocks[0] as V1BlockView | undefined)?.WaveForm.length,
+    null,
+    { timeout: 15000 },
+  );
+  const made = await page.evaluate(() => ({
+    params: window.__bd_probe.state.patch.blocks[0].params ?? {},
+    wave: [...(window.__bd_probe.v1App.Blocks[0] as V1BlockView).WaveForm] as number[],
+  }));
+  await page.close();
+  return made;
+}
 
 export const patchSamplesTests: Record<string, RegressionTest> = {
   /** A patch's start and loop points survive its sound loading or being made, when it leaves the
@@ -54,6 +78,21 @@ export const patchSamplesTests: Record<string, RegressionTest> = {
       params,
     ];
   },
+  /** A SampleGen made for a link keeps its region, a loop end of 0 meaning the region's end, and
+   * draws its wave backwards when the patch says reverse. */
+  async 'samplegen-made-region-and-reverse'(errors) {
+    const region = { endPosition: 0.6, loopStart: 0.3, loopEnd: 0 };
+    const forward = await madeSampleGen(errors, region);
+    const backward = await madeSampleGen(errors, { ...region, reverse: true });
+    const flipped = [...forward.wave].reverse();
+    return [
+      forward.params.loopEnd === 0.6 &&
+        backward.params.loopEnd === 0.6 &&
+        forward.wave.length > 0 &&
+        backward.wave.every((value, index) => value === flipped[index]),
+      { forward: forward.params, backward: backward.params, wave: forward.wave.length },
+    ];
+  },
   /** A patch's sample reference only ever fetches audio from Freesound's CDN, whatever preview URL
    * it carries. */
   async 'sample-preview-only-from-freesound'(errors) {
@@ -69,11 +108,15 @@ export const patchSamplesTests: Record<string, RegressionTest> = {
         'freesound:1': {
           provider: 'freesound',
           id: 1,
+          name: 'Sound',
+          username: 'someone',
           preview: 'https://elsewhere.example/sound.mp3',
         },
         'freesound:2': {
           provider: 'freesound',
           id: '../../patches',
+          name: 'Other',
+          username: 'someone',
           preview: 'https://elsewhere.example/other.mp3',
         },
       },
@@ -96,7 +139,8 @@ export const patchSamplesTests: Record<string, RegressionTest> = {
         request.includes('/api/patches') ||
         (request.includes('/api/freesound/') && !/\/api\/freesound\/sounds\/\d+$/.test(request)),
     );
-    return [elsewhere.length === 0 && odd.length === 0, { elsewhere, api }];
+    const lookedUp = api.some((request) => request.endsWith('/api/freesound/sounds/1'));
+    return [elsewhere.length === 0 && odd.length === 0 && lookedUp, { elsewhere, api }];
   },
   /** A SampleGen recipe bigger than v1 ever makes is made fresh instead of run, so a patch cannot
    * stall the page. */

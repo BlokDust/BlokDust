@@ -3,6 +3,8 @@
 const PREFIX = 'p';
 /** SPEC-PATCH-FORMAT-V2 R6. */
 export const MAX_PATCH_BYTES = 64 * 1024;
+/** More than any patch whose token fits in a URL; less than a small token can inflate to. */
+const MAX_LINK_PATCH_BYTES = 1024 * 1024;
 
 /** The inflated bytes, or null once they pass `limit`, read no further. */
 async function inflate(bytes: Uint8Array, limit: number): Promise<Uint8Array | null> {
@@ -58,11 +60,11 @@ export async function encodePatchToken(patch: unknown): Promise<string> {
   );
 }
 
-/** The JSON the token holds, or null when it is not a well-formed token within the size limit. */
+/** The JSON the token holds, or null when it is not a well-formed token a URL could carry. */
 export async function decodePatchToken(token: string): Promise<unknown> {
   if (!isPatchToken(token)) return null;
   try {
-    const json = await inflate(unb64url(token.slice(PREFIX.length)), MAX_PATCH_BYTES);
+    const json = await inflate(unb64url(token.slice(PREFIX.length)), MAX_LINK_PATCH_BYTES);
     return json && JSON.parse(new TextDecoder().decode(json));
   } catch {
     return null;

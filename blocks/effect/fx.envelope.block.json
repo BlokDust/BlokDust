@@ -58,8 +58,11 @@
   "params": [
     {
       "key": "attack",
-      "bounds": [0.01,5],
-      "description": "Seconds to fade in when a note starts, 0.01 to 5 (long values give slow swells)",
+      "bounds": [
+        0,
+        5
+      ],
+      "description": "Seconds to fade in when a note starts, 0 to 5 (0 is instant; long values give slow swells)",
       "default": 1,
       "unit": null,
       "v1": {

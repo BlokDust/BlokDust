@@ -4,6 +4,18 @@ const MAX_VOICES = 35;
 const MAX_STEPS = 128;
 const SECONDS = 2;
 
+const RECIPE_NUMBERS = ['gain', 'noise', 'amp', 'glide', 'octaving', 'voices', 'harmonics'];
+const VOICE_NUMBERS = [
+  'VoiceType',
+  'WaveType',
+  'Frequency',
+  'Value',
+  'Volume',
+  'Polarity',
+  'Drift',
+  'FDest',
+];
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -12,6 +24,7 @@ export function usableRecipe(seed: unknown): boolean {
   const steps = seed.sequenceLength;
   return (
     seed.seconds === SECONDS &&
+    RECIPE_NUMBERS.every((key) => Number.isFinite(seed[key])) &&
     Number.isInteger(steps) &&
     (steps as number) > 0 &&
     (steps as number) <= MAX_STEPS &&
@@ -20,6 +33,7 @@ export function usableRecipe(seed: unknown): boolean {
     seed.waveVoices.every(
       (voice) =>
         isRecord(voice) &&
+        VOICE_NUMBERS.every((key) => Number.isFinite(voice[key])) &&
         Array.isArray(voice.Sequence) &&
         voice.Sequence.length <= MAX_STEPS &&
         voice.Sequence.every(Number.isFinite),

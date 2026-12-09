@@ -31,6 +31,9 @@ importers:
       globals:
         specifier: 17.14.0
         version: 17.14.0
+      jsonc-parser:
+        specifier: 3.3.1
+        version: 3.3.1
       pixelmatch:
         specifier: 7.2.0
         version: 7.2.0

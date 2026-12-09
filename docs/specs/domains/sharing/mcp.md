@@ -15,7 +15,8 @@ Lets any MCP client turn an idea into a patch that plays, checked against the re
 **Serving**
 - **R1.** One server definition serves stdio and HTTP alike.
 - **R1a.** *(owner)* The public endpoint is `/mcp` on the site, its own Worker: stateless, no sign-in, nothing stored,
-  rate-limited per IP like the API (SPEC-SHARING-BACKEND R5a) and in total; a request is one bounded call.
+  rate-limited per IP like the API (SPEC-SHARING-BACKEND R5a) and per location in total; one request, one
+  bounded call.
 
 **What the model can learn**
 - **R2.** *(owner)* Everything the server says about a block or param comes from its manifest (DATA-0002). Every param
@@ -24,7 +25,7 @@ Lets any MCP client turn an idea into a patch that plays, checked against the re
   example), a catalogue of every block, and one resource per block.
 - **R3a.** *(owner)* It offers no Stage blocks.
 - **R4.** `find_blocks` answers any block question in one call, filtering by text, kind, category, param and ids
-  together, with a summary or full detail per block.
+  together, with summary or full detail per block.
 
 **Checking a patch**
 - **R5.** `validate_patch` reports errors (it would not load as meant: wrong format or version, over the size or block

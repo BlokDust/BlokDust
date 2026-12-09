@@ -1095,10 +1095,10 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
       {
         "key": "attack",
         "label": null,
-        "description": "Seconds to fade in when a note starts, 0.01 to 5 (long values give slow swells)",
+        "description": "Seconds to fade in when a note starts, 0 to 5 (0 is instant; long values give slow swells)",
         "unit": null,
         "default": 1,
-        "min": 0.01,
+        "min": 0,
         "max": 5
       },
       {

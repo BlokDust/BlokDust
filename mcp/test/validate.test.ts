@@ -321,3 +321,63 @@ void test('SPEC-SHARING-MCP R5: a sample ref must be a whole Freesound reference
   assert.match(text, /a: .*Freesound's CDN/);
   assert.match(text, /b: .*id, name and username/);
 });
+
+void test('SPEC-SHARING-MCP R5: a SampleGen recipe missing what the generator reads is an error', async () => {
+  const voice = {
+    VoiceType: 0,
+    WaveType: 0,
+    Frequency: 220,
+    Value: 0,
+    Volume: 1,
+    Polarity: 1,
+    Drift: 1,
+    FDest: 220,
+    Slide: false,
+    Sequence: [],
+  };
+  const whole = { gain: 1, noise: 0, amp: 1, glide: 1, octaving: 0, voices: 1, harmonics: 0 };
+  const recipe = (seed: Record<string, unknown>) =>
+    validatePatch(
+      engine,
+      patchOf([...powered, { id: 'gen', type: 'source.sample-gen', x: 3, y: 0, params: { seed } }]),
+      { site: SITE },
+    );
+  const base = { seconds: 2, sequenceLength: 4 };
+  const made = await recipe({ ...base, ...whole, waveVoices: [voice] });
+  assert.doesNotMatch(messages(made.errors), /gen\.seed/);
+  const bare = await recipe({ ...base, waveVoices: [{ Sequence: [] }] });
+  assert.match(messages(bare.errors), /gen\.seed/);
+  const noGain = await recipe({ ...base, ...whole, gain: undefined, waveVoices: [voice] });
+  assert.match(messages(noGain.errors), /gen\.seed/);
+  const badVoice = await recipe({ ...base, ...whole, waveVoices: [{ ...voice, Volume: 'x' }] });
+  assert.match(messages(badVoice.errors), /gen\.seed/);
+});
+
+void test('SPEC-SHARING-MCP R5: an Envelope attack shorter than its slider goes is in range', async () => {
+  const report = await validatePatch(
+    engine,
+    patchOf([
+      ...powered,
+      { id: 'env', type: 'fx.envelope', x: 3, y: 0, params: { attack: 0.005 } },
+    ]),
+    { site: SITE },
+  );
+  assert.doesNotMatch(messages(report.errors), /attack/);
+});
+
+void test('SPEC-SHARING-MCP R5: self-power is for engine tests; Lasers and Emitters need power', async () => {
+  for (const value of [true, 1]) {
+    const report = await validatePatch(
+      engine,
+      patchOf([
+        { id: 'laser', type: 'power.laser', x: 0, y: 0, params: { selfPoweredMode: value } },
+        { id: 'emitter', type: 'power.emitter', x: 20, y: 0, params: { selfPoweredMode: value } },
+      ]),
+      { site: SITE },
+    );
+    const text = messages(report.errors);
+    assert.match(text, /laser: selfPoweredMode/, String(value));
+    assert.match(text, /emitter: selfPoweredMode/, String(value));
+    assert.equal(report.link, undefined);
+  }
+});

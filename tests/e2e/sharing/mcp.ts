@@ -1,5 +1,19 @@
 // SPEC-SHARING-MCP on the Worker: the public /mcp endpoint, as a remote client calls it.
-import { type SharingTests, base, check, mockServices, open, PATCH, VIEW, OUT } from './harness.ts';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import {
+  type SharingTests,
+  base,
+  check,
+  mockServices,
+  open,
+  PATCH,
+  remote,
+  VIEW,
+  OUT,
+} from './harness.ts';
 import { encodePatchToken } from '../../../shared/patchToken.ts';
 import { openInHost } from '../../../tools/mcp/preview.ts';
 
@@ -110,8 +124,36 @@ export const mcpTests: SharingTests = {
       (await fetch(`${base}/embed/${await encodePatchToken(patch)}`)).status;
     const noBlocks = await status({ format: 'blokdust.patch', version: 2 });
     check('mcp: an embed token without blocks → 404', noBlocks === 404, noBlocks);
-    const huge = await status({ ...PATCH, meta: { title: 'big', notes: 'x'.repeat(200 * 1024) } });
-    check('mcp: an embed token over the patch size limit → 404', huge === 404, huge);
+    const big = await status({ ...PATCH, meta: { title: 'big', notes: 'x'.repeat(200 * 1024) } });
+    check('mcp: an embed token for a patch bigger than a saved one opens', big === 200, big);
+    const huge = await status({ ...PATCH, meta: { title: 'big', notes: 'x'.repeat(2 << 20) } });
+    check('mcp: an embed token over the link size limit → 404', huge === 404, huge);
+  },
+  /** SPEC-SHARING-MCP R1a: deploying makes the site's and the MCP Worker's configs. */
+  async mcpDeployConfig() {
+    if (remote) return;
+    await Promise.resolve();
+    const dir = mkdtempSync(join(tmpdir(), 'bd-config-'));
+    try {
+      for (const env of ['staging', 'production']) {
+        const upper = env.toUpperCase();
+        const made = spawnSync('node', ['tools/bd.ts', 'server', 'config', '--env', env], {
+          encoding: 'utf8',
+          env: {
+            ...process.env,
+            BLOKDUST_CONFIG_DIR: dir,
+            CLOUDFLARE_ACCOUNT_ID: 'account',
+            [`BLOKDUST_${upper}_DATABASE_ID`]: 'db',
+            [`BLOKDUST_${upper}_SUPPORT_DATABASE_ID`]: 'support-db',
+            [`BLOKDUST_${upper}_PUBLIC_URL`]: 'https://site.example.invalid',
+            [`BLOKDUST_${upper}_TURNSTILE_SITE_KEY`]: 'key',
+          },
+        });
+        check(`mcp: ${env} deploy configs are made`, made.status === 0, made.stderr.slice(-300));
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   },
   /** SPEC-SHARING-MCP R1a: one request is one call of bounded size, so the rate limit bounds the
    * work. */

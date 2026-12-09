@@ -14,7 +14,7 @@ void test('SPEC-SHARING-MCP R5a: the last blocks of a patch longer than the comm
       [`gain_${band}`, 3],
     ]),
   );
-  for (const count of [160, 170, 180]) {
+  for (const count of [160, 170, 180, 240]) {
     const blocks = [
       ...Array.from({ length: count }, (_, index) => ({
         id: `eq${index}`,

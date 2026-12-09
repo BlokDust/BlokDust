@@ -113,11 +113,15 @@ void test('SPEC-SHARING-MCP R6: a pair that cannot connect is reported, the rest
 void test('SPEC-SHARING-MCP R6: an emitter aimed at a block hits it', async () => {
   const { report, result } = await engineConnections({
     blocks: [
-      { id: 'emitter', type: 'power.emitter', params: { selfPoweredMode: true, rate: 30 } },
+      { id: 'power', type: 'power.power' },
+      { id: 'emitter', type: 'power.emitter', params: { rate: 30 } },
       { id: 'tone', type: 'source.tone' },
       { id: 'reverb', type: 'fx.reverb' },
     ],
-    connections: [['tone', 'reverb']],
+    connections: [
+      ['power', 'emitter'],
+      ['tone', 'reverb'],
+    ],
     hits: [['emitter', 'tone']],
   });
   assert.deepEqual(report.warnings, []);
@@ -191,5 +195,30 @@ void test('SPEC-SHARING-MCP R6: a layout request with more blocks than the engin
       { site: SITE },
     ),
     /more than \d+ blocks/,
+  );
+});
+
+void test('SPEC-SHARING-MCP R6: an emitter asked to hit two blocks reports the one it is not aimed at', async () => {
+  const { result } = await engineConnections({
+    blocks: [
+      { id: 'power', type: 'power.power' },
+      { id: 'emitter', type: 'power.emitter', params: { rate: 30 } },
+      { id: 'tone', type: 'source.tone' },
+      { id: 'tone2', type: 'source.tone' },
+      { id: 'power2', type: 'power.power' },
+    ],
+    connections: [
+      ['power', 'emitter'],
+      ['power2', 'tone'],
+      ['power2', 'tone2'],
+    ],
+    hits: [
+      ['emitter', 'tone'],
+      ['emitter', 'tone2'],
+    ],
+  });
+  assert.deepEqual(
+    result.couldNotHit.map((hit) => [hit.from, hit.to]),
+    [['emitter', 'tone']],
   );
 });

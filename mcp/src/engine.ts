@@ -26,7 +26,7 @@ export interface EngineRun {
 function pushAll(engine: WasmEngine, commands: Command[]) {
   for (const command of commands)
     if (!engine.push(command)) {
-      engine.process(FRAMES);
+      engine.process(TICK_FRAMES);
       if (!engine.push(command))
         throw new Error(`the engine refused a command for block ${command.id}`);
     }

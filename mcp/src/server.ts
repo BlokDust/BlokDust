@@ -168,7 +168,11 @@ function registerTools(server: McpServer, options: ServerOptions) {
           }),
         ),
         connections: pairs.describe('Pairs of block ids that should connect, oldest first'),
-        hits: pairs.optional().describe('[emitter or laser id, target id] pairs to aim'),
+        hits: pairs
+          .optional()
+          .describe(
+            '[emitter or laser id, target id] pairs to aim; each aims at one block, the last given',
+          ),
         tempo: z.number().optional(),
         title: z.string().optional(),
       }),
