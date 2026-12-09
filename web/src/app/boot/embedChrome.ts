@@ -1,4 +1,5 @@
 import { track, flushAnalytics } from '../../analytics/client.ts';
+import { afterStart } from '../model/engineLink.ts';
 
 const OPEN_LINK_MESSAGE = 'blokdust:open-link';
 const opensThroughPlayer = new URLSearchParams(location.search).get('open') === 'player';
@@ -28,4 +29,22 @@ export function setupEmbedChrome(id: string, title: string): void {
   link.style.cssText =
     'position:fixed;right:10px;bottom:8px;z-index:4;color:#fff4d6;opacity:.75;font:400 11px Dosis, system-ui, sans-serif;letter-spacing:.1em;text-decoration:none';
   document.body.appendChild(link);
+  afterStart.push(() => {
+    document.body.appendChild(stopButton());
+  });
+}
+
+function stopButton(): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.id = 'stop-blokdust';
+  button.title = 'Stop';
+  button.setAttribute('aria-label', 'Stop');
+  button.innerHTML =
+    '<svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><rect x="1" y="1" width="3" height="12" fill="currentColor"/><rect x="8" y="1" width="3" height="12" fill="currentColor"/></svg>';
+  button.style.cssText =
+    'position:fixed;left:6px;bottom:4px;z-index:4;padding:4px;border:0;background:none;color:#fff4d6;opacity:.75;cursor:pointer;line-height:0';
+  button.addEventListener('click', () => {
+    location.reload();
+  });
+  return button;
 }
