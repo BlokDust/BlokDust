@@ -14,7 +14,7 @@
     "kind": { "enum": ["audio-source", "pre-effect", "post-effect", "power-source", "power-effect", "logic", "void", "controller", "gate", "path", "listener", "modulator"] },
     "name": { "type": "string" },
     "description": { "type": "string" },
-    "mcp": { "type": "boolean", "description": "false leaves the block out of the MCP server (SPEC-SHARING-MCP R2)" },
+    "mcp": { "type": "boolean", "description": "false leaves the block out of the MCP server" },
     "v1": {
       "type": "object",
       "properties": {
