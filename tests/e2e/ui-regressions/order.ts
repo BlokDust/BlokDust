@@ -138,6 +138,8 @@ export const ORDER = [
   'embed-keeps-animating',
   'patch-without-view-fits',
   'embed-link-in-corner',
+  'embed-stop-returns-to-play',
+  'embed-stop-by-keyboard',
   'panels-draw-without-sync-wasm',
   'wavetable-drag-survives-wasm-load',
 ];
