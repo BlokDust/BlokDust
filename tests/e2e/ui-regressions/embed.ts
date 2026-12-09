@@ -1,9 +1,39 @@
 // ui-regressions: the embed player (/embed/<id>, SPEC-SHARING-BACKEND R11).
 import { readFileSync } from 'node:fs';
+import type { Page } from 'playwright';
 import { OUT, browser, maxChange, type RegressionTest, url } from './harness.ts';
 import type { Patch } from '../../../web/src/patch/loadPatch.ts';
 import { encodePatch } from '../../../web/src/patch/share.ts';
 import { GUIDE_EXAMPLE } from '../../../mcp/src/guide.ts';
+
+async function openEmbed(errors: string[]): Promise<Page> {
+  const token = await encodePatch(GUIDE_EXAMPLE);
+  const page = await browser.newPage({ viewport: { width: 672, height: 420 } });
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.route(`${url}/index.html`, async (route) => {
+    const response = await route.fetch();
+    const html = (await response.text()).replace(
+      '<head>',
+      `<head><meta name="blokdust-embed" content="${token}">`,
+    );
+    await route.fulfill({ response, body: html });
+  });
+  await page.goto(`${url}/index.html`);
+  await page.waitForFunction(() => window.__bd_probe);
+  return page;
+}
+
+async function pauseState(page: Page) {
+  await page.waitForTimeout(600);
+  return {
+    play: await page.locator('#start').isVisible(),
+    pause: await page.locator('#pause-blokdust').isVisible(),
+    powered: await page.evaluate(() => window.__bd_probe.state.powered.length > 0),
+    samePage: await page.evaluate(
+      () => (window as unknown as { samePage?: boolean }).samePage === true,
+    ),
+  };
+}
 
 export const embedTests: Record<string, RegressionTest> = {
   async 'embed-keeps-animating'(errors) {
@@ -30,6 +60,46 @@ export const embedTests: Record<string, RegressionTest> = {
     await page.screenshot({ path: `${OUT}/embed-keeps-animating.png` });
     await page.close();
     return [change > 0, { change }];
+  },
+  /** SPEC-SHARING-BACKEND R11: pause turns the power off under PLAY; PLAY turns it back on. */
+  async 'embed-pause-is-the-power-switch'(errors) {
+    const page = await openEmbed(errors);
+    const pause = page.locator('#pause-blokdust');
+    const hiddenBeforePlay = !(await pause.isVisible());
+    await page.click('#start');
+    await page.waitForFunction(() => window.__bd_probe.state.powered.length > 0);
+    await page.evaluate(() => ((window as unknown as { samePage: boolean }).samePage = true));
+    await pause.click();
+    const paused = await pauseState(page);
+    await page.screenshot({ path: `${OUT}/embed-paused.png` });
+    await page.click('#start');
+    const resumed = await pauseState(page);
+    await page.screenshot({ path: `${OUT}/embed-resumed.png` });
+    await page.close();
+    const ok =
+      hiddenBeforePlay &&
+      paused.play &&
+      !paused.pause &&
+      !paused.powered &&
+      !resumed.play &&
+      resumed.pause &&
+      resumed.powered &&
+      resumed.samePage;
+    return [ok, { hiddenBeforePlay, paused, resumed }];
+  },
+  /** SPEC-SHARING-BACKEND R11: Space pauses and plays the embed like its buttons. */
+  async 'embed-space-pauses-and-plays'(errors) {
+    const page = await openEmbed(errors);
+    await page.click('#start');
+    await page.waitForFunction(() => window.__bd_probe.state.powered.length > 0);
+    await page.locator('#pause-blokdust').focus();
+    await page.keyboard.press('Space');
+    const paused = await pauseState(page);
+    await page.keyboard.press('Space');
+    const resumed = await pauseState(page);
+    await page.close();
+    const ok = paused.play && !paused.powered && !resumed.play && resumed.pause && resumed.powered;
+    return [ok, { paused, resumed }];
   },
   /** SPEC-PATCH-FORMAT-V2 R2a: a patch saved without a view opens with its blocks filling the
    * window, closer than the default zoom when they fit. */

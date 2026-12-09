@@ -52,6 +52,3 @@ Lets any MCP client turn an idea into a patch that plays, checked against the re
 - **S2.** Given "every block with a frequency param", then one `find_blocks` call returns them all (R4).
 - **S3.** Given Emitter → Power → Tone → Reverb wanted, then `layout_patch` returns a patch the engine connects exactly
   that way, and its link opens it (R6, R5b).
-
-## Open questions
-- Which MCP Apps hosts allow the embed's origin as a frame domain, and whether audio starts from a click there.

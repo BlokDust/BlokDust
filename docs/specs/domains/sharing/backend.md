@@ -67,6 +67,7 @@ references, never as audio (DATA-0005).
   - one tap starts audio;
   - blocks can be pressed but not moved;
   - an "Open in BlokDust" link to the share page;
+  - *(owner)* once playing, pause (or Space) turns the power off under that tap, which turns it back on;
   - it can be framed by any site. The app itself is SAMEORIGIN.
 
 **Sample references** (client, DATA-0005)
