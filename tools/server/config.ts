@@ -47,7 +47,7 @@ function written(config: WorkerConfig, name: string): string {
   return path;
 }
 
-/** The MCP Worker's (SPEC-SHARING-MCP R1a): its links use the site's public URL. */
+/** The MCP Worker's config: its links use the site's public URL. */
 export function remoteMcpConfig(env: EnvName): string {
   const config = template('mcp.wrangler.jsonc');
   const target = config.env[env];

@@ -1,4 +1,4 @@
-// SPEC-SHARING-MCP R7: what an MCP Apps host gets from a served /mcp for show_patch.
+// What an MCP Apps host gets from a served /mcp for show_patch.
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 
 import { PLAYER_URI } from './player.ts';

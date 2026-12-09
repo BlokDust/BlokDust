@@ -75,7 +75,6 @@ function loadAndValidate() {
     for (const p of m.params ?? []) {
       if (keys.has(p.key)) errors.push(`${f}: duplicate param ${p.key}`);
       keys.add(p.key);
-      // SPEC-SHARING-MCP R2
       if (!p.internal && !p.description?.trim())
         errors.push(`${f}: param ${p.key} needs a description (or internal: true)`);
     }

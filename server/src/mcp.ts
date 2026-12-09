@@ -1,4 +1,4 @@
-// SPEC-SHARING-MCP R1a: the public MCP endpoint, its own Worker. Stateless, nothing stored.
+// The public MCP endpoint, its own Worker. Stateless, nothing stored.
 import engine from '../../web/public/blokdust.wasm';
 import { mcpFetch } from '../../mcp/src/http.ts';
 import { MAX_PATCH_BYTES } from '../../shared/patchToken.ts';

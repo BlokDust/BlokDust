@@ -1,7 +1,6 @@
-// SPEC-PATCH-FORMAT-V2 R5b: a whole patch in a URL, `p<base64url(deflate-raw(JSON))>`.
+// A whole patch in a URL, `p<base64url(deflate-raw(JSON))>`.
 // Server share ids never start with "p".
 const PREFIX = 'p';
-/** SPEC-PATCH-FORMAT-V2 R6. */
 export const MAX_PATCH_BYTES = 64 * 1024;
 /** More than any patch whose token fits in a URL; less than a small token can inflate to. */
 const MAX_LINK_PATCH_BYTES = 1024 * 1024;

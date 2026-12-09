@@ -1,4 +1,4 @@
-// ARCHITECTURE-0002, SPEC-SHARING-MCP R5a: the engine decides connections and power.
+// The engine decides connections and power.
 import { BLOCKS } from '../../web/src/generated/blocks.gen.ts';
 import {
   type Command,

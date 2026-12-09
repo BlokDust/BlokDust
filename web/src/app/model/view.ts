@@ -51,7 +51,7 @@ const wholeStage = () => {
   };
 };
 
-/** SPEC-PATCH-FORMAT-V2 R2a: no closer than one zoom button step in from the default. */
+/** No closer than one zoom button step in from the default. */
 const FIT_CLOSEST = ZOOM_SLOTS[ZOOM_SLOTS.indexOf(1) + 1];
 
 /** A patch saved without a view opens with its blocks filling the window. */

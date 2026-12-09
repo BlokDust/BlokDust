@@ -42,7 +42,7 @@ const summary = (block: CatalogueBlock): BlockSummary => ({
   paramKeys: block.params.map((param) => param.key),
 });
 
-/** SPEC-SHARING-MCP R4: every filter given must match; `ids` keeps the caller's order. */
+/** Every filter given must match; `ids` keeps the caller's order. */
 export function findBlocks(filter: BlockFilter): FoundBlocks {
   const pool = filter.ids
     ? filter.ids.map(blockById).filter((block) => block !== undefined)

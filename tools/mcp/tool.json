@@ -1,6 +1,6 @@
 {
   "name": "mcp",
-  "summary": "The BlokDust MCP server (SPEC-SHARING-MCP): serve it over stdio for a local client, call any of its tools, resources or prompts from the command line through an in-memory client, print a client config, or preview show_patch in a minimal MCP Apps host (the player under the CSP its frameDomains give, screenshots in .cache/mcp-preview). Needs the built engine (`pnpm bd wasm build`); links point at BLOKDUST_SITE or the public site. The public endpoint is /mcp on the Worker (`pnpm bd server dev` serves it locally).",
+  "summary": "The BlokDust MCP server: serve it over stdio for a local client, call any of its tools, resources or prompts from the command line through an in-memory client, print a client config, or preview show_patch in a minimal MCP Apps host (the player under the CSP its frameDomains give, screenshots in .cache/mcp-preview). Needs the built engine (`pnpm bd wasm build`); links point at BLOKDUST_SITE or the public site. The public endpoint is /mcp on the Worker (`pnpm bd server dev` serves it locally).",
   "usage": [
     "pnpm bd mcp stdio",
     "pnpm bd mcp inspect list",

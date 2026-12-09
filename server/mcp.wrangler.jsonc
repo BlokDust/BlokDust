@@ -1,4 +1,4 @@
-// The MCP Worker (SPEC-SHARING-MCP R1a, SHARING-0003): the site's Worker passes /mcp here through its MCP service
+// The MCP Worker: the site's Worker passes /mcp here through its MCP service
 // binding, so MCP usage is metered on its own and its load can't slow the site. No public route of its own.
 // Deployed with the site by `pnpm bd server deploy`; `pnpm bd server dev` runs both.
 {

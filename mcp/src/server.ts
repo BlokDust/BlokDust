@@ -1,4 +1,4 @@
-// SPEC-SHARING-MCP R1: one server definition for every transport.
+// One server definition for every transport.
 import { McpServer, ResourceTemplate } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
 

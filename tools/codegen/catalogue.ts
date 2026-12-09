@@ -1,4 +1,4 @@
-// SPEC-SHARING-MCP R2: what a model needs to place and set blocks.
+// What a model needs to place and set blocks.
 import { automation, realRange, type ManifestParam } from './params.ts';
 
 export interface CatalogueManifest {

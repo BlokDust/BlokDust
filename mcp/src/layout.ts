@@ -1,4 +1,4 @@
-// SPEC-SHARING-MCP R6: place blocks so the engine makes exactly the connections asked for.
+// Place blocks so the engine makes exactly the connections asked for.
 import { blockById } from './catalogue.ts';
 import { Sandbox, typesConnect } from './engine.ts';
 import { ENGINE_MAX_BLOCKS, oversize, validatePatch, type Issue, type Pair } from './validate.ts';

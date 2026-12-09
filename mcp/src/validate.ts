@@ -1,4 +1,4 @@
-// SPEC-SHARING-MCP R5: what is wrong with a patch, what the engine made of it, and its link.
+// What is wrong with a patch, what the engine made of it, and its link.
 import type { Patch } from '../../web/src/patch/loadPatch.ts';
 import { blockById, type CatalogueBlock } from './catalogue.ts';
 import { runPatch, typesConnect } from './engine.ts';
@@ -58,7 +58,7 @@ interface PlacedBlock {
   def: CatalogueBlock;
 }
 
-/** Why `value` is too big to be a patch (SPEC-PATCH-FORMAT-V2 R6), or null. */
+/** Why `value` is too big to be a patch, or null. */
 export const oversize = (what: string, value: unknown): string | null =>
   new TextEncoder().encode(JSON.stringify(value)).length > MAX_PATCH_BYTES
     ? `${what} is over the ${MAX_PATCH_BYTES / 1024} KiB limit for a patch`

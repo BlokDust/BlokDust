@@ -102,7 +102,7 @@ function tags(
   return out.join('\n    ');
 }
 
-/** SPEC-PATCH-FORMAT-V2 R5b: the title of a patch carried in the URL, or null when it isn't one. */
+/** The title of a patch carried in the URL, or null when it isn't one. */
 async function urlPatchTitle(token: string): Promise<string | null> {
   const patch = await decodePatchToken(token);
   if (typeof patch !== 'object' || patch === null) return null;

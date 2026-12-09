@@ -1,6 +1,6 @@
 {
   "name": "codegen",
-  "summary": "Validate block manifests (JSON Schema + naming/folder/uniqueness rules; every param a patch sets has a description, SPEC-SHARING-MCP R2) and generate the engine C++ catalogue, the web TS block/palette modules and the MCP server's block catalogue. `--check` fails on invalid manifests or stale generated files. `describe` lists params still missing a description with their label, default, real range and v1 source; `--apply <file.json>` ({block: {param: \"text\" | {description, internal}}}) writes them into the manifests in place.",
+  "summary": "Validate block manifests (JSON Schema + naming/folder/uniqueness rules; every param a patch sets has a description) and generate the engine C++ catalogue, the web TS block/palette modules and the MCP server's block catalogue. `--check` fails on invalid manifests or stale generated files. `describe` lists params still missing a description with their label, default, real range and v1 source; `--apply <file.json>` ({block: {param: \"text\" | {description, internal}}}) writes them into the manifests in place.",
   "usage": ["pnpm bd codegen", "pnpm bd codegen --check", "pnpm bd codegen describe [--block <id>] [--all]", "pnpm bd codegen describe --apply descriptions.json"],
   "outputs": "engine/include/blokdust/generated/blocks.gen.hpp, web/src/generated/blocks.gen.ts, web/src/generated/palettes.gen.ts, mcp/src/generated/catalogue.gen.ts; JSON summary on stdout (describe: the params missing a description)",
   "deterministic": true

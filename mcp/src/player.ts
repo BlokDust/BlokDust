@@ -1,4 +1,4 @@
-// SPEC-SHARING-MCP R7: the MCP App view. It speaks the MCP Apps postMessage protocol and frames the
+// The MCP App view. It speaks the MCP Apps postMessage protocol and frames the
 // site's embed player for the patch show_patch returned.
 export const PLAYER_URI = 'ui://blokdust/player.html';
 const PROTOCOL_VERSION = '2026-01-26';

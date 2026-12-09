@@ -1,4 +1,4 @@
-// SPEC-SHARING-MCP R3: prose for models; numbers come from the manifests and the engine.
+// Prose for models; numbers come from the manifests and the engine.
 import { CATALOGUE, type CatalogueBlock } from './generated/catalogue.gen.ts';
 import { connectingTypes } from './engine.ts';
 

@@ -1,4 +1,4 @@
-// SPEC-SHARING-MCP R2: params missing a description; --apply edits manifests as text.
+// Params missing a description; --apply edits manifests as text.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 import { realRange, type ManifestParam } from './params.ts';

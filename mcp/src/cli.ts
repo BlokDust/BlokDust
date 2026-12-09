@@ -1,4 +1,4 @@
-// The BlokDust MCP server (SPEC-SHARING-MCP) from the command line: `pnpm bd mcp`.
+// The BlokDust MCP server from the command line: `pnpm bd mcp`.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
