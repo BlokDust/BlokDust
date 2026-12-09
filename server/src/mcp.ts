@@ -1,4 +1,4 @@
-// SPEC-SHARING-MCP R1a: the public MCP endpoint. Stateless, no sign-in, nothing stored.
+// SPEC-SHARING-MCP R1a: the public MCP endpoint, its own Worker. Stateless, nothing stored.
 import engine from '../../web/public/blokdust.wasm';
 import { mcpFetch } from '../../mcp/src/http.ts';
 import { MAX_PATCH_BYTES } from '../../shared/patchToken.ts';
@@ -12,6 +12,13 @@ const CORS = {
     'content-type, accept, authorization, mcp-session-id, mcp-protocol-version, last-event-id',
   'access-control-expose-headers': 'mcp-session-id, mcp-protocol-version',
 };
+
+export interface McpEnv extends Pick<Env, 'PUBLIC_BASE_URL' | 'BASE_PATH'> {
+  /** Per IP. */
+  MCP_LIMIT?: RateLimit;
+  /** Every caller together, so many addresses can't add up to a big bill. */
+  MCP_ALL_LIMIT?: RateLimit;
+}
 
 const handlers = new Map<string, (request: Request) => Promise<Response>>();
 
@@ -38,7 +45,7 @@ async function boundedBody(req: Request): Promise<string> {
   return text + decoder.decode();
 }
 
-async function answer(env: Env, req: Request): Promise<Response> {
+async function answer(env: McpEnv, req: Request): Promise<Response> {
   if (!env.MCP_LIMIT || !env.MCP_ALL_LIMIT)
     throw new HttpError(503, 'the MCP endpoint has no rate limit configured');
   await limit(env.MCP_LIMIT, req, 'mcp');
@@ -60,7 +67,7 @@ async function answer(env: Env, req: Request): Promise<Response> {
   return handler(forwarded);
 }
 
-export async function mcp(env: Env, req: Request): Promise<Response> {
+async function mcp(req: Request, env: McpEnv): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   let response: Response;
   try {
@@ -72,3 +79,5 @@ export async function mcp(env: Env, req: Request): Promise<Response> {
   for (const [name, value] of Object.entries(CORS)) headers.set(name, value);
   return new Response(response.body, { status: response.status, headers });
 }
+
+export default { fetch: mcp } satisfies ExportedHandler<McpEnv>;

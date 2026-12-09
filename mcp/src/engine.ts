@@ -28,7 +28,7 @@ function pushAll(engine: WasmEngine, commands: Command[]) {
     if (!engine.push(command)) {
       engine.process(FRAMES);
       if (!engine.push(command))
-        throw new Error(`the engine refused a command for block ${command.stage ?? command.id}`);
+        throw new Error(`the engine refused a command for block ${command.id}`);
     }
   engine.process(TICK_FRAMES);
 }

@@ -6,6 +6,7 @@
   "kind": "controller",
   "name": "Stage In",
   "description": "Inside a Stage: plays the sources it touches with the notes played on the Stage block outside.",
+  "mcp": false,
   "v1": {
     "type": null
   },

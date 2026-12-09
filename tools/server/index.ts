@@ -8,14 +8,21 @@
 //                                                   GOOGLE_CLIENT_SECRET (~/.config/blokdust/google_client_secret)
 //                                                   APPLE_PRIVATE_KEY (~/.config/blokdust/apple_private_key.p8)
 //                                                   CF_ACCOUNT_ID + CF_ANALYTICS_TOKEN (~/.config/blokdust/analytics_token)
-//   pnpm bd server deploy --env staging|production [--no-build]  build web/dist, apply D1 migrations, deploy
+//   pnpm bd server deploy --env staging|production [--no-build]  build web/dist, apply D1 migrations, deploy the MCP Worker then the site
 //   pnpm bd server smoke --env staging|production | --url <base>  the sharing e2e suite against a deployed Worker
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { SERVER_DIR, WRANGLER, run, startLocal } from './lib.ts';
 import { CONFIG_DIR, requiredSetting, saveSettings } from '../lib/local-config.ts';
-import { envKey, publicUrl as siteUrl, workerUrl, remoteConfig, type EnvName } from './config.ts';
+import {
+  envKey,
+  publicUrl as siteUrl,
+  workerUrl,
+  remoteConfig,
+  remoteMcpConfig,
+  type EnvName,
+} from './config.ts';
 
 const args = process.argv.slice(2);
 const cmd = args[0];
@@ -215,6 +222,9 @@ async function deploy(): Promise<void> {
     config,
   ]);
   if (support.code) throw new Error('support migrations failed');
+  // The site's MCP binding needs the MCP Worker there first.
+  const mcp = await run([WRANGLER, 'deploy', '--env', e, '--config', remoteMcpConfig(e)]);
+  if (mcp.code) throw new Error('MCP Worker deploy failed');
   const d = await run([WRANGLER, 'deploy', '--env', e, '--config', config]);
   if (d.code) throw new Error('deploy failed');
   console.log(JSON.stringify({ env: e, deployed: true }));
@@ -259,6 +269,7 @@ const commands: Record<string, () => Promise<void>> = {
   smoke,
   config: async () => {
     remoteConfig(envName());
+    remoteMcpConfig(envName());
     console.log(JSON.stringify({ configured: true }));
   },
 };

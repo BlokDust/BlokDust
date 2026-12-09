@@ -10,7 +10,6 @@ import { shareLink } from './links.ts';
 /** Long enough for a slow emitter's first particles to land. */
 const RUN_SECONDS = 6;
 const CONTROLLER_KIND = 'controller';
-const STAGE_TYPE = 'source.stage';
 const SAMPLE_GEN_TYPE = 'source.sample-gen';
 const ALWAYS_ON_TYPE = 'source.audio-in';
 /** What one engine world holds; more are dropped. */
@@ -140,12 +139,12 @@ function checkRecipe(block: PlacedBlock, errors: Issue[]) {
     });
 }
 
-/** One world's blocks (the patch's, or a Stage's), checked and placed. */
-function placeBlocks(list: unknown[], field: string, refs: unknown, errors: Issue[]) {
+/** The patch's blocks, checked and placed. */
+function placeBlocks(list: unknown[], refs: unknown, errors: Issue[]) {
   const blocks: PlacedBlock[] = [];
   const byId = new Map<string, PlacedBlock>();
   for (const [index, raw] of list.entries()) {
-    const where = `${field}[${index}]`;
+    const where = `blocks[${index}]`;
     if (!isRecord(raw) || typeof raw.id !== 'string' || raw.id === '') {
       errors.push({ field: where, message: `${where} needs a string id` });
       continue;
@@ -216,26 +215,24 @@ function structure(input: unknown) {
     errors.push({ field: 'tempo', message: 'tempo must be a number (BPM)' });
   if (!Array.isArray(input.blocks) || input.blocks.length === 0)
     errors.push({ field: 'blocks', message: 'blocks must be a non-empty array' });
-  const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
-  const macros = listOf(input.macros);
-  const total =
-    listOf(input.blocks).length +
-    macros.reduce<number>(
-      (sum, macro) => sum + listOf(isRecord(macro) ? macro.blocks : []).length,
-      0,
-    );
-  if (total > ENGINE_MAX_BLOCKS)
+  const list: unknown[] = Array.isArray(input.blocks) ? input.blocks : [];
+  if (list.length > ENGINE_MAX_BLOCKS)
     return {
       errors: [
         {
           field: 'blocks',
-          message: `the patch has ${total} blocks, Stage contents included: more than ${ENGINE_MAX_BLOCKS} blocks is more than the engine holds`,
+          message: `the patch has ${list.length} blocks: more than ${ENGINE_MAX_BLOCKS} is more than the engine holds`,
         },
       ],
       warnings,
       blocks,
     };
-  const placed = placeBlocks(listOf(input.blocks), 'blocks', input.refs, errors);
+  if (input.macros !== undefined)
+    errors.push({
+      field: 'macros',
+      message: 'patches made here have no Stages: leave out macros',
+    });
+  const placed = placeBlocks(list, input.refs, errors);
   const byId = placed.byId;
   blocks.push(...placed.blocks);
   for (const pair of Array.isArray(input.connectionOrder) ? input.connectionOrder : [])
@@ -244,21 +241,6 @@ function structure(input: unknown) {
         field: 'connectionOrder',
         message: `connectionOrder entry ${JSON.stringify(pair)} names unknown blocks and is ignored`,
       });
-  for (const [index, macro] of macros.entries()) {
-    const owner = isRecord(macro) && typeof macro.block === 'string' ? macro.block : '';
-    if (byId.get(owner)?.type !== STAGE_TYPE)
-      errors.push({
-        field: 'macros',
-        message: `macros entry for ${owner || JSON.stringify(macro)}: ${owner || 'it'} is not a Stage block in this patch`,
-      });
-    else
-      placeBlocks(
-        listOf(isRecord(macro) ? macro.blocks : []),
-        `macros[${index}].blocks`,
-        input.refs,
-        errors,
-      );
-  }
   return { errors, warnings, blocks };
 }
 
@@ -333,7 +315,7 @@ function runWarnings(
       if (Math.hypot(block.x - other.x, block.y - other.y) < 2)
         warnings.push({
           block: block.id,
-          message: `${block.id} and ${other.id} overlap on the stage; keep blocks at least 2 cells apart`,
+          message: `${block.id} and ${other.id} overlap; keep blocks at least 2 cells apart`,
         });
   return warnings;
 }

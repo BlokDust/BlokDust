@@ -1,0 +1,57 @@
+// The MCP Worker (SPEC-SHARING-MCP R1a, SHARING-0003): the site's Worker passes /mcp here through its MCP service
+// binding, so MCP usage is metered on its own and its load can't slow the site. No public route of its own.
+// Deployed with the site by `pnpm bd server deploy`; `pnpm bd server dev` runs both.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "blokdust-mcp-dev",
+  "main": "src/mcp.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "ratelimits": [
+    { "name": "MCP_LIMIT", "namespace_id": "1005", "simple": { "limit": 30, "period": 60 } },
+    { "name": "MCP_ALL_LIMIT", "namespace_id": "1006", "simple": { "limit": 60, "period": 60 } },
+  ],
+  "vars": { "PUBLIC_BASE_URL": "", "BASE_PATH": "" },
+  "observability": { "enabled": true },
+  "env": {
+    "based": {
+      "name": "blokdust-mcp-based",
+      "workers_dev": false,
+      "ratelimits": [
+        { "name": "MCP_LIMIT", "namespace_id": "1005", "simple": { "limit": 30, "period": 60 } },
+        {
+          "name": "MCP_ALL_LIMIT",
+          "namespace_id": "1006",
+          "simple": { "limit": 60, "period": 60 },
+        },
+      ],
+      "vars": { "PUBLIC_BASE_URL": "", "BASE_PATH": "/blokdust" },
+    },
+    "staging": {
+      "name": "blokdust-mcp-staging",
+      "workers_dev": false,
+      "ratelimits": [
+        { "name": "MCP_LIMIT", "namespace_id": "2005", "simple": { "limit": 30, "period": 60 } },
+        {
+          "name": "MCP_ALL_LIMIT",
+          "namespace_id": "2006",
+          "simple": { "limit": 60, "period": 60 },
+        },
+      ],
+      "vars": { "PUBLIC_BASE_URL": "https://staging.example.invalid", "BASE_PATH": "" },
+    },
+    "production": {
+      "name": "blokdust-mcp",
+      "workers_dev": false,
+      "ratelimits": [
+        { "name": "MCP_LIMIT", "namespace_id": "3005", "simple": { "limit": 30, "period": 60 } },
+        {
+          "name": "MCP_ALL_LIMIT",
+          "namespace_id": "3006",
+          "simple": { "limit": 60, "period": 60 },
+        },
+      ],
+      "vars": { "PUBLIC_BASE_URL": "https://blokdust.funputs.com", "BASE_PATH": "" },
+    },
+  },
+}

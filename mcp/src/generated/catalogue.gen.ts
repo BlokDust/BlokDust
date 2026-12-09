@@ -421,36 +421,6 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
     ]
   },
   {
-    "id": "source.stage",
-    "name": "Stage",
-    "category": "source",
-    "kind": "audio-source",
-    "description": "A container for groups of blocks or whole patches. Connect it to a power to turn on the powers inside.",
-    "catchment": 0,
-    "internalKeys": [],
-    "params": [
-      {
-        "key": "gain",
-        "label": null,
-        "description": "Output level of the inner stage (1 = as it sounds inside)",
-        "unit": "ratio",
-        "default": 1,
-        "min": 0,
-        "max": 2
-      },
-      {
-        "key": "keepParticles",
-        "label": null,
-        "description": "Keep particles: when on, particles inside keep moving and hitting when the Stage loses power (nothing new is emitted or powered); when off, they vanish",
-        "unit": "enum",
-        "default": 0,
-        "min": 0,
-        "max": 1,
-        "integer": true
-      }
-    ]
-  },
-  {
     "id": "source.tone",
     "name": "Tone",
     "category": "source",
@@ -2408,16 +2378,6 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
         "default": false
       }
     ]
-  },
-  {
-    "id": "input.stage-in",
-    "name": "Stage In",
-    "category": "interaction",
-    "kind": "controller",
-    "description": "Inside a Stage: plays the sources it touches with the notes played on the Stage block outside.",
-    "catchment": 6,
-    "internalKeys": [],
-    "params": []
   },
   {
     "id": "input.touchpad",

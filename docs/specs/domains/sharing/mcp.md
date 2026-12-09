@@ -14,7 +14,7 @@ Lets any MCP client turn an idea into a patch that plays, checked against the re
 ## Requirements
 **Serving**
 - **R1.** One server definition serves stdio and HTTP alike.
-- **R1a.** *(owner)* The public endpoint is `/mcp` on the site's Worker: stateless, no sign-in, nothing stored,
+- **R1a.** *(owner)* The public endpoint is `/mcp` on the site, its own Worker: stateless, no sign-in, nothing stored,
   rate-limited per IP like the API (SPEC-SHARING-BACKEND R5a) and in total; a request is one bounded call.
 
 **What the model can learn**
@@ -22,14 +22,14 @@ Lets any MCP client turn an idea into a patch that plays, checked against the re
   has a plain-English description; codegen refuses a manifest without one.
 - **R3.** Resources: a patch guide (format, grid, proximity, power, chain order, LFO targets, sample refs, a worked
   example), a catalogue of every block, and one resource per block.
+- **R3a.** *(owner)* It offers no Stage blocks.
 - **R4.** `find_blocks` answers any block question in one call, filtering by text, kind, category, param and ids
   together, with a summary or full detail per block.
 
 **Checking a patch**
 - **R5.** `validate_patch` reports errors (it would not load as meant: wrong format or version, over the size or block
-  limit, unknown block type, duplicate id, unknown or out-of-range param, LFO target that resolves to nothing, Stage
-  contents on a block that isn't a Stage) and warnings (it loads but likely isn't what was meant), each naming the
-  block and field.
+  limit, unknown block type, duplicate id, unknown or out-of-range param, LFO target that resolves to nothing, Stages)
+  and warnings (loads, but likely not as meant), each naming the block and field.
 - **R5a.** The connections it reports are the engine's own, from loading the patch into the WASM engine
   (ARCHITECTURE-0002); the server never decides a connection itself. Given the intended connections, it lists the
   missing and unexpected ones with the pair's distance and the catchment that decides it.

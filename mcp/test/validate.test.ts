@@ -161,15 +161,18 @@ void test('SPEC-SHARING-MCP R5: every built-in preset loads without errors', asy
   }
 });
 
-void test('SPEC-SHARING-MCP R5: a macro on a block that is not a Stage is an error, and validation ends', async () => {
+void test('SPEC-SHARING-MCP R5: Stages are not made here: macros and Stage blocks are errors', async () => {
   const report = await validatePatch(
     engine,
-    patchOf(powered, {
-      macros: [{ block: 'tone', blocks: [{ id: 'inner', type: 'source.tone', x: 0, y: 0 }] }],
+    patchOf([...powered, { id: 'stage', type: 'source.stage', x: 6, y: 0 }], {
+      macros: [{ block: 'stage', blocks: [{ id: 'inner', type: 'source.tone', x: 0, y: 0 }] }],
     }),
     { site: SITE },
   );
-  assert.match(messages(report.errors), /tone is not a Stage/);
+  const text = messages(report.errors);
+  assert.match(text, /leave out macros/);
+  assert.match(text, /unknown block type "source\.stage"/);
+  assert.equal(report.link, undefined);
 });
 
 void test('SPEC-SHARING-MCP R5: a boolean in a ranged param is range-checked as 0 or 1', async () => {
@@ -245,45 +248,18 @@ void test('SPEC-SHARING-MCP R5: Audio In needs no power, so it gets no silence w
   assert.deepEqual(report.warnings, []);
 });
 
-const stacked = (count: number, prefix = 't') =>
+const stacked = (count: number) =>
   Array.from({ length: count }, (_, index) => ({
-    id: `${prefix}${index}`,
+    id: `t${index}`,
     type: 'source.tone',
     x: 0,
     y: 0,
   }));
 
-void test('SPEC-SHARING-MCP R5: more blocks than one engine world holds, Stage contents included, is an error', async () => {
-  const report = await validatePatch(
-    engine,
-    patchOf([...stacked(400), { id: 'stage', type: 'source.stage', x: 9, y: 9 }], {
-      macros: [{ block: 'stage', blocks: stacked(200, 'inner') }],
-    }),
-    { site: SITE },
-  );
-  assert.match(messages(report.errors), /more than \d+ blocks/);
+void test('SPEC-SHARING-MCP R5: more blocks than one engine world holds is an error', async () => {
+  const report = await validatePatch(engine, patchOf(stacked(513)), { site: SITE });
+  assert.match(messages(report.errors), /more than \d+ is more than the engine holds/);
   assert.deepEqual(report.connections, []);
-});
-
-void test('SPEC-SHARING-MCP R5: what is inside a Stage is checked like the patch', async () => {
-  const report = await validatePatch(
-    engine,
-    patchOf([...powered, { id: 'stage', type: 'source.stage', x: 6, y: 0 }], {
-      macros: [
-        {
-          block: 'stage',
-          blocks: [
-            { id: 'inner', type: 'source.nope', x: 0, y: 0 },
-            { id: 'filter', type: 'fx.filter', x: 3, y: 0, params: { frequency: 99999 } },
-          ],
-        },
-      ],
-    }),
-    { site: SITE },
-  );
-  const text = messages(report.errors);
-  assert.match(text, /unknown block type "source\.nope"/);
-  assert.match(text, /filter\.frequency = 99999 is out of range/);
 });
 
 void test('SPEC-SHARING-MCP R5: a crowded patch gets a bounded report', async () => {

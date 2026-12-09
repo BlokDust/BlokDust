@@ -24,9 +24,9 @@
     { "name": "SEARCH_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } },
     { "name": "EVENTS_LIMIT", "namespace_id": "1003", "simple": { "limit": 30, "period": 60 } },
     { "name": "SUPPORT_LIMIT", "namespace_id": "1004", "simple": { "limit": 5, "period": 60 } },
-    { "name": "MCP_LIMIT", "namespace_id": "1005", "simple": { "limit": 30, "period": 60 } },
-    { "name": "MCP_ALL_LIMIT", "namespace_id": "1006", "simple": { "limit": 300, "period": 60 } },
   ],
+  // /mcp goes to the MCP Worker (mcp.wrangler.jsonc).
+  "services": [{ "binding": "MCP", "service": "blokdust-mcp-dev" }],
   // Usage analytics (SHARING-0010): one Analytics Engine dataset per environment.
   "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "blokdust_events_dev" }],
   "d1_databases": [
@@ -87,13 +87,8 @@
         { "name": "SEARCH_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } },
         { "name": "EVENTS_LIMIT", "namespace_id": "1003", "simple": { "limit": 30, "period": 60 } },
         { "name": "SUPPORT_LIMIT", "namespace_id": "1004", "simple": { "limit": 5, "period": 60 } },
-        { "name": "MCP_LIMIT", "namespace_id": "1005", "simple": { "limit": 30, "period": 60 } },
-        {
-          "name": "MCP_ALL_LIMIT",
-          "namespace_id": "1006",
-          "simple": { "limit": 300, "period": 60 },
-        },
       ],
+      "services": [{ "binding": "MCP", "service": "blokdust-mcp-based" }],
       // Usage analytics (SHARING-0010): one Analytics Engine dataset per environment.
       "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "blokdust_events_dev" }],
       "d1_databases": [
@@ -144,13 +139,8 @@
         { "name": "SEARCH_LIMIT", "namespace_id": "2002", "simple": { "limit": 60, "period": 60 } },
         { "name": "EVENTS_LIMIT", "namespace_id": "2003", "simple": { "limit": 30, "period": 60 } },
         { "name": "SUPPORT_LIMIT", "namespace_id": "2004", "simple": { "limit": 5, "period": 60 } },
-        { "name": "MCP_LIMIT", "namespace_id": "2005", "simple": { "limit": 30, "period": 60 } },
-        {
-          "name": "MCP_ALL_LIMIT",
-          "namespace_id": "2006",
-          "simple": { "limit": 300, "period": 60 },
-        },
       ],
+      "services": [{ "binding": "MCP", "service": "blokdust-mcp-staging" }],
       // Usage analytics (SHARING-0010): one Analytics Engine dataset per environment.
       "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "blokdust_events_staging" }],
       "d1_databases": [
@@ -210,13 +200,8 @@
         { "name": "SEARCH_LIMIT", "namespace_id": "3002", "simple": { "limit": 60, "period": 60 } },
         { "name": "EVENTS_LIMIT", "namespace_id": "3003", "simple": { "limit": 30, "period": 60 } },
         { "name": "SUPPORT_LIMIT", "namespace_id": "3004", "simple": { "limit": 5, "period": 60 } },
-        { "name": "MCP_LIMIT", "namespace_id": "3005", "simple": { "limit": 30, "period": 60 } },
-        {
-          "name": "MCP_ALL_LIMIT",
-          "namespace_id": "3006",
-          "simple": { "limit": 300, "period": 60 },
-        },
       ],
+      "services": [{ "binding": "MCP", "service": "blokdust-mcp" }],
       // Usage analytics (SHARING-0010): one Analytics Engine dataset per environment.
       "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "blokdust_events" }],
       "d1_databases": [

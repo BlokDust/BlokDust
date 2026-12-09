@@ -11,19 +11,27 @@ const manifests = ['source', 'effect', 'power', 'interaction'].flatMap((category
         readFileSync(new URL(`../../blocks/${category}/${file}`, import.meta.url), 'utf8'),
       ) as {
         id: string;
+        mcp?: boolean;
         connection: { catchment: number } | null;
         params: { key: string; internal?: boolean }[];
       },
   ),
 );
 
+const served = manifests.filter((manifest) => manifest.mcp !== false);
+
 void test('SPEC-SHARING-MCP R2: every block in the manifests is in the catalogue, catchment and all', () => {
-  assert.equal(CATALOGUE.length, manifests.length);
-  for (const manifest of manifests) {
+  assert.equal(CATALOGUE.length, served.length);
+  for (const manifest of served) {
     const block = CATALOGUE.find((entry) => entry.id === manifest.id);
     assert.ok(block, manifest.id);
     assert.equal(block.catchment, manifest.connection?.catchment ?? 0, manifest.id);
   }
+});
+
+void test('SPEC-SHARING-MCP R3a: the catalogue has no Stage blocks', () => {
+  for (const id of ['source.stage', 'input.stage-in'])
+    assert.ok(!CATALOGUE.some((block) => block.id === id), id);
 });
 
 void test('SPEC-SHARING-MCP R2: every param a patch can set has a plain-English description', () => {

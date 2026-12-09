@@ -16,10 +16,8 @@ export interface Env {
   /** Per-IP limits (Workers rate limiting): saves, and Freesound lookups (one key, 2000/day). */
   SAVE_LIMIT?: RateLimit;
   SEARCH_LIMIT?: RateLimit;
-  /** SPEC-SHARING-MCP R1a. */
-  MCP_LIMIT?: RateLimit;
-  /** Every caller's MCP requests together, so many addresses can't add up to an outage. */
-  MCP_ALL_LIMIT?: RateLimit;
+  /** The MCP Worker (SPEC-SHARING-MCP R1a), which answers /mcp. */
+  MCP?: Fetcher;
   /** Origin + base path for every link handed out (SHARING-0004); empty: from the request. */
   PUBLIC_BASE_URL?: string;
   /** Path prefix the app is served under ("" or "/blokdust"). */

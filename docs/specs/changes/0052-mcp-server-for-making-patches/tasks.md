@@ -15,5 +15,6 @@ Test first: each task lands its failing test (citing SPEC-SHARING-MCP), then the
 - [x] 10. `show_patch` + `ui://` player resource (R7).
 - [x] 11. `make_patch` prompt (R8).
 - [x] 12. Worker `/mcp` route, rate limit, `test:sharing` case over HTTP (R1a).
+- [x] 12a. The MCP Worker of its own, reached through the site's binding; no Stage blocks (R1a, R3a).
 - [ ] 13. Staging deploy; owner tries it from Claude.ai.
 - [ ] 14. Fold: spec active, ADR accepted, roadmap item done, `pnpm bd docs close CHG-0052 --apply`.

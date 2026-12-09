@@ -7,6 +7,7 @@ export interface CatalogueManifest {
   category: string;
   kind: string;
   description: string;
+  mcp?: boolean;
   connection?: { catchment?: number } | null;
   params: ManifestParam[];
 }
@@ -30,16 +31,18 @@ function catalogueParam(param: ManifestParam) {
 }
 
 export function genCatalogueTs(manifests: CatalogueManifest[], header: string): string {
-  const data = manifests.map((manifest) => ({
-    id: manifest.id,
-    name: manifest.name,
-    category: manifest.category,
-    kind: manifest.kind,
-    description: manifest.description,
-    catchment: manifest.connection?.catchment ?? 0,
-    internalKeys: manifest.params.filter((param) => param.internal).map((param) => param.key),
-    params: manifest.params.filter((param) => !param.internal).map(catalogueParam),
-  }));
+  const data = manifests
+    .filter((manifest) => manifest.mcp !== false)
+    .map((manifest) => ({
+      id: manifest.id,
+      name: manifest.name,
+      category: manifest.category,
+      kind: manifest.kind,
+      description: manifest.description,
+      catchment: manifest.connection?.catchment ?? 0,
+      internalKeys: manifest.params.filter((param) => param.internal).map((param) => param.key),
+      params: manifest.params.filter((param) => !param.internal).map(catalogueParam),
+    }));
   return (
     `// ${header}\n` +
     `/* eslint-disable */\n\n` +

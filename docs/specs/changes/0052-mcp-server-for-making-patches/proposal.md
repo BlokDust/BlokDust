@@ -19,7 +19,7 @@ must be to connect, what makes a block sound, and a way to check their patch aga
   unit and useful range); `bd codegen --check` fails on a param without one (SPEC-SHARING-MCP R2).
 - **`mcp/` package**: one transport-free `createServer` (SPEC-SHARING-MCP R1), served
   - over stdio for local clients (`pnpm bd mcp stdio`), and
-  - over stateless Streamable HTTP at `/mcp` on the sharing Worker, public, no auth, rate-limited (R1a).
+  - over stateless Streamable HTTP at `/mcp` on its own Worker behind the site, public, no auth, rate-limited (R1a).
 - **Resources** (R3): the patch guide (format, grid, proximity, power, chains, LFO targets, samples), the block
   catalogue, and one resource per block; numbers in them come from the manifests.
 - **Tools**

@@ -6,6 +6,7 @@
   "kind": "audio-source",
   "name": "Stage",
   "description": "A container for groups of blocks or whole patches. Connect it to a power to turn on the powers inside.",
+  "mcp": false,
   "v1": {
     "type": null
   },
