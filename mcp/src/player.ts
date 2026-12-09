@@ -13,6 +13,7 @@ export function playerHtml(site: string): string {
 <style>
   html, body { margin: 0; background: #1a1f21; color: #fff4d6; font: 14px/1.4 system-ui, sans-serif; }
   iframe { display: block; width: 100%; aspect-ratio: 16 / 10; border: 0; }
+  [hidden] { display: none; }
   p { margin: 8px 12px; letter-spacing: .04em; }
 </style>
 </head>
@@ -36,7 +37,7 @@ function request(method, params) {
   return new Promise((resolve) => pending.set(id, resolve));
 }
 function resize() {
-  send({ method: 'ui/notifications/size-changed', params: { height: document.documentElement.scrollHeight } });
+  send({ method: 'ui/notifications/size-changed', params: { height: Math.ceil(document.body.getBoundingClientRect().height) } });
 }
 function show(result) {
   const data = result && result.structuredContent;

@@ -131,6 +131,7 @@ export const ORDER = [
   'button-text-readable-on-fill',
   'embed-keeps-animating',
   'patch-without-view-fits',
+  'embed-link-in-corner',
   'panels-draw-without-sync-wasm',
   'wavetable-drag-survives-wasm-load',
 ];

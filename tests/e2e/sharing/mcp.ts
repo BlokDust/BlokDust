@@ -1,5 +1,6 @@
 // SPEC-SHARING-MCP on the Worker: the public /mcp endpoint, as a remote client calls it.
 import { type SharingTests, base, check, mockServices, open, PATCH, VIEW, OUT } from './harness.ts';
+import { openInHost } from '../../../tools/mcp/preview.ts';
 
 interface RpcAnswer {
   result?: {
@@ -78,5 +79,20 @@ export const mcpTests: SharingTests = {
     const bad = await fetch(`${base}/embed/pnot-a-patch`);
     check('mcp: an embed token that is not a patch → 404', bad.status === 404, bad.status);
     await ctx.close();
+  },
+  /** SPEC-SHARING-MCP R7: the player in an MCP Apps host is exactly as tall as its embed. */
+  async mcpPlayer(browser) {
+    const hosted = await openInHost(browser, base, PATCH, 672);
+    await hosted.page.waitForTimeout(1000);
+    const spare = await hosted.spareHeight();
+    const messages = await hosted.messages();
+    await hosted.page.screenshot({ path: `${OUT}/mcp-player.png`, fullPage: true });
+    await hosted.close();
+    check(
+      'mcp: the player initializes with its host',
+      messages.includes('ui/initialize') && messages.includes('ui/notifications/initialized'),
+      messages,
+    );
+    check('mcp: the player is as tall as its embed', spare === 0, spare);
   },
 };

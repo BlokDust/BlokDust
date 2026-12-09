@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { resolve } from 'node:path';
-import { chromium } from 'playwright';
+import { type Browser, type FrameLocator, type Page, chromium } from 'playwright';
 
 import { GUIDE_EXAMPLE } from '../../mcp/src/guide.ts';
 import { showOverHttp } from '../../mcp/src/remote.ts';
@@ -86,6 +86,57 @@ async function serve(
   return { port, close: () => new Promise((done) => server.close(done)) };
 }
 
+export interface HostedPlayer {
+  page: Page;
+  embed: FrameLocator;
+  frameSrc: string;
+  messages(): Promise<string[]>;
+  /** Pixels of the player's frame below the embed (0 when the player reports its size right). */
+  spareHeight(): Promise<number>;
+  close(): Promise<void>;
+}
+
+/** show_patch from `site`/mcp, its player in a minimal MCP Apps host page in `browser`. */
+export async function openInHost(
+  browser: Browser,
+  site: string,
+  patch: unknown,
+  width = 720,
+): Promise<HostedPlayer> {
+  const shown = await showOverHttp(`${site}/mcp`, patch);
+  const allowed = frameSrc(shown.playerMeta);
+  const csp = `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src ${allowed}`;
+  const host = await serve((port) => ({
+    '/host.html': { html: HOST_HTML(`http://localhost:${port}/player.html`, shown.toolResult) },
+    '/player.html': { html: shown.playerHtml, csp },
+  }));
+  const page = await browser.newPage({ viewport: { width, height: 720 } });
+  await page.goto(`http://127.0.0.1:${host.port}/host.html`);
+  const embed = page.frameLocator('#app').frameLocator('#player');
+  await embed.locator('#start').waitFor({ timeout: 30000 });
+  return {
+    page,
+    embed,
+    frameSrc: allowed,
+    messages: async () =>
+      (
+        await page.evaluate(() => (window as unknown as { hostLog: { method?: string }[] }).hostLog)
+      ).map((message) => message.method ?? 'response'),
+    spareHeight: async () => {
+      const app = await page.locator('#app').evaluate((frame) => frame.clientHeight);
+      const inner = await page
+        .frameLocator('#app')
+        .locator('#player')
+        .evaluate((frame) => frame.getBoundingClientRect().height);
+      return Math.round(app - inner);
+    },
+    close: async () => {
+      await page.close();
+      await host.close();
+    },
+  };
+}
+
 export async function preview(args: string[]) {
   const options = parse(args);
   const patch: unknown = options.file
@@ -97,45 +148,33 @@ export async function preview(args: string[]) {
     local = await startLocal({ name: 'mcp-preview', vars: {} });
   }
   const site = options.site ?? local?.url ?? '';
-  const shown = await showOverHttp(`${site}/mcp`, patch);
-  const csp = `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src ${frameSrc(shown.playerMeta)}`;
-  const pages = (port: number) => ({
-    '/host.html': { html: HOST_HTML(`http://localhost:${port}/player.html`, shown.toolResult) },
-    '/player.html': { html: shown.playerHtml, csp },
-  });
-  const host = await serve(pages);
   const browser = await chromium.launch();
   mkdirSync(options.out, { recursive: true });
   try {
-    const page = await browser.newPage({ viewport: { width: options.width, height: 720 } });
+    const hosted = await openInHost(browser, site, patch, options.width);
     const consoleErrors: string[] = [];
-    page.on('console', (message) => {
+    hosted.page.on('console', (message) => {
       if (message.type() === 'error') consoleErrors.push(message.text());
     });
-    await page.goto(`http://127.0.0.1:${host.port}/host.html`);
-    const player = page.frameLocator('#app');
-    const embed = player.frameLocator('#player');
-    await embed.locator('#start').waitFor({ timeout: 30000 });
-    await page.waitForTimeout(1500);
+    await hosted.page.waitForTimeout(1500);
     const loaded = `${options.out}/player-loaded.png`;
-    await page.screenshot({ path: loaded, fullPage: true });
-    await embed.locator('#start').click();
-    await page.waitForTimeout(4000);
+    await hosted.page.screenshot({ path: loaded, fullPage: true });
+    await hosted.embed.locator('#start').click();
+    await hosted.page.waitForTimeout(4000);
     const playing = `${options.out}/player-playing.png`;
-    await page.screenshot({ path: playing, fullPage: true });
-    const hostLog = await page.evaluate(
-      () => (window as unknown as { hostLog: { method?: string }[] }).hostLog,
-    );
-    return {
+    await hosted.page.screenshot({ path: playing, fullPage: true });
+    const result = {
       site,
       screenshots: [loaded, playing],
-      messages: hostLog.map((message) => message.method ?? 'response'),
-      frameSrc: frameSrc(shown.playerMeta),
+      messages: await hosted.messages(),
+      frameSrc: hosted.frameSrc,
+      spareHeight: await hosted.spareHeight(),
       consoleErrors,
     };
+    await hosted.close();
+    return result;
   } finally {
     await browser.close();
-    await host.close();
     await local?.stop();
   }
 }

@@ -61,4 +61,41 @@ export const embedTests: Record<string, RegressionTest> = {
     const filled = (Math.max(...ys) - Math.min(...ys)) / viewport.height;
     return [inside && filled > 0.55, { inside, filled, points }];
   },
+  /** The embed's OPEN IN BLOKDUST link sits in the corner: as far from the bottom as the right. */
+  async 'embed-link-in-corner'(errors) {
+    const token = await encodePatch(GUIDE_EXAMPLE);
+    const viewport = { width: 672, height: 420 };
+    const page = await browser.newPage({ viewport });
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.route(`${url}/index.html`, async (route) => {
+      const response = await route.fetch();
+      const html = (await response.text()).replace(
+        '<head>',
+        `<head><meta name="blokdust-embed" content="${token}">`,
+      );
+      await route.fulfill({ response, body: html });
+    });
+    await page.goto(`${url}/index.html`);
+    await page.waitForSelector('#open-in-blokdust');
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(500);
+    const clip = { x: viewport.width - 200, y: viewport.height - 40, width: 200, height: 40 };
+    const { PNG } = await import('pngjs');
+    const png = PNG.sync.read(await page.screenshot({ clip }));
+    let right = -1,
+      bottom = -1;
+    for (let y = 0; y < png.height; y++)
+      for (let x = 0; x < png.width; x++) {
+        const i = (y * png.width + x) * 4;
+        if (png.data[i] + png.data[i + 1] + png.data[i + 2] > 3 * 140) {
+          right = Math.max(right, x);
+          bottom = Math.max(bottom, y);
+        }
+      }
+    await page.screenshot({ path: `${OUT}/embed-link-in-corner.png`, clip });
+    await page.close();
+    const gapRight = png.width - 1 - right,
+      gapBottom = png.height - 1 - bottom;
+    return [right >= 0 && Math.abs(gapRight - gapBottom) <= 1, { gapRight, gapBottom }];
+  },
 };
