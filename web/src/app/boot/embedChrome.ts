@@ -48,5 +48,8 @@ function stopButton(): HTMLButtonElement {
   button.addEventListener('click', () => {
     location.reload();
   });
+  button.addEventListener('keydown', (event) => {
+    if (event.code === 'Space') event.stopPropagation();
+  });
   return button;
 }

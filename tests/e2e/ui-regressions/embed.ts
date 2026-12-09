@@ -66,6 +66,35 @@ export const embedTests: Record<string, RegressionTest> = {
       { hiddenBeforePlay, shownWhilePlaying, waiting, started, hiddenAfterStop },
     ];
   },
+  /** SPEC-SHARING-BACKEND R11: Space on a focused stop button stops, not the power switch. */
+  async 'embed-stop-by-keyboard'(errors) {
+    const token = await encodePatch(GUIDE_EXAMPLE);
+    const page = await browser.newPage({ viewport: { width: 672, height: 420 } });
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.route(`${url}/index.html`, async (route) => {
+      const response = await route.fetch();
+      const html = (await response.text()).replace(
+        '<head>',
+        `<head><meta name="blokdust-embed" content="${token}">`,
+      );
+      await route.fulfill({ response, body: html });
+    });
+    await page.goto(`${url}/index.html`);
+    await page.waitForFunction(() => window.__bd_probe);
+    await page.click('#start');
+    await page.waitForFunction(() => window.__bd_probe.state.started);
+    const stop = page.locator('#stop-blokdust');
+    await stop.waitFor({ state: 'visible', timeout: 5000 });
+    await stop.focus();
+    await page.keyboard.press('Space');
+    const waiting = await page
+      .locator('#start')
+      .waitFor({ state: 'visible', timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+    await page.close();
+    return [waiting, { waiting }];
+  },
   /** SPEC-PATCH-FORMAT-V2 R2a: a patch saved without a view opens with its blocks filling the
    * window, closer than the default zoom when they fit. */
   async 'patch-without-view-fits'(errors) {
