@@ -27,7 +27,7 @@
     },
     "connection": {
       "type": ["object", "null"],
-      "properties": { "catchment": { "type": "number", "description": "Radius in grid units (SPEC-CONNECTIONS-PROXIMITY R1)" } }
+      "properties": { "catchment": { "type": "number", "description": "Radius in grid units" } }
     },
     "geometry": {
       "type": "object",
