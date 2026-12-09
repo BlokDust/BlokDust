@@ -118,6 +118,35 @@ export const mcpTests: SharingTests = {
     check('mcp: the player is as tall as its embed', spare === 0, spare);
     check('mcp: the player stays as tall as its embed when it widens', widened === 0, widened);
   },
+  /** SPEC-SHARING-MCP R7: a host that blocks pop-ups opens OPEN IN BLOKDUST for the player. */
+  async mcpPlayerOpensLink(browser) {
+    const hosted = await openInHost(browser, base, PATCH, 672);
+    let asked: unknown[],
+      popups = 0;
+    try {
+      hosted.page.context().on('page', () => popups++);
+      const link = hosted.embed.locator('#open-in-blokdust');
+      const href = await link.getAttribute('href');
+      await link.click();
+      await hosted.page.waitForTimeout(500);
+      asked = await hosted.page.evaluate(() =>
+        (window as unknown as { hostLog: { method?: string; params?: { url?: string } }[] }).hostLog
+          .filter((message) => message.method === 'ui/open-link')
+          .map((message) => message.params?.url),
+      );
+      check(
+        'mcp: the player asks its host to open the link',
+        asked.length === 1 && asked[0] === href,
+        {
+          asked,
+          href,
+        },
+      );
+      check('mcp: the sandboxed embed opens no window itself', popups === 0, popups);
+    } finally {
+      await hosted.close();
+    }
+  },
   /** SPEC-PATCH-FORMAT-V2 R5b, R6: an embed token is a whole patch within the size limit. */
   async mcpEmbedTokenLimits() {
     const status = async (patch: unknown) =>

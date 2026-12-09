@@ -27,6 +27,7 @@ const player = document.getElementById('player');
 const note = document.getElementById('note');
 const pending = new Map();
 let nextId = 1;
+let hostOpensLinks = false;
 
 function send(message) {
   window.parent.postMessage({ jsonrpc: '2.0', ...message }, '*');
@@ -50,13 +51,20 @@ function show(result) {
     resize();
     return;
   }
-  player.src = data.embed;
+  const embed = new URL(data.embed);
+  if (hostOpensLinks) embed.searchParams.set('open', 'player');
+  player.src = embed.href;
   player.hidden = false;
   note.remove();
   resize();
 }
 
 window.addEventListener('message', (event) => {
+  if (event.source === player.contentWindow) {
+    const url = event.data && event.data.type === 'blokdust:open-link' && event.data.url;
+    if (typeof url === 'string' && url.startsWith(SITE + '/')) request('ui/open-link', { url });
+    return;
+  }
   if (event.source !== window.parent) return;
   const message = event.data;
   if (!message || message.jsonrpc !== '2.0') return;
@@ -73,7 +81,8 @@ request('ui/initialize', {
   appInfo: { name: 'BlokDust player', version: '1.0.0' },
   appCapabilities: {},
   protocolVersion: PROTOCOL_VERSION,
-}).then(() => {
+}).then((result) => {
+  hostOpensLinks = Boolean(result && result.hostCapabilities && result.hostCapabilities.openLinks);
   send({ method: 'ui/notifications/initialized', params: {} });
   resize();
   new ResizeObserver(resize).observe(document.body);
