@@ -23,9 +23,9 @@ function argumentsFor(tool: string, args: string[]): Record<string, unknown> {
     : json
       ? JSON.parse(json)
       : {};
-  if (!PATCH_TOOLS.has(tool) || !file) return given as Record<string, unknown>;
-  const patch = (given as { patch?: unknown }).patch ?? given;
-  return { patch };
+  const wrapped = typeof given === 'object' && given !== null && 'patch' in given;
+  if (!PATCH_TOOLS.has(tool) || !file || wrapped) return given as Record<string, unknown>;
+  return { patch: given };
 }
 
 async function inspect(args: string[]) {
@@ -56,6 +56,7 @@ async function inspect(args: string[]) {
     name: what,
     arguments: argumentsFor(what, [name, ...rest]),
   });
+  if (result.isError) process.exitCode = 1;
   return result.structuredContent ?? result;
 }
 

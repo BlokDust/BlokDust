@@ -66,7 +66,7 @@
   "params": [
     {
       "key": "dampening",
-      "description": "How dark the reverb tail is, 0.1 (dark) to 1 (bright)",
+      "description": "When the patch opens, this sets the room size and tail length, 0.1 (small) to 1 (huge, long); moving the Dampening slider afterwards sets how dark the tail is",
       "default": 0.7,
       "unit": null,
       "v1": {
@@ -86,7 +86,7 @@
     },
     {
       "key": "roomSize",
-      "description": "Room size and tail length, 0.1 (small) to 0.95 (huge, long)",
+      "description": "When the patch opens, this sets how dark the tail is, 0.1 (dark) to 0.95 (bright); moving the Room Size slider afterwards sets the room size",
       "default": 0.5,
       "unit": null,
       "v1": {

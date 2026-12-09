@@ -126,12 +126,12 @@ connected and how far apart every pair is.
 
 ## Power: what makes a block sound
 
-A sound source is silent until it gets power:
+A sound source is silent until it gets power (Audio In is the exception: it is always on, so nothing gates it):
 
 - **Power** within reach powers it continuously (a drone).
 - **Toggle** powers it while on; each particle or beam that hits the Toggle flips it.
 - **Pulse** powers it for \`pulseLength\` seconds each time a particle or beam hits the Pulse.
-- **Emitter** fires particles at its \`angle\` (degrees: 0 right, -90 up, 90 down, 180 left). A particle that hits a
+- **Emitter** fires particles at its \`angle\` (degrees: 0 right, -90 up, 90 down, -180 left). A particle that hits a
   source plays a short note. An Emitter itself needs power: a Power, Toggle or Pulse within reach.
 - **Laser** casts a beam that plays every source it crosses; \`rotate\` turns it like a sequencer arm.
 - A **keyboard** (Computer Keyboard, MIDI Input, Touchpad) within reach lets the listener play the source.

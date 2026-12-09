@@ -13,6 +13,7 @@ import { ios, setIos, setStandalone, standalone } from '../model/engineLink.ts';
 import { automation, ccBySlot, model } from '../model/patchModel.ts';
 import { innerIds } from '../model/stageWorlds.ts';
 import { setBaseline } from '../model/unsavedChanges.ts';
+import { applyView, fittedView, keepBlocksInView } from '../model/view.ts';
 import { pluginAfterLoad, setPluginAfterLoad } from '../patchFiles/applyPatch.ts';
 import { showPatch } from '../patchFiles/showPatch.ts';
 import { scene } from '../scene/scene.ts';
@@ -62,11 +63,15 @@ function restoreAutomation(saved: SavedAutomation[]): void {
 }
 
 /** What to do once the processor sends back a patch this page asked for (open or insert). */
-function finishPendingLoad(): void {
+function finishPendingLoad(view: Patch['view']): void {
   const after = pluginAfterLoad;
   setPluginAfterLoad(null);
   if (!after) return;
   if ('open' in after) {
+    if (!view) {
+      applyView(fittedView([...model.values()]));
+      keepBlocksInView();
+    }
     setBaseline();
     return;
   }
@@ -82,7 +87,7 @@ export function onPatchArrived(message: PatchMessage): void {
   for (const [uid, ids] of Object.entries(message.innerIds ?? {}))
     innerIds.set(uid, { ids, nextId: Math.max(0, ...Object.values(ids)) + 1 });
   setSentMacros(JSON.stringify(toPatch().macros ?? []));
-  finishPendingLoad();
+  finishPendingLoad(patch.view);
   restoreAutomation(patch.automation ?? []);
   probe.started = true;
   // events: the server for the plugin's daily usage ping (SHARING-0010 R8).

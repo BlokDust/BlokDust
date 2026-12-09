@@ -30,7 +30,11 @@ function renderLater(run: SampleGenRun, sound: number): void {
   }, 16);
 }
 
-export function generateSample(id: number, fromSeed: boolean): void {
+export function generateSample(
+  id: number,
+  fromSeed: boolean,
+  region: 'keep' | 'fill' | 'reset' = fromSeed ? 'keep' : 'reset',
+): void {
   const v1Block = v1Blocks.get(id);
   if (!v1Block) return;
   v1Block.WaveForm = [];
@@ -52,7 +56,7 @@ export function generateSample(id: number, fromSeed: boolean): void {
         b.params.seed = v1Block.Params.seed;
         changed();
       }
-      useBuffer(id, buf, fromSeed ? 'keep' : 'reset');
+      useBuffer(id, buf, region);
     },
   });
   renderLater(run, sound);

@@ -111,9 +111,15 @@ export async function openInHost(
     '/player.html': { html: shown.playerHtml, csp },
   }));
   const page = await browser.newPage({ viewport: { width, height: 720 } });
-  await page.goto(`http://127.0.0.1:${host.port}/host.html`);
   const embed = page.frameLocator('#app').frameLocator('#player');
-  await embed.locator('#start').waitFor({ timeout: 30000 });
+  try {
+    await page.goto(`http://127.0.0.1:${host.port}/host.html`);
+    await embed.locator('#start').waitFor({ timeout: 30000 });
+  } catch (error) {
+    await page.close();
+    await host.close();
+    throw error;
+  }
   return {
     page,
     embed,

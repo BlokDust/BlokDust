@@ -141,3 +141,38 @@ void test('SPEC-SHARING-MCP R6: the same request gives the same layout', async (
   assert.deepEqual(first.patch, second.patch);
   assert.ok(first.link?.startsWith(`${SITE}/?c=p`));
 });
+
+void test('SPEC-SHARING-MCP R6: a hit from an emitter that never fires is reported even when the target has power', async () => {
+  const result = await layoutPatch(
+    engine,
+    {
+      blocks: [
+        { id: 'emitter', type: 'power.emitter' },
+        { id: 'power', type: 'power.power' },
+        { id: 'tone', type: 'source.tone' },
+      ],
+      connections: [['power', 'tone']],
+      hits: [['emitter', 'tone']],
+    },
+    { site: SITE },
+  );
+  assert.deepEqual(
+    result.couldNotHit.map((miss) => [miss.from, miss.to]),
+    [['emitter', 'tone']],
+  );
+});
+
+void test('SPEC-SHARING-MCP R6: a layout request over the patch size limit is refused', async () => {
+  await assert.rejects(
+    layoutPatch(
+      engine,
+      {
+        blocks: [{ id: 'tone', type: 'source.tone' }],
+        connections: [],
+        title: 'x'.repeat(70 * 1024),
+      },
+      { site: SITE },
+    ),
+    /over the \d+ KiB limit/,
+  );
+});

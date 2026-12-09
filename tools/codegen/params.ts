@@ -5,6 +5,7 @@ export interface ManifestParam {
   default?: unknown;
   unit?: string | null;
   range?: [number, number];
+  bounds?: [number, number];
   curve?: 'linear' | 'log' | 'exp';
   description?: string;
   internal?: boolean;

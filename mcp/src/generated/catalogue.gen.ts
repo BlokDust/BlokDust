@@ -244,6 +244,7 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
     "description": "A sample player loaded with a sound from freesound.org.",
     "catchment": 0,
     "internalKeys": [
+      "volume",
       "region"
     ],
     "params": [
@@ -306,13 +307,6 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
         "default": 0
       },
       {
-        "key": "volume",
-        "label": null,
-        "description": "Playback level in dB (0 leaves the sample at its own level)",
-        "unit": null,
-        "default": 11
-      },
-      {
         "key": "track",
         "label": null,
         "description": "The sample, as a key into the patch's refs: \"freesound:<id>\". Leave it out to use the built-in Freesound ambient key sound",
@@ -350,6 +344,7 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
     "description": "Procedurally generates a new audio sample, for creating unique textures or arpeggiated loops.",
     "catchment": 0,
     "internalKeys": [
+      "volume",
       "generate",
       "seed",
       "region"
@@ -412,13 +407,6 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
         "description": "Loop end in seconds; 0 means the end of the region",
         "unit": null,
         "default": 0
-      },
-      {
-        "key": "volume",
-        "label": null,
-        "description": "Playback level in dB (0 leaves the sample at its own level)",
-        "unit": null,
-        "default": 11
       },
       {
         "key": "sound",
@@ -649,7 +637,7 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
       {
         "key": "attack",
         "label": "Attack",
-        "description": "How fast the filter opens as the sound gets louder, in seconds",
+        "description": "How fast the filter closes as the sound fades, in seconds",
         "unit": null,
         "default": 0.75,
         "min": 0.01,
@@ -658,7 +646,7 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
       {
         "key": "release",
         "label": "Release",
-        "description": "How fast it closes as the sound fades, in seconds",
+        "description": "How fast the filter opens as the sound gets louder, in seconds",
         "unit": null,
         "default": 0.3,
         "min": 0.01,
@@ -707,7 +695,7 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
       {
         "key": "rate",
         "label": "Rate",
-        "description": "Milliseconds between random jumps of the filter's frequency, 1 (fast, chattery) to 100 (slower)",
+        "description": "Milliseconds between random jumps of the filter's frequency, 1 (fast, chattery) to 100 (slower); it never jumps more often than every 4 ms",
         "unit": null,
         "default": 13,
         "min": 1,
@@ -1139,28 +1127,36 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
         "label": null,
         "description": "Seconds to fade in when a note starts, 0.01 to 5 (long values give slow swells)",
         "unit": null,
-        "default": 1
+        "default": 1,
+        "min": 0.01,
+        "max": 5
       },
       {
         "key": "decay",
         "label": null,
         "description": "Seconds to fall from the peak to the sustain level, 0.01 to 5",
         "unit": null,
-        "default": 0.5
+        "default": 0.5,
+        "min": 0.01,
+        "max": 5
       },
       {
         "key": "sustain",
         "label": null,
         "description": "Level held while the note is on, 0 to 1",
         "unit": null,
-        "default": 0.7
+        "default": 0.7,
+        "min": 0,
+        "max": 1
       },
       {
         "key": "release",
         "label": null,
         "description": "Seconds to fade out after the note ends, 0.01 to 5 (long values give tails)",
         "unit": null,
-        "default": 1
+        "default": 1,
+        "min": 0.01,
+        "max": 5
       }
     ]
   },
@@ -1178,84 +1174,108 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
         "label": null,
         "description": "Band 1 (low shelf) corner frequency in Hz, 20 to 20000",
         "unit": null,
-        "default": 50
+        "default": 50,
+        "min": 20,
+        "max": 20000
       },
       {
         "key": "Q_1",
         "label": null,
-        "description": "Band 1 width (Q), 1 to 20",
+        "description": "Band 1 width (Q), 1 to 20; the low shelf ignores it",
         "unit": null,
-        "default": 1
+        "default": 1,
+        "min": 1,
+        "max": 20
       },
       {
         "key": "gain_1",
         "label": null,
         "description": "Band 1 boost or cut in dB, -50 to 50 (0 = flat)",
         "unit": null,
-        "default": 0
+        "default": 0,
+        "min": -50,
+        "max": 50
       },
       {
         "key": "frequency_2",
         "label": null,
         "description": "Band 2 (peak) centre frequency in Hz, 20 to 20000",
         "unit": null,
-        "default": 440
+        "default": 440,
+        "min": 20,
+        "max": 20000
       },
       {
         "key": "Q_2",
         "label": null,
         "description": "Band 2 width (Q), 0.5 (wide) to 14 (narrow)",
         "unit": null,
-        "default": 1
+        "default": 1,
+        "min": 0.5,
+        "max": 14
       },
       {
         "key": "gain_2",
         "label": null,
         "description": "Band 2 boost or cut in dB, -50 to 50 (0 = flat)",
         "unit": null,
-        "default": 0
+        "default": 0,
+        "min": -50,
+        "max": 50
       },
       {
         "key": "frequency_3",
         "label": null,
         "description": "Band 3 (peak) centre frequency in Hz, 20 to 20000",
         "unit": null,
-        "default": 2000
+        "default": 2000,
+        "min": 20,
+        "max": 20000
       },
       {
         "key": "Q_3",
         "label": null,
         "description": "Band 3 width (Q), 0.5 (wide) to 14 (narrow)",
         "unit": null,
-        "default": 2.5
+        "default": 2.5,
+        "min": 0.5,
+        "max": 14
       },
       {
         "key": "gain_3",
         "label": null,
         "description": "Band 3 boost or cut in dB, -50 to 50 (0 = flat)",
         "unit": null,
-        "default": 0
+        "default": 0,
+        "min": -50,
+        "max": 50
       },
       {
         "key": "frequency_4",
         "label": null,
         "description": "Band 4 (high shelf) corner frequency in Hz, 20 to 20000",
         "unit": null,
-        "default": 10000
+        "default": 10000,
+        "min": 20,
+        "max": 20000
       },
       {
         "key": "Q_4",
         "label": null,
-        "description": "Band 4 width (Q), 1 to 20",
+        "description": "Band 4 width (Q), 1 to 20; the high shelf ignores it",
         "unit": null,
-        "default": 1
+        "default": 1,
+        "min": 1,
+        "max": 20
       },
       {
         "key": "gain_4",
         "label": null,
         "description": "Band 4 boost or cut in dB, -50 to 50 (0 = flat)",
         "unit": null,
-        "default": 0
+        "default": 0,
+        "min": -50,
+        "max": 50
       }
     ]
   },
@@ -1621,7 +1641,7 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
       {
         "key": "dampening",
         "label": "Dampening",
-        "description": "How dark the reverb tail is, 0.1 (dark) to 1 (bright)",
+        "description": "When the patch opens, this sets the room size and tail length, 0.1 (small) to 1 (huge, long); moving the Dampening slider afterwards sets how dark the tail is",
         "unit": null,
         "default": 0.7,
         "min": 0.1,
@@ -1630,7 +1650,7 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
       {
         "key": "roomSize",
         "label": "Room Size",
-        "description": "Room size and tail length, 0.1 (small) to 0.95 (huge, long)",
+        "description": "When the patch opens, this sets how dark the tail is, 0.1 (dark) to 0.95 (bright); moving the Room Size slider afterwards sets the room size",
         "unit": null,
         "default": 0.5,
         "min": 0.1,
@@ -1681,7 +1701,9 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
         "label": null,
         "description": "Modulator shape: 0 sine, 1 square, 2 triangle (default), 3 sawtooth",
         "unit": null,
-        "default": 2
+        "default": 2,
+        "min": 0,
+        "max": 3
       }
     ]
   },
@@ -1876,7 +1898,7 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
       {
         "key": "angle",
         "label": "Angle",
-        "description": "Direction particles fly, in degrees: -90 up (default), 0 right, 90 down, 180 or -180 left",
+        "description": "Direction particles fly, in degrees: -90 up (default), 0 right, 90 down, -180 left",
         "unit": null,
         "default": -90,
         "min": -270,
@@ -1980,7 +2002,7 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
       {
         "key": "angle",
         "label": "Angle",
-        "description": "Beam direction in degrees: -90 up (default), 0 right, 90 down, 180 or -180 left",
+        "description": "Beam direction in degrees: -90 up (default), 0 right, 90 down, -180 left",
         "unit": null,
         "default": -90,
         "min": -270,
@@ -2275,7 +2297,7 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
         "description": "Seconds to slide between notes when mono, 0 to 1",
         "unit": null,
         "default": 0.05,
-        "min": 0.00001,
+        "min": 0,
         "max": 1
       },
       {
@@ -2322,7 +2344,7 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
         "description": "Seconds to slide between notes when mono, 0 to 1",
         "unit": null,
         "default": 0.05,
-        "min": 0.00001,
+        "min": 0,
         "max": 1
       },
       {

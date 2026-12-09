@@ -64,8 +64,10 @@ export function addBlock(
   const savedFile = !!juce && typeof params.track === 'string' && params.track.startsWith('file:');
   // Looking into a Stage: shown from what it has.
   const known = quiet && inside && innerSamples.get(inside.stageUid)?.has(uid);
-  if (type === 'source.sample-gen' && !savedFile && !known)
-    generateSample(id, !!(params.seed as { waveVoices?: unknown } | undefined)?.waveVoices);
+  if (type === 'source.sample-gen' && !savedFile && !known) {
+    const fromSeed = !!(params.seed as { waveVoices?: unknown } | undefined)?.waveVoices;
+    generateSample(id, fromSeed, fromSeed ? 'keep' : 'fill');
+  }
   if (type === 'fx.convolver') void showBuiltInImpulse(id);
   // The Wavetable's panel draws its frames with the engine module.
   if (type === 'source.wavetable') {

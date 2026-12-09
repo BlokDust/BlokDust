@@ -12,6 +12,7 @@ import {
   type RegressionTest,
 } from './harness.ts';
 import { decayWav, sineWav } from './wav.ts';
+import { encodePatch } from '../../../web/src/patch/share.ts';
 import { near, regionOf, waveBox, waveDrawn } from './samplerPanel.ts';
 import type { V1BlockView } from './v1Views.ts';
 
@@ -436,5 +437,55 @@ export const samplersTests: Record<string, RegressionTest> = {
       slowArrived.trackName === 'SLOW' &&
       slowArrived.spinning === 0;
     return [ok, { later, failedLater, waiting, slowArrived }];
+  },
+  /** A patch's start and loop points survive its sound loading or being made, when it leaves the
+   * end out (an MCP patch) or has no recipe for the wave. */
+  async 'patch-region-kept-on-load'(errors) {
+    const token = await encodePatch({
+      format: 'blokdust.patch',
+      version: 2,
+      blocks: [
+        {
+          id: 'gen',
+          type: 'source.sample-gen',
+          x: 0,
+          y: 0,
+          params: { sound: 7, startPosition: 0.2, endPosition: 0.6, loopStart: 0.3, reverse: true },
+        },
+        {
+          id: 'smp',
+          type: 'source.sample',
+          x: 6,
+          y: 0,
+          params: { startPosition: 0.2, loopStart: 0.1 },
+        },
+      ],
+    });
+    const page = await open(browser, [], errors);
+    await page.goto(`${page.url().split('?')[0]}?c=${token}`);
+    await page.waitForFunction(() => window.__bd_probe);
+    await page.waitForFunction(
+      () =>
+        window.__bd_probe.state.patch.blocks.every(
+          (block) => typeof block.params?.endPosition === 'number' && block.params.endPosition > 0,
+        ),
+      null,
+      { timeout: 15000 },
+    );
+    await page.waitForTimeout(500);
+    const params = Object.fromEntries(
+      (await state(page)).patch.blocks.map((block) => [block.id, block.params ?? {}]),
+    );
+    await page.close();
+    const { gen, smp } = params;
+    return [
+      gen.startPosition === 0.2 &&
+        gen.endPosition === 0.6 &&
+        gen.loopStart === 0.3 &&
+        gen.reverse === true &&
+        smp.startPosition === 0.2 &&
+        smp.loopStart === 0.1,
+      params,
+    ];
   },
 };

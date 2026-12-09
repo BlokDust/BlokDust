@@ -9,7 +9,7 @@ interface Manifest {
   v1?: { source?: string };
   params: ManifestParam[];
 }
-type Entry = string | { description?: string; internal?: boolean };
+type Entry = string | Record<string, unknown>;
 
 function missing(manifests: Manifest[], all: boolean) {
   return manifests.flatMap((manifest) =>
@@ -45,7 +45,7 @@ function setField(text: string, key: string, field: string, value: unknown): str
   const after = match.index + match[0].length;
   const objectEnd = text.indexOf(`\n${match[1].slice(2)}}`, after);
   const existing = new RegExp(`\\n${match[1]}"${field}": [^\\n]*?(,?)\\n`).exec(
-    text.slice(after, objectEnd),
+    text.slice(after, objectEnd + 1),
   );
   const line = `${match[1]}"${field}": ${JSON.stringify(value)}`;
   if (existing) {
@@ -71,14 +71,16 @@ function apply(manifests: Manifest[], file: string): number {
     for (const [key, entry] of Object.entries(params)) {
       const fields = typeof entry === 'string' ? { description: entry } : entry;
       try {
+        let next = text;
         for (const [field, value] of Object.entries(fields))
-          text = setField(text, key, field, value);
-        const param = (JSON.parse(text) as Manifest).params.find(
+          next = setField(next, key, field, value);
+        const param = (JSON.parse(next) as Manifest).params.find(
           (candidate) => candidate.key === key,
         );
         for (const [field, value] of Object.entries(fields))
-          if (param?.[field as keyof ManifestParam] !== value)
+          if (JSON.stringify(param?.[field as keyof ManifestParam]) !== JSON.stringify(value))
             throw new Error(`${field} did not land`);
+        text = next;
         changed++;
       } catch (error) {
         console.error(`${blockId}.${key}: ${(error as Error).message}`);

@@ -160,3 +160,87 @@ void test('SPEC-SHARING-MCP R5: every built-in preset loads without errors', asy
     assert.deepEqual(report.errors, [], file);
   }
 });
+
+void test('SPEC-SHARING-MCP R5: a macro on a block that is not a Stage is an error, and validation ends', async () => {
+  const report = await validatePatch(
+    engine,
+    patchOf(powered, {
+      macros: [{ block: 'tone', blocks: [{ id: 'inner', type: 'source.tone', x: 0, y: 0 }] }],
+    }),
+    { site: SITE },
+  );
+  assert.match(messages(report.errors), /tone is not a Stage/);
+});
+
+void test('SPEC-SHARING-MCP R5: a boolean in a ranged param is range-checked as 0 or 1', async () => {
+  const report = await validatePatch(
+    engine,
+    patchOf([
+      ...powered,
+      { id: 'filter', type: 'fx.filter', x: 3, y: 0, params: { frequency: true } },
+    ]),
+    { site: SITE },
+  );
+  assert.match(messages(report.errors), /filter\.frequency = 1 is out of range/);
+});
+
+void test('SPEC-SHARING-MCP R5a: two blocks of the same type that connect are not called never-connecting', async () => {
+  const report = await validatePatch(
+    engine,
+    patchOf([
+      { id: 'lfo', type: 'fx.lfo', x: 0, y: 0 },
+      { id: 'lfo2', type: 'fx.lfo', x: 30, y: 0 },
+    ]),
+    { site: SITE, intended: [['lfo', 'lfo2']] },
+  );
+  assert.match(report.missing[0]?.reason ?? '', /cells apart/);
+});
+
+void test('SPEC-SHARING-MCP R5: a patch over the size limit is an error before the engine runs', async () => {
+  const report = await validatePatch(
+    engine,
+    patchOf(powered, { meta: { notes: 'x'.repeat(70 * 1024) } }),
+    { site: SITE },
+  );
+  assert.match(messages(report.errors), /over the \d+ KiB limit/);
+});
+
+void test('SPEC-SHARING-MCP R5: params without a slider are range-checked by their manifest bounds', async () => {
+  const report = await validatePatch(
+    engine,
+    patchOf([
+      ...powered,
+      { id: 'env', type: 'fx.envelope', x: 3, y: 0, params: { sustain: 2 } },
+      { id: 'eq', type: 'fx.eq', x: -3, y: 0, params: { frequency_2: 30000 } },
+      { id: 'scuzz', type: 'fx.scuzz', x: 0, y: 3, params: { waveform: 9 } },
+    ]),
+    { site: SITE },
+  );
+  const text = messages(report.errors);
+  for (const field of ['env.sustain', 'eq.frequency_2', 'scuzz.waveform'])
+    assert.match(text, new RegExp(`${field.replace('.', '\\.')} = \\d+ is out of range`));
+});
+
+void test('SPEC-SHARING-MCP R5: a keyboard with no glide is valid', async () => {
+  const report = await validatePatch(
+    engine,
+    patchOf([
+      { id: 'keys', type: 'input.computer-keyboard', x: 0, y: -3, params: { glide: 0 } },
+      { id: 'tone', type: 'source.tone', x: 0, y: 0 },
+    ]),
+    { site: SITE },
+  );
+  assert.deepEqual(report.errors, []);
+});
+
+void test('SPEC-SHARING-MCP R5: Audio In needs no power, so it gets no silence warning', async () => {
+  const report = await validatePatch(
+    engine,
+    patchOf([
+      { id: 'in', type: 'source.audio-in', x: 0, y: 0 },
+      { id: 'reverb', type: 'fx.reverb', x: 3, y: 0 },
+    ]),
+    { site: SITE },
+  );
+  assert.deepEqual(report.warnings, []);
+});

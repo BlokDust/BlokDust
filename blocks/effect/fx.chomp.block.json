@@ -60,7 +60,7 @@
   "params": [
     {
       "key": "rate",
-      "description": "Milliseconds between random jumps of the filter's frequency, 1 (fast, chattery) to 100 (slower)",
+      "description": "Milliseconds between random jumps of the filter's frequency, 1 (fast, chattery) to 100 (slower); it never jumps more often than every 4 ms",
       "default": 13,
       "unit": null,
       "v1": {

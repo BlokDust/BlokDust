@@ -67,6 +67,7 @@
   "params": [
     {
       "key": "frequency_1",
+      "bounds": [20,20000],
       "description": "Band 1 (low shelf) corner frequency in Hz, 20 to 20000",
       "default": 50,
       "unit": null,
@@ -77,7 +78,8 @@
     },
     {
       "key": "Q_1",
-      "description": "Band 1 width (Q), 1 to 20",
+      "bounds": [1,20],
+      "description": "Band 1 width (Q), 1 to 20; the low shelf ignores it",
       "default": 1,
       "unit": null,
       "v1": {
@@ -87,6 +89,7 @@
     },
     {
       "key": "gain_1",
+      "bounds": [-50,50],
       "description": "Band 1 boost or cut in dB, -50 to 50 (0 = flat)",
       "default": 0,
       "unit": null,
@@ -97,6 +100,7 @@
     },
     {
       "key": "frequency_2",
+      "bounds": [20,20000],
       "description": "Band 2 (peak) centre frequency in Hz, 20 to 20000",
       "default": 440,
       "unit": null,
@@ -107,6 +111,7 @@
     },
     {
       "key": "Q_2",
+      "bounds": [0.5,14],
       "description": "Band 2 width (Q), 0.5 (wide) to 14 (narrow)",
       "default": 1,
       "unit": null,
@@ -117,6 +122,7 @@
     },
     {
       "key": "gain_2",
+      "bounds": [-50,50],
       "description": "Band 2 boost or cut in dB, -50 to 50 (0 = flat)",
       "default": 0,
       "unit": null,
@@ -127,6 +133,7 @@
     },
     {
       "key": "frequency_3",
+      "bounds": [20,20000],
       "description": "Band 3 (peak) centre frequency in Hz, 20 to 20000",
       "default": 2000,
       "unit": null,
@@ -137,6 +144,7 @@
     },
     {
       "key": "Q_3",
+      "bounds": [0.5,14],
       "description": "Band 3 width (Q), 0.5 (wide) to 14 (narrow)",
       "default": 2.5,
       "unit": null,
@@ -147,6 +155,7 @@
     },
     {
       "key": "gain_3",
+      "bounds": [-50,50],
       "description": "Band 3 boost or cut in dB, -50 to 50 (0 = flat)",
       "default": 0,
       "unit": null,
@@ -157,6 +166,7 @@
     },
     {
       "key": "frequency_4",
+      "bounds": [20,20000],
       "description": "Band 4 (high shelf) corner frequency in Hz, 20 to 20000",
       "default": 10000,
       "unit": null,
@@ -167,7 +177,8 @@
     },
     {
       "key": "Q_4",
-      "description": "Band 4 width (Q), 1 to 20",
+      "bounds": [1,20],
+      "description": "Band 4 width (Q), 1 to 20; the high shelf ignores it",
       "default": 1,
       "unit": null,
       "v1": {
@@ -177,6 +188,7 @@
     },
     {
       "key": "gain_4",
+      "bounds": [-50,50],
       "description": "Band 4 boost or cut in dB, -50 to 50 (0 = flat)",
       "default": 0,
       "unit": null,

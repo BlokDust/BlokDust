@@ -236,7 +236,7 @@ export function setParams(id: number, values: Record<string, unknown>): void {
 export function useBuffer(
   id: number,
   buffer: AudioBuffer,
-  region: 'keep' | 'reset' | 'half',
+  region: 'keep' | 'fill' | 'reset' | 'half',
   waveDetail = 5,
 ): void {
   // Plugin: the processor plays it, from a file it saves (a reopened project needs no editor); its
@@ -260,6 +260,12 @@ export function useBuffer(
       loopStart: 0,
       loopEnd: dur,
       reverse: false,
+    });
+  const given = model.get(id)?.params;
+  if (region === 'fill' && given)
+    setParams(id, {
+      ...(Number(given.endPosition) > 0 ? {} : { endPosition: dur }),
+      ...(Number(given.loopEnd) > 0 ? {} : { loopEnd: dur }),
     });
   if (region === 'half')
     setParams(id, { startPosition: 0, endPosition: dur, loopStart: dur * 0.5, loopEnd: dur });

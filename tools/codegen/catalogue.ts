@@ -12,7 +12,7 @@ export interface CatalogueManifest {
 }
 
 function catalogueParam(param: ManifestParam) {
-  const range = realRange(param);
+  const range = param.bounds ?? realRange(param);
   const props = param.v1?.ui?.props;
   const integer =
     param.unit === 'enum' ||

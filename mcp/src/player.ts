@@ -36,8 +36,12 @@ function request(method, params) {
   send({ id, method, params });
   return new Promise((resolve) => pending.set(id, resolve));
 }
+let sentHeight = 0;
 function resize() {
-  send({ method: 'ui/notifications/size-changed', params: { height: Math.ceil(document.body.getBoundingClientRect().height) } });
+  const height = Math.ceil(document.body.getBoundingClientRect().height);
+  if (height === sentHeight) return;
+  sentHeight = height;
+  send({ method: 'ui/notifications/size-changed', params: { height } });
 }
 function show(result) {
   const data = result && result.structuredContent;
@@ -72,6 +76,7 @@ request('ui/initialize', {
 }).then(() => {
   send({ method: 'ui/notifications/initialized', params: {} });
   resize();
+  new ResizeObserver(resize).observe(document.body);
 });
 </script>
 </body>

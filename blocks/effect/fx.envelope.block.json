@@ -58,6 +58,7 @@
   "params": [
     {
       "key": "attack",
+      "bounds": [0.01,5],
       "description": "Seconds to fade in when a note starts, 0.01 to 5 (long values give slow swells)",
       "default": 1,
       "unit": null,
@@ -72,6 +73,7 @@
     },
     {
       "key": "decay",
+      "bounds": [0.01,5],
       "description": "Seconds to fall from the peak to the sustain level, 0.01 to 5",
       "default": 0.5,
       "unit": null,
@@ -86,6 +88,7 @@
     },
     {
       "key": "sustain",
+      "bounds": [0,1],
       "description": "Level held while the note is on, 0 to 1",
       "default": 0.7,
       "unit": null,
@@ -100,6 +103,7 @@
     },
     {
       "key": "release",
+      "bounds": [0.01,5],
       "description": "Seconds to fade out after the note ends, 0.01 to 5 (long values give tails)",
       "default": 1,
       "unit": null,

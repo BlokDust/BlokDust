@@ -373,4 +373,57 @@ export const pluginPatchesTests: Record<string, RegressionTest> = {
       { daw, app },
     ];
   },
+  /** SPEC-PATCH-FORMAT-V2 R2a: a patch opened in the plugin without a saved view fits its
+   * blocks. */
+  async 'plugin-open-fits-view-less-patch'(errors: string[]) {
+    const far = {
+      format: 'blokdust.patch',
+      version: 2,
+      blocks: [
+        { id: 'p', type: 'power.power', x: 80, y: 60 },
+        { id: 'o', type: 'source.tone', x: 80, y: 63 },
+      ],
+    };
+    const { pg, close } = await openPlugin(
+      plugPatch([{ id: 't', type: 'source.tone', x: 0, y: 0 }]),
+      errors,
+    );
+    await pg.evaluate((farPatch) => {
+      const backend = (window.__JUCE__ as FakeJuce).backend,
+        emit = backend.emitEvent.bind(backend);
+      backend.emitEvent = (id: string, sent?: unknown) => {
+        emit(id, sent);
+        const value = sent as { mode?: string; patch?: string };
+        if (id === 'bd_patchApply' && value.mode === 'open')
+          setTimeout(() => {
+            window.__fire?.('bd_patch', { patch: value.patch });
+          }, 20);
+        if (id === 'bd_patchPick')
+          setTimeout(() => {
+            window.__fire?.('bd_patchFile', {
+              text: JSON.stringify(farPatch),
+              name: 'Far',
+              file: 'Far.blokdust',
+              mode: 'choose',
+            });
+          }, 20);
+      };
+    }, far);
+    await openPatches(pg);
+    await openList(pg);
+    await patchesClick(pg, 'file', 600);
+    await patchesClick(pg, 'fileOpen', 600);
+    await patchesClick(pg, 'openAnyway', 1200);
+    const points = await pg.evaluate(() =>
+      window.__bd_probe.state.blocks.map((block) => window.__bd_probe.blockPoint(block.id)),
+    );
+    await pg.screenshot({ path: `${OUT}/plugin-open-fits-view-less-patch.png` });
+    await close();
+    const inside =
+      points.length === 2 &&
+      points.every(
+        (point) => !!point && point[0] > 0 && point[0] < 1280 && point[1] > 0 && point[1] < 800,
+      );
+    return [inside, { points }];
+  },
 };

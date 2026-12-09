@@ -2,11 +2,14 @@
 import type { Patch } from '../../web/src/patch/loadPatch.ts';
 import { blockById, type CatalogueBlock } from './catalogue.ts';
 import { runPatch, typesConnect } from './engine.ts';
+import { MAX_PATCH_BYTES } from '../../shared/patchToken.ts';
 import { shareLink } from './links.ts';
 
 /** Long enough for a slow emitter's first particles to land. */
 const RUN_SECONDS = 6;
 const CONTROLLER_KIND = 'controller';
+const STAGE_TYPE = 'source.stage';
+const ALWAYS_ON_TYPE = 'source.audio-in';
 
 export interface Issue {
   block?: string;
@@ -30,6 +33,8 @@ export interface ValidationReport {
   unexpected: Pair[];
   /** Blocks that had power during the check run. */
   powered: string[];
+  /** Emitters that fired and Lasers that shone during the check run. */
+  firing: string[];
   link?: string;
 }
 export interface ValidateOptions {
@@ -45,6 +50,12 @@ interface PlacedBlock {
   params: Record<string, unknown>;
   def: CatalogueBlock;
 }
+
+/** Why `value` is too big to be a patch (SPEC-PATCH-FORMAT-V2 R6), or null. */
+export const oversize = (what: string, value: unknown): string | null =>
+  new TextEncoder().encode(JSON.stringify(value)).length > MAX_PATCH_BYTES
+    ? `${what} is over the ${MAX_PATCH_BYTES / 1024} KiB limit for a patch`
+    : null;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -70,13 +81,14 @@ function checkParams(block: PlacedBlock, errors: Issue[]) {
       issue(`${block.id}.${key} must be a ${valueType(param.default)}, not ${valueType(value)}`);
       continue;
     }
+    const number = typeof value === 'boolean' ? Number(value) : value;
     if (
-      typeof value === 'number' &&
+      typeof number === 'number' &&
       param.min !== undefined &&
       param.max !== undefined &&
-      (value < param.min || value > param.max)
+      (number < param.min || number > param.max)
     )
-      issue(`${block.id}.${key} = ${value} is out of range ${param.min} to ${param.max}`);
+      issue(`${block.id}.${key} = ${number} is out of range ${param.min} to ${param.max}`);
   }
 }
 
@@ -112,6 +124,8 @@ function structure(input: unknown) {
   const blocks: PlacedBlock[] = [];
   if (!isRecord(input))
     return { errors: [{ message: 'a patch is a JSON object' }], warnings, blocks };
+  const tooBig = oversize('the patch', input);
+  if (tooBig) return { errors: [{ message: tooBig }], warnings, blocks };
   if (input.format !== 'blokdust.patch')
     errors.push({ field: 'format', message: 'format must be "blokdust.patch"' });
   if (input.version !== 2) errors.push({ field: 'version', message: 'version must be 2' });
@@ -178,6 +192,14 @@ function structure(input: unknown) {
         field: 'connectionOrder',
         message: `connectionOrder entry ${JSON.stringify(pair)} names unknown blocks and is ignored`,
       });
+  for (const macro of Array.isArray(input.macros) ? input.macros : []) {
+    const owner = isRecord(macro) && typeof macro.block === 'string' ? macro.block : '';
+    if (byId.get(owner)?.type !== STAGE_TYPE)
+      errors.push({
+        field: 'macros',
+        message: `macros entry for ${owner || JSON.stringify(macro)}: ${owner || 'it'} is not a Stage block in this patch`,
+      });
+  }
   if (Array.isArray(input.macros) && input.macros.length)
     warnings.push({
       field: 'macros',
@@ -215,6 +237,9 @@ function whyMissing(
   return 'the engine did not connect them';
 }
 
+const shines = (block: PlacedBlock, run: ReturnType<typeof runPatch>) =>
+  block.params.selfPoweredMode === true || run.powered.has(block.id);
+
 function runWarnings(
   blocks: PlacedBlock[],
   connections: [string, string][],
@@ -229,8 +254,11 @@ function runWarnings(
   );
   for (const block of blocks) {
     if (played.has(block.id)) continue;
-    const self = block.params.selfPoweredMode === true;
-    if (block.def.kind === 'audio-source' && !run.powered.has(block.id))
+    if (
+      block.def.kind === 'audio-source' &&
+      block.type !== ALWAYS_ON_TYPE &&
+      !run.powered.has(block.id)
+    )
       warnings.push({
         block: block.id,
         message: `${block.id} is never powered in the first ${RUN_SECONDS} s, so it stays silent: put a Power, Toggle or Pulse within reach, aim an Emitter or Laser at it, or connect a keyboard`,
@@ -240,7 +268,7 @@ function runWarnings(
         block: block.id,
         message: `${block.id} never fires in the first ${RUN_SECONDS} s: put a Power, Toggle or Pulse within reach`,
       });
-    if (block.type === 'power.laser' && !self && !run.powered.has(block.id))
+    if (block.type === 'power.laser' && !shines(block, run))
       warnings.push({
         block: block.id,
         message: `${block.id} never shines: put a Power, Toggle or Pulse within reach`,
@@ -270,6 +298,7 @@ export async function validatePatch(
     missing: [],
     unexpected: [],
     powered: [],
+    firing: [],
   };
   if (errors.length) return report;
   const patch = input as Patch;
@@ -277,6 +306,12 @@ export async function validatePatch(
   const run = runPatch(module, patch, RUN_SECONDS);
   report.connections = run.connections.map(([a, b]) => pairOf(byId, a, b));
   report.powered = [...run.powered].sort();
+  report.firing = blocks
+    .filter((block) =>
+      block.type === 'power.laser' ? shines(block, run) : run.fired.has(block.id),
+    )
+    .map((block) => block.id)
+    .sort();
   warnings.push(...runWarnings(blocks, run.connections, run));
   if (options.intended) {
     const made = new Set(run.connections.map(([a, b]) => keyOf(a, b)));

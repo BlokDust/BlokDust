@@ -223,6 +223,7 @@
     },
     {
       "key": "volume",
+      "internal": true,
       "description": "Playback level in dB (0 leaves the sample at its own level)",
       "default": 11,
       "unit": null,

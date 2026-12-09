@@ -115,7 +115,7 @@
     },
     {
       "key": "attack",
-      "description": "How fast the filter opens as the sound gets louder, in seconds",
+      "description": "How fast the filter closes as the sound fades, in seconds",
       "default": 0.75,
       "unit": null,
       "v1": {
@@ -135,7 +135,7 @@
     },
     {
       "key": "release",
-      "description": "How fast it closes as the sound fades, in seconds",
+      "description": "How fast the filter opens as the sound gets louder, in seconds",
       "default": 0.3,
       "unit": null,
       "v1": {

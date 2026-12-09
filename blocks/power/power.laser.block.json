@@ -63,7 +63,7 @@
   "params": [
     {
       "key": "angle",
-      "description": "Beam direction in degrees: -90 up (default), 0 right, 90 down, 180 or -180 left",
+      "description": "Beam direction in degrees: -90 up (default), 0 right, 90 down, -180 left",
       "default": -90,
       "unit": null,
       "v1": {

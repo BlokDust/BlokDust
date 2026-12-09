@@ -106,8 +106,12 @@ function tags(
 async function urlPatchTitle(token: string): Promise<string | null> {
   const patch = await decodePatchToken(token);
   if (typeof patch !== 'object' || patch === null) return null;
-  const { format, meta } = patch as { format?: unknown; meta?: { title?: unknown } };
-  if (format !== 'blokdust.patch') return null;
+  const { format, blocks, meta } = patch as {
+    format?: unknown;
+    blocks?: unknown;
+    meta?: { title?: unknown };
+  };
+  if (format !== 'blokdust.patch' || !Array.isArray(blocks)) return null;
   return typeof meta?.title === 'string' ? meta.title.slice(0, 100) : '';
 }
 

@@ -1,6 +1,11 @@
 // ARCHITECTURE-0002, SPEC-SHARING-MCP R5a: the engine decides connections and power.
 import { BLOCKS } from '../../web/src/generated/blocks.gen.ts';
-import { CommandType, EventType, WasmEngine } from '../../web/src/engine/wasmEngine.ts';
+import {
+  type Command,
+  CommandType,
+  EventType,
+  WasmEngine,
+} from '../../web/src/engine/wasmEngine.ts';
 import { loadPatch, type Patch } from '../../web/src/patch/loadPatch.ts';
 
 const SAMPLE_RATE = 48000;
@@ -17,11 +22,26 @@ export interface EngineRun {
   fired: Set<string>;
 }
 
+/** Queue every command, draining a full queue once; a command the engine still refuses throws. */
+function pushAll(engine: WasmEngine, commands: Command[]) {
+  for (const command of commands)
+    if (!engine.push(command)) {
+      engine.process(FRAMES);
+      if (!engine.push(command))
+        throw new Error(`the engine refused a command for block ${command.stage ?? command.id}`);
+    }
+  engine.process(TICK_FRAMES);
+}
+
 function started(module: WebAssembly.Module, patch: Patch) {
   const loaded = loadPatch(patch);
   const engine = WasmEngine.fromModule(module, SAMPLE_RATE, loaded.seed);
-  for (const command of loaded.commands) while (!engine.push(command)) engine.process(FRAMES);
-  engine.process(FRAMES);
+  try {
+    pushAll(engine, loaded.commands);
+  } catch (error) {
+    engine.dispose();
+    throw error;
+  }
   const names = new Map([...loaded.ids].map(([name, id]) => [id, name]));
   const name = (id: number) => names.get(id) ?? String(id);
   return { engine, name };
@@ -57,14 +77,19 @@ export function runPatch(module: WebAssembly.Module, patch: Patch, seconds: numb
 const tables = new WeakMap<WebAssembly.Module, Set<string>>();
 const pairKey = (a: string, b: string) => [a, b].sort().join(' ');
 
-/** Every pair of block types that connect: one of each type on the same spot, read once. */
+const SECOND = ' second';
+
+/** Every pair of block types that connect: two of each type on the same spot, read once. */
 export function connectingTypes(module: WebAssembly.Module): Set<string> {
   const known = tables.get(module);
   if (known) return known;
   const { engine, name } = started(module, {
-    blocks: BLOCKS.map((block) => ({ id: block.id, type: block.id, x: 0, y: 0 })),
+    blocks: BLOCKS.flatMap((block) =>
+      [block.id, block.id + SECOND].map((id) => ({ id, type: block.id, x: 0, y: 0 })),
+    ),
   });
-  const table = new Set(pairsOf(engine, name).map(([a, b]) => pairKey(a, b)));
+  const typeOf = (id: string) => id.replace(SECOND, '');
+  const table = new Set(pairsOf(engine, name).map(([a, b]) => pairKey(typeOf(a), typeOf(b))));
   engine.dispose();
   tables.set(module, table);
   return table;

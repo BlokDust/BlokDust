@@ -1,5 +1,6 @@
 // SPEC-SHARING-MCP on the Worker: the public /mcp endpoint, as a remote client calls it.
 import { type SharingTests, base, check, mockServices, open, PATCH, VIEW, OUT } from './harness.ts';
+import { encodePatchToken } from '../../../shared/patchToken.ts';
 import { openInHost } from '../../../tools/mcp/preview.ts';
 
 interface RpcAnswer {
@@ -83,16 +84,45 @@ export const mcpTests: SharingTests = {
   /** SPEC-SHARING-MCP R7: the player in an MCP Apps host is exactly as tall as its embed. */
   async mcpPlayer(browser) {
     const hosted = await openInHost(browser, base, PATCH, 672);
-    await hosted.page.waitForTimeout(1000);
-    const spare = await hosted.spareHeight();
-    const messages = await hosted.messages();
-    await hosted.page.screenshot({ path: `${OUT}/mcp-player.png`, fullPage: true });
-    await hosted.close();
+    let spare: number, widened: number, messages: string[];
+    try {
+      await hosted.page.waitForTimeout(1000);
+      spare = await hosted.spareHeight();
+      messages = await hosted.messages();
+      await hosted.page.screenshot({ path: `${OUT}/mcp-player.png`, fullPage: true });
+      await hosted.page.setViewportSize({ width: 960, height: 720 });
+      await hosted.page.waitForTimeout(500);
+      widened = await hosted.spareHeight();
+    } finally {
+      await hosted.close();
+    }
     check(
       'mcp: the player initializes with its host',
       messages.includes('ui/initialize') && messages.includes('ui/notifications/initialized'),
       messages,
     );
     check('mcp: the player is as tall as its embed', spare === 0, spare);
+    check('mcp: the player stays as tall as its embed when it widens', widened === 0, widened);
+  },
+  /** SPEC-PATCH-FORMAT-V2 R5b, R6: an embed token is a whole patch within the size limit. */
+  async mcpEmbedTokenLimits() {
+    const status = async (patch: unknown) =>
+      (await fetch(`${base}/embed/${await encodePatchToken(patch)}`)).status;
+    const noBlocks = await status({ format: 'blokdust.patch', version: 2 });
+    check('mcp: an embed token without blocks → 404', noBlocks === 404, noBlocks);
+    const huge = await status({ ...PATCH, meta: { title: 'big', notes: 'x'.repeat(200 * 1024) } });
+    check('mcp: an embed token over the patch size limit → 404', huge === 404, huge);
+  },
+  /** SPEC-SHARING-MCP R1a: a refused /mcp request still carries CORS, so browsers can read it. */
+  async mcpRateLimitCors() {
+    let last: Response | null = null;
+    for (let tries = 0; tries < 200 && last?.status !== 429; tries++)
+      last = await fetch(`${base}/mcp`, { method: 'GET' });
+    check('mcp: enough requests are rate-limited', last?.status === 429, last?.status);
+    check(
+      'mcp: the rate-limit answer allows any origin',
+      last?.headers.get('access-control-allow-origin') === '*',
+      Object.fromEntries(last?.headers ?? []),
+    );
   },
 };

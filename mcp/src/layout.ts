@@ -1,7 +1,7 @@
 // SPEC-SHARING-MCP R6: place blocks so the engine makes exactly the connections asked for.
 import { blockById } from './catalogue.ts';
 import { Sandbox, typesConnect } from './engine.ts';
-import { validatePatch, type Issue, type Pair } from './validate.ts';
+import { oversize, validatePatch, type Issue, type Pair } from './validate.ts';
 
 const MIN_SPACING = 3;
 const SEARCH_RADIUS = 12;
@@ -86,6 +86,8 @@ function spiral(centre: Point, radius: number): Point[] {
 }
 
 function checkRequest(request: LayoutRequest): void {
+  const tooBig = oversize('the request', request);
+  if (tooBig) throw new Error(tooBig);
   const ids = new Set<string>();
   for (const block of request.blocks) {
     if (!blockById(block.type)) throw new Error(`${block.id}: unknown block type "${block.type}"`);
@@ -280,15 +282,19 @@ export async function layoutPatch(
     intended: request.connections,
   });
   const powered = new Set(report.powered);
+  const firing = new Set(report.firing);
   return {
     patch,
     connections: report.connections,
     couldNotMake: report.missing,
     unexpected: report.unexpected,
     couldNotHit: hits
-      .filter(([, to]) => {
+      .filter(([from, to]) => {
         const kind = blockById(types.get(to) ?? '')?.kind;
-        return (kind === 'audio-source' || kind === 'power-source') && !powered.has(to);
+        return (
+          (kind === 'audio-source' || kind === 'power-source') &&
+          !(firing.has(from) && powered.has(to))
+        );
       })
       .map(([from, to]) => ({
         from,
