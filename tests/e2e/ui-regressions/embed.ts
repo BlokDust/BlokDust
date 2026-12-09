@@ -1,9 +1,39 @@
 // ui-regressions: the embed player (/embed/<id>, SPEC-SHARING-BACKEND R11).
 import { readFileSync } from 'node:fs';
+import type { Page } from 'playwright';
 import { OUT, browser, maxChange, type RegressionTest, url } from './harness.ts';
 import type { Patch } from '../../../web/src/patch/loadPatch.ts';
 import { encodePatch } from '../../../web/src/patch/share.ts';
 import { GUIDE_EXAMPLE } from '../../../mcp/src/guide.ts';
+
+async function openEmbed(errors: string[], patch: unknown = GUIDE_EXAMPLE): Promise<Page> {
+  const token = await encodePatch(patch as Patch);
+  const page = await browser.newPage({ viewport: { width: 672, height: 420 }, hasTouch: true });
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.route(`${url}/index.html`, async (route) => {
+    const response = await route.fetch();
+    const html = (await response.text()).replace(
+      '<head>',
+      `<head><meta name="blokdust-embed" content="${token}">`,
+    );
+    await route.fulfill({ response, body: html });
+  });
+  await page.goto(`${url}/index.html`);
+  await page.waitForFunction(() => window.__bd_probe);
+  return page;
+}
+
+async function pauseState(page: Page) {
+  await page.waitForTimeout(600);
+  return {
+    play: await page.locator('#start').isVisible(),
+    pause: await page.locator('#pause-blokdust').isVisible(),
+    powered: await page.evaluate(() => window.__bd_probe.state.powered.length > 0),
+    samePage: await page.evaluate(
+      () => (window as unknown as { samePage?: boolean }).samePage === true,
+    ),
+  };
+}
 
 export const embedTests: Record<string, RegressionTest> = {
   async 'embed-keeps-animating'(errors) {
@@ -31,69 +61,87 @@ export const embedTests: Record<string, RegressionTest> = {
     await page.close();
     return [change > 0, { change }];
   },
-  /** SPEC-SHARING-BACKEND R11: stop puts a playing embed back to its first state. */
-  async 'embed-stop-returns-to-play'(errors) {
-    const token = await encodePatch(GUIDE_EXAMPLE);
-    const page = await browser.newPage({ viewport: { width: 672, height: 420 } });
-    page.on('pageerror', (error) => errors.push(error.message));
-    await page.route(`${url}/index.html`, async (route) => {
-      const response = await route.fetch();
-      const html = (await response.text()).replace(
-        '<head>',
-        `<head><meta name="blokdust-embed" content="${token}">`,
-      );
-      await route.fulfill({ response, body: html });
-    });
-    await page.goto(`${url}/index.html`);
-    await page.waitForFunction(() => window.__bd_probe);
-    const stop = page.locator('#stop-blokdust');
-    const hiddenBeforePlay = !(await stop.isVisible());
+  /** SPEC-SHARING-BACKEND R11: pause turns the power off under PLAY; PLAY turns it back on. */
+  async 'embed-pause-is-the-power-switch'(errors) {
+    const page = await openEmbed(errors);
+    const pause = page.locator('#pause-blokdust');
+    const hiddenBeforePlay = !(await pause.isVisible());
     await page.click('#start');
-    await page.waitForFunction(() => window.__bd_probe.state.started);
-    await stop.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
-    const shownWhilePlaying = await stop.isVisible();
-    await page.screenshot({ path: `${OUT}/embed-stop-playing.png` });
-    if (shownWhilePlaying) await stop.click();
-    await page.waitForSelector('#start', { state: 'visible', timeout: 10000 }).catch(() => {});
-    await page.waitForFunction(() => window.__bd_probe).catch(() => {});
-    const waiting = await page.locator('#start').isVisible();
-    const started = await page.evaluate(() => window.__bd_probe.state.started);
-    const hiddenAfterStop = !(await stop.isVisible());
-    await page.screenshot({ path: `${OUT}/embed-stop-stopped.png` });
+    await page.waitForFunction(() => window.__bd_probe.state.powered.length > 0);
+    await page.evaluate(() => ((window as unknown as { samePage: boolean }).samePage = true));
+    await pause.click();
+    const paused = await pauseState(page);
+    await page.screenshot({ path: `${OUT}/embed-paused.png` });
+    await page.click('#start');
+    const resumed = await pauseState(page);
+    await page.screenshot({ path: `${OUT}/embed-resumed.png` });
     await page.close();
-    return [
-      hiddenBeforePlay && shownWhilePlaying && waiting && !started && hiddenAfterStop,
-      { hiddenBeforePlay, shownWhilePlaying, waiting, started, hiddenAfterStop },
-    ];
+    const ok =
+      hiddenBeforePlay &&
+      paused.play &&
+      !paused.pause &&
+      !paused.powered &&
+      !resumed.play &&
+      resumed.pause &&
+      resumed.powered &&
+      resumed.samePage;
+    return [ok, { hiddenBeforePlay, paused, resumed }];
   },
-  /** SPEC-SHARING-BACKEND R11: Space on a focused stop button stops, not the power switch. */
-  async 'embed-stop-by-keyboard'(errors) {
-    const token = await encodePatch(GUIDE_EXAMPLE);
-    const page = await browser.newPage({ viewport: { width: 672, height: 420 } });
-    page.on('pageerror', (error) => errors.push(error.message));
-    await page.route(`${url}/index.html`, async (route) => {
-      const response = await route.fetch();
-      const html = (await response.text()).replace(
-        '<head>',
-        `<head><meta name="blokdust-embed" content="${token}">`,
-      );
-      await route.fulfill({ response, body: html });
+  /** SPEC-SHARING-BACKEND R11: Space pauses and plays the embed like its buttons. */
+  async 'embed-space-pauses-and-plays'(errors) {
+    const page = await openEmbed(errors);
+    await page.click('#start');
+    await page.waitForFunction(() => window.__bd_probe.state.powered.length > 0);
+    await page.locator('#pause-blokdust').focus();
+    await page.keyboard.press('Space');
+    const paused = await pauseState(page);
+    await page.keyboard.press('Space');
+    const resumed = await pauseState(page);
+    await page.close();
+    const ok = paused.play && !paused.powered && !resumed.play && resumed.pause && resumed.powered;
+    return [ok, { paused, resumed }];
+  },
+  /** SPEC-SHARING-BACKEND R11: two fingers on two blocks; lifting both releases both. */
+  async 'embed-two-presses-both-release'(errors) {
+    const page = await openEmbed(errors, {
+      format: 'blokdust.patch',
+      version: 2,
+      blocks: [
+        { id: 'left', type: 'source.tone', x: -6, y: 0 },
+        { id: 'right', type: 'source.tone', x: 6, y: 0 },
+      ],
     });
-    await page.goto(`${url}/index.html`);
-    await page.waitForFunction(() => window.__bd_probe);
     await page.click('#start');
     await page.waitForFunction(() => window.__bd_probe.state.started);
-    const stop = page.locator('#stop-blokdust');
-    await stop.waitFor({ state: 'visible', timeout: 5000 });
-    await stop.focus();
-    await page.keyboard.press('Space');
-    const waiting = await page
-      .locator('#start')
-      .waitFor({ state: 'visible', timeout: 5000 })
-      .then(() => true)
-      .catch(() => false);
+    const points = await page.evaluate(() =>
+      window.__bd_probe.state.blocks.map((block) => window.__bd_probe.blockPoint(block.id)),
+    );
+    const [left, right] = points.map((point) => ({ x: point?.[0] ?? 0, y: point?.[1] ?? 0 }));
+    const touch = await page.context().newCDPSession(page);
+    const fingers = (both: boolean) =>
+      both
+        ? [
+            { ...left, id: 1 },
+            { ...right, id: 2 },
+          ]
+        : [{ ...left, id: 1 }];
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: fingers(false),
+    });
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: fingers(true),
+    });
+    await page.waitForFunction(() => window.__bd_probe.state.powered.length === 2, null, {
+      timeout: 3000,
+    });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: fingers(false) });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(600);
+    const stillPowered = await page.evaluate(() => window.__bd_probe.state.powered.length);
     await page.close();
-    return [waiting, { waiting }];
+    return [stillPowered === 0, { stillPowered }];
   },
   /** SPEC-PATCH-FORMAT-V2 R2a: a patch saved without a view opens with its blocks filling the
    * window, closer than the default zoom when they fit. */
