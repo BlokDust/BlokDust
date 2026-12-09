@@ -108,6 +108,7 @@ void test('SPEC-SHARING-MCP R6: a pair that cannot connect is reported, the rest
   sameGraph(made, [['power', 'tone']]);
   assert.equal(result.couldNotMake.length, 1);
   assert.match(result.couldNotMake[0].reason ?? '', /never connect/);
+  assert.deepEqual(result.patch.connectionOrder, [['power', 'tone']]);
 });
 
 void test('SPEC-SHARING-MCP R6: an emitter aimed at a block hits it', async () => {
