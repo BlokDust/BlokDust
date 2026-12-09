@@ -18,6 +18,7 @@
 | [SPEC-SHARING-BACKEND](domains/sharing/backend.md) | Sharing backend, embeds and sample references | sharing | **active** | SHARING-0001, SHARING-0002, SHARING-0004, DATA-0005, SHARING-0008 |
 | [SPEC-SHARING-BLOKDUST-GLOSSARY](domains/sharing/blokdust-glossary.md) | BlokDust glossary | sharing | **active** |  |
 | [SPEC-SHARING-GALLERY](domains/sharing/gallery.md) | Gallery | sharing | **active** | SHARING-0009, SHARING-0008, DATA-0005 |
+| [SPEC-SHARING-MCP](domains/sharing/mcp.md) | MCP server for making patches | sharing | **draft** | SHARING-0003, DATA-0002, ARCHITECTURE-0002 |
 | [SPEC-SHARING-USAGE-ANALYTICS](domains/sharing/usage-analytics.md) | Usage analytics | sharing | **active** | SHARING-0010 |
 | [SPEC-SHARING-VIDEO-EXPORT](domains/sharing/video-export.md) | Video export | sharing | **active** | SHARING-0007, SIMULATION-0001, DATA-0005, UI-0005 |
 | [SPEC-SIMULATION-POWER-AND-PARTICLES](domains/simulation/power-and-particles.md) | Power, particles, lasers and logic | simulation | **active** | SIMULATION-0001, SIMULATION-0003, SIMULATION-0010 |
@@ -30,3 +31,4 @@
 |---|---|---|---|
 | [CHG-0040](changes/0040-note-bars-for-random-note-and-chord/proposal.md) | Note bars for Random Note and Chord | **in-progress** |  |
 | [CHG-0045](changes/0045-linting-formatting-and-code-structure/proposal.md) | Empty the lint and size baselines | **in-progress** |  |
+| [CHG-0052](changes/0052-mcp-server-for-making-patches/proposal.md) | MCP server for making patches | **proposed** | SPEC-SHARING-MCP |

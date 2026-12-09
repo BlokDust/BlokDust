@@ -2,6 +2,7 @@
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
+import { parse, printParseErrorCode, type ParseError } from 'jsonc-parser';
 import { CONFIG_DIR, requiredSetting, setting } from '../lib/local-config.ts';
 
 export type EnvName = 'staging' | 'production';
@@ -10,22 +11,62 @@ export const publicUrl = (env: EnvName) => requiredSetting(envKey(env, 'PUBLIC_U
 export const workerUrl = (env: EnvName) =>
   `https://${env === 'staging' ? 'blokdust-staging' : 'blokdust'}.${requiredSetting('BLOKDUST_WORKERS_SUBDOMAIN')}.workers.dev`;
 
-export function remoteConfig(env: EnvName): string {
-  // The template uses standalone line comments only, so URLs inside strings remain untouched.
-  const config = JSON.parse(
-    readFileSync('server/wrangler.jsonc', 'utf8').replace(/^\s*\/\/.*$/gm, ''),
-  );
-  const server = resolve('server');
+interface WorkerConfig {
+  $schema?: string;
+  main: string;
+  account_id?: string;
+  assets?: { directory: string };
+  d1_databases?: { database_id: string; migrations_dir: string }[];
+  vars: Record<string, string>;
+  env: Record<string, WorkerConfig>;
+}
+
+const template = (file: string) => {
+  const errors: ParseError[] = [];
+  const config = parse(readFileSync(resolve('server', file), 'utf8'), errors, {
+    allowTrailingComma: true,
+  }) as WorkerConfig;
+  if (errors.length)
+    throw new Error(
+      `server/${file}: ${errors.map((error) => `${printParseErrorCode(error.error)} at ${error.offset}`).join(', ')}`,
+    );
   delete config.$schema;
-  config.main = resolve(server, config.main);
+  config.main = resolve('server', config.main);
   config.account_id = requiredSetting('CLOUDFLARE_ACCOUNT_ID');
-  for (const c of [config, ...Object.values(config.env ?? {})] as any[]) {
+  return config;
+};
+
+function written(config: WorkerConfig, name: string): string {
+  const hash = createHash('sha256').update(resolve('server')).digest('hex').slice(0, 16);
+  const dir = resolve(CONFIG_DIR, 'generated', hash);
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const path = resolve(dir, name);
+  // Esbuild discovers the entrypoint's tsconfig; Wrangler rebases an explicit tsconfig against its config directory.
+  writeFileSync(path, JSON.stringify(config, null, 2) + '\n', { mode: 0o600 });
+  chmodSync(path, 0o600);
+  return path;
+}
+
+/** The MCP Worker's config: its links use the site's public URL. */
+export function remoteMcpConfig(env: EnvName): string {
+  const config = template('mcp.wrangler.jsonc');
+  const target = config.env[env];
+  target.vars.PUBLIC_BASE_URL = publicUrl(env);
+  config.env = { [env]: target };
+  return written(config, `mcp.wrangler.${env}.json`);
+}
+
+export function remoteConfig(env: EnvName): string {
+  const config = template('wrangler.jsonc');
+  const server = resolve('server');
+  for (const c of [config, ...Object.values(config.env)]) {
     if (c.assets) c.assets.directory = resolve(server, c.assets.directory);
     for (const db of c.d1_databases ?? []) db.migrations_dir = resolve(server, db.migrations_dir);
   }
   const target = config.env[env];
-  target.d1_databases[0].database_id = requiredSetting(envKey(env, 'DATABASE_ID'));
-  target.d1_databases[1].database_id = requiredSetting(envKey(env, 'SUPPORT_DATABASE_ID'));
+  const [db, support] = target.d1_databases ?? [];
+  db.database_id = requiredSetting(envKey(env, 'DATABASE_ID'));
+  support.database_id = requiredSetting(envKey(env, 'SUPPORT_DATABASE_ID'));
   target.vars.PUBLIC_BASE_URL = publicUrl(env);
   target.vars.TURNSTILE_SITE_KEY = requiredSetting(envKey(env, 'TURNSTILE_SITE_KEY'));
   // Sign in with Google (SPEC-SHARING-ACCOUNTS R2a): optional; the client secret is a Worker secret (`bd server secret`).
@@ -57,12 +98,5 @@ export function remoteConfig(env: EnvName): string {
   delete target.vars.ADMIN_LOCAL;
   // Avoid validating unrelated remote placeholders in the other environment.
   config.env = { [env]: target };
-  const hash = createHash('sha256').update(server).digest('hex').slice(0, 16);
-  const dir = resolve(CONFIG_DIR, 'generated', hash);
-  mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const path = resolve(dir, `wrangler.${env}.json`);
-  // Esbuild discovers the entrypoint's tsconfig; Wrangler rebases an explicit tsconfig against its config directory.
-  writeFileSync(path, JSON.stringify(config, null, 2) + '\n', { mode: 0o600 });
-  chmodSync(path, 0o600);
-  return path;
+  return written(config, `wrangler.${env}.json`);
 }

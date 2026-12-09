@@ -19,7 +19,8 @@ state and files, and the backend.
   optional `refs` (R5), `connectionOrder` (R4), `labels` (R2c), `macros` (R7), `sources` (R11), `automation` (R5a) and
   `meta.title` (R10).
 - **R2a.** *(owner)* `view` is the view the patch was saved at (`x`, `y`: the stage offset in grid units; `zoom`).
-  Every save records it; opening shows it; Insert ignores it; the engine never reads it.
+  Every save records it; opening shows it; Insert ignores it; the engine never reads it. Without one, opening fits
+  the blocks: centred at the closest zoom showing them all, at most one zoom step past the default.
 - **R2b.** *(owner)* Params hold a block's state as it is now, including what the engine changes itself: a Toggle's
   `logic` follows its hits, so every reopened patch has each Toggle as it was (v1 kept `Params.logic`). That change
   alone is not an unsaved edit.
@@ -42,8 +43,8 @@ state and files, and the backend.
 - **R5a.** *(PLUGIN-0003)* `automation` maps the plugins' fixed host slots to block params, one entry per slot and per
   param; an entry may carry a learned MIDI CC. Entries for missing blocks are dropped on load. The plugin editor sets
   it (right-click a slider → DUST n / CLEAR).
-- **R5b.** A patch can travel in a URL as `?c=p<base64url(deflate-raw(JSON))>`; tokens without the `p` are server share
-  ids (SPEC-SHARING-BACKEND R1).
+- **R5b.** A patch can travel in a URL as `?c=p<base64url(deflate-raw(JSON))>`, and `/embed/p<…>` plays it as an embed;
+  tokens without the `p` are server share ids (SPEC-SHARING-BACKEND R1).
 - **R6.** The server refuses a patch over its size limit; typical patches are a few KB.
 - **R6a.** `tempo` (BPM) is written once the user sets one (SIMULATION-0003). In the plugins the host's tempo wins.
 - **R7.** *(SCOPE-0006)* `macros` holds what is inside each Stage: `{ block, blocks, connectionOrder?, labels?, view? }`,

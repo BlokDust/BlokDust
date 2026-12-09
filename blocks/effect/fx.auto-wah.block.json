@@ -55,6 +55,7 @@
   "params": [
     {
       "key": "octaves",
+      "description": "How far the filter sweeps above Frequency, in octaves, 1 to 8",
       "default": 5,
       "unit": null,
       "v1": {
@@ -74,6 +75,7 @@
     },
     {
       "key": "baseFrequency",
+      "description": "Lowest frequency of the sweep in Hz, 50 to 1200",
       "default": 100,
       "unit": null,
       "v1": {
@@ -93,6 +95,7 @@
     },
     {
       "key": "mix",
+      "description": "Wet/dry balance, 0 (dry) to 1 (all effect)",
       "default": 0.3,
       "unit": null,
       "v1": {
@@ -112,6 +115,7 @@
     },
     {
       "key": "attack",
+      "description": "How fast the filter closes as the sound fades, in seconds",
       "default": 0.75,
       "unit": null,
       "v1": {
@@ -131,6 +135,7 @@
     },
     {
       "key": "release",
+      "description": "How fast the filter opens as the sound gets louder, in seconds",
       "default": 0.3,
       "unit": null,
       "v1": {

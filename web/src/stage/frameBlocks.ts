@@ -34,6 +34,47 @@ function inArea(points: readonly { x: number; y: number }[], view: View, screen:
   });
 }
 
+function extent(points: readonly { x: number; y: number }[]) {
+  const xs = points.map((point) => point.x),
+    ys = points.map((point) => point.y);
+  const minX = Math.min(...xs),
+    maxX = Math.max(...xs),
+    minY = Math.min(...ys),
+    maxY = Math.max(...ys);
+  return {
+    cx: (minX + maxX) / 2,
+    cy: (minY + maxY) / 2,
+    width: (maxX - minX) * UNITS_PER_GRID + 2 * MARGIN,
+    height: (maxY - minY) * UNITS_PER_GRID + 2 * MARGIN,
+  };
+}
+
+function centred(cx: number, cy: number, zoom: number, screen: Screen): View {
+  const dx = screen.area.x + screen.area.w / 2 - screen.width / 2,
+    dy = screen.area.y + screen.area.h / 2 - screen.height / 2;
+  return {
+    x: -cx * UNITS_PER_GRID + dx / (zoom * screen.unit),
+    y: -cy * UNITS_PER_GRID + dy / (zoom * screen.unit),
+    zoom,
+  };
+}
+
+/** A patch without a saved view: its blocks centred at the closest zoom that shows them all, from
+ * the zoom buttons' widest level up to `closest`. */
+export function fitBlocks(
+  points: readonly { x: number; y: number }[],
+  closest: number,
+  screen: Screen,
+): View | undefined {
+  if (!points.length) return undefined;
+  const box = extent(points);
+  const fit = Math.min(
+    screen.area.w / (box.width * screen.unit),
+    screen.area.h / (box.height * screen.unit),
+  );
+  return centred(box.cx, box.cy, Math.max(ZOOM_SLOTS[0], Math.min(closest, fit)), screen);
+}
+
 /** The view to open a Stage with: `saved` if all `points` show in it, else centred on them. */
 export function frameBlocks(
   points: readonly { x: number; y: number }[],
@@ -45,27 +86,9 @@ export function frameBlocks(
       ? saved
       : { x: 0, y: 0, zoom: 1 };
   if (!points.length || inArea(points, start, screen)) return start;
-  const xs = points.map((point) => point.x),
-    ys = points.map((point) => point.y);
-  const minX = Math.min(...xs),
-    maxX = Math.max(...xs),
-    minY = Math.min(...ys),
-    maxY = Math.max(...ys);
-  const cx = (minX + maxX) / 2,
-    cy = (minY + maxY) / 2;
-  // In v1 units: the blocks' extent plus a margin, against the window.
-  const extentWidth = (maxX - minX) * UNITS_PER_GRID + 2 * MARGIN,
-    extentHeight = (maxY - minY) * UNITS_PER_GRID + 2 * MARGIN;
+  const box = extent(points);
   const fits = (z: number) =>
-    extentWidth * z * screen.unit <= screen.area.w &&
-    extentHeight * z * screen.unit <= screen.area.h;
+    box.width * z * screen.unit <= screen.area.w && box.height * z * screen.unit <= screen.area.h;
   const zoom = [...ZOOM_SLOTS].reverse().find((z) => z <= start.zoom && fits(z)) ?? ZOOM_SLOTS[0];
-  // screen = W/2 + x·zoom·unit + p·15·unit·zoom: put the blocks' middle at the window's middle.
-  const dx = screen.area.x + screen.area.w / 2 - screen.width / 2,
-    dy = screen.area.y + screen.area.h / 2 - screen.height / 2;
-  return {
-    x: -cx * UNITS_PER_GRID + dx / (zoom * screen.unit),
-    y: -cy * UNITS_PER_GRID + dy / (zoom * screen.unit),
-    zoom,
-  };
+  return centred(box.cx, box.cy, zoom, screen);
 }

@@ -51,6 +51,7 @@
   "params": [
     {
       "key": "gain",
+      "description": "Input level as a linear gain, 0 to 2 (1 = unchanged). Plays the plugin's audio input (on the web, a test or live input)",
       "default": 1,
       "unit": "ratio",
       "range": [0, 2]

@@ -60,6 +60,7 @@
   "params": [
     {
       "key": "rate",
+      "description": "Milliseconds between random jumps of the filter's frequency, 1 (fast, chattery) to 100 (slower); it never jumps more often than every 4 ms",
       "default": 13,
       "unit": null,
       "v1": {
@@ -79,6 +80,7 @@
     },
     {
       "key": "Q",
+      "description": "Filter width (Q), 0.1 (wide, gentle) to 5 (narrow, vocal)",
       "default": 0.6,
       "unit": null,
       "v1": {
@@ -98,6 +100,7 @@
     },
     {
       "key": "gain",
+      "description": "Filter boost in dB, 0 to 20",
       "default": 15,
       "unit": null,
       "v1": {

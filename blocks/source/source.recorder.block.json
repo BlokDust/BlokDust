@@ -206,6 +206,7 @@
   "params": [
     {
       "key": "playbackRate",
+      "description": "Pitch of the recording in semitones, -24 to 24; changes speed too",
       "default": 0,
       "unit": null,
       "v1": {
@@ -225,6 +226,7 @@
     },
     {
       "key": "detune",
+      "description": "Further pitch offset in semitones, added to playbackRate",
       "default": 0,
       "unit": null,
       "v1": {
@@ -234,6 +236,7 @@
     },
     {
       "key": "reverse",
+      "description": "true plays the recording backwards",
       "default": false,
       "unit": null,
       "v1": {
@@ -247,6 +250,7 @@
     },
     {
       "key": "startPosition",
+      "description": "Where playback starts, in seconds",
       "default": 0,
       "unit": null,
       "v1": {
@@ -260,6 +264,7 @@
     },
     {
       "key": "endPosition",
+      "description": "Where playback stops, in seconds; 0 means the end",
       "default": 0,
       "unit": null,
       "v1": {
@@ -273,6 +278,7 @@
     },
     {
       "key": "loop",
+      "description": "true repeats the recording while powered; false plays once",
       "default": true,
       "unit": null,
       "v1": {
@@ -286,6 +292,7 @@
     },
     {
       "key": "loopStart",
+      "description": "Loop start in seconds",
       "default": 0,
       "unit": null,
       "v1": {
@@ -299,6 +306,7 @@
     },
     {
       "key": "loopEnd",
+      "description": "Loop end in seconds; 0 means the end",
       "default": 0,
       "unit": null,
       "v1": {
@@ -312,6 +320,7 @@
     },
     {
       "key": "volume",
+      "description": "Playback level in dB (0 leaves the sample at its own level)",
       "default": 20,
       "unit": null,
       "v1": {
@@ -321,6 +330,7 @@
     },
     {
       "key": "track",
+      "internal": true,
       "default": null,
       "unit": null,
       "v1": {
@@ -330,6 +340,7 @@
     },
     {
       "key": "trackName",
+      "internal": true,
       "default": "",
       "unit": null,
       "v1": {
@@ -339,6 +350,7 @@
     },
     {
       "key": "permalink",
+      "internal": true,
       "default": "",
       "unit": null,
       "v1": {
@@ -348,6 +360,7 @@
     },
     {
       "key": "region",
+      "internal": true,
       "default": null,
       "unit": null,
       "v1": {

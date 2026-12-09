@@ -56,6 +56,7 @@
   "params": [
     {
       "key": "frequency",
+      "description": "Cutoff or centre frequency in Hz, 20 to 20000 (log scale: low values sound dark and muffled)",
       "default": 440,
       "unit": null,
       "curve": "log",
@@ -77,6 +78,7 @@
     },
     {
       "key": "gain",
+      "description": "In dB, -35 to 35: the Peak's boost or cut, the Low and High pass resonance, or the Band pass level (see type)",
       "default": 0,
       "unit": null,
       "v1": {

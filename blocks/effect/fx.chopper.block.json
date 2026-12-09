@@ -60,6 +60,7 @@
   "params": [
     {
       "key": "rate",
+      "description": "Chops per second, 0 to 50",
       "default": 8,
       "unit": null,
       "v1": {
@@ -79,6 +80,7 @@
     },
     {
       "key": "depth",
+      "description": "How deep each chop cuts the volume, 0 (none) to 1 (silence between chops)",
       "default": 1,
       "unit": null,
       "v1": {
@@ -98,6 +100,7 @@
     },
     {
       "key": "spread",
+      "description": "Stereo offset between left and right chops in degrees, 0 to 180",
       "default": 0,
       "unit": null,
       "v1": {
@@ -117,6 +120,7 @@
     },
     {
       "key": "waveform",
+      "description": "Shape of the volume wobble: 0 sine, 1 square (hard chops), 2 triangle, 3 sawtooth",
       "default": 2,
       "unit": null,
       "v1": {
@@ -133,6 +137,7 @@
     },
     {
       "key": "mix",
+      "description": "Wet/dry balance, 0 to 1",
       "default": 1,
       "unit": null,
       "v1": {

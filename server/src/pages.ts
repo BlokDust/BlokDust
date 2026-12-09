@@ -2,6 +2,7 @@
 // Graph, twitter:card and oEmbed tags for `?c=<id>` and `/embed/<id>`, and the oEmbed endpoint.
 import type { Env } from './env.ts';
 import { HttpError, assetBase, basePath, escapeHtml, json, publicBase } from './http.ts';
+import { decodePatchToken, isPatchToken } from '../../shared/patchToken.ts';
 import { ID_RE, loadPatch, type Loaded } from './patches.ts';
 import { clientConfig } from './analytics.ts';
 
@@ -13,7 +14,7 @@ const EMBED = { width: 640, height: 400 } as const;
 const BRAND = 'BlokDust 2';
 /** The app's own page title (R9a). */
 const HOME_TITLE = `${BRAND} | Build instruments and self-playing music`;
-const displayTitle = (loaded: Loaded | null) =>
+const displayTitle = (loaded: Pick<Loaded, 'title'> | null) =>
   loaded?.title ? `${loaded.title} · ${BRAND}` : BRAND;
 /** Link previews show og:site_name (BRAND), so the card title is the patch's own (R9). */
 const cardTitle = (loaded: Loaded | null) => loaded?.title || BRAND;
@@ -101,6 +102,19 @@ function tags(
   return out.join('\n    ');
 }
 
+/** The title of a patch carried in the URL, or null when it isn't one. */
+async function urlPatchTitle(token: string): Promise<string | null> {
+  const patch = await decodePatchToken(token);
+  if (typeof patch !== 'object' || patch === null) return null;
+  const { format, blocks, meta } = patch as {
+    format?: unknown;
+    blocks?: unknown;
+    meta?: { title?: unknown };
+  };
+  if (format !== 'blokdust.patch' || !Array.isArray(blocks)) return null;
+  return typeof meta?.title === 'string' ? meta.title.slice(0, 100) : '';
+}
+
 /** `/`, `/index.html` (with or without `?c=`) and `/embed/<id>`: index.html plus preview tags. */
 export async function page(
   env: Env,
@@ -111,7 +125,8 @@ export async function page(
   const shareId = embedId ?? url.searchParams.get('c');
   const id = shareId && ID_RE.test(shareId) ? shareId : null;
   const loaded = id ? await loadPatch(env, id) : null;
-  if (embedId && !loaded)
+  const inUrl = embedId && isPatchToken(embedId) ? await urlPatchTitle(embedId) : null;
+  if (embedId && !loaded && inUrl === null)
     return new Response('No such BlokDust patch.', {
       status: 404,
       headers: { 'content-type': 'text/plain' },
@@ -122,7 +137,13 @@ export async function page(
   const head = tags(env, req, id, loaded, !!embedId);
   // Embed pages sit one level down (/embed/<id>) and assets are relative: pin the base.
   const baseTag = embedId ? `<base href="${escapeHtml(basePath(env))}/">\n    ` : '';
-  const title = escapeHtml(embedId || loaded ? displayTitle(loaded) : HOME_TITLE);
+  const title = escapeHtml(
+    inUrl !== null
+      ? displayTitle({ title: inUrl })
+      : embedId || loaded
+        ? displayTitle(loaded)
+        : HOME_TITLE,
+  );
   const rewritten = new HTMLRewriter()
     .on('head', {
       element(tag) {

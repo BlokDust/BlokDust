@@ -125,6 +125,10 @@ export async function startLocal(opts: {
     WRANGLER,
     [
       'dev',
+      '--config',
+      'wrangler.jsonc',
+      '--config',
+      'mcp.wrangler.jsonc',
       ...envArgs,
       '--port',
       String(port),

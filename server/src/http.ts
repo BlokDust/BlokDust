@@ -29,13 +29,13 @@ export function prefix(path: string | undefined): string {
 }
 
 /** Base path without a trailing slash: "" or "/blokdust". */
-export const basePath = (env: Env) => prefix(env.BASE_PATH);
+export const basePath = (env: Pick<Env, 'BASE_PATH'>) => prefix(env.BASE_PATH);
 
 /** The web build's place in the asset store: "" or e.g. "/blokdust" (no trailing slash). */
 export const assetBase = (env: Env) => prefix(env.ASSET_BASE);
 
 /** The public URL prefix for links (SHARING-0004): PUBLIC_BASE_URL, else origin + base path. */
-export function publicBase(env: Env, req: Request): string {
+export function publicBase(env: Pick<Env, 'PUBLIC_BASE_URL' | 'BASE_PATH'>, req: Request): string {
   const configured = (env.PUBLIC_BASE_URL ?? '').trim().replace(/\/+$/, '');
   return configured || new URL(req.url).origin + basePath(env);
 }

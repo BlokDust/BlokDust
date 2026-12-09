@@ -62,6 +62,7 @@
   "params": [
     {
       "key": "delayTime",
+      "description": "Seconds between echoes, 0.05 to 0.5 (unsynced)",
       "default": 0.25,
       "unit": null,
       "v1": {
@@ -81,6 +82,7 @@
     },
     {
       "key": "feedback",
+      "description": "How much each echo repeats, 0 (one echo) to 0.9 (long trails)",
       "default": 0.4,
       "unit": null,
       "v1": {
@@ -100,6 +102,7 @@
     },
     {
       "key": "mix",
+      "description": "Wet/dry balance, 0 (dry) to 1 (only echoes)",
       "default": 0.5,
       "unit": null,
       "v1": {

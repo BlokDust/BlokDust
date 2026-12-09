@@ -126,6 +126,7 @@
   "params": [
     {
       "key": "transpose",
+      "description": "Octave shift of incoming notes, -3 to 3",
       "default": 0,
       "unit": null,
       "v1": {
@@ -145,6 +146,8 @@
     },
     {
       "key": "glide",
+      "bounds": [0,1],
+      "description": "Seconds to slide between notes when mono, 0 to 1",
       "default": 0.05,
       "unit": null,
       "v1": {
@@ -166,6 +169,7 @@
     },
     {
       "key": "isPolyphonic",
+      "description": "true plays several held notes at once; false (mono) plays one note and glides between them",
       "default": false,
       "unit": null,
       "v1": {
@@ -175,6 +179,7 @@
     },
     {
       "key": "polyphonic",
+      "internal": true,
       "default": null,
       "unit": null,
       "v1": {
@@ -234,6 +239,7 @@
     },
     {
       "key": "device",
+      "internal": true,
       "default": "",
       "unit": null,
       "description": "Web only: the MIDI input device by name; \"\" = all devices (in a DAW the track picks the device). Host-side, never reaches the engine."

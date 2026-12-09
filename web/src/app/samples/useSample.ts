@@ -105,7 +105,12 @@ export async function useSample(
       reverse: false,
     });
   else if (typeof b.params.endPosition !== 'number' || b.params.endPosition <= 0)
-    setParams(id, { startPosition: 0, endPosition: dur, loopStart: dur * 0.5, loopEnd: dur });
+    setParams(id, {
+      endPosition: dur,
+      loopEnd: dur,
+      ...(b.params.startPosition === undefined ? { startPosition: 0 } : {}),
+      ...(b.params.loopStart === undefined ? { loopStart: dur * 0.5 } : {}),
+    });
   if (v1Block) {
     v1Block.PrimaryBuffer = buffer;
     const wave = new Waveform().GetWaveformFromBuffer(buffer, 200, 5, 95); // v1 SamplerBase

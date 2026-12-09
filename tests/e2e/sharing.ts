@@ -25,6 +25,7 @@ import { shareLinkTests } from './sharing/shareLinks.ts';
 import { embedTests } from './sharing/embed.ts';
 import { sampleTests } from './sharing/samples.ts';
 import { newTabTests } from './sharing/newTab.ts';
+import { mcpTests } from './sharing/mcp.ts';
 
 const tests: SharingTests = {
   ...hostingTests,
@@ -34,6 +35,7 @@ const tests: SharingTests = {
   ...embedTests,
   ...sampleTests,
   ...newTabTests,
+  ...mcpTests,
 };
 
 async function main() {

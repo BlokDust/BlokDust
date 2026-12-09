@@ -1,0 +1,57 @@
+---
+id: SPEC-SHARING-MCP
+title: MCP server for making patches
+status: draft
+domain: sharing
+adrs: [SHARING-0003, DATA-0002, ARCHITECTURE-0002]
+updated: 2026-12-07
+---
+# MCP server for making patches
+
+## Purpose
+Lets any MCP client turn an idea into a patch that plays, checked against the real engine.
+
+## Requirements
+**Serving**
+- **R1.** One server definition serves stdio and HTTP alike.
+- **R1a.** *(owner)* The public endpoint is `/mcp` on the site, its own Worker: stateless, no sign-in, nothing stored,
+  rate-limited per IP like the API (SPEC-SHARING-BACKEND R5a) and per location in total; one request, one
+  bounded call.
+
+**What the model can learn**
+- **R2.** *(owner)* Everything the server says about a block or param comes from its manifest (DATA-0002). Every param
+  has a plain-English description; codegen refuses a manifest without one.
+- **R3.** Resources: a patch guide (format, grid, proximity, power, chain order, LFO targets, sample refs, a worked
+  example), a catalogue of every block, and one resource per block.
+- **R3a.** *(owner)* It offers no Stage blocks.
+- **R4.** `find_blocks` answers any block question in one call, filtering by text, kind, category, param and ids
+  together, with summary or full detail per block.
+
+**Checking a patch**
+- **R5.** `validate_patch` reports errors (it would not load as meant: wrong format or version, over the size or block
+  limit, unknown block type, duplicate id, unknown or out-of-range param, LFO target that resolves to nothing, Stages)
+  and warnings (loads, but likely not as meant), each naming the block and field.
+- **R5a.** The connections it reports are the engine's own, from loading the patch into the WASM engine
+  (ARCHITECTURE-0002); the server never decides a connection itself. Given the intended connections, it lists the
+  missing and unexpected ones with the pair's distance and the catchment that decides it.
+- **R5b.** A patch with no errors comes back with its share link (`?c=p…`, SPEC-PATCH-FORMAT-V2 R5b), which opens
+  that patch unchanged.
+
+**Making a patch**
+- **R6.** *(owner)* `layout_patch` takes blocks and the connections wanted and places the blocks on the grid so the
+  engine makes exactly those connections. If it can't, it returns the best layout with the connections it couldn't
+  make, never a layout that claims a connection the engine doesn't make.
+- **R7.** *(owner)* `show_patch` plays a valid patch in the chat as an MCP App (the embed player) and always also
+  returns the share link, for hosts without MCP Apps. It refuses a patch with errors.
+- **R8.** A `make_patch` prompt takes an idea and leads the model through the guide, `find_blocks`, layout,
+  `validate_patch` until there are no errors, then `show_patch`.
+
+## Scenarios
+- **S1.** Given a Tone just inside a Filter's catchment and one just outside, then `validate_patch` reports the first
+  pair connected and the second not, with both distances (R5a).
+- **S2.** Given "every block with a frequency param", then one `find_blocks` call returns them all (R4).
+- **S3.** Given Emitter → Power → Tone → Reverb wanted, then `layout_patch` returns a patch the engine connects exactly
+  that way, and its link opens it (R6, R5b).
+
+## Open questions
+- Which MCP Apps hosts allow the embed's origin as a frame domain, and whether audio starts from a click there.

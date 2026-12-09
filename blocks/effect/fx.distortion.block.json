@@ -56,6 +56,7 @@
   "params": [
     {
       "key": "drive",
+      "description": "Amount of distortion, 0.1 (warm) to 1 (fuzzy)",
       "default": 0.65,
       "unit": null,
       "v1": {
@@ -75,6 +76,7 @@
     },
     {
       "key": "mix",
+      "description": "Wet/dry balance, 0 (dry) to 1 (all effect)",
       "default": 0.75,
       "unit": null,
       "v1": {

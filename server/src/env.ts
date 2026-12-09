@@ -1,5 +1,6 @@
 // Bindings and settings (wrangler.jsonc). Secrets: TURNSTILE_SECRET, FREESOUND_TOKEN,
 // GOOGLE_CLIENT_SECRET, APPLE_PRIVATE_KEY (`pnpm bd server secret`).
+import { MAX_PATCH_BYTES } from '../../shared/patchToken.ts';
 
 /** A setting that must be there for this feature (`name` says which, if it isn't). */
 export function setting(value: string | undefined, name: string): string {
@@ -15,6 +16,8 @@ export interface Env {
   /** Per-IP limits (Workers rate limiting): saves, and Freesound lookups (one key, 2000/day). */
   SAVE_LIMIT?: RateLimit;
   SEARCH_LIMIT?: RateLimit;
+  /** The MCP Worker, which answers /mcp. */
+  MCP?: Fetcher;
   /** Origin + base path for every link handed out (SHARING-0004); empty: from the request. */
   PUBLIC_BASE_URL?: string;
   /** Path prefix the app is served under ("" or "/blokdust"). */
@@ -81,8 +84,7 @@ export interface Env {
 }
 
 export const LIMITS = {
-  /** SPEC-PATCH-FORMAT-V2 R6. */
-  patchBytes: 64 * 1024,
+  patchBytes: MAX_PATCH_BYTES,
   thumbBytes: 512 * 1024,
   titleChars: 64,
   /** v1 Config.SoundCloudMaxTrackLength (s): longer sounds are not offered. */

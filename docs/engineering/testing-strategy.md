@@ -13,7 +13,7 @@ Everything an agent changes must be provable without a human (PROCESS-0004).
 | Sound | `pnpm bd v1 audio`, `pnpm bd audio compare` (SPEC-AUDIO-V1-PARITY) |
 | Stage drawing, UI | `pnpm web:build`, then `pnpm bd visual diff --full` and `pnpm bd ui capture\|diff` |
 | `web/` | `pnpm web:build && pnpm test:web`, `pnpm test:e2e`, `pnpm test:ui-regressions` |
-| `server/`, sharing | `pnpm test:sharing`, `test:gallery`, `test:accounts`, `test:analytics`, `test:support`; `pnpm test:video` (Chrome; `--chromium` for the WASM AAC path) |
+| `server/`, sharing, `mcp/` | `pnpm test:mcp`, `pnpm test:sharing`, `test:gallery`, `test:accounts`, `test:analytics`, `test:support`; `pnpm test:video` (Chrome; `--chromium` for the WASM AAC path) |
 | MIDI / MPE | `pnpm test:mpe` (the engine tests run the same streams in C++) |
 | `plugin/` | `pnpm bd plugin test`, `pnpm bd plugin au`; Windows: `pnpm bd win engine\|plugin` |
 

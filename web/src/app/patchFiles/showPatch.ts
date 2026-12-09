@@ -3,7 +3,7 @@ import { readSources } from '../model/toPatch.ts';
 import { type Macro, type Patch } from '../../patch/loadPatch.ts';
 import { audioInAsMicrophone } from '../../patch/webInputs.ts';
 import { CommandType } from '../../engine/wasmEngine.ts';
-import { type SampleRef } from '../../patch/samples.ts';
+import { readRef } from '../../patch/sampleRefs.ts';
 import { BLOCKS_BY_ID } from '../../generated/blocks.gen.ts';
 import { canOverwrite } from '../../patch/server.ts';
 import { setGuarded } from '../audio/microphone.ts';
@@ -28,7 +28,7 @@ import {
   v1Blocks,
 } from '../model/patchModel.ts';
 import { innerIds, innerSamples, inside, macros } from '../model/stageWorlds.ts';
-import { applyView, keepBlocksInView } from '../model/view.ts';
+import { applyView, fittedView, keepBlocksInView } from '../model/view.ts';
 import { missing, resolveSample, samples } from '../samples/userSamples.ts';
 import { scene } from '../scene/scene.ts';
 import { setUiSync } from '../stage/overlays.ts';
@@ -65,9 +65,10 @@ export function showPatch(shown: Patch, ids?: Record<string, number>): void {
   setNextId(1);
   setTempo(typeof patch.tempo === 'number' ? patch.tempo : undefined);
   if (tempo !== undefined) sendRaw([{ type: CommandType.Tempo, id: 0, value: tempo, x: -1 }]);
-  for (const [key, value] of Object.entries(patch.refs ?? {}))
-    if (value && typeof value === 'object' && 'provider' in value)
-      refs.set(key, value as SampleRef);
+  for (const [key, value] of Object.entries(patch.refs ?? {})) {
+    const ref = readRef(value);
+    if (ref) refs.set(key, ref);
+  }
   for (const block of patch.blocks)
     if (BLOCKS_BY_ID.has(block.type)) {
       const fixed = ids?.[block.id];
@@ -92,12 +93,16 @@ export function showPatch(shown: Patch, ids?: Record<string, number>): void {
 }
 
 export function init(): void {
-  // A link, file or autosave shows the view it was saved at; a v1 composition's own view wins.
-  if (start.view.zoom === undefined && !start.view.drag && start.patch.view)
+  // A link, file or autosave shows the view it was saved at, or fits its blocks without one; a v1
+  // composition's own view wins.
+  const saved =
+    start.patch.view ??
+    fittedView(start.patch.blocks.map((block) => ({ x: block.x ?? 0, y: block.y ?? 0 })));
+  if (start.view.zoom === undefined && !start.view.drag && saved)
     start.view = {
       ...start.view,
-      zoom: start.patch.view.zoom,
-      drag: { x: start.patch.view.x, y: start.patch.view.y },
+      zoom: saved.zoom,
+      drag: { x: saved.x, y: saved.y },
     };
   if (start.view.zoom !== undefined || start.view.drag)
     stage.setView(start.view.zoom ?? 1, start.view.drag ?? { x: 0, y: 0 });

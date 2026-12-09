@@ -11,6 +11,7 @@ import {
   type RegressionTest,
 } from './harness.ts';
 import { sineWav } from './wav.ts';
+import { usableRecipe } from '../../../web/src/patch/sampleGenRecipe.ts';
 import type { V1BlockView } from './v1Views.ts';
 
 export const soundSourcesTests: Record<string, RegressionTest> = {
@@ -27,8 +28,8 @@ export const soundSourcesTests: Record<string, RegressionTest> = {
     await page.close();
     const voices = Array.isArray(seed?.waveVoices) ? seed.waveVoices.length : undefined;
     return [
-      held > 0.002 && voices !== undefined && voices > 0,
-      { holdingSampleGen: held, savedVoices: voices },
+      held > 0.002 && voices !== undefined && voices > 0 && usableRecipe(seed),
+      { holdingSampleGen: held, savedVoices: voices, usable: usableRecipe(seed) },
     ];
   },
   /** Granular with a loaded file plays grains while held. */

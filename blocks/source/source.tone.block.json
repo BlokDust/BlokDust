@@ -63,6 +63,7 @@
   "params": [
     {
       "key": "waveform",
+      "description": "Oscillator shape: 0 sine, 1 square, 2 triangle (default), 3 sawtooth",
       "default": 2,
       "unit": null,
       "v1": {
@@ -79,6 +80,7 @@
     },
     {
       "key": "transpose",
+      "description": "Pitch in whole semitones from middle C (261.6 Hz) when powered; -48 to 48. A connected keyboard's notes are added to it",
       "default": 0,
       "unit": null,
       "v1": {
@@ -99,6 +101,7 @@
     },
     {
       "key": "fine",
+      "description": "Fine tuning in semitones, -1 to 1, added to Note",
       "default": 0,
       "unit": null,
       "v1": {

@@ -97,6 +97,7 @@
   "params": [
     {
       "key": "angle",
+      "description": "Direction particles fly, in degrees: -90 up (default), 0 right, 90 down, -180 left",
       "default": -90,
       "unit": null,
       "v1": {
@@ -116,6 +117,7 @@
     },
     {
       "key": "speed",
+      "description": "Particle speed in v1 units (15 per grid cell) per 1/60 s, 1 to 12",
       "default": 3,
       "unit": null,
       "v1": {
@@ -135,6 +137,7 @@
     },
     {
       "key": "rate",
+      "description": "Frames (1/60 s) between particles when not synced, 10 to 509: 60 is one a second, 15 is four a second",
       "default": 80,
       "unit": null,
       "v1": {
@@ -154,6 +157,7 @@
     },
     {
       "key": "range",
+      "description": "How far each particle travels before it vanishes, in v1 units (15 per grid cell), 50 to 2000",
       "default": 600,
       "unit": null,
       "v1": {
@@ -173,6 +177,7 @@
     },
     {
       "key": "selfPoweredMode",
+      "internal": true,
       "default": false,
       "unit": null,
       "v1": {

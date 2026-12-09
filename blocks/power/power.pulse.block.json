@@ -120,6 +120,7 @@
   "params": [
     {
       "key": "logic",
+      "internal": true,
       "default": false,
       "unit": null,
       "v1": {
@@ -133,6 +134,7 @@
     },
     {
       "key": "pulseLength",
+      "description": "Seconds each pulse powers the connected sources, 0.01 to 2",
       "default": 0.15,
       "unit": null,
       "v1": {

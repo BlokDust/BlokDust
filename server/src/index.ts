@@ -127,6 +127,10 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   const embed = /^\/embed\/([^/]+)\/?$/.exec(path);
   if (embed && httpMethod === 'GET') return page(env, req, url, embed[1]);
   if (path === '/oembed' && httpMethod === 'GET') return oembed(env, req, url);
+  if (path === '/mcp') {
+    if (!env.MCP) throw new HttpError(503, 'the MCP server is not running here');
+    return env.MCP.fetch(req);
+  }
   // Where a plugin sends people to approve its code (SHARING-0011): the app (Settings › ACCOUNT).
   if (path === '/link' && (httpMethod === 'GET' || httpMethod === 'HEAD')) {
     const code = url.searchParams.get('code');

@@ -1,4 +1,5 @@
 import { withSound } from '../../v1ui/blocks/sampleGenSound.ts';
+import { usableRecipe } from '../../patch/sampleGenRecipe.ts';
 import { SAMPLE_GEN } from '../../v1ui/ported/SampleGenData';
 import { noteToFrequency } from '../../v1ui/noteToFrequency.ts';
 import { BLOCKS_BY_ID } from '../../generated/blocks.gen.ts';
@@ -30,7 +31,11 @@ function renderLater(run: SampleGenRun, sound: number): void {
   }, 16);
 }
 
-export function generateSample(id: number, fromSeed: boolean): void {
+export function generateSample(
+  id: number,
+  fromSeed: boolean,
+  region: 'keep' | 'fill' | 'reset' = fromSeed ? 'keep' : 'reset',
+): void {
   const v1Block = v1Blocks.get(id);
   if (!v1Block) return;
   v1Block.WaveForm = [];
@@ -52,7 +57,7 @@ export function generateSample(id: number, fromSeed: boolean): void {
         b.params.seed = v1Block.Params.seed;
         changed();
       }
-      useBuffer(id, buf, fromSeed ? 'keep' : 'reset');
+      useBuffer(id, buf, region);
     },
   });
   renderLater(run, sound);
@@ -71,7 +76,7 @@ export function generateBuffer(params: Record<string, unknown>): Promise<AudioBu
     const sound = Number(Params.sound) || 0;
     const run = sampleGenRun({
       Params,
-      _LoadFromShare: !sound && !!(params.seed as { waveVoices?: unknown } | undefined)?.waveVoices,
+      _LoadFromShare: !sound && usableRecipe(params.seed),
       _SeedLoad: true,
       _WaveVoices: [] as unknown[],
       Sources: [{ noteToFrequency: (note: string) => noteToFrequency(note) }],

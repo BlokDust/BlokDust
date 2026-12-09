@@ -56,6 +56,7 @@
   "params": [
     {
       "key": "gain",
+      "description": "Level change in dB, -20 to 20 (0 = unchanged)",
       "default": 0,
       "unit": null,
       "v1": {

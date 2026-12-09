@@ -1,6 +1,7 @@
 // Adding one block to the world on show.
 import { setTablePicture } from '../../v1ui/newBlocks/liveRows.ts';
 import { SOUND_MAX } from '../../v1ui/blocks/sampleGenSound.ts';
+import { usableRecipe } from '../../patch/sampleGenRecipe.ts';
 import { V1Block } from '../../v1ui/blocks/v1Block.ts';
 import { buildStage } from '../stageBlock/buildStage.ts';
 import { BLOCKS_BY_ID } from '../../generated/blocks.gen.ts';
@@ -40,12 +41,7 @@ export function addBlock(
   let params = initialParams;
   const id = setNextId(nextId + 1) - 1;
   // A new SampleGen starts on a sound of its own: a number, so it can be found again.
-  if (
-    type === 'source.sample-gen' &&
-    !quiet &&
-    !Number(params.sound) &&
-    !(params.seed as { waveVoices?: unknown } | undefined)?.waveVoices
-  )
+  if (type === 'source.sample-gen' && !quiet && !Number(params.sound) && !usableRecipe(params.seed))
     params = { ...params, sound: 1 + Math.floor(Math.random() * SOUND_MAX) };
   const def = BLOCKS_BY_ID.get(type);
   if (!def) throw new Error(`BlokDust: no block type ${type}`);
@@ -64,8 +60,10 @@ export function addBlock(
   const savedFile = !!juce && typeof params.track === 'string' && params.track.startsWith('file:');
   // Looking into a Stage: shown from what it has.
   const known = quiet && inside && innerSamples.get(inside.stageUid)?.has(uid);
-  if (type === 'source.sample-gen' && !savedFile && !known)
-    generateSample(id, !!(params.seed as { waveVoices?: unknown } | undefined)?.waveVoices);
+  if (type === 'source.sample-gen' && !savedFile && !known) {
+    const fromSeed = usableRecipe(params.seed);
+    generateSample(id, fromSeed, fromSeed ? 'keep' : 'fill');
+  }
   if (type === 'fx.convolver') void showBuiltInImpulse(id);
   // The Wavetable's panel draws its frames with the engine module.
   if (type === 'source.wavetable') {

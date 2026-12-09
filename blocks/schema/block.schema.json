@@ -14,6 +14,7 @@
     "kind": { "enum": ["audio-source", "pre-effect", "post-effect", "power-source", "power-effect", "logic", "void", "controller", "gate", "path", "listener", "modulator"] },
     "name": { "type": "string" },
     "description": { "type": "string" },
+    "mcp": { "type": "boolean", "description": "false leaves the block out of the MCP server" },
     "v1": {
       "type": "object",
       "properties": {
@@ -26,7 +27,7 @@
     },
     "connection": {
       "type": ["object", "null"],
-      "properties": { "catchment": { "type": "number", "description": "Radius in grid units (SPEC-CONNECTIONS-PROXIMITY R1)" } }
+      "properties": { "catchment": { "type": "number", "description": "Radius in grid units" } }
     },
     "geometry": {
       "type": "object",
@@ -80,7 +81,10 @@
           "default": {},
           "unit": { "type": ["string", "null"], "description": "Real unit (Hz, s, dB, ratio, semitones, deg, enum…). null while draft." },
           "range": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+          "bounds": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "Values a patch may hold, checked by the MCP server; unlike range, it sets no slider or automation" },
           "curve": { "enum": ["linear", "log", "exp"] },
+          "description": { "type": "string", "description": "Plain English for people and the MCP server: what it does, its unit and useful range, each value of an enum. Required unless internal." },
+          "internal": { "type": "boolean", "description": "Engine or UI state a patch never sets (left out of the MCP catalogue)" },
           "v1": { "type": "object" }
         }
       }

@@ -236,7 +236,7 @@ export function setParams(id: number, values: Record<string, unknown>): void {
 export function useBuffer(
   id: number,
   buffer: AudioBuffer,
-  region: 'keep' | 'reset' | 'half',
+  region: 'keep' | 'fill' | 'reset' | 'half',
   waveDetail = 5,
 ): void {
   // Plugin: the processor plays it, from a file it saves (a reopened project needs no editor); its
@@ -261,11 +261,20 @@ export function useBuffer(
       loopEnd: dur,
       reverse: false,
     });
+  const given = model.get(id)?.params;
+  if (region === 'fill' && given) {
+    const end = Number(given.endPosition) > 0 ? Number(given.endPosition) : dur;
+    setParams(id, {
+      ...(Number(given.endPosition) > 0 ? {} : { endPosition: end }),
+      ...(Number(given.loopEnd) > 0 ? {} : { loopEnd: end }),
+    });
+  }
   if (region === 'half')
     setParams(id, { startPosition: 0, endPosition: dur, loopStart: dur * 0.5, loopEnd: dur });
   if (v1Block) {
     v1Block.PrimaryBuffer = buffer;
-    v1Block.WaveForm = new Waveform().GetWaveformFromBuffer(buffer, 200, waveDetail, 95);
+    const wave = new Waveform().GetWaveformFromBuffer(buffer, 200, waveDetail, 95);
+    v1Block.WaveForm = model.get(id)?.params.reverse ? wave.reverse() : wave;
     v1Block.RefreshOptionsPanel();
   }
   sendSample(id, buffer);

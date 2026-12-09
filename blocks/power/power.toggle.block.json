@@ -63,6 +63,7 @@
   "params": [
     {
       "key": "logic",
+      "description": "Starts on (true) or off (false); every particle or beam hit flips it",
       "default": false,
       "unit": null,
       "v1": {
