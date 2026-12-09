@@ -288,7 +288,7 @@
         0,
         999
       ],
-      "description": "Which sound the generator makes, 1\u2013999: the same number always makes the same sound"
+      "description": "Which sound the generator makes, 1\u2013999: the same number always makes the same sound; 0 picks one at random"
     }
   ],
   "review": [

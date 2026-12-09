@@ -423,7 +423,7 @@ export const CATALOGUE: readonly CatalogueBlock[] = [
       {
         "key": "sound",
         "label": null,
-        "description": "Which sound the generator makes, 1–999: the same number always makes the same sound",
+        "description": "Which sound the generator makes, 1–999: the same number always makes the same sound; 0 picks one at random",
         "unit": "enum",
         "default": 0,
         "min": 0,
