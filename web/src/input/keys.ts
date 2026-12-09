@@ -54,8 +54,8 @@ export interface MidiDevice {
   id: string;
   name: string;
 }
-/** Wires the keyboard (notes) and Web MIDI (raw messages and their device; the app runs the MPE
- * parsers, PLUGIN-0004); `devices` reports inputs as they change; returns a disposer. */
+/** Wires the keyboard (notes) and, from `listenToMidi`, Web MIDI (raw messages and their device;
+ * the app runs the MPE parsers, PLUGIN-0004); `devices` reports inputs as they change. */
 export function attachNoteInputs(on: {
   key: (note: number, down: boolean) => void;
   /** Plugin: note keys are BlokDust's (not passed on to the DAW) while this returns true. */
@@ -128,8 +128,10 @@ export function attachNoteInputs(on: {
       name: input.name ?? input.id,
     });
   };
-  // Safari has no Web MIDI.
-  if ('requestMIDIAccess' in navigator)
+  let midiAsked = false;
+  const listenToMidi = () => {
+    if (midiAsked || !('requestMIDIAccess' in navigator)) return;
+    midiAsked = true;
     navigator
       .requestMIDIAccess()
       .then((access) => {
@@ -151,7 +153,8 @@ export function attachNoteInputs(on: {
       .catch(() => {
         /* no MIDI permission or support: keyboard still works */
       });
-  return () => {
+  };
+  const dispose = () => {
     window.removeEventListener('keydown', down);
     window.removeEventListener('keyup', up);
     window.removeEventListener('blur', releaseAll);
@@ -160,4 +163,5 @@ export function attachNoteInputs(on: {
       input.onmidimessage = null;
     });
   };
+  return { dispose, listenToMidi };
 }

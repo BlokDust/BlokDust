@@ -9,6 +9,7 @@ import { starPos } from '../../stage/starPos.ts';
 import { engineModule } from '../../audio/engineNode.ts';
 import { CommandType, tablePictures, type TablePicture } from '../../engine/wasmEngine.ts';
 import { listen, needsInput } from '../audio/microphone.ts';
+import { listenToMidiIfUsed } from '../input/notes.ts';
 import { syncTargets } from './lfoTargets.ts';
 import { juce } from '../boot/page.ts';
 import { stage } from '../boot/pixi.ts';
@@ -56,6 +57,7 @@ export function addBlock(
   stage.upsertBlock({ id, type, x, y, starPos: type === 'power.void' ? starPos(id) : undefined });
   // One the user puts down opens the microphone; a loaded one may have to ask.
   if (needsInput(type)) listen(!quiet);
+  if (type === 'input.midi-controller' || type === 'source.stage') listenToMidiIfUsed();
   // Plugin: a SampleGen saved as a file is played by the processor, not generated again.
   const savedFile = !!juce && typeof params.track === 'string' && params.track.startsWith('file:');
   // Looking into a Stage: shown from what it has.
