@@ -6,9 +6,9 @@ import type { Patch } from '../../../web/src/patch/loadPatch.ts';
 import { encodePatch } from '../../../web/src/patch/share.ts';
 import { GUIDE_EXAMPLE } from '../../../mcp/src/guide.ts';
 
-async function openEmbed(errors: string[]): Promise<Page> {
-  const token = await encodePatch(GUIDE_EXAMPLE);
-  const page = await browser.newPage({ viewport: { width: 672, height: 420 } });
+async function openEmbed(errors: string[], patch: unknown = GUIDE_EXAMPLE): Promise<Page> {
+  const token = await encodePatch(patch as Patch);
+  const page = await browser.newPage({ viewport: { width: 672, height: 420 }, hasTouch: true });
   page.on('pageerror', (error) => errors.push(error.message));
   await page.route(`${url}/index.html`, async (route) => {
     const response = await route.fetch();
@@ -100,6 +100,48 @@ export const embedTests: Record<string, RegressionTest> = {
     await page.close();
     const ok = paused.play && !paused.powered && !resumed.play && resumed.pause && resumed.powered;
     return [ok, { paused, resumed }];
+  },
+  /** SPEC-SHARING-BACKEND R11: two fingers on two blocks; lifting both releases both. */
+  async 'embed-two-presses-both-release'(errors) {
+    const page = await openEmbed(errors, {
+      format: 'blokdust.patch',
+      version: 2,
+      blocks: [
+        { id: 'left', type: 'source.tone', x: -6, y: 0 },
+        { id: 'right', type: 'source.tone', x: 6, y: 0 },
+      ],
+    });
+    await page.click('#start');
+    await page.waitForFunction(() => window.__bd_probe.state.started);
+    const points = await page.evaluate(() =>
+      window.__bd_probe.state.blocks.map((block) => window.__bd_probe.blockPoint(block.id)),
+    );
+    const [left, right] = points.map((point) => ({ x: point?.[0] ?? 0, y: point?.[1] ?? 0 }));
+    const touch = await page.context().newCDPSession(page);
+    const fingers = (both: boolean) =>
+      both
+        ? [
+            { ...left, id: 1 },
+            { ...right, id: 2 },
+          ]
+        : [{ ...left, id: 1 }];
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: fingers(false),
+    });
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: fingers(true),
+    });
+    await page.waitForFunction(() => window.__bd_probe.state.powered.length === 2, null, {
+      timeout: 3000,
+    });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: fingers(false) });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(600);
+    const stillPowered = await page.evaluate(() => window.__bd_probe.state.powered.length);
+    await page.close();
+    return [stillPowered === 0, { stillPowered }];
   },
   /** SPEC-PATCH-FORMAT-V2 R2a: a patch saved without a view opens with its blocks filling the
    * window, closer than the default zoom when they fit. */

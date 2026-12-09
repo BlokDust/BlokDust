@@ -140,6 +140,7 @@ export const ORDER = [
   'embed-link-in-corner',
   'embed-pause-is-the-power-switch',
   'embed-space-pauses-and-plays',
+  'embed-two-presses-both-release',
   'panels-draw-without-sync-wasm',
   'wavetable-drag-survives-wasm-load',
 ];
