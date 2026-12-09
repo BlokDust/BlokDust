@@ -1,7 +1,7 @@
 ---
 id: SPEC-SHARING-MCP
 title: MCP server for making patches
-status: draft
+status: active
 domain: sharing
 adrs: [SHARING-0003, DATA-0002, ARCHITECTURE-0002]
 updated: 2026-12-07

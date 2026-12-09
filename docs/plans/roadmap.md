@@ -15,6 +15,4 @@ What is next, not what shipped (the releases and git history have that). Open wo
 - **v1 tutorial** (the Tour): not ported; its button stays hidden and the `launch-tutorial` UI check stays KNOWN.
 
 ## Deferred or rejected
-- **MCP App** (deferred): MCP server, layout solver, validate/render, in-chat player; done when "dreamy synth with
-  slow filter" produces a valid, audible patch in Claude and ChatGPT.
 - Custom DSP blocks: rejected (SCOPE-0001). MP4 social previews: deferred until funded (SHARING-0002).

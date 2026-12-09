@@ -1,7 +1,7 @@
 ---
 id: SHARING-0003
 title: MCP server with MCP Apps for in-chat playback only
-status: proposed
+status: accepted
 date: 2026-12-07
 domain: sharing
 tags: [mcp, ai]

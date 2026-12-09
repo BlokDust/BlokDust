@@ -280,11 +280,17 @@ export async function layoutPatch(
   } finally {
     sandbox.dispose();
   }
-  const patch = laidOut(request, state.placed);
-  const report = await validatePatch(module, patch, {
-    site: options.site,
-    intended: request.connections,
-  });
+  const check = (patch: LaidOutPatch) =>
+    validatePatch(module, patch, { site: options.site, intended: request.connections });
+  let patch = laidOut(request, state.placed);
+  let report = await check(patch);
+  const pairKey = (a: string, b: string) => [a, b].sort().join('\u0000');
+  const made = new Set(report.connections.map((pair) => pairKey(pair.a, pair.b)));
+  const connectionOrder = request.connections.filter(([a, b]) => made.has(pairKey(a, b)));
+  if (connectionOrder.length < request.connections.length) {
+    patch = { ...patch, connectionOrder };
+    report = await check(patch);
+  }
   const powered = new Set(report.powered);
   const firing = new Set(report.firing);
   const aims = new Map(hits);
