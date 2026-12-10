@@ -1,6 +1,8 @@
 // ui-regressions: iPhone and iPad: Safari's quirks, the audio session and the iPad extension.
 import { OUT, blk, browser, comp, open, type Block, type RegressionTest, url } from './harness.ts';
 import type { SettingsFooter } from './v1Views.ts';
+import { encodePatch } from '../../../web/src/patch/share.ts';
+import { GUIDE_EXAMPLE } from '../../../mcp/src/guide.ts';
 
 export const iosTests: Record<string, RegressionTest> = {
   /** iOS Safari: no magnifier or page selection: no callout, user-select none, and a cancelled
@@ -155,6 +157,60 @@ export const iosTests: Record<string, RegressionTest> = {
       before(mic, 'type=playback', 'AudioContext') &&
       before(mic, 'type=play-and-record', 'getUserMedia');
     return [ok, { plain, mic }];
+  },
+  async 'ios-silent-switch-framed'(errors) {
+    const token = await encodePatch(GUIDE_EXAMPLE);
+    const run = async (framed: boolean, webkit: boolean, engineFails = false) => {
+      const page = await browser.newPage();
+      page.on('pageerror', (error) => {
+        if (!engineFails) errors.push(error.message);
+      });
+      if (engineFails) await page.route(`${url}/blokdust.wasm`, (route) => route.abort());
+      await page.route(`${url}/index.html`, async (route) => {
+        const response = await route.fetch();
+        const html = (await response.text()).replace(
+          '<head>',
+          `<head><meta name="blokdust-embed" content="${token}">`,
+        );
+        await route.fulfill({ response, body: html });
+      });
+      await page.addInitScript((webkit) => {
+        if (webkit) Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } });
+        const media: HTMLMediaElement[] = (window.__media = []);
+        const proto = HTMLMediaElement.prototype,
+          play = Object.getOwnPropertyDescriptor(proto, 'play')?.value as typeof proto.play;
+        proto.play = function () {
+          media.push(this);
+          return play.call(this);
+        };
+      }, webkit);
+      await page.route(`${url}/chat.html`, (route) =>
+        route.fulfill({
+          contentType: 'text/html',
+          body: `<iframe src="${url}/index.html" width="672" height="420"></iframe>`,
+        }),
+      );
+      await page.goto(`${url}/${framed ? 'chat' : 'index'}.html`);
+      const frame = framed ? page.frames()[1] : page.mainFrame();
+      await frame.waitForFunction(() => window.__bd_probe);
+      await frame.click('#start');
+      if (engineFails) await page.waitForTimeout(1500);
+      else await frame.waitForFunction(() => window.__bd_probe.state.started);
+      await page.waitForTimeout(500);
+      const playing = await frame.evaluate(() =>
+        (window.__media ?? []).some((element) => !element.paused && !element.muted && element.loop),
+      );
+      await page.close();
+      return playing;
+    };
+    const inChatApp = await run(true, true);
+    const safariTab = await run(false, true);
+    const desktopFrame = await run(true, false);
+    const engineFailed = await run(true, true, true);
+    return [
+      inChatApp && !safariTab && !desktopFrame && !engineFailed,
+      { inChatApp, safariTab, desktopFrame, engineFailed },
+    ];
   },
   /** A plugin inside an iPad app can't open Safari, so it shows no links: About keeps the
    * blurbs, the footer's GitHub link goes, and pressing where they were opens nothing. */
