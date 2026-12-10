@@ -160,9 +160,12 @@ export const iosTests: Record<string, RegressionTest> = {
   },
   async 'ios-silent-switch-framed'(errors) {
     const token = await encodePatch(GUIDE_EXAMPLE);
-    const run = async (framed: boolean, webkit: boolean) => {
+    const run = async (framed: boolean, webkit: boolean, engineFails = false) => {
       const page = await browser.newPage();
-      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('pageerror', (error) => {
+        if (!engineFails) errors.push(error.message);
+      });
+      if (engineFails) await page.route(`${url}/blokdust.wasm`, (route) => route.abort());
       await page.route(`${url}/index.html`, async (route) => {
         const response = await route.fetch();
         const html = (await response.text()).replace(
@@ -191,7 +194,8 @@ export const iosTests: Record<string, RegressionTest> = {
       const frame = framed ? page.frames()[1] : page.mainFrame();
       await frame.waitForFunction(() => window.__bd_probe);
       await frame.click('#start');
-      await frame.waitForFunction(() => window.__bd_probe.state.started);
+      if (engineFails) await page.waitForTimeout(1500);
+      else await frame.waitForFunction(() => window.__bd_probe.state.started);
       await page.waitForTimeout(500);
       const playing = await frame.evaluate(() =>
         (window.__media ?? []).some((element) => !element.paused && !element.muted && element.loop),
@@ -202,7 +206,11 @@ export const iosTests: Record<string, RegressionTest> = {
     const inChatApp = await run(true, true);
     const safariTab = await run(false, true);
     const desktopFrame = await run(true, false);
-    return [inChatApp && !safariTab && !desktopFrame, { inChatApp, safariTab, desktopFrame }];
+    const engineFailed = await run(true, true, true);
+    return [
+      inChatApp && !safariTab && !desktopFrame && !engineFailed,
+      { inChatApp, safariTab, desktopFrame, engineFailed },
+    ];
   },
   /** A plugin inside an iPad app can't open Safari, so it shows no links: About keeps the
    * blurbs, the footer's GitHub link goes, and pressing where they were opens nothing. */

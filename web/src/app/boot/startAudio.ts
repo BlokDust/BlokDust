@@ -94,9 +94,14 @@ export async function begin(showsSplash: boolean): Promise<void> {
   const ctx = (startCtx = audio?.ctx ?? new AudioContext({ latencyHint: 'interactive' }));
   const running = untilRunning(ctx);
   void ctx.resume().catch(() => {}); // a mouse press may start audio
-  if (!juce) holdPlaybackSessionWhenFramed(ctx);
+  const releasePlaybackSession = juce ? () => {} : holdPlaybackSessionWhenFramed(ctx);
   App.Audio.sampleRate = ctx.sampleRate;
-  await startEngine(ctx);
+  try {
+    await startEngine(ctx);
+  } catch (error) {
+    releasePlaybackSession();
+    throw error;
+  }
   await running;
   keepAwake(ctx);
   probe.started = true;

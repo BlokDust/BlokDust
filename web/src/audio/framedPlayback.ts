@@ -19,8 +19,8 @@ function silentWav(seconds: number, sampleRate = 8000): Blob {
   return new Blob([view.buffer], { type: 'audio/wav' });
 }
 
-export function holdPlaybackSessionWhenFramed(ctx: AudioContext): void {
-  if (!navigator.audioSession || window.self === window.top) return;
+export function holdPlaybackSessionWhenFramed(ctx: AudioContext): () => void {
+  if (!navigator.audioSession || window.self === window.top) return () => {};
   const silence = new Audio(URL.createObjectURL(silentWav(0.5)));
   silence.loop = true;
   silence.setAttribute('playsinline', '');
@@ -32,4 +32,10 @@ export function holdPlaybackSessionWhenFramed(ctx: AudioContext): void {
   follow();
   ctx.addEventListener('statechange', follow);
   document.addEventListener('visibilitychange', follow);
+  return () => {
+    ctx.removeEventListener('statechange', follow);
+    document.removeEventListener('visibilitychange', follow);
+    silence.pause();
+    URL.revokeObjectURL(silence.src);
+  };
 }
