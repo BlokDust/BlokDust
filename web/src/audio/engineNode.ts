@@ -1,4 +1,5 @@
 // Main-thread side: compile the engine WASM once, load the worklet, create the node.
+import { buildGuard, type Guard } from './guard.ts';
 import { setAudioSession } from './session';
 import processorUrl from './processor.ts?worker&url';
 import type { Command } from '../engine/wasmEngine.ts';
@@ -132,41 +133,27 @@ export class EngineNode {
   }
   /** Someone else's patch on the website: a slow compressor then a peak limiter before
    * the speakers, after the engine so its sound (and every golden hash) is untouched. */
-  private guardNodes: AudioNode[] | null = null;
+  private guard: Guard | null = null;
   setGuard(on: boolean): void {
     const ctx = this.node.context as AudioContext;
-    const guard = this.guardNodes;
+    const guard = this.guard;
     if (on === !!guard) return;
     if (on) {
-      const loud = ctx.createDynamicsCompressor();
-      loud.threshold.value = -24;
-      loud.knee.value = 12;
-      loud.ratio.value = 4;
-      loud.attack.value = 0.25;
-      loud.release.value = 1; // Web Audio allows 0–1 s
-      const limit = ctx.createDynamicsCompressor();
-      limit.threshold.value = -3;
-      limit.knee.value = 0;
-      limit.ratio.value = 20;
-      limit.attack.value = 0.001;
-      limit.release.value = 0.1;
+      const added = buildGuard(ctx);
       this.node.disconnect(ctx.destination);
-      this.node.connect(loud);
-      loud.connect(limit);
-      limit.connect(ctx.destination);
-      this.guardNodes = [loud, limit];
+      this.node.connect(added.input);
+      added.output.connect(ctx.destination);
+      this.guard = added;
     } else if (guard) {
-      const [loud, limit] = guard;
-      this.node.disconnect(loud);
-      loud.disconnect();
-      limit.disconnect();
+      this.node.disconnect(guard.input);
+      for (const node of guard.nodes) node.disconnect();
       this.node.connect(ctx.destination);
-      this.guardNodes = null;
+      this.guard = null;
     }
   }
   /** Tests: the safety limit is on. */
   get guarded(): boolean {
-    return !!this.guardNodes;
+    return !!this.guard;
   }
   /** Tests: the microphone is open (asked for, or live). */
   get microphoneOpen(): boolean {

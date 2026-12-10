@@ -5,6 +5,49 @@ import { chromium } from 'playwright';
 import type { MessagePanelText } from './v1Views.ts';
 
 export const patchLoadingTests: Record<string, RegressionTest> = {
+  async 'guard-keeps-level'(errors: string[]) {
+    const page = await open(browser, [], errors);
+    const levels = await page.evaluate(async () => {
+      const rate = 48000;
+      const render = async (peakDb: number, guarded: boolean) => {
+        const ctx = new OfflineAudioContext(1, rate * 3, rate);
+        const tone = ctx.createOscillator();
+        tone.frequency.value = 220;
+        const level = ctx.createGain();
+        level.gain.value = 10 ** (peakDb / 20);
+        tone.connect(level);
+        if (guarded) {
+          const guard = window.__bd_probe.buildGuard(ctx);
+          level.connect(guard.input);
+          guard.output.connect(ctx.destination);
+        } else level.connect(ctx.destination);
+        tone.start();
+        const out = (await ctx.startRendering()).getChannelData(0).subarray(rate * 2);
+        let sum = 0,
+          peak = 0;
+        for (const sample of out) {
+          sum += sample * sample;
+          peak = Math.max(peak, Math.abs(sample));
+        }
+        return { rmsDb: 10 * Math.log10(sum / out.length), peakDb: 20 * Math.log10(peak) };
+      };
+      const rows = [];
+      for (const peakDb of [-50, -30, -15, -12, -9, 6])
+        rows.push({
+          peakDb,
+          plain: await render(peakDb, false),
+          guarded: await render(peakDb, true),
+        });
+      return rows;
+    });
+    const quiet = levels.filter((row) => row.peakDb <= -9);
+    const loud = levels.filter((row) => row.peakDb > 0);
+    const ok =
+      quiet.every((row) => Math.abs(row.guarded.rmsDb - row.plain.rmsDb) < 0.5) &&
+      loud.every((row) => row.guarded.peakDb < 0 && row.guarded.rmsDb < row.plain.rmsDb);
+    await page.close();
+    return [ok, levels];
+  },
   /** A missing file (a patch from another machine) is relinked by a drop or the file picker: v1's
    * LOAD NEW SAMPLE reads LOCATE FILE and opens the picker instead of the sample search. */
   async 'locate-missing-file'(errors: string[]) {

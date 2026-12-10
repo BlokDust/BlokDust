@@ -3,6 +3,7 @@ import { hideLinks } from '../../v1ui/scene/about.ts';
 import { toPatch } from '../model/toPatch.ts';
 import { activity } from '../../account/activity.ts';
 import { BLOCKS_BY_ID } from '../../generated/blocks.gen.ts';
+import { buildGuard } from '../../audio/guard.ts';
 import { drawBlocks } from '../../stage/drawWorld.ts';
 import { App } from '../../v1ui/shim.ts';
 import { guarded } from '../audio/microphone.ts';
@@ -63,6 +64,7 @@ function createProbe() {
     get guarded() {
       return { page: guarded, limit: !!engine?.guarded };
     },
+    buildGuard,
     get state() {
       return { ...probe, blocks: stage.allBlocks(), patch: toPatch() };
     },
