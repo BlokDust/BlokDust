@@ -2,6 +2,7 @@
 import { fillStageSamples } from '../stageBlock/buildStage.ts';
 import { flushAnalytics, track } from '../../analytics/client.ts';
 import { EngineNode } from '../../audio/engineNode.ts';
+import { holdPlaybackSessionWhenFramed } from '../../audio/framedPlayback.ts';
 import { setAudioSession } from '../../audio/session';
 import { App } from '../../v1ui/shim.ts';
 import { keepAwake } from '../audio/keepAwake.ts';
@@ -93,6 +94,7 @@ export async function begin(showsSplash: boolean): Promise<void> {
   const ctx = (startCtx = audio?.ctx ?? new AudioContext({ latencyHint: 'interactive' }));
   const running = untilRunning(ctx);
   void ctx.resume().catch(() => {}); // a mouse press may start audio
+  if (!juce) holdPlaybackSessionWhenFramed(ctx);
   App.Audio.sampleRate = ctx.sampleRate;
   await startEngine(ctx);
   await running;

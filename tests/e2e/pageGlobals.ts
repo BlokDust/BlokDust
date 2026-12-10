@@ -98,6 +98,7 @@ declare global {
     __title?: number[];
     __ctx?: AudioContext;
     __session?: string[];
+    __media?: HTMLMediaElement[];
     __written?: string[];
     __opts?: SavePickerOptions;
     __picked?: number[];

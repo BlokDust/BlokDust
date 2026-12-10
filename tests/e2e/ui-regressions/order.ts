@@ -8,6 +8,7 @@ export const ORDER = [
   'ios-no-magnifier',
   'audio-resumes-after-interruption',
   'ios-silent-switch',
+  'ios-silent-switch-framed',
   'touch-trash-once',
   'share-text-colour',
   'share-url-field',
