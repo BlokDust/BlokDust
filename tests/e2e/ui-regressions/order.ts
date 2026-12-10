@@ -144,4 +144,5 @@ export const ORDER = [
   'embed-two-presses-both-release',
   'panels-draw-without-sync-wasm',
   'wavetable-drag-survives-wasm-load',
+  'guard-keeps-level',
 ];
