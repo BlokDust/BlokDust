@@ -6,19 +6,26 @@ import type { Patch } from '../../../web/src/patch/loadPatch.ts';
 import { encodePatch } from '../../../web/src/patch/share.ts';
 import { GUIDE_EXAMPLE } from '../../../mcp/src/guide.ts';
 
-async function openEmbed(errors: string[], patch: unknown = GUIDE_EXAMPLE): Promise<Page> {
+async function openEmbed(
+  errors: string[],
+  patch: unknown = GUIDE_EXAMPLE,
+  search = '',
+): Promise<Page> {
   const token = await encodePatch(patch as Patch);
   const page = await browser.newPage({ viewport: { width: 672, height: 420 }, hasTouch: true });
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.route(`${url}/index.html`, async (route) => {
-    const response = await route.fetch();
-    const html = (await response.text()).replace(
-      '<head>',
-      `<head><meta name="blokdust-embed" content="${token}">`,
-    );
-    await route.fulfill({ response, body: html });
-  });
-  await page.goto(`${url}/index.html`);
+  await page.route(
+    (target) => target.pathname === '/index.html',
+    async (route) => {
+      const response = await route.fetch();
+      const html = (await response.text()).replace(
+        '<head>',
+        `<head><meta name="blokdust-embed" content="${token}">`,
+      );
+      await route.fulfill({ response, body: html });
+    },
+  );
+  await page.goto(`${url}/index.html${search}`);
   await page.waitForFunction(() => window.__bd_probe);
   return page;
 }
@@ -100,6 +107,22 @@ export const embedTests: Record<string, RegressionTest> = {
     await page.close();
     const ok = paused.play && !paused.powered && !resumed.play && resumed.pause && resumed.powered;
     return [ok, { paused, resumed }];
+  },
+  async 'embed-open-pauses'(errors) {
+    const results: Record<string, Awaited<ReturnType<typeof pauseState>>> = {};
+    for (const search of ['', '?open=player']) {
+      const page = await openEmbed(errors, GUIDE_EXAMPLE, search);
+      page.context().on('page', (popup) => void popup.close());
+      await page.click('#start');
+      await page.waitForFunction(() => window.__bd_probe.state.powered.length > 0);
+      await page.click('#open-in-blokdust');
+      results[search || 'page'] = await pauseState(page);
+      await page.close();
+    }
+    const ok = Object.values(results).every(
+      (state) => state.play && !state.pause && !state.powered,
+    );
+    return [ok, results];
   },
   /** SPEC-SHARING-BACKEND R11: two fingers on two blocks; lifting both releases both. */
   async 'embed-two-presses-both-release'(errors) {
