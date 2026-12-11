@@ -5,6 +5,7 @@ import { scene } from '../scene/scene.ts';
 
 const OPEN_LINK_MESSAGE = 'blokdust:open-link';
 const opensThroughPlayer = new URLSearchParams(location.search).get('open') === 'player';
+let pausePlaying = (): void => {};
 
 // Embed player chrome (SHARING-0002): a play overlay and a link to the full app, over the stage.
 export function setupEmbedChrome(id: string, title: string): void {
@@ -22,6 +23,7 @@ export function setupEmbedChrome(id: string, title: string): void {
   link.textContent = 'OPEN IN BLOKDUST ↗';
   link.id = 'open-in-blokdust';
   link.addEventListener('click', (event) => {
+    pausePlaying();
     track('embed_opened_full');
     flushAnalytics(true);
     if (!opensThroughPlayer) return;
@@ -48,6 +50,9 @@ function setupPause(): void {
     scene.setWorldPower(false);
     pauseButton.remove();
     document.getElementById('stage')?.after(overlay);
+  };
+  pausePlaying = () => {
+    if (!paused) pause();
   };
   pauseButton.addEventListener('click', pause);
   overlay.addEventListener('click', () => {
