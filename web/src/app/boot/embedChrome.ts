@@ -2,9 +2,14 @@ import { track, flushAnalytics } from '../../analytics/client.ts';
 import { overlay } from '../engine/snapshots.ts';
 import { afterStart } from '../model/engineLink.ts';
 import { scene } from '../scene/scene.ts';
+import { begun } from './startAudio.ts';
 
 const OPEN_LINK_MESSAGE = 'blokdust:open-link';
 const opensThroughPlayer = new URLSearchParams(location.search).get('open') === 'player';
+let pauseRequestedWhileStarting = false;
+let pausePlaying = (): void => {
+  if (begun) pauseRequestedWhileStarting = true;
+};
 
 // Embed player chrome (SHARING-0002): a play overlay and a link to the full app, over the stage.
 export function setupEmbedChrome(id: string, title: string): void {
@@ -22,6 +27,7 @@ export function setupEmbedChrome(id: string, title: string): void {
   link.textContent = 'OPEN IN BLOKDUST ↗';
   link.id = 'open-in-blokdust';
   link.addEventListener('click', (event) => {
+    pausePlaying();
     track('embed_opened_full');
     flushAnalytics(true);
     if (!opensThroughPlayer) return;
@@ -49,6 +55,9 @@ function setupPause(): void {
     pauseButton.remove();
     document.getElementById('stage')?.after(overlay);
   };
+  pausePlaying = () => {
+    if (!paused) pause();
+  };
   pauseButton.addEventListener('click', pause);
   overlay.addEventListener('click', () => {
     if (paused) play();
@@ -64,7 +73,8 @@ function setupPause(): void {
     },
     true,
   );
-  document.body.appendChild(pauseButton);
+  if (pauseRequestedWhileStarting) pause();
+  else document.body.appendChild(pauseButton);
 }
 
 function pauseIcon(): HTMLButtonElement {
