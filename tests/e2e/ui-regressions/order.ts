@@ -142,6 +142,8 @@ export const ORDER = [
   'embed-pause-is-the-power-switch',
   'embed-space-pauses-and-plays',
   'embed-open-pauses',
+  'embed-open-while-starting-pauses',
+  'embed-open-before-play-stays-unstarted',
   'embed-two-presses-both-release',
   'panels-draw-without-sync-wasm',
   'wavetable-drag-survives-wasm-load',

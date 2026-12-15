@@ -125,6 +125,28 @@ export const embedTests: Record<string, RegressionTest> = {
     return [ok, results];
   },
   /** SPEC-SHARING-BACKEND R11: two fingers on two blocks; lifting both releases both. */
+  async 'embed-open-while-starting-pauses'(errors) {
+    const page = await openEmbed(errors, GUIDE_EXAMPLE, '?open=player');
+    await page.click('#start');
+    const startedBeforeOpen = await page.evaluate(() => {
+      document.getElementById('open-in-blokdust')?.click();
+      return window.__bd_probe.state.started;
+    });
+    await page.waitForFunction(() => window.__bd_probe.state.started);
+    const state = await pauseState(page);
+    await page.close();
+    const ok = !startedBeforeOpen && state.play && !state.pause && !state.powered;
+    return [ok, { startedBeforeOpen, state }];
+  },
+  async 'embed-open-before-play-stays-unstarted'(errors) {
+    const page = await openEmbed(errors, GUIDE_EXAMPLE, '?open=player');
+    await page.click('#open-in-blokdust');
+    await page.click('#start');
+    await page.waitForFunction(() => window.__bd_probe.state.started);
+    const state = await pauseState(page);
+    await page.close();
+    return [!state.play && state.pause && state.powered, state];
+  },
   async 'embed-two-presses-both-release'(errors) {
     const page = await openEmbed(errors, {
       format: 'blokdust.patch',
