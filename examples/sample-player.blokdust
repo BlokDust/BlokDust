@@ -1,0 +1,152 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Sample Player"
+  },
+  "seed": 1,
+  "tempo": 90,
+  "blocks": [
+    {
+      "id": "laser",
+      "type": "power.laser",
+      "x": 2,
+      "y": 1,
+      "params": {
+        "angle": -90,
+        "range": 160,
+        "sync": true,
+        "turnBeats": 4
+      }
+    },
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": 0,
+      "y": 3
+    },
+    {
+      "id": "piano1",
+      "type": "source.sample",
+      "x": 2,
+      "y": -8,
+      "params": {
+        "track": "freesound:68441",
+        "trackName": "PIANO C",
+        "user": "pinkyfinger",
+        "permalink": "https://freesound.org/people/pinkyfinger/sounds/68441/",
+        "playbackRate": 0,
+        "loop": false
+      }
+    },
+    {
+      "id": "piano2",
+      "type": "source.sample",
+      "x": 10,
+      "y": -3,
+      "params": {
+        "track": "freesound:68441",
+        "trackName": "PIANO C",
+        "user": "pinkyfinger",
+        "permalink": "https://freesound.org/people/pinkyfinger/sounds/68441/",
+        "playbackRate": 4,
+        "loop": false
+      }
+    },
+    {
+      "id": "piano3",
+      "type": "source.sample",
+      "x": 10,
+      "y": 5,
+      "params": {
+        "track": "freesound:68441",
+        "trackName": "PIANO C",
+        "user": "pinkyfinger",
+        "permalink": "https://freesound.org/people/pinkyfinger/sounds/68441/",
+        "playbackRate": 7,
+        "loop": false
+      }
+    },
+    {
+      "id": "piano4",
+      "type": "source.sample",
+      "x": 2,
+      "y": 10,
+      "params": {
+        "track": "freesound:68441",
+        "trackName": "PIANO C",
+        "user": "pinkyfinger",
+        "permalink": "https://freesound.org/people/pinkyfinger/sounds/68441/",
+        "playbackRate": 12,
+        "loop": false
+      }
+    },
+    {
+      "id": "piano5",
+      "type": "source.sample",
+      "x": -6,
+      "y": 5,
+      "params": {
+        "track": "freesound:68441",
+        "trackName": "PIANO C",
+        "user": "pinkyfinger",
+        "permalink": "https://freesound.org/people/pinkyfinger/sounds/68441/",
+        "playbackRate": 7,
+        "loop": false
+      }
+    },
+    {
+      "id": "piano6",
+      "type": "source.sample",
+      "x": -6,
+      "y": -4,
+      "params": {
+        "track": "freesound:68441",
+        "trackName": "PIANO C",
+        "user": "pinkyfinger",
+        "permalink": "https://freesound.org/people/pinkyfinger/sounds/68441/",
+        "playbackRate": 4,
+        "loop": false
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "laser"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "The Laser turns once\na bar",
+      "x": 5,
+      "y": 1
+    },
+    {
+      "id": "l2",
+      "text": "All six Samples hold the\nsame piano note",
+      "x": 1,
+      "y": -12.120000000000001
+    },
+    {
+      "id": "l3",
+      "text": "Playback sets each\nSample's pitch",
+      "x": 1,
+      "y": 13
+    }
+  ],
+  "refs": {
+    "freesound:68441": {
+      "provider": "freesound",
+      "id": 68441,
+      "name": "Piano C.wav",
+      "username": "pinkyfinger",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "duration": 1.5,
+      "preview": "https://cdn.freesound.org/previews/68/68441_871124-hq.mp3",
+      "url": "https://freesound.org/people/pinkyfinger/sounds/68441/"
+    }
+  }
+}

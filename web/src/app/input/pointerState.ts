@@ -1,6 +1,5 @@
 import { CommandType } from '../../engine/wasmEngine.ts';
-import { embedId } from '../boot/page.ts';
-import { app, stage } from '../boot/pixi.ts';
+import { stage } from '../boot/pixi.ts';
 import { labelPlaces } from '../editing/undoRedo.ts';
 import { type XY } from '../editing/undoSteps.ts';
 import { send } from '../model/engineLink.ts';
@@ -69,24 +68,4 @@ export function setStageClick<Value extends typeof stageClick>(value: Value): Va
 
 export function init(): void {
   labelDragFrom = new Map<string, XY>();
-  if (embedId) {
-    // Player: pressing a block powers it while held (v1 Source.MouseDown); nothing moves or opens.
-    const pressedBy = new Map<number, number>();
-    app.canvas.addEventListener('pointerdown', (event) => {
-      app.canvas.setPointerCapture(event.pointerId);
-      const hit = stage.hitTest(event.offsetX, event.offsetY);
-      if (hit) {
-        pressedBy.set(event.pointerId, hit.id);
-        send([{ type: CommandType.Press, id: hit.id, value: 1 }]);
-      }
-    });
-    const release = (event: PointerEvent) => {
-      const id = pressedBy.get(event.pointerId);
-      if (id === undefined) return;
-      pressedBy.delete(event.pointerId);
-      send([{ type: CommandType.Press, id, value: 0 }]);
-    };
-    app.canvas.addEventListener('pointerup', release);
-    app.canvas.addEventListener('pointercancel', release);
-  }
 }

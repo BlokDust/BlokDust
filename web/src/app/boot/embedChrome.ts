@@ -19,7 +19,7 @@ export function setupEmbedChrome(id: string, title: string): void {
   const overlay = document.getElementById('start');
   if (overlay) overlay.style.background = 'rgb(26 31 33 / 0.6)';
   if (overlay)
-    overlay.innerHTML = `<span style="display:grid;place-items:center;gap:10px"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="none" stroke="currentColor" stroke-width="2"/><path d="M22 17 L40 28 L22 39 Z" fill="currentColor"/></svg><span style="font:300 18px Dosis, system-ui, sans-serif;letter-spacing:.12em">${title ? title.toUpperCase().replace(/[<&>]/g, '') : 'PLAY'}</span></span>`;
+    overlay.innerHTML = `<span style="display:grid;place-items:center;gap:10px;transform:translateY(10px)"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="none" stroke="currentColor" stroke-width="2"/><path d="M22 17 L40 28 L22 39 Z" fill="currentColor"/></svg><span style="font:300 18px Dosis, system-ui, sans-serif;letter-spacing:.12em">${title ? title.toUpperCase().replace(/[<&>]/g, '') : 'PLAY'}</span></span>`;
   const link = document.createElement('a');
   link.href = `${base}/?c=${id}${title ? `&t=${encodeURI(title)}` : ''}`;
   link.target = '_blank';
@@ -36,6 +36,10 @@ export function setupEmbedChrome(id: string, title: string): void {
   });
   link.style.cssText =
     'position:fixed;right:10px;bottom:8px;z-index:4;color:#fff4d6;opacity:.75;font:400 11px Dosis, system-ui, sans-serif;letter-spacing:.1em;text-decoration:none';
+  const larger = document.createElement('style');
+  larger.textContent =
+    '@media (min-width:600px){#open-in-blokdust{right:14px!important;bottom:13px!important;font-size:15px!important}#pause-blokdust{left:11px!important;bottom:11px!important}#pause-blokdust svg{width:15px;height:15px}}';
+  document.head.appendChild(larger);
   document.body.appendChild(link);
   afterStart.push(setupPause);
 }

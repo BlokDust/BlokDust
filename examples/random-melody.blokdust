@@ -1,0 +1,144 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Random Melody"
+  },
+  "seed": 1,
+  "tempo": 100,
+  "blocks": [
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": -12,
+      "y": 0
+    },
+    {
+      "id": "clock",
+      "type": "power.emitter",
+      "x": -8,
+      "y": 0,
+      "params": {
+        "sync": true,
+        "division": 0.5,
+        "speed": 6,
+        "angle": 0,
+        "range": 195
+      }
+    },
+    {
+      "id": "pulse",
+      "type": "power.pulse",
+      "x": 4,
+      "y": 0,
+      "params": {
+        "sync": true,
+        "pulseBeats": 0.25
+      }
+    },
+    {
+      "id": "tone",
+      "type": "source.tone",
+      "x": 8,
+      "y": 0,
+      "params": {
+        "waveform": 2
+      }
+    },
+    {
+      "id": "notes",
+      "type": "fx.random-note",
+      "x": 11,
+      "y": -4,
+      "params": {
+        "w0": 1,
+        "w1": 0,
+        "w2": 1,
+        "w3": 0,
+        "w4": 1,
+        "w5": 0,
+        "w6": 0,
+        "w7": 1,
+        "w8": 0,
+        "w9": 1,
+        "w10": 0,
+        "w11": 0,
+        "low": 60,
+        "high": 81
+      }
+    },
+    {
+      "id": "env",
+      "type": "fx.envelope",
+      "x": 12,
+      "y": 1,
+      "params": {
+        "attack": 0,
+        "decay": 0.3,
+        "sustain": 0.1,
+        "release": 0.6
+      }
+    },
+    {
+      "id": "delay",
+      "type": "fx.stereo-delay",
+      "x": 9,
+      "y": 5,
+      "params": {
+        "sync": true,
+        "delayBeats": 0.75,
+        "feedback": 0.45,
+        "mix": 0.35
+      }
+    },
+    {
+      "id": "rev",
+      "type": "fx.reverb",
+      "x": 5,
+      "y": -5,
+      "params": {
+        "mix": 0.35
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "clock"
+    ],
+    [
+      "pulse",
+      "tone"
+    ],
+    [
+      "tone",
+      "notes"
+    ],
+    [
+      "tone",
+      "env"
+    ],
+    [
+      "tone",
+      "delay"
+    ],
+    [
+      "tone",
+      "rev"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "Each hit on the Pulse plays\na short note",
+      "x": -0.5,
+      "y": 2.5
+    },
+    {
+      "id": "l2",
+      "text": "Random Note has a bar for\neach note, which sets how\noften that note plays",
+      "x": 10.5,
+      "y": -9.24
+    }
+  ]
+}

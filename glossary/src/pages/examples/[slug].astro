@@ -1,0 +1,19 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ExampleArticle from '../../components/ExampleArticle.astro';
+import { examples } from '../../catalogue';
+
+export const getStaticPaths = (() =>
+  examples.map((example, i) => ({
+    params: { slug: example.slug },
+    props: {
+      example,
+      previous: examples.at(i - 1) ?? example,
+      next: examples.at((i + 1) % examples.length) ?? example,
+    },
+  }))) satisfies GetStaticPaths;
+
+const { example, previous, next } = Astro.props;
+---
+
+<ExampleArticle {example} {previous} {next} />

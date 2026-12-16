@@ -127,6 +127,7 @@ try {
         assert.equal((await context.request.get(url + path)).status(), 200);
         continue;
       }
+      if (path.startsWith('/embed/p')) continue;
       assert(paths.has(path), `Missing page: ${link}`);
       if (fragment) assert(fragments.get(path)?.includes(fragment), `Missing target: ${link}`);
     }
@@ -334,6 +335,43 @@ try {
         .evaluate((panel) => (panel as HTMLElement).offsetParent?.className),
       'guide-menu',
     );
+    // SPEC-SHARING-BLOKDUST-GLOSSARY R5: example pages, embeds on demand, block and next links.
+    const examples = [...paths].filter((path) => /^\/examples\/[^/]+\/$/.test(path));
+    assert(examples.length >= 30, `examples: ${examples.length}`);
+    await page.goto(url + '/examples/');
+    assert.deepEqual(await page.locator('.example-group h2').allTextContents(), [
+      'The Basics',
+      'Sequences & Rhythms',
+      'Circuits & Arrangements',
+      'Effects & Modulation',
+      'Synthesis & Sound Design',
+      'Playing & Processing Audio',
+    ]);
+    assert.equal(await page.locator('.example-group .example-row-text').count(), examples.length);
+    await page.goto(url + '/examples/gate-mutes/');
+    assert.equal(await page.title(), 'Mute Drum Patterns with a Gate | BlokDust 2 Guide');
+    assert.deepEqual(await page.locator('.prose h2').allTextContents(), [
+      'How it works',
+      'Things to try',
+    ]);
+    const embed = page.locator('iframe.example-embed');
+    assert.equal(await embed.getAttribute('loading'), 'lazy');
+    assert.match((await embed.getAttribute('src')) ?? '', /^\/embed\/p[\w-]+\?theme=\d+$/);
+    assert(await page.locator('.prose + nav.example-pager').count());
+    const pages = page.locator('.example-pager a');
+    assert.deepEqual(await pages.evaluateAll((links) => links.map((a) => a.getAttribute('href'))), [
+      '/examples/song-form/',
+      '/examples/void-drop/',
+    ]);
+    assert.match(
+      (await pages.nth(1).textContent()) ?? '',
+      /Next example: Dropping Parts with a Void/,
+    );
+    assert(await page.locator('.prose a[href="/blocks/counter/"]').count());
+    assert(await page.locator('.related a[href="/blocks/gate/"]').count());
+    await page.goto(url + '/blocks/gate/');
+    assert(await page.locator('.example-list a[href="/examples/gate-mutes/"]').count());
+
     console.log(
       JSON.stringify({ pages: paths.size, internalLinks: links.size, socialImages: images.size }),
     );

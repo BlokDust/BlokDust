@@ -249,7 +249,7 @@
   },
   "tools/gallery/index.ts": {
     "comment-block-lines": 1,
-    "comment-line-length": 13
+    "comment-line-length": 12
   },
   "tools/lib/audio-descriptors.ts": {
     "comment-block-lines": 1,

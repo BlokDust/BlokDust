@@ -28,13 +28,11 @@ export function setUiSync<Value extends typeof uiSync>(value: Value): Value {
 
 export function init(): void {
   stage.skipOverlays = new Set(['recordButton']);
-  // the ported RecorderPanel draws it (with hover/recording states) The embed player (SHARING-0002,
-  // `/embed/<id>`) shows the stage only: no menus, panels or editing.
+  // the ported RecorderPanel draws it (with hover/recording states)
   stage.drawUi = (ctx) => {
     if (labels.length)
-      // embeds show them too
       drawLabels(ctx, stage.metrics, labels, theme.colors[theme.roles.txt], labelEdit?.id ?? null);
-    if (selectedLabels.size && !embedId) {
+    if (selectedLabels.size) {
       // selected labels: dashed as selected blocks are (stage.ts)
       const metrics = stage.metrics;
       ctx.save();
@@ -50,7 +48,11 @@ export function init(): void {
       ctx.stroke();
       ctx.restore();
     }
-    if (embedId) return;
+    if (embedId) {
+      syncScene(ctx);
+      scene.draw();
+      return;
+    }
     if (inside)
       drawInside(
         ctx,
@@ -68,11 +70,7 @@ export function init(): void {
         theme.roles.txt,
         `400 ${Math.round(10 * stage.metrics.unit)}px Dosis`,
       );
-    if (uiSync) {
-      uiSync = false;
-      scene.sync(ctx, theme, stage.zoom, stage.drag, [...v1Blocks.values()]);
-    }
-    scene.setView(stage.zoom, stage.drag);
+    syncScene(ctx);
     drawCorners(ctx); // after the scene's sync (v1's type sizes), before its panels
     scene.draw();
     setMakeStageAt(null);
@@ -133,4 +131,12 @@ function stageBlockLayers() {
   const def = BLOCKS_BY_ID.get('source.stage');
   if (!def) throw new Error('no source.stage manifest');
   return def.geometry.layers.filter((layer) => layer.units !== 'unit');
+}
+
+function syncScene(ctx: CanvasRenderingContext2D): void {
+  if (uiSync) {
+    uiSync = false;
+    scene.sync(ctx, theme, stage.zoom, stage.drag, [...v1Blocks.values()]);
+  }
+  scene.setView(stage.zoom, stage.drag);
 }

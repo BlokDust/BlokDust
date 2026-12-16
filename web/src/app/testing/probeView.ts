@@ -3,7 +3,7 @@ import { measure } from '../labels/labelEditing.ts';
 import { labelRect } from '../../stage/labels.ts';
 import type { ButtonBox } from '../../stage/makeStageButton.ts';
 import { stage } from '../boot/pixi.ts';
-import { labels } from '../model/patchModel.ts';
+import { labels, selectedLabels } from '../model/patchModel.ts';
 import { inside } from '../model/stageWorlds.ts';
 import { shareLink } from '../model/unsavedChanges.ts';
 import { ownDirty, ownLink, quickSaving } from '../share/ownLink.ts';
@@ -36,11 +36,17 @@ export function insideView() {
   };
 }
 
-/** Labels on the stage with their centres. */
+/** Labels on the stage with their centres, boxes (CSS px) and selection. */
 export function labelsView() {
   return labels.map((label) => {
     const rect = labelRect(measure, stage.metrics, label);
-    return { ...label, cx: toCss(rect.x + rect.w / 2), cy: toCss(rect.y + rect.h / 2) };
+    return {
+      ...label,
+      cx: toCss(rect.x + rect.w / 2),
+      cy: toCss(rect.y + rect.h / 2),
+      box: { x: toCss(rect.x), y: toCss(rect.y), w: toCss(rect.w), h: toCss(rect.h) },
+      selected: selectedLabels.has(label.id),
+    };
   });
 }
 

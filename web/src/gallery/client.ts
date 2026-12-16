@@ -49,7 +49,7 @@ async function call<T>(
   return j as T;
 }
 
-export type GallerySort = 'popular' | 'top' | 'new' | 'examples' | 'tutorials';
+export type GallerySort = 'new' | 'popular' | 'examples' | 'tutorials';
 export const browse = (sort: GallerySort, query: string, page: number) =>
   call<GalleryPage>('GET', `gallery?sort=${sort}&q=${encodeURIComponent(query)}&page=${page}`);
 /** Out of the gallery: the owning account, or this browser's edit token (publishing itself is part

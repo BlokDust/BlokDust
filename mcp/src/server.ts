@@ -175,6 +175,16 @@ function registerTools(server: McpServer, options: ServerOptions) {
           ),
         tempo: z.number().optional(),
         title: z.string().optional(),
+        labels: z
+          .array(
+            z.object({
+              text: z.string().describe('Short words, one line, shown in capitals'),
+              near: z.string().describe('The block the label sits beside'),
+              side: z.enum(['above', 'below', 'left', 'right']).optional(),
+            }),
+          )
+          .optional()
+          .describe('Words on the stage that explain the patch, each beside a block'),
       }),
       annotations: READ_ONLY,
     },

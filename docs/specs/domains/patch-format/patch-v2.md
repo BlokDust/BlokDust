@@ -20,12 +20,12 @@ state and files, and the backend.
   `meta.title` (R10).
 - **R2a.** *(owner)* `view` is the view the patch was saved at (`x`, `y`: the stage offset in grid units; `zoom`).
   Every save records it; opening shows it; Insert ignores it; the engine never reads it. Without one, opening fits
-  the blocks: centred at the closest zoom showing them all, at most one zoom step past the default.
+  blocks and labels below the menus, as close as one step past the default zoom.
 - **R2b.** *(owner)* Params hold a block's state as it is now, including what the engine changes itself: a Toggle's
   `logic` follows its hits, so every reopened patch has each Toggle as it was (v1 kept `Params.logic`). That change
   alone is not an unsaved edit.
 - **R2c.** *(UI-0011)* `labels` are notes on the stage: `{ id, text, x, y }`, `x`/`y` in grid units (half cells
-  allowed), `text` length-limited. The engine never reads them; Insert brings them along, moved with the blocks.
+  allowed), `text` length-limited, newlines break lines. The engine never reads them; Insert brings them along, moved with the blocks.
 - **R3.** Block `type` is a stable namespaced id from the manifests (`source.*`, `fx.*`, `power.*`, `input.*`). Params
   are in the manifest's real units; unknown params are dropped with a warning; missing ones take defaults.
 - **R3a.** *(AUDIO-0003)* An LFO names what it moves in `target`, `"<block id>:<param key>"` (patch ids; Insert rewrites

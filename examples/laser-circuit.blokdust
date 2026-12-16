@@ -1,0 +1,186 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Laser Circuit"
+  },
+  "seed": 1,
+  "tempo": 100,
+  "blocks": [
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": -16,
+      "y": -5
+    },
+    {
+      "id": "clock",
+      "type": "power.emitter",
+      "x": -12,
+      "y": -5,
+      "params": {
+        "sync": true,
+        "division": 4,
+        "speed": 8,
+        "angle": 0,
+        "range": 195
+      }
+    },
+    {
+      "id": "pulse1",
+      "type": "power.pulse",
+      "x": 0,
+      "y": -5,
+      "params": {
+        "sync": true,
+        "pulseBeats": 0.25,
+        "delayBeats": 0
+      }
+    },
+    {
+      "id": "laser1",
+      "type": "power.laser",
+      "x": 3,
+      "y": -5,
+      "params": {
+        "angle": 0,
+        "range": 210
+      }
+    },
+    {
+      "id": "pulse2",
+      "type": "power.pulse",
+      "x": 16,
+      "y": -5,
+      "params": {
+        "sync": true,
+        "pulseBeats": 0.25,
+        "delayBeats": 0.5
+      }
+    },
+    {
+      "id": "laser2",
+      "type": "power.laser",
+      "x": 16,
+      "y": -2,
+      "params": {
+        "angle": 90,
+        "range": 210
+      }
+    },
+    {
+      "id": "pulse3",
+      "type": "power.pulse",
+      "x": 16,
+      "y": 11,
+      "params": {
+        "sync": true,
+        "pulseBeats": 0.25,
+        "delayBeats": 0.5
+      }
+    },
+    {
+      "id": "laser3",
+      "type": "power.laser",
+      "x": 13,
+      "y": 11,
+      "params": {
+        "angle": -180,
+        "range": 210
+      }
+    },
+    {
+      "id": "pulse4",
+      "type": "power.pulse",
+      "x": 0,
+      "y": 11,
+      "params": {
+        "sync": true,
+        "pulseBeats": 0.25,
+        "delayBeats": 0.5
+      }
+    },
+    {
+      "id": "tone1",
+      "type": "source.tone",
+      "x": 8,
+      "y": -5,
+      "params": {
+        "waveform": 0,
+        "transpose": 0
+      }
+    },
+    {
+      "id": "tone2",
+      "type": "source.tone",
+      "x": 16,
+      "y": 3,
+      "params": {
+        "waveform": 0,
+        "transpose": 7
+      }
+    },
+    {
+      "id": "tone3",
+      "type": "source.tone",
+      "x": 8,
+      "y": 11,
+      "params": {
+        "waveform": 0,
+        "transpose": 3
+      }
+    },
+    {
+      "id": "tone4",
+      "type": "source.tone",
+      "x": 0,
+      "y": 6,
+      "params": {
+        "waveform": 0,
+        "transpose": 10
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "clock"
+    ],
+    [
+      "pulse1",
+      "laser1"
+    ],
+    [
+      "pulse2",
+      "laser2"
+    ],
+    [
+      "pulse3",
+      "laser3"
+    ],
+    [
+      "pulse4",
+      "tone4"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "1. Each Pulse switches its\nLaser on for a moment",
+      "x": -1,
+      "y": -2
+    },
+    {
+      "id": "l2",
+      "text": "2. The beam plays this Tone\nand collides with the\nnext Pulse",
+      "x": 7.5,
+      "y": -10.24
+    },
+    {
+      "id": "l3",
+      "text": "3. This Pulse waits half a\nbeat before its Laser\nswitches on",
+      "x": 19,
+      "y": -5.5
+    }
+  ]
+}

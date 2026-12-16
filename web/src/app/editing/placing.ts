@@ -2,7 +2,8 @@
 import { stage } from '../boot/pixi.ts';
 import { moveBlock, removeBlock } from './deleteBlocks.ts';
 import { pushUndo, uidsOf, undoStack } from './undoSteps.ts';
-import { model } from '../model/patchModel.ts';
+import { labelsChanged } from '../labels/labels.ts';
+import { labels, model, selectedLabels } from '../model/patchModel.ts';
 
 /** Browser-test hooks. */
 declare global {
@@ -13,6 +14,7 @@ declare global {
 
 export let placing: {
   ids: number[];
+  labels: string[];
   at: { x: number; y: number };
   touch: boolean;
   grabbed?: boolean;
@@ -22,12 +24,18 @@ export let lastPointer: { x: number; y: number } | null = null;
 
 export let lastPointerType = 'mouse';
 
-export function startPlacing(ids: number[], touch: boolean, at: { x: number; y: number }): void {
-  if (!ids.length) return;
-  placing = { ids, at: { x: Math.round(at.x), y: Math.round(at.y) }, touch };
+export function startPlacing(
+  ids: number[],
+  touch: boolean,
+  at: { x: number; y: number },
+  labelIds: string[] = [],
+): void {
+  if (!ids.length && !labelIds.length) return;
+  placing = { ids, labels: labelIds, at: { x: Math.round(at.x), y: Math.round(at.y) }, touch };
   stage.placing = new Set(ids);
   for (const id of ids) stage.toFront(id);
-  pushUndo({ kind: 'add', uids: uidsOf(ids) });
+  for (const id of labelIds) selectedLabels.add(id);
+  pushUndo({ kind: 'add', uids: uidsOf(ids), ...(labelIds.length ? { labels: labelIds } : {}) });
   stage.redraw();
 }
 
@@ -43,17 +51,27 @@ export function placeAt(gx: number, gy: number): void {
     const b = model.get(id);
     if (b) moveBlock(id, b.x + dx, b.y + dy);
   }
+  for (const label of labels)
+    if (placing.labels.includes(label.id)) {
+      label.x += dx;
+      label.y += dy;
+    }
   placing.at = { x, y };
+  stage.redraw();
 }
 
 export function endPlacing(cancel: boolean): void {
   if (!placing) return;
+  const placed = new Set(placing.labels);
   if (cancel) {
     const uids = new Set(placing.ids.map((id) => model.get(id)?.uid));
     for (const id of placing.ids) removeBlock(id);
+    for (let i = labels.length - 1; i >= 0; i--) if (placed.has(labels[i].id)) labels.splice(i, 1);
     const top = undoStack.at(-1);
     if (top?.kind === 'add' && top.uids.every((uid) => uids.has(uid))) undoStack.pop();
   }
+  for (const id of placed) selectedLabels.delete(id);
+  if (placed.size) labelsChanged();
   placing = null;
   stage.placing = new Set();
   stage.redraw();

@@ -38,13 +38,14 @@ export const readLabels = (list: unknown): Label[] =>
       : [],
   );
 
-/** Add labels, giving each an id no other label has. */
-export function addLabels(list: Label[]): void {
-  for (const label of list) {
+/** Add labels, giving each an id no other label has; their ids. */
+export function addLabels(list: Label[]): string[] {
+  return list.map((label) => {
     let id = label.id;
     for (let k = 1; labels.some((other) => other.id === id); k++) id = `l${labels.length + k}`;
     labels.push({ ...label, id });
-  }
+    return id;
+  });
 }
 
 /** A new label from the menu: it follows the pointer until that lifts, then opens for typing. */

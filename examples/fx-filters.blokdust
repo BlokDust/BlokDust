@@ -1,0 +1,554 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Effects: Filters"
+  },
+  "seed": 1,
+  "tempo": 110,
+  "blocks": [
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": 0,
+      "y": 11
+    },
+    {
+      "id": "t1",
+      "type": "source.tone",
+      "x": -26,
+      "y": -7,
+      "params": {
+        "waveform": 3,
+        "transpose": -12
+      }
+    },
+    {
+      "id": "t1_chord",
+      "type": "fx.chord",
+      "x": -29,
+      "y": -11
+    },
+    {
+      "id": "t1_arp",
+      "type": "fx.arpeggiator",
+      "x": -23,
+      "y": -11,
+      "params": {
+        "pattern": 2,
+        "sync": true,
+        "division": 0.25,
+        "octaves": 2
+      }
+    },
+    {
+      "id": "t1_env",
+      "type": "fx.envelope",
+      "x": -30,
+      "y": -6,
+      "params": {
+        "attack": 0,
+        "decay": 0.18,
+        "sustain": 0.25,
+        "release": 0.25
+      }
+    },
+    {
+      "id": "t1_count",
+      "type": "power.counter",
+      "x": -26,
+      "y": -1,
+      "params": {
+        "steps": 5,
+        "pattern": 1
+      }
+    },
+    {
+      "id": "t1_clock",
+      "type": "power.emitter",
+      "x": -4,
+      "y": 10,
+      "params": {
+        "sync": true,
+        "division": 8,
+        "speed": 10,
+        "angle": -153,
+        "range": 384
+      }
+    },
+    {
+      "id": "t2",
+      "type": "source.tone",
+      "x": -13,
+      "y": -7,
+      "params": {
+        "waveform": 3,
+        "transpose": -12
+      }
+    },
+    {
+      "id": "t2_chord",
+      "type": "fx.chord",
+      "x": -16,
+      "y": -11
+    },
+    {
+      "id": "t2_arp",
+      "type": "fx.arpeggiator",
+      "x": -10,
+      "y": -11,
+      "params": {
+        "pattern": 2,
+        "sync": true,
+        "division": 0.25,
+        "octaves": 2
+      }
+    },
+    {
+      "id": "t2_env",
+      "type": "fx.envelope",
+      "x": -17,
+      "y": -6,
+      "params": {
+        "attack": 0,
+        "decay": 0.18,
+        "sustain": 0.25,
+        "release": 0.25
+      }
+    },
+    {
+      "id": "t2_fx",
+      "type": "fx.filter",
+      "x": -10,
+      "y": -4,
+      "params": {
+        "type": 1,
+        "frequency": 700,
+        "gain": 12
+      }
+    },
+    {
+      "id": "t2_count",
+      "type": "power.counter",
+      "x": -13,
+      "y": -1,
+      "params": {
+        "steps": 5,
+        "pattern": 2
+      }
+    },
+    {
+      "id": "t2_clock",
+      "type": "power.emitter",
+      "x": -2,
+      "y": 8,
+      "params": {
+        "sync": true,
+        "division": 8,
+        "speed": 10,
+        "angle": -141,
+        "range": 228
+      }
+    },
+    {
+      "id": "t3",
+      "type": "source.tone",
+      "x": 0,
+      "y": -7,
+      "params": {
+        "waveform": 3,
+        "transpose": -12
+      }
+    },
+    {
+      "id": "t3_chord",
+      "type": "fx.chord",
+      "x": -3,
+      "y": -11
+    },
+    {
+      "id": "t3_arp",
+      "type": "fx.arpeggiator",
+      "x": 3,
+      "y": -11,
+      "params": {
+        "pattern": 2,
+        "sync": true,
+        "division": 0.25,
+        "octaves": 2
+      }
+    },
+    {
+      "id": "t3_env",
+      "type": "fx.envelope",
+      "x": -4,
+      "y": -6,
+      "params": {
+        "attack": 0,
+        "decay": 0.18,
+        "sustain": 0.25,
+        "release": 0.25
+      }
+    },
+    {
+      "id": "t3_fx",
+      "type": "fx.eq",
+      "x": 3,
+      "y": -4,
+      "params": {
+        "gain_1": 14,
+        "gain_2": -16,
+        "frequency_2": 600,
+        "gain_4": 12
+      }
+    },
+    {
+      "id": "t3_count",
+      "type": "power.counter",
+      "x": 0,
+      "y": -1,
+      "params": {
+        "steps": 5,
+        "pattern": 4
+      }
+    },
+    {
+      "id": "t3_clock",
+      "type": "power.emitter",
+      "x": 0,
+      "y": 7,
+      "params": {
+        "sync": true,
+        "division": 8,
+        "speed": 10,
+        "angle": -90,
+        "range": 135
+      }
+    },
+    {
+      "id": "t4",
+      "type": "source.tone",
+      "x": 13,
+      "y": -7,
+      "params": {
+        "waveform": 3,
+        "transpose": -12
+      }
+    },
+    {
+      "id": "t4_chord",
+      "type": "fx.chord",
+      "x": 10,
+      "y": -11
+    },
+    {
+      "id": "t4_arp",
+      "type": "fx.arpeggiator",
+      "x": 16,
+      "y": -11,
+      "params": {
+        "pattern": 2,
+        "sync": true,
+        "division": 0.25,
+        "octaves": 2
+      }
+    },
+    {
+      "id": "t4_env",
+      "type": "fx.envelope",
+      "x": 9,
+      "y": -6,
+      "params": {
+        "attack": 0,
+        "decay": 0.18,
+        "sustain": 0.25,
+        "release": 0.25
+      }
+    },
+    {
+      "id": "t4_fx",
+      "type": "fx.auto-wah",
+      "x": 16,
+      "y": -4,
+      "params": {
+        "mix": 0.3,
+        "octaves": 5,
+        "baseFrequency": 150
+      }
+    },
+    {
+      "id": "t4_count",
+      "type": "power.counter",
+      "x": 13,
+      "y": -1,
+      "params": {
+        "steps": 5,
+        "pattern": 8
+      }
+    },
+    {
+      "id": "t4_clock",
+      "type": "power.emitter",
+      "x": 2,
+      "y": 8,
+      "params": {
+        "sync": true,
+        "division": 8,
+        "speed": 10,
+        "angle": -39,
+        "range": 228
+      }
+    },
+    {
+      "id": "t5",
+      "type": "source.tone",
+      "x": 26,
+      "y": -7,
+      "params": {
+        "waveform": 3,
+        "transpose": -12
+      }
+    },
+    {
+      "id": "t5_chord",
+      "type": "fx.chord",
+      "x": 23,
+      "y": -11
+    },
+    {
+      "id": "t5_arp",
+      "type": "fx.arpeggiator",
+      "x": 29,
+      "y": -11,
+      "params": {
+        "pattern": 2,
+        "sync": true,
+        "division": 0.25,
+        "octaves": 2
+      }
+    },
+    {
+      "id": "t5_env",
+      "type": "fx.envelope",
+      "x": 22,
+      "y": -6,
+      "params": {
+        "attack": 0,
+        "decay": 0.18,
+        "sustain": 0.25,
+        "release": 0.25
+      }
+    },
+    {
+      "id": "t5_fx",
+      "type": "fx.chomp",
+      "x": 29,
+      "y": -4,
+      "params": {
+        "rate": 40,
+        "Q": 3,
+        "gain": 15
+      }
+    },
+    {
+      "id": "t5_count",
+      "type": "power.counter",
+      "x": 26,
+      "y": -1,
+      "params": {
+        "steps": 5,
+        "pattern": 16
+      }
+    },
+    {
+      "id": "t5_clock",
+      "type": "power.emitter",
+      "x": 4,
+      "y": 10,
+      "params": {
+        "sync": true,
+        "division": 8,
+        "speed": 10,
+        "angle": -27,
+        "range": 384
+      }
+    },
+    {
+      "id": "keys",
+      "type": "input.computer-keyboard",
+      "x": -12,
+      "y": 11,
+      "params": {
+        "isPolyphonic": true
+      }
+    },
+    {
+      "id": "pad",
+      "type": "input.touchpad",
+      "x": 12,
+      "y": 11
+    }
+  ],
+  "connectionOrder": [
+    [
+      "t1",
+      "t1_chord"
+    ],
+    [
+      "t1",
+      "t1_arp"
+    ],
+    [
+      "t1",
+      "t1_env"
+    ],
+    [
+      "t1_count",
+      "t1"
+    ],
+    [
+      "power",
+      "t1_clock"
+    ],
+    [
+      "t2",
+      "t2_chord"
+    ],
+    [
+      "t2",
+      "t2_arp"
+    ],
+    [
+      "t2",
+      "t2_env"
+    ],
+    [
+      "t2",
+      "t2_fx"
+    ],
+    [
+      "t2_count",
+      "t2"
+    ],
+    [
+      "power",
+      "t2_clock"
+    ],
+    [
+      "t3",
+      "t3_chord"
+    ],
+    [
+      "t3",
+      "t3_arp"
+    ],
+    [
+      "t3",
+      "t3_env"
+    ],
+    [
+      "t3",
+      "t3_fx"
+    ],
+    [
+      "t3_count",
+      "t3"
+    ],
+    [
+      "power",
+      "t3_clock"
+    ],
+    [
+      "t4",
+      "t4_chord"
+    ],
+    [
+      "t4",
+      "t4_arp"
+    ],
+    [
+      "t4",
+      "t4_env"
+    ],
+    [
+      "t4",
+      "t4_fx"
+    ],
+    [
+      "t4_count",
+      "t4"
+    ],
+    [
+      "power",
+      "t4_clock"
+    ],
+    [
+      "t5",
+      "t5_chord"
+    ],
+    [
+      "t5",
+      "t5_arp"
+    ],
+    [
+      "t5",
+      "t5_env"
+    ],
+    [
+      "t5",
+      "t5_fx"
+    ],
+    [
+      "t5_count",
+      "t5"
+    ],
+    [
+      "power",
+      "t5_clock"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "The Tones take turns,\ntwo bars each",
+      "x": -27.5,
+      "y": -4.5
+    },
+    {
+      "id": "l2",
+      "text": "1. No effect",
+      "x": -27,
+      "y": 2
+    },
+    {
+      "id": "l3",
+      "text": "2. Filter:\ncuts the highs",
+      "x": -9,
+      "y": -1.5
+    },
+    {
+      "id": "l4",
+      "text": "3. EQ: lows\nand highs up,\nmiddle down",
+      "x": 4,
+      "y": -1.5
+    },
+    {
+      "id": "l5",
+      "text": "4. AutoWah: a\nfilter that\nfollows the\nvolume",
+      "x": 17,
+      "y": -1.5
+    },
+    {
+      "id": "l6",
+      "text": "5. Chomp: a\nfilter that\nmoves at\nrandom",
+      "x": 30,
+      "y": -1.5
+    },
+    {
+      "id": "l7",
+      "text": "Drag the Keyboard or Touchpad\nnext to a Tone to play it",
+      "x": -13,
+      "y": 14
+    }
+  ]
+}

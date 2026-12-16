@@ -1,0 +1,88 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Touchpad Chords"
+  },
+  "seed": 1,
+  "tempo": 100,
+  "blocks": [
+    {
+      "id": "pad",
+      "type": "input.touchpad",
+      "x": -2,
+      "y": 0,
+      "params": {
+        "scale": 1
+      }
+    },
+    {
+      "id": "wave",
+      "type": "source.wavetable",
+      "x": 3,
+      "y": 0,
+      "params": {
+        "table": 2
+      }
+    },
+    {
+      "id": "chord",
+      "type": "fx.chord",
+      "x": 6,
+      "y": -4
+    },
+    {
+      "id": "env",
+      "type": "fx.envelope",
+      "x": 7,
+      "y": 1,
+      "params": {
+        "attack": 0.05,
+        "decay": 1,
+        "sustain": 0.6,
+        "release": 2
+      }
+    },
+    {
+      "id": "rev",
+      "type": "fx.reverb",
+      "x": 3,
+      "y": 5,
+      "params": {
+        "mix": 0.5
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "pad",
+      "wave"
+    ],
+    [
+      "wave",
+      "chord"
+    ],
+    [
+      "wave",
+      "env"
+    ],
+    [
+      "wave",
+      "rev"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "Open the Touchpad and\nplay its pads",
+      "x": -5,
+      "y": -4.12
+    },
+    {
+      "id": "l2",
+      "text": "The Chord block turns each\npad into a chord",
+      "x": 5,
+      "y": -8.120000000000001
+    }
+  ]
+}

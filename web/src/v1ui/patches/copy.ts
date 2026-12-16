@@ -41,7 +41,6 @@ export const COPY = {
   search: 'Search',
   sorts: {
     popular: 'Popular',
-    top: 'All Time Top',
     new: 'New',
     examples: 'Examples',
     tutorials: 'Tutorials',

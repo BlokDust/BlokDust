@@ -49,7 +49,6 @@ export async function presetExamples({ anon, carol }: Pick<Cast, 'anon' | 'carol
       examples: examples.items.map((item) => `${item.title} @${item.by}`),
     },
   );
-  // TUTORIALS has no button while there are none; the API still lists them.
   const tutorialsEmpty = (await galleryItems(anon, 'sort=tutorials')).length;
   const fifth = seeded.added?.[4]?.id;
   if (!fifth) throw new Error('bd gallery presets added no fifth example');
@@ -59,11 +58,17 @@ export async function presetExamples({ anon, carol }: Pick<Cast, 'anon' | 'carol
     window.__bd_probe.scene.PatchesPanel.sortButtons().map((button) => button.label),
   );
   check(
-    'R16: bd gallery kind moves one to TUTORIALS (API); the sorts read POPULAR · ALL TIME TOP · NEW · EXAMPLES',
+    'R16: bd gallery kind moves one to TUTORIALS; R13: the sorts read NEW · POPULAR · EXAMPLES · TUTORIALS',
     tutorialsEmpty === 0 &&
       tutorials.join() === 'Step Sequencer' &&
-      sorts.join() === 'POPULAR,ALL TIME TOP,NEW,EXAMPLES',
+      sorts.join() === 'NEW,POPULAR,EXAMPLES,TUTORIALS',
     { tutorialsEmpty, tutorials, sorts },
+  );
+  const popular = (await galleryItems(anon, 'sort=popular')).map((row) => row.by);
+  check(
+    "R7: POPULAR leaves out @blokdust's EXAMPLES and TUTORIALS",
+    !popular.includes('blokdust'),
+    { popular },
   );
   await press(carol, 'sort_examples', 300);
   await idle(carol);

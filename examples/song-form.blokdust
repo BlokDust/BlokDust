@@ -1,0 +1,273 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Song Form with Counters"
+  },
+  "seed": 1,
+  "tempo": 116,
+  "blocks": [
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": 2,
+      "y": 14
+    },
+    {
+      "id": "bar",
+      "type": "power.emitter",
+      "x": 2,
+      "y": 11,
+      "params": {
+        "sync": true,
+        "division": 4,
+        "speed": 8,
+        "angle": -90,
+        "range": 330
+      }
+    },
+    {
+      "id": "prism",
+      "type": "power.prism",
+      "x": 2,
+      "y": 5,
+      "params": {
+        "angle": -90,
+        "streams": 2,
+        "spread": 120
+      }
+    },
+    {
+      "id": "count_a",
+      "type": "power.counter",
+      "x": -8,
+      "y": -1,
+      "params": {
+        "steps": 4,
+        "pattern": 11
+      }
+    },
+    {
+      "id": "count_b",
+      "type": "power.counter",
+      "x": 12,
+      "y": -1,
+      "params": {
+        "steps": 4,
+        "pattern": 4
+      }
+    },
+    {
+      "id": "a",
+      "type": "source.tone",
+      "x": -10,
+      "y": -6,
+      "params": {
+        "waveform": 3,
+        "transpose": -12
+      }
+    },
+    {
+      "id": "a_chord",
+      "type": "fx.chord",
+      "x": -13,
+      "y": -9
+    },
+    {
+      "id": "a_arp",
+      "type": "fx.arpeggiator",
+      "x": -7,
+      "y": -9,
+      "params": {
+        "pattern": 2,
+        "sync": true,
+        "division": 0.25,
+        "octaves": 2
+      }
+    },
+    {
+      "id": "a_env",
+      "type": "fx.envelope",
+      "x": -14,
+      "y": -5,
+      "params": {
+        "attack": 0,
+        "decay": 0.18,
+        "sustain": 0.25,
+        "release": 0.25
+      }
+    },
+    {
+      "id": "b",
+      "type": "source.tone",
+      "x": 14,
+      "y": -6,
+      "params": {
+        "waveform": 2,
+        "transpose": -7
+      }
+    },
+    {
+      "id": "b_chord",
+      "type": "fx.chord",
+      "x": 17,
+      "y": -9,
+      "params": {
+        "key": 0
+      }
+    },
+    {
+      "id": "b_arp",
+      "type": "fx.arpeggiator",
+      "x": 11,
+      "y": -9,
+      "params": {
+        "pattern": 1,
+        "sync": true,
+        "division": 0.125,
+        "octaves": 2
+      }
+    },
+    {
+      "id": "b_env",
+      "type": "fx.envelope",
+      "x": 18,
+      "y": -5,
+      "params": {
+        "attack": 0,
+        "decay": 0.18,
+        "sustain": 0.25,
+        "release": 0.25
+      }
+    },
+    {
+      "id": "a_f",
+      "type": "fx.filter",
+      "x": -10,
+      "y": -11,
+      "params": {
+        "type": 1,
+        "frequency": 1400,
+        "gain": 6
+      }
+    },
+    {
+      "id": "b_r",
+      "type": "fx.reverb",
+      "x": 14,
+      "y": -11,
+      "params": {
+        "mix": 0.35
+      }
+    },
+    {
+      "id": "kick",
+      "type": "source.tone",
+      "x": 16,
+      "y": 14,
+      "params": {
+        "waveform": 0,
+        "transpose": -24
+      }
+    },
+    {
+      "id": "kick_env",
+      "type": "fx.envelope",
+      "x": 20,
+      "y": 14,
+      "params": {
+        "attack": 0,
+        "decay": 0.18,
+        "sustain": 0,
+        "release": 0.12
+      }
+    },
+    {
+      "id": "kick_clock",
+      "type": "power.emitter",
+      "x": 6,
+      "y": 15,
+      "params": {
+        "sync": true,
+        "division": 1,
+        "speed": 8,
+        "angle": -6,
+        "range": 166
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "bar"
+    ],
+    [
+      "a",
+      "a_chord"
+    ],
+    [
+      "a",
+      "a_arp"
+    ],
+    [
+      "a",
+      "a_env"
+    ],
+    [
+      "b",
+      "b_chord"
+    ],
+    [
+      "b",
+      "b_arp"
+    ],
+    [
+      "b",
+      "b_env"
+    ],
+    [
+      "count_a",
+      "a"
+    ],
+    [
+      "count_b",
+      "b"
+    ],
+    [
+      "a",
+      "a_f"
+    ],
+    [
+      "b",
+      "b_r"
+    ],
+    [
+      "kick",
+      "kick_env"
+    ],
+    [
+      "power",
+      "kick_clock"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "1. This Emitter fires\nonce a bar",
+      "x": 5,
+      "y": 10.5
+    },
+    {
+      "id": "l2",
+      "text": "2. This Counter plays part A\nin bars 1, 2 and 4",
+      "x": -9,
+      "y": 2
+    },
+    {
+      "id": "l3",
+      "text": "3. This one plays part B\nin bar 3",
+      "x": 11,
+      "y": 2
+    }
+  ]
+}

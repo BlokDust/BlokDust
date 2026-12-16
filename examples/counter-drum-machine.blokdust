@@ -1,0 +1,222 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Counter Drum Machine"
+  },
+  "seed": 1,
+  "tempo": 118,
+  "blocks": [
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": -2,
+      "y": 13
+    },
+    {
+      "id": "clock",
+      "type": "power.emitter",
+      "x": -2,
+      "y": 10,
+      "params": {
+        "sync": true,
+        "division": 0.25,
+        "speed": 8,
+        "angle": -90,
+        "range": 600
+      }
+    },
+    {
+      "id": "prism",
+      "type": "power.prism",
+      "x": -2,
+      "y": 4,
+      "params": {
+        "angle": -90,
+        "streams": 3,
+        "spread": 120
+      }
+    },
+    {
+      "id": "kick_counter",
+      "type": "power.counter",
+      "x": -11,
+      "y": -1,
+      "params": {
+        "steps": 16,
+        "hits": 4
+      }
+    },
+    {
+      "id": "kick",
+      "type": "source.tone",
+      "x": -15,
+      "y": -3,
+      "params": {
+        "waveform": 0,
+        "transpose": -24
+      }
+    },
+    {
+      "id": "kick_env",
+      "type": "fx.envelope",
+      "x": -18,
+      "y": -5,
+      "params": {
+        "attack": 0,
+        "decay": 0.18,
+        "sustain": 0,
+        "release": 0.12
+      }
+    },
+    {
+      "id": "snare_counter",
+      "type": "power.counter",
+      "x": -2,
+      "y": -6,
+      "params": {
+        "steps": 16,
+        "hits": 2,
+        "rotate": 4
+      }
+    },
+    {
+      "id": "snare",
+      "type": "source.noise",
+      "x": -2,
+      "y": -11,
+      "params": {
+        "waveform": 1
+      }
+    },
+    {
+      "id": "snare_env",
+      "type": "fx.envelope",
+      "x": -2,
+      "y": -14,
+      "params": {
+        "attack": 0,
+        "decay": 0.12,
+        "sustain": 0,
+        "release": 0.12
+      }
+    },
+    {
+      "id": "snare_f",
+      "type": "fx.filter",
+      "x": 2,
+      "y": -14,
+      "params": {
+        "type": 3,
+        "frequency": 1800,
+        "Q": 1
+      }
+    },
+    {
+      "id": "hat_counter",
+      "type": "power.counter",
+      "x": 7,
+      "y": -1,
+      "params": {
+        "steps": 16,
+        "hits": 8,
+        "rotate": 1
+      }
+    },
+    {
+      "id": "hat",
+      "type": "source.noise",
+      "x": 11,
+      "y": -3,
+      "params": {
+        "waveform": 0
+      }
+    },
+    {
+      "id": "hat_env",
+      "type": "fx.envelope",
+      "x": 14,
+      "y": -5,
+      "params": {
+        "attack": 0,
+        "decay": 0.04,
+        "sustain": 0,
+        "release": 0.05
+      }
+    },
+    {
+      "id": "hat_f",
+      "type": "fx.filter",
+      "x": 16,
+      "y": -2,
+      "params": {
+        "type": 2,
+        "frequency": 7000
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "clock"
+    ],
+    [
+      "kick",
+      "kick_env"
+    ],
+    [
+      "kick_counter",
+      "kick"
+    ],
+    [
+      "snare",
+      "snare_env"
+    ],
+    [
+      "snare",
+      "snare_f"
+    ],
+    [
+      "snare_counter",
+      "snare"
+    ],
+    [
+      "hat",
+      "hat_env"
+    ],
+    [
+      "hat",
+      "hat_f"
+    ],
+    [
+      "hat_counter",
+      "hat"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "1. This Emitter fires four\nparticles a beat",
+      "x": 1,
+      "y": 9.5
+    },
+    {
+      "id": "l2",
+      "text": "2. The Prism splits each\nparticle three ways",
+      "x": 1,
+      "y": 4
+    },
+    {
+      "id": "l3",
+      "text": "3. Each Counter moves a step\nper hit and plays its drum\non the steps that are on",
+      "x": -8,
+      "y": -1
+    },
+    {
+      "id": "l4",
+      "text": "Open a Counter to change\nits Steps and Hits",
+      "x": 9,
+      "y": 0.5
+    }
+  ]
+}

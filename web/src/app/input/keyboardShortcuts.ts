@@ -55,7 +55,8 @@ export function init(): void {
         event.key.toLowerCase() === 'g' &&
         selection.size > 0 &&
         !inside &&
-        !juce
+        !juce &&
+        !embedId
       ) {
         event.preventDefault();
         makeStage();
@@ -114,6 +115,7 @@ export function init(): void {
         scene.OptionsPanel.Close();
         return;
       }
+      if (embedId) return;
       if (mod && !event.shiftKey && k === 'd' && selectionSize()) {
         event.preventDefault();
         const made = copyBlocks([...selection], 2, 2),
@@ -133,6 +135,7 @@ export function init(): void {
     }
     if (
       (event.key === 'Delete' || event.key === 'Backspace') &&
+      !embedId &&
       scene.SelectedBlock &&
       tag !== 'INPUT' &&
       tag !== 'TEXTAREA'

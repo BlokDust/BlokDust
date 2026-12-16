@@ -1,0 +1,99 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Microphone Effects"
+  },
+  "seed": 1,
+  "tempo": 100,
+  "blocks": [
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": -1,
+      "y": 0
+    },
+    {
+      "id": "mic",
+      "type": "source.microphone",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "id": "pitch",
+      "type": "fx.pitch-shifter",
+      "x": 6,
+      "y": -4,
+      "params": {
+        "pitchOffset": -5,
+        "mix": 0.6
+      }
+    },
+    {
+      "id": "chorus",
+      "type": "fx.chorus",
+      "x": 7,
+      "y": 1,
+      "params": {
+        "depth": 0.8
+      }
+    },
+    {
+      "id": "delay",
+      "type": "fx.stereo-delay",
+      "x": 3,
+      "y": -5,
+      "params": {
+        "sync": true,
+        "delayBeats": 0.75,
+        "feedback": 0.45,
+        "mix": 0.35
+      }
+    },
+    {
+      "id": "rev",
+      "type": "fx.reverb",
+      "x": 0,
+      "y": -4,
+      "params": {
+        "mix": 0.4
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "mic"
+    ],
+    [
+      "mic",
+      "pitch"
+    ],
+    [
+      "mic",
+      "chorus"
+    ],
+    [
+      "mic",
+      "delay"
+    ],
+    [
+      "mic",
+      "rev"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "Sing or talk into your\nmicrophone. Use headphones\nto avoid feedback",
+      "x": 3,
+      "y": 3.5
+    },
+    {
+      "id": "l2",
+      "text": "The Pitch Shifter adds\na lower copy",
+      "x": 9,
+      "y": -4
+    }
+  ]
+}

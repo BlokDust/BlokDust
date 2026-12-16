@@ -1,0 +1,85 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Granular Textures"
+  },
+  "seed": 1,
+  "tempo": 90,
+  "blocks": [
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": -4,
+      "y": -3
+    },
+    {
+      "id": "grains",
+      "type": "source.granular",
+      "x": 1,
+      "y": -1,
+      "params": {
+        "density": 8,
+        "grainlength": 0.2,
+        "spread": 1
+      }
+    },
+    {
+      "id": "lfo",
+      "type": "fx.lfo",
+      "x": 5,
+      "y": -4,
+      "params": {
+        "target": "grains:grainlength",
+        "rate": 0.07,
+        "depth": 0.8
+      }
+    },
+    {
+      "id": "lfo2",
+      "type": "fx.lfo",
+      "x": -2,
+      "y": 3,
+      "params": {
+        "target": "grains:spread",
+        "rate": 0.11,
+        "depth": 0.7,
+        "shape": 2
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "grains"
+    ],
+    [
+      "lfo",
+      "grains"
+    ],
+    [
+      "lfo2",
+      "grains"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "Granular plays a recording\nas tiny grains",
+      "x": 4,
+      "y": 2
+    },
+    {
+      "id": "l2",
+      "text": "This LFO moves the\ngrain length",
+      "x": 4,
+      "y": -8.120000000000001
+    },
+    {
+      "id": "l3",
+      "text": "This one moves the spread",
+      "x": -3,
+      "y": 6
+    }
+  ]
+}

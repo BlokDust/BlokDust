@@ -21,16 +21,16 @@ Lets any MCP client turn an idea into a patch that plays, checked against the re
 **What the model can learn**
 - **R2.** *(owner)* Everything the server says about a block or param comes from its manifest (DATA-0002). Every param
   has a plain-English description; codegen refuses a manifest without one.
-- **R3.** Resources: a patch guide (format, grid, proximity, power, chain order, LFO targets, sample refs, a worked
-  example), a catalogue of every block, and one resource per block.
+- **R3.** Resources: a patch guide (format with labels, grid, proximity, power, chain order, LFO targets, sample
+  refs, a worked example), a catalogue of every block, and one resource per block.
 - **R3a.** *(owner)* It offers no Stage blocks.
 - **R4.** `find_blocks` answers any block question in one call, filtering by text, kind, category, param and ids
   together, with summary or full detail per block.
 
 **Checking a patch**
 - **R5.** `validate_patch` reports errors (it would not load as meant: wrong format or version, over the size or block
-  limit, unknown block type, duplicate id, unknown or out-of-range param, LFO target that resolves to nothing, Stages)
-  and warnings (loads, but likely not as meant), each naming the block and field.
+  limit, unknown block type, duplicate id, unknown or out-of-range param, LFO target that resolves to nothing, Stages, a
+  bad label) and warnings (loads, but likely not as meant), each naming the block and field.
 - **R5a.** The connections it reports are the engine's own, from loading the patch into the WASM engine
   (ARCHITECTURE-0002); the server never decides a connection itself. Given the intended connections, it lists the
   missing and unexpected ones with the pair's distance and the catchment that decides it.
@@ -40,7 +40,8 @@ Lets any MCP client turn an idea into a patch that plays, checked against the re
 **Making a patch**
 - **R6.** *(owner)* `layout_patch` takes blocks and the connections wanted and places the blocks on the grid so the
   engine makes exactly those connections. If it can't, it returns the best layout with the connections it couldn't
-  make, never a layout that claims a connection the engine doesn't make.
+  make, never a layout that claims a connection the engine doesn't make. Labels go beside their
+  blocks.
 - **R7.** *(owner)* `show_patch` plays a valid patch in the chat as an MCP App (the embed player) and always also
   returns the share link, for hosts without MCP Apps. It refuses a patch with errors.
 - **R8.** A `make_patch` prompt takes an idea and leads the model through the guide, `find_blocks`, layout,

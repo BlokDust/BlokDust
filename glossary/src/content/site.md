@@ -12,6 +12,10 @@ relatedLabel: Related
 shortcutOrLabel: or
 skipLabel: Skip to content
 examplesLabel: Try a patch
+examplesCrumb: Examples
+exampleShotAlt: The patch on the BlokDust stage.
+previousExampleLabel: Previous example
+nextExampleLabel: Next example
 instagramLabel: Instagram
 tiktokLabel: TikTok
 sourceLabel: Source code

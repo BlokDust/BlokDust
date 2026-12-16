@@ -304,13 +304,18 @@ export class Stage {
   snapshot(): HTMLCanvasElement {
     return this.withoutUi(copyCanvas);
   }
-  /** A link-preview image of the stage (SHARING-0002) without the UI, cropped around the blocks.
-   * Canvas renderer only. With `caption`, the share card (SPEC-SHARING-BACKEND R9). */
-  thumbnail(width: number, height: number, caption?: ThumbnailCaption): HTMLCanvasElement {
+  /** A link-preview image of the stage (SHARING-0002) without the UI, cropped around the blocks,
+   * or around `focus` (grid points). Canvas renderer only. With `caption`, the share card. */
+  thumbnail(
+    width: number,
+    height: number,
+    caption?: ThumbnailCaption,
+    focus?: { x: number; y: number }[],
+  ): HTMLCanvasElement {
     return this.withoutUi((staticCanvas) =>
       drawThumbnail(
         staticCanvas,
-        [...this.blocks.values()].map((entry) => entry.block),
+        focus ?? [...this.blocks.values()].map((entry) => entry.block),
         this.metrics,
         this.theme,
         { width, height },

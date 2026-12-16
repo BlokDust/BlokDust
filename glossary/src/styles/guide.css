@@ -76,6 +76,7 @@ h2,
 h3 {
   margin: 0;
   text-transform: uppercase;
+  text-wrap: balance;
 }
 h1 {
   font:
@@ -94,6 +95,10 @@ h3 {
 }
 p {
   margin-block: 0 30px;
+}
+p,
+li {
+  text-wrap: pretty;
 }
 
 .visually-hidden,
@@ -366,6 +371,7 @@ p {
   margin-inline-end: 0.5rem;
 }
 .intro {
+  text-wrap: balance;
   font:
     italic 300 24px/32px 'Merriweather Sans',
     Arial,
@@ -514,6 +520,104 @@ p {
   outline: 2px solid white;
   outline-offset: -4px;
 }
+.example-banner .banner-art img {
+  aspect-ratio: 4;
+  min-height: 150px;
+  object-fit: cover;
+}
+.example-banner .banner-art::after {
+  display: none;
+}
+.example-pager a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: fit-content;
+  padding: 12px 18px;
+  background: var(--chrome);
+  text-decoration: none;
+  text-transform: uppercase;
+  font:
+    400 17px/1 Dosis,
+    sans-serif;
+}
+.example-pager a:hover,
+.example-pager a:focus-visible {
+  background: var(--green);
+}
+.example-pager svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.example-embed {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  margin-block: 40px;
+  border: 0;
+}
+.lead-in {
+  padding-bottom: 0;
+}
+.lead-in .prose > :last-child {
+  margin-bottom: 0;
+}
+.example-group h2 {
+  padding-block: 48px 8px;
+  font-size: clamp(26px, 6vw, 34px);
+  line-height: 1.15;
+}
+.example .prose h2 {
+  margin-bottom: 14px;
+  font-size: clamp(22px, 4.5vw, 26px);
+  line-height: 1.2;
+}
+.example-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.example-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  padding-block: 12px;
+  text-decoration: none;
+}
+.example-row img {
+  width: 64px;
+  height: 64px;
+}
+.example-row-title {
+  display: block;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  font:
+    400 19px/1.15 Dosis,
+    sans-serif;
+}
+.example-row-text {
+  display: block;
+  line-height: 1.45;
+}
+.example-row:hover .example-row-title,
+.example-row:focus-visible .example-row-title {
+  text-decoration: underline;
+}
+.example .prose {
+  border-top: 0;
+  padding-top: 0;
+}
+.example-pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  margin-top: 40px;
+}
+
 .example-list {
   margin-top: 28px;
 }

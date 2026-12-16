@@ -10,6 +10,8 @@ import {
   categoryLinks,
   categoryPath,
   categoryTitle,
+  exampleGroups,
+  examplesForBlock,
   guide,
   guideArt,
   relatedFor,
@@ -20,13 +22,23 @@ interface Props {
   entry: CollectionEntry<'blocks'> | CollectionEntry<'guide'>;
 }
 const { entry } = Astro.props;
-const { title, heading = title, description, image } = entry.data;
+const {
+  title,
+  heading = title,
+  seoTitle = title,
+  description,
+  intro = description,
+  image,
+} = entry.data;
 const block = entry.collection === 'blocks' ? entry.data : undefined;
 const route = entry.collection === 'guide' ? entry.data.route : undefined;
 const group = categories.find((category) => route === `blocks/categories/${category}`);
 const platforms = entry.collection === 'guide' ? entry.data.platforms : undefined;
 const shortcuts = entry.collection === 'guide' ? entry.data.shortcuts : undefined;
 const index = route === 'blocks';
+const exampleIndex = route === 'examples';
+const listGroups = exampleIndex ? exampleGroups : [];
+const blockExamples = block ? [...block.examples, ...examplesForBlock(block.blockId)] : [];
 const landing = route === 'guide';
 const original = guideArt(entry.data.artwork ?? entry.data.legacySource);
 const banner = original?.banner ?? image;
@@ -63,7 +75,12 @@ const { Content } = await render(entry);
 const related = index ? [] : relatedFor(entry, group);
 ---
 
-<Base {title} {description} image={socialImage} isArticle={!index && !landing && route !== 'about'}>
+<Base
+  title={seoTitle}
+  {description}
+  image={socialImage}
+  isArticle={!index && !landing && route !== 'about'}
+>
   <article class:list={['article', block?.category ?? group]}>
     {landing ? (
       <h1 class="visually-hidden">{title}</h1>
@@ -95,7 +112,7 @@ const related = index ? [] : relatedFor(entry, group);
       </div>
     )}
     {!landing && (
-      <div class="article-width article-body">
+      <div class:list={['article-width article-body', { 'lead-in': exampleIndex }]}>
         {crumbs.length > 0 && (
           <nav class="breadcrumb" aria-label={siteCopy.breadcrumbLabel}>
             <ol>
@@ -107,7 +124,7 @@ const related = index ? [] : relatedFor(entry, group);
             </ol>
           </nav>
         )}
-        <p class="intro">{description}</p>
+        <p class="intro">{intro}</p>
         <div class="prose">
           {platforms?.map(({ key, title, description, linkLabel }) => (
             <section class="download-platform">
@@ -135,11 +152,11 @@ const related = index ? [] : relatedFor(entry, group);
             decoding="async"
           />
         )}
-        {block && block.examples.length > 0 && (
+        {blockExamples.length > 0 && (
           <section class="example-list" aria-labelledby="examples-heading">
             <h2 id="examples-heading">{siteCopy.examplesLabel}</h2>
             <ul>
-              {block.examples.map(({ href, title }) => (
+              {blockExamples.map(({ href, title }) => (
                 <li>
                   <a href={href}>{title}</a>
                 </li>
@@ -149,6 +166,24 @@ const related = index ? [] : relatedFor(entry, group);
         )}
       </div>
     )}
+    {listGroups.map(({ title, examples }) => (
+      <section class="article-width example-group" aria-label={title}>
+        <h2>{title}</h2>
+        <ul class="example-rows" role="list">
+          {examples.map((example) => (
+            <li>
+              <a class="example-row" href={example.path}>
+                <img {...example.tile} alt="" loading="lazy" decoding="async" />
+                <span>
+                  <span class="example-row-title">{example.title}</span>
+                  <span class="example-row-text">{example.description}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
     <section class="article-width related" aria-labelledby="related-heading">
       <h2 id="related-heading">{siteCopy.relatedLabel}</h2>
       {index ? (

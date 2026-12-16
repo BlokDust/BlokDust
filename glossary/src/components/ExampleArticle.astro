@@ -1,0 +1,68 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import RelatedLinks from './RelatedLinks.astro';
+import { siteCopy, titleFor, type Example } from '../catalogue';
+
+interface Props {
+  example: Example;
+  previous: Example;
+  next: Example;
+}
+const { example, previous, next } = Astro.props;
+const image = { ...example.image, alt: `${example.title}: ${siteCopy.exampleShotAlt}` };
+const related = example.related.map((href) => ({ href, title: titleFor(href) }));
+const { Content } = await render(example.copy);
+---
+
+<Base title={example.seoTitle} description={example.description} {image} isArticle>
+  <article class="article example">
+    <header class="article-header example-banner">
+      <div class="banner-art">
+        <img {...image} alt="" />
+      </div>
+      <div class="article-width banner-heading">
+        <h1>{example.title}</h1>
+      </div>
+    </header>
+    <div class="article-width article-body">
+      <nav class="breadcrumb" aria-label={siteCopy.breadcrumbLabel}>
+        <ol>
+          <li>
+            <a href="/examples/">{siteCopy.examplesCrumb}</a>
+          </li>
+        </ol>
+      </nav>
+      <p class="intro">{example.description}</p>
+      <iframe
+        class="example-embed"
+        src={example.embedHref}
+        title={example.title}
+        loading="lazy"
+        allow="autoplay; fullscreen; midi"
+        allowfullscreen
+      ></iframe>
+      <div class="prose">
+        <Content />
+      </div>
+      <nav class="example-pager" aria-label={siteCopy.examplesCrumb}>
+        <a href={previous.path} rel="prev">
+          <svg viewBox="0 0 8 14" width="8" height="14" aria-hidden="true">
+            <path d="m7 1-6 6 6 6" />
+          </svg>
+          {siteCopy.previousExampleLabel}: {previous.title}
+        </a>
+        <a href={next.path} rel="next">
+          {siteCopy.nextExampleLabel}: {next.title}
+          <svg viewBox="0 0 8 14" width="8" height="14" aria-hidden="true">
+            <path d="m1 1 6 6-6 6" />
+          </svg>
+        </a>
+      </nav>
+    </div>
+    <section class="article-width related" aria-labelledby="related-heading">
+      <h2 id="related-heading">{siteCopy.relatedLabel}</h2>
+      <RelatedLinks links={related} />
+    </section>
+  </article>
+</Base>

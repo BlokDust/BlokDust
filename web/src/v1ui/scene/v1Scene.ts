@@ -228,24 +228,33 @@ export class V1Scene extends V1ScenePointer {
 
   /** v1 MainScene's display list from the ToolTip up (the stage drew blocks, lines and beams). */
   draw(): void {
-    for (const part of [
-      this.ToolTip,
-      this.AnimationsLayer,
-      ...(this.drawRecorderPanel ? [this.RecorderPanel] : []),
-      this.ZoomButtons,
-      this.MainSceneDragger,
-      this.TrashCan,
-      this.Tutorial,
-      this.OptionsPanel,
-      this.Header,
-      this.CreateNew,
-      this.TutorialHotspots,
-      this.SharePanel,
-      this.SettingsPanel,
-      this.SoundcloudPanel,
-      this.PatchesPanel,
-      this.MessagePanel,
-    ]) {
+    const parts = this.player
+      ? [
+          this.ToolTip,
+          this.AnimationsLayer,
+          this.OptionsPanel,
+          this.SoundcloudPanel,
+          this.MessagePanel,
+        ]
+      : [
+          this.ToolTip,
+          this.AnimationsLayer,
+          ...(this.drawRecorderPanel ? [this.RecorderPanel] : []),
+          this.ZoomButtons,
+          this.MainSceneDragger,
+          this.TrashCan,
+          this.Tutorial,
+          this.OptionsPanel,
+          this.Header,
+          this.CreateNew,
+          this.TutorialHotspots,
+          this.SharePanel,
+          this.SettingsPanel,
+          this.SoundcloudPanel,
+          this.PatchesPanel,
+          this.MessagePanel,
+        ];
+    for (const part of parts) {
       // under the panel, over the stage
       if (part === this.OptionsPanel) drawPrismExits(this.Ctx, this.OptionsPanel);
       this.Ctx.save();

@@ -1,0 +1,13 @@
+{
+  "name": "examples",
+  "summary": "The example patches in examples/ (index.json gives their order and kind): play each through the engine and fail on wrong connections, silence or bad params (check); screenshot them in the built app for the guide, each in a palette unlike the last (shots); publish them as @blokdust's gallery EXAMPLES and TUTORIALS, saving over in place so their links stay (publish); copy a patch @blokdust saved in the app back into the repo (pull).",
+  "usage": [
+    "pnpm bd examples check",
+    "pnpm bd examples check laser-clock",
+    "pnpm bd examples shots",
+    "pnpm bd examples publish --env staging",
+    "pnpm bd examples pull --env production laser-clock"
+  ],
+  "outputs": "JSON on stdout: check results, screenshot paths (glossary/public/guide-media/examples/), or the gallery ids published or pulled (kept in examples/published.json)",
+  "deterministic": false
+}

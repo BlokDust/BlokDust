@@ -1,0 +1,172 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Counter Patterns"
+  },
+  "seed": 1,
+  "tempo": 110,
+  "blocks": [
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": 2,
+      "y": 13
+    },
+    {
+      "id": "clock",
+      "type": "power.emitter",
+      "x": 2,
+      "y": 9,
+      "params": {
+        "sync": true,
+        "division": 0.5,
+        "speed": 8,
+        "angle": -90,
+        "range": 600
+      }
+    },
+    {
+      "id": "prism",
+      "type": "power.prism",
+      "x": 2,
+      "y": 1,
+      "params": {
+        "angle": -90,
+        "streams": 2,
+        "spread": 100
+      }
+    },
+    {
+      "id": "euclid",
+      "type": "power.counter",
+      "x": -7,
+      "y": -7,
+      "params": {
+        "steps": 8,
+        "hits": 3
+      }
+    },
+    {
+      "id": "drawn",
+      "type": "power.counter",
+      "x": 11,
+      "y": -7,
+      "params": {
+        "steps": 8,
+        "pattern": 181
+      }
+    },
+    {
+      "id": "low",
+      "type": "source.tone",
+      "x": -10,
+      "y": -11,
+      "params": {
+        "waveform": 3,
+        "transpose": -12
+      }
+    },
+    {
+      "id": "low_env",
+      "type": "fx.envelope",
+      "x": -14,
+      "y": -9,
+      "params": {
+        "attack": 0,
+        "decay": 0.2,
+        "sustain": 0.2,
+        "release": 0.2
+      }
+    },
+    {
+      "id": "low_f",
+      "type": "fx.filter",
+      "x": -13,
+      "y": -14,
+      "params": {
+        "type": 1,
+        "frequency": 700,
+        "gain": 6
+      }
+    },
+    {
+      "id": "high",
+      "type": "source.tone",
+      "x": 14,
+      "y": -11,
+      "params": {
+        "waveform": 2,
+        "transpose": 7
+      }
+    },
+    {
+      "id": "high_env",
+      "type": "fx.envelope",
+      "x": 18,
+      "y": -9,
+      "params": {
+        "attack": 0,
+        "decay": 0.25,
+        "sustain": 0,
+        "release": 0.3
+      }
+    },
+    {
+      "id": "high_d",
+      "type": "fx.stereo-delay",
+      "x": 17,
+      "y": -14,
+      "params": {
+        "sync": true,
+        "delayBeats": 0.75,
+        "feedback": 0.35,
+        "mix": 0.3
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "clock"
+    ],
+    [
+      "euclid",
+      "low"
+    ],
+    [
+      "low",
+      "low_env"
+    ],
+    [
+      "low",
+      "low_f"
+    ],
+    [
+      "drawn",
+      "high"
+    ],
+    [
+      "high",
+      "high_env"
+    ],
+    [
+      "high",
+      "high_d"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "Set Steps and Hits to\nspace the hits evenly",
+      "x": -8,
+      "y": -4
+    },
+    {
+      "id": "l2",
+      "text": "Steps clicked on\nby hand",
+      "x": 10,
+      "y": -4
+    }
+  ]
+}

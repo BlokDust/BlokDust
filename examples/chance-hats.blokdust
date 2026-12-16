@@ -1,0 +1,151 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Chance Hats"
+  },
+  "seed": 1,
+  "tempo": 122,
+  "blocks": [
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": -14,
+      "y": 1
+    },
+    {
+      "id": "clock",
+      "type": "power.emitter",
+      "x": -10,
+      "y": -2,
+      "params": {
+        "sync": true,
+        "division": 0.25,
+        "speed": 8,
+        "angle": -17,
+        "range": 266
+      }
+    },
+    {
+      "id": "beat",
+      "type": "power.emitter",
+      "x": -10,
+      "y": 4,
+      "params": {
+        "sync": true,
+        "division": 1,
+        "speed": 8,
+        "angle": 18,
+        "range": 300
+      }
+    },
+    {
+      "id": "chance",
+      "type": "power.chance",
+      "x": 6,
+      "y": -7,
+      "params": {
+        "chance": 0.55
+      }
+    },
+    {
+      "id": "hat",
+      "type": "source.noise",
+      "x": 10,
+      "y": -11,
+      "params": {
+        "waveform": 0
+      }
+    },
+    {
+      "id": "hat_env",
+      "type": "fx.envelope",
+      "x": 13,
+      "y": -12,
+      "params": {
+        "attack": 0,
+        "decay": 0.04,
+        "sustain": 0,
+        "release": 0.05
+      }
+    },
+    {
+      "id": "hat_f",
+      "type": "fx.filter",
+      "x": 14,
+      "y": -9,
+      "params": {
+        "type": 2,
+        "frequency": 7000
+      }
+    },
+    {
+      "id": "kick",
+      "type": "source.tone",
+      "x": 8,
+      "y": 10,
+      "params": {
+        "waveform": 0,
+        "transpose": -24
+      }
+    },
+    {
+      "id": "kick_env",
+      "type": "fx.envelope",
+      "x": 11,
+      "y": 11,
+      "params": {
+        "attack": 0,
+        "decay": 0.18,
+        "sustain": 0,
+        "release": 0.12
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "clock"
+    ],
+    [
+      "power",
+      "beat"
+    ],
+    [
+      "hat",
+      "hat_env"
+    ],
+    [
+      "hat",
+      "hat_f"
+    ],
+    [
+      "chance",
+      "hat"
+    ],
+    [
+      "kick",
+      "kick_env"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "This Emitter fires four\ntimes a beat",
+      "x": -11,
+      "y": -6.12
+    },
+    {
+      "id": "l2",
+      "text": "Chance decides at random\nwhether each hit plays\nthe hi-hat",
+      "x": 5,
+      "y": -4
+    },
+    {
+      "id": "l3",
+      "text": "This one plays the kick\nevery beat",
+      "x": -11,
+      "y": 7
+    }
+  ]
+}

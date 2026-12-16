@@ -63,10 +63,10 @@ references, never as audio (DATA-0005).
 - **R10.** `/oembed?url=<share or embed URL>` MUST return oEmbed 1.0 `rich` JSON: an iframe to `/embed/<id>`, scaled down to
   fit `maxwidth` and `maxheight`, plus the thumbnail. Other hosts, unknown ids and other formats are refused.
 - **R11.** `/embed/<id>` is the player:
-  - the stage without the v1 menus or panels, and no autosave;
+  - the stage without v1's menus, and no autosave;
   - one tap starts audio;
-  - blocks can be pressed but not moved;
-  - an "Open in BlokDust" link to the share page;
+  - blocks move and open panels, but none are added or deleted;
+  - an "Open in BlokDust" share page link;
   - *(owner)* once playing, pause (or Space) turns the power off under that tap, which turns it back on;
   - it can be framed by any site. The app itself is SAMEORIGIN.
 

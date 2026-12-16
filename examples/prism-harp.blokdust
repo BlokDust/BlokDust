@@ -1,0 +1,141 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Prism Harp"
+  },
+  "seed": 1,
+  "tempo": 84,
+  "blocks": [
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": -13,
+      "y": 5
+    },
+    {
+      "id": "emitter",
+      "type": "power.emitter",
+      "x": -9,
+      "y": 5,
+      "params": {
+        "sync": true,
+        "division": 2,
+        "speed": 3,
+        "angle": 0,
+        "range": 420
+      }
+    },
+    {
+      "id": "prism",
+      "type": "power.prism",
+      "x": -1,
+      "y": 5,
+      "params": {
+        "angle": -45,
+        "streams": 4,
+        "spread": 90
+      }
+    },
+    {
+      "id": "string1",
+      "type": "source.wavetable",
+      "x": -1,
+      "y": -2,
+      "params": {
+        "table": 1,
+        "transpose": 0
+      }
+    },
+    {
+      "id": "string2",
+      "type": "source.wavetable",
+      "x": 4,
+      "y": -3,
+      "params": {
+        "table": 1,
+        "transpose": 4
+      }
+    },
+    {
+      "id": "string3",
+      "type": "source.wavetable",
+      "x": 9,
+      "y": 0,
+      "params": {
+        "table": 1,
+        "transpose": 7
+      }
+    },
+    {
+      "id": "string4",
+      "type": "source.wavetable",
+      "x": 11,
+      "y": 5,
+      "params": {
+        "table": 1,
+        "transpose": 11
+      }
+    },
+    {
+      "id": "env_a",
+      "type": "fx.envelope",
+      "x": 1,
+      "y": -7,
+      "params": {
+        "attack": 0,
+        "decay": 1.5,
+        "sustain": 0,
+        "release": 3
+      }
+    },
+    {
+      "id": "env_b",
+      "type": "fx.envelope",
+      "x": 13,
+      "y": 1,
+      "params": {
+        "attack": 0,
+        "decay": 1.5,
+        "sustain": 0,
+        "release": 3
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "emitter"
+    ],
+    [
+      "string1",
+      "env_a"
+    ],
+    [
+      "string2",
+      "env_a"
+    ],
+    [
+      "string3",
+      "env_b"
+    ],
+    [
+      "string4",
+      "env_b"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "The Prism splits each\nparticle four ways",
+      "x": -2,
+      "y": 8
+    },
+    {
+      "id": "l2",
+      "text": "The furthest string is\nhit last",
+      "x": 10,
+      "y": 8
+    }
+  ]
+}

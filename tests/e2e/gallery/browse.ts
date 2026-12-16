@@ -63,13 +63,10 @@ export async function searchOpenAndRemix({
   await press(bob, 'sort_new', 300);
   await idle(bob);
   const newest = (await panelState(bob)).items.map((item: { title: string }) => item.title);
-  await press(bob, 'sort_top', 300);
-  await idle(bob);
-  const top = (await panelState(bob)).items.map((item: { title: string }) => item.title);
   check(
-    'R7: POPULAR puts the liked patch first; NEW the newest; ALL TIME TOP the most liked',
-    popular[0] === 'Glass Rain' && newest[0] === 'Bob Lasers' && top[0] === 'Glass Rain',
-    { popular, newest, top },
+    'R7: POPULAR puts the liked patch first; NEW the newest',
+    popular[0] === 'Glass Rain' && newest[0] === 'Bob Lasers',
+    { popular, newest },
   );
 
   // ---- R11, R14, R15: OPEN is counted and credited, SAVE makes a remix; R13: INSERT adds a

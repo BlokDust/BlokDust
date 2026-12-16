@@ -1,0 +1,104 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Audio In (Plugin Only)"
+  },
+  "seed": 1,
+  "tempo": 100,
+  "blocks": [
+    {
+      "id": "in",
+      "type": "source.audio-in",
+      "x": 6,
+      "y": 0
+    },
+    {
+      "id": "wah",
+      "type": "fx.auto-wah",
+      "x": 9,
+      "y": -4,
+      "params": {
+        "mix": 0.6
+      }
+    },
+    {
+      "id": "delay",
+      "type": "fx.stereo-delay",
+      "x": 10,
+      "y": 1,
+      "params": {
+        "sync": true,
+        "delayBeats": 0.5,
+        "feedback": 0.4,
+        "mix": 0.3
+      }
+    },
+    {
+      "id": "ear",
+      "type": "power.sound-laser",
+      "x": 2,
+      "y": 1,
+      "params": {
+        "band": 1,
+        "threshold": -24,
+        "angle": -180,
+        "range": 150
+      }
+    },
+    {
+      "id": "bell",
+      "type": "source.tone",
+      "x": -8,
+      "y": 1,
+      "params": {
+        "waveform": 0,
+        "transpose": 24
+      }
+    },
+    {
+      "id": "bell_env",
+      "type": "fx.envelope",
+      "x": -11,
+      "y": 4,
+      "params": {
+        "attack": 0,
+        "decay": 0.4,
+        "sustain": 0,
+        "release": 0.6
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "in",
+      "wah"
+    ],
+    [
+      "in",
+      "delay"
+    ],
+    [
+      "in",
+      "ear"
+    ],
+    [
+      "bell",
+      "bell_env"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "Audio In is the\ntrack BlokDust is\nloaded on",
+      "x": 6.5,
+      "y": 4
+    },
+    {
+      "id": "l2",
+      "text": "The Sound Laser\nplays the bell on\nloud low notes",
+      "x": -0.5,
+      "y": -5
+    }
+  ]
+}

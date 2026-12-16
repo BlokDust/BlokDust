@@ -69,6 +69,8 @@ export const ORDER = [
   'locate-missing-file',
   'presets-load',
   'patches-web',
+  'insert-moves-labels',
+  'fitted-view-shows-labels',
   'open-confirms-unsaved',
   'patch-delete',
   'share-from-plugin',
@@ -145,6 +147,7 @@ export const ORDER = [
   'embed-open-while-starting-pauses',
   'embed-open-before-play-stays-unstarted',
   'embed-two-presses-both-release',
+  'embed-blocks-move-and-open',
   'panels-draw-without-sync-wasm',
   'wavetable-drag-survives-wasm-load',
 ];

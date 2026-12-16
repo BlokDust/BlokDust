@@ -135,6 +135,39 @@ function checkRefs(block: PlacedBlock, refs: unknown, errors: Issue[]) {
     issue(`refs["${track}"].preview must be on Freesound's CDN; leave it out to look the sound up`);
 }
 
+const MAX_LABEL_LENGTH = 200;
+/** A label's dot this close to a block's centre is drawn over it. */
+const LABEL_CLEARANCE = 1.5;
+
+function checkLabels(labels: unknown, blocks: PlacedBlock[], errors: Issue[], warnings: Issue[]) {
+  if (labels === undefined) return;
+  if (!Array.isArray(labels)) {
+    errors.push({ field: 'labels', message: 'labels must be an array of { id, text, x, y }' });
+    return;
+  }
+  labels.forEach((label: unknown, index) => {
+    const field = `labels[${index}]`;
+    if (
+      !isRecord(label) ||
+      typeof label.text !== 'string' ||
+      !Number.isFinite(label.x) ||
+      !Number.isFinite(label.y)
+    ) {
+      errors.push({ field, message: `${field} needs text and numeric x and y` });
+      return;
+    }
+    if (!label.text.trim() || label.text.length > MAX_LABEL_LENGTH)
+      errors.push({ field, message: `${field}.text must be 1 to ${MAX_LABEL_LENGTH} characters` });
+    const [x, y] = [Number(label.x), Number(label.y)];
+    const under = blocks.find((block) => Math.hypot(block.x - x, block.y - y) < LABEL_CLEARANCE);
+    if (under)
+      warnings.push({
+        field,
+        message: `${field} "${label.text}" sits on ${under.id}; move it clear`,
+      });
+  });
+}
+
 function checkRecipe(block: PlacedBlock, errors: Issue[]) {
   if (block.type === SAMPLE_GEN_TYPE && 'seed' in block.params && !usableRecipe(block.params.seed))
     errors.push({
@@ -239,6 +272,7 @@ function structure(input: unknown) {
     });
   const placed = placeBlocks(list, input.refs, errors);
   const byId = placed.byId;
+  checkLabels(input.labels, placed.blocks, errors, warnings);
   blocks.push(...placed.blocks);
   for (const pair of Array.isArray(input.connectionOrder) ? input.connectionOrder : [])
     if (!Array.isArray(pair) || !pair.every((id) => typeof id === 'string' && byId.has(id)))
