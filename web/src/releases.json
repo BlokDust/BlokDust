@@ -1,16 +1,16 @@
 {
-  "version": "2.1.4",
-  "published": "2026-11-30",
+  "version": "2.3.0",
+  "published": "2026-12-16",
   "macos": {
-    "file": "BlokDust-2.1.4-Mac.pkg",
-    "url": "https://downloads.funputs.com/releases/blokdust/2.1.4/BlokDust-2.1.4-Mac.pkg",
-    "sha256": "c79cd70b7281dfb8202461cb603ca14d07d825f813b9a6028300e5470a8a0b22",
-    "bytes": 52969719
+    "file": "BlokDust-2.3.0-Mac.pkg",
+    "url": "https://downloads.funputs.com/releases/blokdust/2.3.0/BlokDust-2.3.0-Mac.pkg",
+    "sha256": "720d8a5a4b715dbe5b8642f7071cc533c774f4e9ced790829545c61e898e3ba3",
+    "bytes": 53035870
   },
   "windows": {
-    "file": "BlokDust-2.1.4-Windows.zip",
-    "url": "https://downloads.funputs.com/releases/blokdust/2.1.4/BlokDust-2.1.4-Windows.zip",
-    "sha256": "176aeb683933b5348ff68cdb9121999dfa3b0ec74576eaec4a60a8bb9d9dbac6",
-    "bytes": 12094773
+    "file": "BlokDust-2.3.0-Windows.zip",
+    "url": "https://downloads.funputs.com/releases/blokdust/2.3.0/BlokDust-2.3.0-Windows.zip",
+    "sha256": "6d8e940707d8b2870d5ac288b4e70214cff2a058dc9488dcd541285b66adba3c",
+    "bytes": 12100156
   }
 }
