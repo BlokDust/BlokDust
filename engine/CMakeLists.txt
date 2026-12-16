@@ -5,10 +5,12 @@ add_library(blokdust_engine STATIC
   src/engine.cpp
   src/engine_arrange.cpp
   src/engine_commands.cpp
+  src/engine_configure.cpp
   src/engine_granular.cpp
   src/engine_hits.cpp
   src/engine_notes.cpp
   src/engine_render.cpp
+  src/engine_routing.cpp
   src/engine_tick.cpp
   src/engine_voices.cpp
   src/tablebank.cpp
@@ -86,6 +88,7 @@ if(BLOKDUST_BUILD_TESTS)
     tests/test_emitter_hit.cpp
     tests/test_granular.cpp
     tests/test_compressor.cpp
+    tests/test_safety_limit.cpp
     tests/test_wavetable_block.cpp
     tests/test_prism.cpp
     tests/test_chance.cpp

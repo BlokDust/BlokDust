@@ -25,6 +25,7 @@ Engine::Engine(const EngineConfig& cfg)
       useCompressor_(cfg.masterCompressor && !cfg.child),
       hostInput_(cfg.hostInput) {
   compressor_.configure(cfg.sampleRate);
+  safetyLimit_.configure(cfg.sampleRate);
   seed_ = cfg.seed;
   if (cfg.child)
     masterGain_ = 1.0;  // its mix is a source in the outer patch, which has the master stage

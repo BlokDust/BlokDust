@@ -1,4 +1,7 @@
 {
+  "engine/include/blokdust/command.hpp": {
+    "readability-identifier-length": 5
+  },
   "engine/include/blokdust/connections.hpp": {
     "readability-identifier-length": 10
   },
@@ -15,7 +18,7 @@
     "readability-identifier-naming": 1
   },
   "engine/include/blokdust/engine.hpp": {
-    "readability-identifier-length": 15
+    "readability-identifier-length": 10
   },
   "engine/include/blokdust/geometry.hpp": {
     "readability-identifier-length": 2
@@ -55,7 +58,10 @@
     "readability-identifier-naming": 2
   },
   "engine/src/engine_commands.cpp": {
-    "readability-identifier-length": 14
+    "readability-identifier-length": 8
+  },
+  "engine/src/engine_configure.cpp": {
+    "readability-identifier-length": 6
   },
   "engine/src/engine_granular.cpp": {
     "readability-identifier-length": 7
@@ -71,7 +77,10 @@
     "readability-identifier-length": 13
   },
   "engine/src/engine_render.cpp": {
-    "readability-identifier-length": 24,
+    "readability-identifier-length": 20
+  },
+  "engine/src/engine_routing.cpp": {
+    "readability-identifier-length": 4,
     "readability-identifier-naming": 2
   },
   "engine/src/engine_tick.cpp": {
@@ -201,10 +210,13 @@
     "readability-identifier-length": 1
   },
   "plugin/src/PluginProcessor.cpp": {
-    "readability-identifier-length": 64
+    "readability-identifier-length": 62
   },
   "plugin/src/PluginProcessor.h": {
     "readability-identifier-length": 6
+  },
+  "plugin/src/PluginStages.cpp": {
+    "readability-identifier-length": 2
   },
   "plugin/src/Samples.cpp": {
     "readability-identifier-length": 7,

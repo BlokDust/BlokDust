@@ -173,7 +173,7 @@ class MasterCompressor {
     dbKneeThreshold_ = kThresholdDb + kKneeDb;
     kneeThreshold_ = dbToLinear(dbKneeThreshold_);
     dbYKneeThreshold_ = linearToDb(kneeCurve(kneeThreshold_, k_));
-    postGain_ = dmath::pow(1.0 / saturate(1.0, k_), 0.6);
+    postGain_ = makeupGain_ ? dmath::pow(1.0 / saturate(1.0, k_), 0.6) : 1.0;
     attackFrames_ = std::max(0.001, kAttack) * sampleRate;
     const double releaseFrames = sampleRate * kRelease;
     constexpr double z1 = 0.09, z2 = 0.16, z3 = 0.42, z4 = 0.98;  // release zones
@@ -188,6 +188,10 @@ class MasterCompressor {
     re_ = releaseFrames * (-0.042416883008123074 * z1 + 0.1115693827987602 * z2 -
                            0.09764676325265872 * z3 + 0.028494263462021576 * z4);
     satReleaseFrames_ = 0.0025 * sampleRate;
+  }
+  void setMakeupGain(bool on) noexcept {
+    makeupGain_ = on;
+    postGain_ = on ? dmath::pow(1.0 / saturate(1.0, k_), 0.6) : 1.0;
   }
   /// How far the gain is turned down right now, in dB (≤ 0): Web Audio's `reduction`, for the
   /// block's meter.
@@ -297,7 +301,31 @@ class MasterCompressor {
   double detectorAverage_ = 0, compressorGain_ = 1, maxAttackDiffDb_ = -1, envelopeRate_ = 1,
          scaledDesiredGain_ = 0;
   int preDelay_ = 0, read_ = 0, write_ = 0, division_ = 0;
+  bool makeupGain_ = true;
   std::array<float, kMaxPreDelay> delayL_{}, delayR_{};
+};
+
+class SafetyLimit {
+ public:
+  void configure(double sampleRate) noexcept {
+    slow_.configure(sampleRate);
+    slow_.setMakeupGain(false);
+    slow_.setParams(-10.0, 6.0, 4.0, 0.25, 1.0);
+    peak_.configure(sampleRate);
+    peak_.setMakeupGain(false);
+    peak_.setParams(-3.0, 0.0, 20.0, 0.001, 0.1);
+  }
+  void reset() noexcept {
+    slow_.reset();
+    peak_.reset();
+  }
+  void process(float& left, float& right) noexcept {
+    slow_.process(left, right);
+    peak_.process(left, right);
+  }
+
+ private:
+  MasterCompressor slow_, peak_;
 };
 
 }  // namespace blokdust::dsp
