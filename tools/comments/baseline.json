@@ -10,6 +10,9 @@
   "engine/CMakeLists.txt": {
     "comment-line-length": 1
   },
+  "engine/include/blokdust/command.hpp": {
+    "comment-block-lines": 4
+  },
   "engine/include/blokdust/config.hpp": {
     "comment-block-lines": 2
   },
@@ -30,7 +33,7 @@
     "comment-line-length": 6
   },
   "engine/include/blokdust/engine.hpp": {
-    "comment-block-lines": 18
+    "comment-block-lines": 14
   },
   "engine/include/blokdust/geometry.hpp": {
     "comment-block-lines": 1
@@ -73,8 +76,11 @@
     "comment-line-length": 2
   },
   "engine/src/engine_commands.cpp": {
-    "comment-block-lines": 6,
+    "comment-block-lines": 4,
     "comment-line-length": 2
+  },
+  "engine/src/engine_configure.cpp": {
+    "comment-block-lines": 2
   },
   "engine/src/engine_granular.cpp": {
     "comment-block-lines": 1
@@ -87,8 +93,11 @@
     "comment-block-lines": 8
   },
   "engine/src/engine_render.cpp": {
-    "comment-block-lines": 8,
+    "comment-block-lines": 7,
     "comment-line-length": 2
+  },
+  "engine/src/engine_routing.cpp": {
+    "comment-block-lines": 1
   },
   "engine/src/engine_tick.cpp": {
     "comment-block-lines": 6

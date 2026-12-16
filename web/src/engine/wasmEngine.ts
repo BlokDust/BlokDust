@@ -16,6 +16,7 @@ export const CommandType = {
   WorldPower: 10,
   Relink: 11,
   Reset: 12,
+  SafetyLimit: 13,
 } as const;
 export type CommandType = (typeof CommandType)[keyof typeof CommandType];
 export const EventType = {

@@ -1,8 +1,7 @@
 // Main-thread side: compile the engine WASM once, load the worklet, create the node.
-import { buildGuard, type Guard } from './guard.ts';
 import { setAudioSession } from './session';
 import processorUrl from './processor.ts?worker&url';
-import type { Command } from '../engine/wasmEngine.ts';
+import { type Command, CommandType } from '../engine/wasmEngine.ts';
 import type { FromWorklet, ProcessorOptions, Recording, Snapshot, ToWorklet } from './protocol.ts';
 
 let modulePromise: Promise<WebAssembly.Module> | null = null;
@@ -131,29 +130,15 @@ export class EngineNode {
     this.stream = null;
     setAudioSession('playback');
   }
-  /** Someone else's patch on the website: a slow compressor then a peak limiter before
-   * the speakers, after the engine so its sound (and every golden hash) is untouched. */
-  private guard: Guard | null = null;
+  private safetyLimitOn = false;
   setGuard(on: boolean): void {
-    const ctx = this.node.context as AudioContext;
-    const guard = this.guard;
-    if (on === !!guard) return;
-    if (on) {
-      const added = buildGuard(ctx);
-      this.node.disconnect(ctx.destination);
-      this.node.connect(added.input);
-      added.output.connect(ctx.destination);
-      this.guard = added;
-    } else if (guard) {
-      this.node.disconnect(guard.input);
-      for (const node of guard.nodes) node.disconnect();
-      this.node.connect(ctx.destination);
-      this.guard = null;
-    }
+    if (on === this.safetyLimitOn) return;
+    this.safetyLimitOn = on;
+    this.send([{ type: CommandType.SafetyLimit, id: 0, value: on ? 1 : 0 }]);
   }
   /** Tests: the safety limit is on. */
   get guarded(): boolean {
-    return !!this.guard;
+    return this.safetyLimitOn;
   }
   /** Tests: the microphone is open (asked for, or live). */
   get microphoneOpen(): boolean {
