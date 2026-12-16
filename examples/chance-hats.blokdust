@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 122,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 0.81
-  },
   "blocks": [
     {
       "id": "power",
@@ -136,21 +131,21 @@
   "labels": [
     {
       "id": "l1",
-      "text": "Every 16th hits the Chance block",
-      "x": -16,
-      "y": -15
+      "text": "This Emitter fires four\ntimes a beat",
+      "x": -11,
+      "y": -6.12
     },
     {
       "id": "l2",
-      "text": "It plays the hat only some of the time",
-      "x": -16,
-      "y": -13.5
+      "text": "Chance decides at random\nwhether each hit plays\nthe hi-hat",
+      "x": 5,
+      "y": -4
     },
     {
       "id": "l3",
-      "text": "Raise its chance for busier hats",
-      "x": -16,
-      "y": 15
+      "text": "This one plays the kick\nevery beat",
+      "x": -11,
+      "y": 7
     }
   ]
 }

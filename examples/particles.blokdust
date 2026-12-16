@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 100,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 0.68
-  },
   "blocks": [
     {
       "id": "power",
@@ -153,39 +148,21 @@
   "labels": [
     {
       "id": "l1",
-      "text": "Rate: how often an Emitter fires",
-      "x": 0,
-      "y": -18
+      "text": "This one fires a slow particle\nevery second and a half",
+      "x": -16,
+      "y": -7.12
     },
     {
       "id": "l2",
-      "text": "Speed: how fast its particles fly",
-      "x": 0,
-      "y": -16.5
+      "text": "This one fires three fast\nparticles a second",
+      "x": -14.5,
+      "y": 6
     },
     {
       "id": "l3",
-      "text": "Angle and Range: where they go, how far",
-      "x": 0,
-      "y": -15
-    },
-    {
-      "id": "l4",
-      "text": "Slow and gentle",
-      "x": 14,
-      "y": -10
-    },
-    {
-      "id": "l5",
-      "text": "Fast and busy",
-      "x": 16,
-      "y": 2
-    },
-    {
-      "id": "l6",
-      "text": "This one falls short: open it and raise its Range",
-      "x": -9,
-      "y": 18
+      "text": "Range too short. Open it\nand raise its Range",
+      "x": -19,
+      "y": 9.5
     }
   ]
 }

@@ -124,6 +124,56 @@ export const embedTests: Record<string, RegressionTest> = {
     );
     return [ok, results];
   },
+  /** SPEC-SHARING-BACKEND R11: in the player a block can be dragged and clicked open, but no key,
+   * trash or menu deletes or adds one. */
+  async 'embed-blocks-move-and-open'(errors) {
+    const page = await openEmbed(errors);
+    await page.click('#start');
+    await page.waitForFunction(() => window.__bd_probe.state.started);
+    const blocks = () => page.evaluate(() => window.__bd_probe.state.patch.blocks);
+    const before = await blocks();
+    const pointOf = (uid: string) =>
+      page.evaluate((id) => {
+        const probe = window.__bd_probe;
+        const point = probe.blockPoint(probe.idOf(id) ?? -1);
+        return { x: point?.[0] ?? 0, y: point?.[1] ?? 0 };
+      }, uid);
+    const at = await pointOf('pad');
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.down();
+    await page.mouse.move(at.x + 60, at.y + 30, { steps: 6 });
+    await page.mouse.up();
+    const moved = (await blocks()).find((block) => block.id === 'pad');
+    const from = before.find((block) => block.id === 'pad');
+    const didMove = !!moved && !!from && (moved.x !== from.x || moved.y !== from.y);
+    const now = await pointOf('pad');
+    await page.mouse.click(now.x, now.y);
+    await page.waitForTimeout(800);
+    const opened = await page.evaluate(() => window.__bd_probe.scene.OptionsPanel.Scale > 0);
+    await page.screenshot({ path: `${OUT}/embed-blocks-move-and-open.png` });
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Delete');
+    await page.mouse.move(now.x, now.y);
+    await page.mouse.down();
+    await page.mouse.move(20, 400, { steps: 8 });
+    await page.mouse.up();
+    await page.mouse.click(30, 20);
+    await page.mouse.click(640, 20);
+    await page.waitForTimeout(400);
+    const after = await blocks();
+    const menus = await page.evaluate(() => {
+      const scene = window.__bd_probe.scene;
+      return (
+        scene.PatchesPanel.Open ||
+        scene.SettingsPanel.Open ||
+        scene.SharePanel.Open ||
+        scene.Header.MenuOver
+      );
+    });
+    await page.close();
+    const ok = didMove && opened && after.length === before.length && !menus;
+    return [ok, { didMove, opened, count: [before.length, after.length], menus }];
+  },
   /** SPEC-SHARING-BACKEND R11: two fingers on two blocks; lifting both releases both. */
   async 'embed-open-while-starting-pauses'(errors) {
     const page = await openEmbed(errors, GUIDE_EXAMPLE, '?open=player');

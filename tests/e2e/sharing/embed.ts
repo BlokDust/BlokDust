@@ -24,8 +24,8 @@ export const embedTests: SharingTests = {
     await frame.waitForFunction(() => window.__bd_probe, null, { timeout: 30000 });
     await page.screenshot({ path: `${OUT}/embed-before-tap.png` });
     check(
-      'embed: no editing chrome (no v1 UI drawn)',
-      await frame.evaluate(() => !window.__bd_probe.scene.Ctx),
+      'embed: no editing chrome (the v1 scene is the player)',
+      await frame.evaluate(() => window.__bd_probe.scene.player),
     );
     check(
       'embed: has an "open in BlokDust" link to the share page',

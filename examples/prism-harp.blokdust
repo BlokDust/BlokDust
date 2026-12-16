@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 84,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 1
-  },
   "blocks": [
     {
       "id": "power",
@@ -132,21 +127,15 @@
   "labels": [
     {
       "id": "l1",
-      "text": "The Prism splits each particle into four",
-      "x": -15,
-      "y": -12
+      "text": "The Prism splits each\nparticle four ways",
+      "x": -2,
+      "y": 8
     },
     {
       "id": "l2",
-      "text": "Strings further away are hit later: a strum",
-      "x": -15,
-      "y": -10.5
-    },
-    {
-      "id": "l3",
-      "text": "Move a string to change the chord's timing",
-      "x": -15,
-      "y": 12
+      "text": "The furthest string is\nhit last",
+      "x": 10,
+      "y": 8
     }
   ]
 }

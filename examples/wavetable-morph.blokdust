@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 90,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 1
-  },
   "blocks": [
     {
       "id": "power",
@@ -89,21 +84,15 @@
   "labels": [
     {
       "id": "l1",
-      "text": "A wavetable fades through a row of wave shapes",
-      "x": -8,
-      "y": -9
+      "text": "The Wavetable fades\nbetween wave shapes",
+      "x": 4,
+      "y": 1
     },
     {
       "id": "l2",
-      "text": "The LFO slowly moves its Position along the table",
-      "x": -8,
-      "y": -7.5
-    },
-    {
-      "id": "l3",
-      "text": "Open it to pick another table",
-      "x": -8,
-      "y": 9
+      "text": "The LFO moves its\nPosition",
+      "x": 5,
+      "y": -7.12
     }
   ]
 }

@@ -32,6 +32,34 @@ const TYPES: Record<string, string> = {
   '.png': 'image/png',
 };
 
+/** Widths of banner window tried, in grid cells; a narrower one shows its blocks larger. */
+const BANNER_WIDTHS = [16, 20, 24, 28, 32, 36, 40];
+/** How much a block counts against a wider window. */
+const WIDTH_COST = 0.12;
+
+/** The blocks of the 4:1 band that holds the most of them, for a banner that crops none. */
+export function bannerFocus(blocks: { id: string; x?: number; y?: number }[]): string[] {
+  const points = blocks.map((block) => ({ id: block.id, x: block.x ?? 0, y: block.y ?? 0 }));
+  let best: { score: number; ids: string[] } = { score: -Infinity, ids: [] };
+  for (const width of BANNER_WIDTHS)
+    for (const left of points)
+      for (const top of points) {
+        const height = width / 4,
+          ids = points
+            .filter(
+              (point) =>
+                point.x >= left.x &&
+                point.x <= left.x + width &&
+                point.y >= top.y &&
+                point.y <= top.y + height,
+            )
+            .map((point) => point.id),
+          score = ids.length - width * WIDTH_COST;
+        if (score > best.score) best = { score, ids };
+      }
+  return best.ids;
+}
+
 /** A theme other than `avoid`, picked at random. */
 export function freshTheme(avoid: number[]): number {
   const choices = THEMES.map((_, index) => index).filter((index) => !avoid.includes(index));
@@ -69,14 +97,15 @@ export async function takeShots(
       await page.waitForFunction(() => (window as Partial<ProbeWindow>).__bd_probe);
       await page.click('#start');
       await page.waitForTimeout(SETTLE_MS);
-      for (const [name, size] of [
-        [`${example.slug}.jpg`, BANNER],
-        [`${example.slug}-tile.jpg`, TILE],
+      const banner = example.hero ?? bannerFocus(blocksOnly.blocks);
+      for (const [name, size, focus] of [
+        [`${example.slug}.jpg`, BANNER, banner],
+        [`${example.slug}-tile.jpg`, TILE, undefined],
       ] as const) {
         const dataUrl = await page.evaluate(
           ({ width, height, focus }) =>
             (window as unknown as ProbeWindow).__bd_probe.thumbnail(width, height, focus),
-          { ...size, focus: example.hero },
+          { ...size, focus },
         );
         const out = join(SHOTS, name);
         writeFileSync(out, Buffer.from(dataUrl.split(',')[1], 'base64'));

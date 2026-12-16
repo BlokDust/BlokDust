@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 96,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 0.77
-  },
   "blocks": [
     {
       "id": "power",
@@ -151,27 +146,21 @@
   "labels": [
     {
       "id": "l1",
-      "text": "A still beam plays every Tone it crosses",
-      "x": 5,
-      "y": -13
+      "text": "A still beam plays every\nTone it collides with",
+      "x": -19.5,
+      "y": -8
     },
     {
       "id": "l2",
-      "text": "Move a Tone out of the beam to drop its note",
-      "x": 5,
-      "y": -11.5
+      "text": "Drag a Tone out of the\nbeam to stop its note",
+      "x": 1,
+      "y": -11
     },
     {
       "id": "l3",
-      "text": "A turning beam plays them one at a time",
-      "x": 10,
-      "y": 4
-    },
-    {
-      "id": "l4",
-      "text": "Turn Length sets how many beats a turn takes",
-      "x": 10,
-      "y": 5.5
+      "text": "This beam turns once a bar\nand plays each Tone\nin turn",
+      "x": -4,
+      "y": 8
     }
   ]
 }

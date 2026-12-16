@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 100,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 1
-  },
   "blocks": [
     {
       "id": "power",
@@ -135,21 +130,15 @@
   "labels": [
     {
       "id": "l1",
-      "text": "Random Note picks a new note for every hit",
-      "x": -12,
-      "y": -10
+      "text": "Each hit on the Pulse plays\na short note",
+      "x": -0.5,
+      "y": 2.5
     },
     {
       "id": "l2",
-      "text": "Only the notes you weight can come up",
-      "x": -12,
-      "y": -8.5
-    },
-    {
-      "id": "l3",
-      "text": "Open it to choose the notes and the range",
-      "x": -12,
-      "y": 9
+      "text": "Random Note has a bar for\neach note, which sets how\noften that note plays",
+      "x": 10.5,
+      "y": -9.24
     }
   ]
 }

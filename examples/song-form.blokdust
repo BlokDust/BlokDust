@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 116,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 0.65
-  },
   "blocks": [
     {
       "id": "power",
@@ -258,27 +253,21 @@
   "labels": [
     {
       "id": "l1",
-      "text": "The clock fires once a bar",
-      "x": -22,
-      "y": -18.5
+      "text": "1. This Emitter fires\nonce a bar",
+      "x": 5,
+      "y": 10.5
     },
     {
       "id": "l2",
-      "text": "Counter A plays bars 1, 2 and 4; Counter B plays bar 3",
-      "x": -22,
-      "y": -17
+      "text": "2. This Counter plays part A\nin bars 1, 2 and 4",
+      "x": -9,
+      "y": 2
     },
     {
       "id": "l3",
-      "text": "Together they make a song: A A B A",
-      "x": -22,
-      "y": -15.5
-    },
-    {
-      "id": "l4",
-      "text": "Open a Counter and click its steps to rearrange it",
-      "x": -22,
-      "y": 19
+      "text": "3. This one plays part B\nin bar 3",
+      "x": 11,
+      "y": 2
     }
   ]
 }

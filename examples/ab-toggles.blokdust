@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 112,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 0.68
-  },
   "blocks": [
     {
       "id": "power",
@@ -256,33 +251,33 @@
   "labels": [
     {
       "id": "l1",
-      "text": "Every two bars the clock hits both Toggles",
-      "x": -22,
-      "y": -18
+      "text": "1. Every two bars, this\nEmitter fires a particle",
+      "x": 5,
+      "y": 9.5
     },
     {
       "id": "l2",
-      "text": "Each hit flips them: A plays, then B",
-      "x": -22,
-      "y": -16.5
+      "text": "2. Each hit switches the\nToggles. This one\nstarts off",
+      "x": -9,
+      "y": 1
     },
     {
       "id": "l3",
-      "text": "A",
-      "x": -19,
-      "y": -7
+      "text": "3. This one starts on",
+      "x": 11,
+      "y": 1
     },
     {
       "id": "l4",
-      "text": "B",
-      "x": 21,
-      "y": -7
+      "text": "Part A",
+      "x": -8,
+      "y": -6
     },
     {
       "id": "l5",
-      "text": "Toggle A starts off, Toggle B starts on",
-      "x": -22,
-      "y": 18
+      "text": "Part B",
+      "x": 14.5,
+      "y": -4
     }
   ]
 }

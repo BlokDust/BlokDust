@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 100,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 1
-  },
   "blocks": [
     {
       "id": "power",
@@ -46,8 +41,8 @@
     {
       "id": "delay",
       "type": "fx.stereo-delay",
-      "x": 4,
-      "y": 5,
+      "x": 3,
+      "y": -5,
       "params": {
         "sync": true,
         "delayBeats": 0.75,
@@ -90,21 +85,15 @@
   "labels": [
     {
       "id": "l1",
-      "text": "Sing or talk: your voice goes through every effect here",
-      "x": -9,
-      "y": -9
+      "text": "Sing or talk into your\nmicrophone. Use headphones\nto avoid feedback",
+      "x": 3,
+      "y": 3.5
     },
     {
       "id": "l2",
-      "text": "Use headphones, or it will feed back",
-      "x": -9,
-      "y": -7.5
-    },
-    {
-      "id": "l3",
-      "text": "In the plugins this block hears the track instead",
-      "x": -9,
-      "y": 9
+      "text": "The Pitch Shifter adds\na lower copy",
+      "x": 9,
+      "y": -4
     }
   ]
 }

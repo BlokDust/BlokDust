@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 112,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 0.72
-  },
   "blocks": [
     {
       "id": "laser",
@@ -315,21 +310,21 @@
   "labels": [
     {
       "id": "l1",
-      "text": "One turn of the laser is one bar",
-      "x": -15,
-      "y": -17
+      "text": "The Laser turns once\na bar",
+      "x": -2,
+      "y": -4.12
     },
     {
       "id": "l2",
-      "text": "Every block on the ring is a step",
-      "x": -15,
-      "y": -15.5
+      "text": "It starts here and plays\neach drum it passes",
+      "x": 2,
+      "y": -13
     },
     {
       "id": "l3",
-      "text": "Move a drum around the ring to change the beat",
-      "x": -15,
-      "y": 17
+      "text": "Drag a drum around the\nring to move its hit",
+      "x": 8,
+      "y": 6
     }
   ]
 }

@@ -155,33 +155,33 @@
   "labels": [
     {
       "id": "l1",
-      "text": "1. Power switches on\nthe three emitters",
-      "x": -27,
-      "y": 0
+      "text": "1. Power switches\non the three\nEmitters",
+      "x": -23,
+      "y": 0.5
     },
     {
       "id": "l2",
-      "text": "2. This one hits the kick\non every beat",
-      "x": -16,
+      "text": "2. This one fires towards\nthe kick every beat",
+      "x": -13.5,
       "y": 10
     },
     {
       "id": "l3",
-      "text": "3. This one fires at the hi-hats\nfour times a beat",
-      "x": -18,
-      "y": -4
+      "text": "3. This one fires towards\nthe hi-hats four times\na beat",
+      "x": -13.5,
+      "y": -4.24
     },
     {
       "id": "l4",
-      "text": "4. The Gate only lets particles\nthrough while it has power",
-      "x": 2,
-      "y": 0.5
+      "text": "4. The Gate lets particles\nthrough while it has power",
+      "x": -1,
+      "y": 1
     },
     {
       "id": "l5",
-      "text": "5. Once a bar, the Counter steps on.\nThree of its four steps are on, so\nthe Gate shuts every fourth bar",
-      "x": -7,
-      "y": -12.5
+      "text": "5. The Counter moves a step\nevery bar. Three steps are\non, so the Gate closes\nevery fourth bar",
+      "x": -1,
+      "y": -13.36
     }
   ]
 }

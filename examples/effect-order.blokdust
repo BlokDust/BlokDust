@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 100,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 0.73
-  },
   "blocks": [
     {
       "id": "power",
@@ -248,39 +243,27 @@
   "labels": [
     {
       "id": "l1",
-      "text": "A: Filter, then Distortion",
-      "x": -15,
-      "y": -12
+      "text": "1. The Counters take turns\nto power their Tone,\ntwo bars each",
+      "x": -3,
+      "y": -3.5
     },
     {
       "id": "l2",
-      "text": "B: Distortion, then Filter",
-      "x": 3,
-      "y": -12
+      "text": "2. Left: Filter first,\nthen Distortion",
+      "x": -11,
+      "y": 5
     },
     {
       "id": "l3",
-      "text": "The same sound goes through the same two effects",
-      "x": -15,
-      "y": -17
+      "text": "3. Right: Distortion first,\nthen Filter",
+      "x": 14.5,
+      "y": 2.5
     },
     {
       "id": "l4",
-      "text": "in a different order, two bars each",
-      "x": -15,
-      "y": -15.5
-    },
-    {
-      "id": "l5",
-      "text": "Effects run in the order they were connected",
-      "x": -15,
-      "y": 15
-    },
-    {
-      "id": "l6",
-      "text": "Move an effect away and back to put it last",
-      "x": -15,
-      "y": 16.5
+      "text": "Drag an effect away and back\nto move it to the end\nof the chain",
+      "x": 6.5,
+      "y": 6
     }
   ]
 }

@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 110,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 0.72
-  },
   "blocks": [
     {
       "id": "power",
@@ -512,51 +507,45 @@
   "labels": [
     {
       "id": "l1",
-      "text": "Dry",
-      "x": -28,
-      "y": 3
+      "text": "The Tones take turns,\ntwo bars each",
+      "x": -27.5,
+      "y": -4.5
     },
     {
       "id": "l2",
-      "text": "Reverb",
-      "x": -15,
-      "y": 3
+      "text": "1. No effect",
+      "x": -27,
+      "y": 2
     },
     {
       "id": "l3",
-      "text": "Convolver",
-      "x": -2,
-      "y": 3
+      "text": "2. Reverb: a\nroom",
+      "x": -9,
+      "y": -1.5
     },
     {
       "id": "l4",
-      "text": "Stereo Delay",
-      "x": 11,
-      "y": 3
+      "text": "3.\nConvolution: a\nrecorded hall",
+      "x": 4,
+      "y": -1.5
     },
     {
       "id": "l5",
-      "text": "Chorus",
-      "x": 24,
-      "y": 3
+      "text": "4. Stereo\nDelay: echoes,\nleft and right",
+      "x": 17,
+      "y": -1.5
     },
     {
       "id": "l6",
-      "text": "Each one plays for two bars, then the next",
-      "x": -30,
-      "y": -16
+      "text": "5. Chorus:\nadds a\nwobbling copy",
+      "x": 30,
+      "y": -1.5
     },
     {
       "id": "l7",
-      "text": "Drag the Keyboard or the Touchpad",
-      "x": -19,
-      "y": 15
-    },
-    {
-      "id": "l8",
-      "text": "next to a Tone to play it yourself",
-      "x": -19,
-      "y": 16.5
+      "text": "Drag the Keyboard or Touchpad\nnext to a Tone to play it",
+      "x": -13,
+      "y": 14
     }
   ]
 }

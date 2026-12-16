@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 100,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 1
-  },
   "blocks": [
     {
       "id": "pad",
@@ -79,21 +74,15 @@
   "labels": [
     {
       "id": "l1",
-      "text": "Open the Touchpad and play its pads",
-      "x": -9,
-      "y": -9
+      "text": "Open the Touchpad and\nplay its pads",
+      "x": -5,
+      "y": -4.12
     },
     {
       "id": "l2",
-      "text": "Chord turns each pad into a chord",
-      "x": -9,
-      "y": -7.5
-    },
-    {
-      "id": "l3",
-      "text": "Pick a key and scale in the Touchpad's panel",
-      "x": -9,
-      "y": 9
+      "text": "The Chord block turns each\npad into a chord",
+      "x": 5,
+      "y": -8.120000000000001
     }
   ]
 }

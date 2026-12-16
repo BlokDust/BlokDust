@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 90,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 0.99
-  },
   "blocks": [
     {
       "id": "power",
@@ -198,33 +193,27 @@
   "labels": [
     {
       "id": "l1",
-      "text": "Pluck: no attack, quick decay",
-      "x": 10,
-      "y": -7
+      "text": "Each Pulse holds its note\nfor one beat",
+      "x": -2,
+      "y": -4
     },
     {
       "id": "l2",
-      "text": "Organ: full sustain",
-      "x": 10,
-      "y": 2
+      "text": "Pluck: no attack,\nquick decay",
+      "x": 7,
+      "y": -11.120000000000001
     },
     {
       "id": "l3",
-      "text": "Swell: slow attack, long release",
-      "x": 10,
-      "y": 11
+      "text": "Organ: full sustain",
+      "x": 6.5,
+      "y": 5
     },
     {
       "id": "l4",
-      "text": "Each Pulse holds its note for one beat",
-      "x": -19,
-      "y": -12
-    },
-    {
-      "id": "l5",
-      "text": "The Envelopes give the same note three shapes",
-      "x": -19,
-      "y": -10.5
+      "text": "Swell: slow attack,\nlong release",
+      "x": 6.5,
+      "y": 14
     }
   ]
 }

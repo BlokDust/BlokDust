@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 90,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 0.87
-  },
   "blocks": [
     {
       "id": "laser",
@@ -124,21 +119,21 @@
   "labels": [
     {
       "id": "l1",
-      "text": "Six Sample blocks with the same piano note",
-      "x": -12,
-      "y": -14
+      "text": "The Laser turns once\na bar",
+      "x": 5,
+      "y": 1
     },
     {
       "id": "l2",
-      "text": "Playback Rate sets each one's pitch in semitones",
-      "x": -12,
-      "y": -12.5
+      "text": "All six Samples hold the\nsame piano note",
+      "x": 1,
+      "y": -12.120000000000001
     },
     {
       "id": "l3",
-      "text": "Open one to load any sound from Freesound",
-      "x": -12,
-      "y": 14
+      "text": "Playback sets each\nSample's pitch",
+      "x": 1,
+      "y": 13
     }
   ],
   "refs": {

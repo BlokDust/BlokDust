@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 112,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 1
-  },
   "blocks": [
     {
       "id": "keys",
@@ -120,21 +115,27 @@
   "labels": [
     {
       "id": "l1",
-      "text": "Hold one key: Chord turns it into a chord",
+      "text": "1. Hold a key on your\ncomputer keyboard",
       "x": -9,
-      "y": -10
+      "y": -3.5
     },
     {
       "id": "l2",
-      "text": "and the Arpeggiator plays it one note at a time",
-      "x": -9,
-      "y": -8.5
+      "text": "2. The Chord block turns\nyour note into a chord",
+      "x": 7,
+      "y": -7.12
     },
     {
       "id": "l3",
-      "text": "No keyboard? Open the Touchpad and hold a pad",
-      "x": -9,
-      "y": 10
+      "text": "3. The Arpeggiator plays it\none note at a time",
+      "x": 11,
+      "y": 2
+    },
+    {
+      "id": "l4",
+      "text": "No keyboard?\nOpen the\nTouchpad and\nhold a pad",
+      "x": -3.5,
+      "y": 8
     }
   ]
 }

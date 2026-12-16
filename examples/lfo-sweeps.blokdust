@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 100,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 1
-  },
   "blocks": [
     {
       "id": "power",
@@ -109,27 +104,21 @@
   "labels": [
     {
       "id": "l1",
-      "text": "An LFO moves one setting of a block, back and forth",
-      "x": -20,
-      "y": -11
-    },
-    {
-      "id": "l2",
-      "text": "This one sweeps the Filter slowly over four bars",
-      "x": 4,
-      "y": -6
-    },
-    {
-      "id": "l3",
-      "text": "This one chops the Volume on every 8th",
-      "x": 5,
+      "text": "Power keeps the chord on",
+      "x": -15,
       "y": 4
     },
     {
-      "id": "l4",
-      "text": "Open an LFO to choose its target, shape and speed",
-      "x": -20,
-      "y": 10
+      "id": "l2",
+      "text": "This LFO moves the Filter\nonce every four bars",
+      "x": 0,
+      "y": -3
+    },
+    {
+      "id": "l3",
+      "text": "This LFO moves the Volume\ntwice a beat",
+      "x": 0,
+      "y": 7
     }
   ]
 }

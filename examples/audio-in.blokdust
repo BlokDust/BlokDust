@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 100,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 1
-  },
   "blocks": [
     {
       "id": "in",
@@ -95,21 +90,15 @@
   "labels": [
     {
       "id": "l1",
-      "text": "Plugin only: Audio In is the track BlokDust is on",
-      "x": -12,
-      "y": -9
+      "text": "Audio In is the\ntrack BlokDust is\nloaded on",
+      "x": 6.5,
+      "y": 4
     },
     {
       "id": "l2",
-      "text": "On the website it loads as a Microphone",
-      "x": -12,
-      "y": -7.5
-    },
-    {
-      "id": "l3",
-      "text": "The Sound Laser rings the bell on loud lows",
-      "x": -12,
-      "y": 8
+      "text": "The Sound Laser\nplays the bell on\nloud low notes",
+      "x": -0.5,
+      "y": -5
     }
   ]
 }

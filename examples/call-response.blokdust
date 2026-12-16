@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 104,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 1
-  },
   "blocks": [
     {
       "id": "power",
@@ -126,21 +121,15 @@
   "labels": [
     {
       "id": "l1",
-      "text": "The Sound Laser listens to the kick",
-      "x": -17,
-      "y": -10
+      "text": "1. The Sound Laser listens\nto the kick",
+      "x": 1,
+      "y": -7.12
     },
     {
       "id": "l2",
-      "text": "When the kick is loud, its beam plays the bell",
-      "x": -17,
-      "y": -8.5
-    },
-    {
-      "id": "l3",
-      "text": "Try its Band and Threshold settings",
-      "x": -17,
-      "y": 10
+      "text": "2. When the kick is loud,\nthe beam plays this bell",
+      "x": 9,
+      "y": 2.5
     }
   ]
 }

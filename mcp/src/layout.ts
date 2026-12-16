@@ -135,7 +135,9 @@ function checkRequest(request: LayoutRequest): void {
 
 const SIDES: LabelSide[] = ['below', 'above', 'right', 'left'];
 /** Blocks are about this far across from their centre. */
-const BLOCK_RADIUS = 2;
+const BLOCK_RADIUS = 2.2;
+/** As close as a label's text may come to a block when there is no room further out. */
+const TIGHT_RADIUS = 1.8;
 
 function labelAt(text: string, block: Point, side: LabelSide): Point {
   const width = labelWidth(text);
@@ -154,24 +156,90 @@ function labelAt(text: string, block: Point, side: LabelSide): Point {
 }
 
 /** Whether a label's lines of text, from its dot rightwards, keep clear of every block. */
-function clear(text: string, at: Point, blocks: Point[]): boolean {
+function clear(text: string, at: Point, blocks: Point[], radius = BLOCK_RADIUS): boolean {
   return labelLines(text).every((line, index) => {
     const y = at.y + index * LABEL_LINE_CELLS,
       end = at.x + line.length * LABEL_CELLS_PER_CHAR;
-    return blocks.every(
-      (block) => segmentDistance(block, { x: at.x, y }, { x: end, y }) >= BLOCK_RADIUS,
-    );
+    return blocks.every((block) => segmentDistance(block, { x: at.x, y }, { x: end, y }) >= radius);
   });
 }
 
-/** A label beside its block, on the side asked for or else the first side clear of blocks. */
-function placeLabel(label: LabelRequest, block: Point, blocks: Point[], index: number): PatchLabel {
-  const wanted = label.side ?? 'below';
-  const side =
-    [wanted, ...SIDES.filter((other) => other !== wanted)].find((candidate) =>
-      clear(label.text, labelAt(label.text, block, candidate), blocks),
-    ) ?? wanted;
-  return { id: `l${index + 1}`, text: label.text, ...labelAt(label.text, block, side) };
+const NUDGES = [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 3, -3];
+/** A label's dot is at most this far from its block, and this much nearer it than any other. */
+const LABEL_REACH = 5;
+const LABEL_MARGIN = 1.5;
+/** Every half-cell spot near a block, nearest first. */
+const RING = Array.from({ length: 33 * 33 }, (_, index) => ({
+  x: (index % 33) / 2 - 8,
+  y: Math.floor(index / 33) / 2 - 8,
+}))
+  .filter((offset) => Math.hypot(offset.x, offset.y) >= BLOCK_RADIUS)
+  .sort((one, two) => Math.hypot(one.x, one.y) - Math.hypot(two.x, two.y));
+
+/** The label's spot moved along its side of the block. */
+function nudged(at: Point, side: LabelSide, by: number): Point {
+  return side === 'above' || side === 'below'
+    ? { x: at.x + by, y: at.y }
+    : { x: at.x, y: at.y + by };
+}
+
+interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+function labelBox(text: string, at: Point): Box {
+  return {
+    left: at.x - 1,
+    top: at.y - 1,
+    right: at.x + labelWidth(text) + 0.5,
+    bottom: at.y + (labelLines(text).length - 1) * LABEL_LINE_CELLS + 1,
+  };
+}
+const overlap = (one: Box, two: Box) =>
+  one.left < two.right && two.left < one.right && one.top < two.bottom && two.top < one.bottom;
+
+/** Labels clear of blocks and each other, each dot nearest its own block: people read a label as
+ * about the block by its dot. */
+export function placeLabels(
+  requests: LabelRequest[],
+  blocks: (Point & { id: string })[],
+): PatchLabel[] {
+  const placed: PatchLabel[] = [];
+  requests.forEach((label, index) => {
+    const block = blocks.find((other) => other.id === label.near) ?? { x: 0, y: 0 };
+    const sides = [label.side ?? 'below', ...SIDES.filter((side) => side !== label.side)];
+    const fits = (at: Point, loose = 0, radius = BLOCK_RADIUS) =>
+      distance(at, block) <=
+        LABEL_REACH + loose * 2 + (labelLines(label.text).length - 1) * LABEL_LINE_CELLS &&
+      clear(label.text, at, blocks, radius) &&
+      blocks.every(
+        (other) =>
+          other === block || distance(at, other) >= distance(at, block) + LABEL_MARGIN - loose,
+      ) &&
+      placed.every((before) => !overlap(labelBox(label.text, at), labelBox(before.text, before)));
+    const beside = sides.flatMap((side) =>
+      NUDGES.map((by) => nudged(labelAt(label.text, block, side), side, by)),
+    );
+    const around = RING.map((offset) => ({ x: block.x + offset.x, y: block.y + offset.y }));
+    const candidates = [...beside, ...around];
+    const at =
+      candidates.find((spot) => fits(spot)) ??
+      candidates.find((spot) => fits(spot, 1)) ??
+      candidates.find((spot) => fits(spot, LABEL_MARGIN)) ??
+      candidates.find((spot) => fits(spot, LABEL_MARGIN, TIGHT_RADIUS)) ??
+      candidates.find(
+        (spot) =>
+          clear(label.text, spot, blocks) &&
+          placed.every(
+            (before) => !overlap(labelBox(label.text, spot), labelBox(before.text, before)),
+          ),
+      ) ??
+      labelAt(label.text, block, sides[0]);
+    placed.push({ id: `l${index + 1}`, text: label.text, x: at.x, y: at.y });
+  });
+  return placed;
 }
 
 /** Breadth first from the most connected block, so each block meets a placed neighbour. */
@@ -315,14 +383,7 @@ function laidOut(request: LayoutRequest, placed: Map<string, Point>): LaidOutPat
     const target = blocks.find((block) => block.id === to);
     if (target) blocks = blocks.map((block) => (block.id === from ? aim(block, target) : block));
   }
-  const labels = (request.labels ?? []).map((label, index) =>
-    placeLabel(
-      label,
-      blocks.find((block) => block.id === label.near) ?? { x: 0, y: 0 },
-      blocks,
-      index,
-    ),
-  );
+  const labels = placeLabels(request.labels ?? [], blocks);
   return {
     format: 'blokdust.patch',
     version: 2,

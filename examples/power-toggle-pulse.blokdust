@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 100,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 0.92
-  },
   "blocks": [
     {
       "id": "clock_power",
@@ -115,33 +110,33 @@
   "labels": [
     {
       "id": "l1",
-      "text": "Power: always on",
-      "x": 10,
-      "y": -8
+      "text": "1. Power keeps this\nTone on",
+      "x": 0,
+      "y": -5
     },
     {
       "id": "l2",
-      "text": "Toggle: each hit switches it on or off",
-      "x": 10,
-      "y": 0
+      "text": "2. This Emitter fires every\ntwo beats",
+      "x": -19.5,
+      "y": 9
     },
     {
       "id": "l3",
-      "text": "Pulse: each hit turns it on for a moment",
-      "x": 10,
-      "y": 12
+      "text": "3. The Prism splits each\nparticle in two",
+      "x": -7,
+      "y": 9
     },
     {
       "id": "l4",
-      "text": "Sources play only while something powers them",
-      "x": -23,
-      "y": -13
+      "text": "4. Each hit switches the\nToggle on or off",
+      "x": 2,
+      "y": 3
     },
     {
       "id": "l5",
-      "text": "The Prism sends each particle to the Toggle and the Pulse",
-      "x": -23,
-      "y": -11.5
+      "text": "5. Each hit switches the\nPulse on for a moment",
+      "x": 2,
+      "y": 15
     }
   ]
 }

@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 120,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 1
-  },
   "blocks": [
     {
       "id": "power",
@@ -138,21 +133,21 @@
   "labels": [
     {
       "id": "l1",
-      "text": "An LFO can move an Emitter's fire rate",
-      "x": -15,
-      "y": -12
+      "text": "This Emitter plays the\nkick every beat",
+      "x": -12,
+      "y": -5.12
     },
     {
       "id": "l2",
-      "text": "so the hats speed up and slow down",
-      "x": -15,
-      "y": -10.5
+      "text": "This one fires towards\nthe hi-hat",
+      "x": -6,
+      "y": 3
     },
     {
       "id": "l3",
-      "text": "LFOs can move power blocks too",
-      "x": -15,
-      "y": 12
+      "text": "The LFO moves this\nEmitter's Fire Rate",
+      "x": -10,
+      "y": 11
     }
   ]
 }

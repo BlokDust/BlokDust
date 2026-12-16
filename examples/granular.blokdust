@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 90,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 1
-  },
   "blocks": [
     {
       "id": "power",
@@ -70,21 +65,21 @@
   "labels": [
     {
       "id": "l1",
-      "text": "Granular plays a sample as tiny overlapping grains",
-      "x": -9,
-      "y": -9
+      "text": "Granular plays a recording\nas tiny grains",
+      "x": 4,
+      "y": 2
     },
     {
       "id": "l2",
-      "text": "Two LFOs slowly change the grain length and spread",
-      "x": -9,
-      "y": -7.5
+      "text": "This LFO moves the\ngrain length",
+      "x": 4,
+      "y": -8.120000000000001
     },
     {
       "id": "l3",
-      "text": "Open it to load your own sound from Freesound",
-      "x": -9,
-      "y": 8
+      "text": "This one moves the spread",
+      "x": -3,
+      "y": 6
     }
   ]
 }

@@ -147,6 +147,7 @@ export const ORDER = [
   'embed-open-while-starting-pauses',
   'embed-open-before-play-stays-unstarted',
   'embed-two-presses-both-release',
+  'embed-blocks-move-and-open',
   'panels-draw-without-sync-wasm',
   'wavetable-drag-survives-wasm-load',
 ];

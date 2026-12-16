@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 100,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 0.87
-  },
   "blocks": [
     {
       "id": "power",
@@ -124,32 +119,20 @@
   "labels": [
     {
       "id": "l1",
-      "text": "Sample Gen makes a sound from a number",
-      "x": -19,
-      "y": -14
+      "text": "The Toggles switch every\ntwo bars",
+      "x": 4,
+      "y": -4
     },
     {
       "id": "l2",
-      "text": "The same number always makes the same sound",
-      "x": -19,
-      "y": -12.5
+      "text": "Sound 42",
+      "x": 8,
+      "y": -14
     },
     {
       "id": "l3",
-      "text": "Sound 42",
-      "x": 15,
-      "y": -13
-    },
-    {
-      "id": "l4",
-      "text": "Sound 317",
-      "x": 15,
-      "y": 13
-    },
-    {
-      "id": "l5",
-      "text": "Open one and try another number",
-      "x": -19,
+      "text": "Sound 317. The same number\nalways makes the same sound",
+      "x": 8,
       "y": 14
     }
   ]

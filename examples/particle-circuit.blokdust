@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 100,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 0.92
-  },
   "blocks": [
     {
       "id": "power",
@@ -264,15 +259,21 @@
   "labels": [
     {
       "id": "l1",
-      "text": "A Pulse plays its Tone and powers the next Emitter",
-      "x": -13,
-      "y": -13
+      "text": "1. Once a bar, this\nEmitter fires one\nparticle",
+      "x": -13.5,
+      "y": -1
     },
     {
       "id": "l2",
-      "text": "so one particle sets off the whole chain",
-      "x": -13,
-      "y": -11.5
+      "text": "2. Each Pulse plays its Tone\nand switches on the\nnext Emitter",
+      "x": -4,
+      "y": -1.5
+    },
+    {
+      "id": "l3",
+      "text": "3. The chain ends here",
+      "x": -4,
+      "y": 5
     }
   ]
 }

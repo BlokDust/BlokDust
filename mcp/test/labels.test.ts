@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { guideMarkdown } from '../src/guide.ts';
-import { layoutPatch } from '../src/layout.ts';
+import { layoutPatch, placeLabels } from '../src/layout.ts';
 import { validatePatch } from '../src/validate.ts';
 import { engineModule } from './engineModule.ts';
 
@@ -96,4 +96,29 @@ void test('SPEC-SHARING-MCP R6: a label of several lines above its block ends cl
   const [label] = result.patch.labels ?? [];
   const lastLine = label.y + 2 * 1.12;
   assert.ok(tonePoint.y - lastLine >= 2, `last line at ${lastLine}, block at ${tonePoint.y}`);
+});
+
+void test('SPEC-SHARING-MCP R6: each label dot is nearer its own block than any other', () => {
+  const blocks = [
+    { id: 'power', x: -18, y: 4 },
+    { id: 'hats', x: -14, y: 1 },
+    { id: 'beat', x: -14, y: 7 },
+    { id: 'bar', x: -18, y: 8 },
+  ];
+  const labels = placeLabels(
+    [
+      { text: 'This one hits the kick\non every beat', near: 'beat', side: 'left' },
+      { text: 'Once a bar', near: 'bar' },
+      { text: 'Four times a beat', near: 'hats', side: 'above' },
+    ],
+    blocks,
+  );
+  for (const [index, near] of ['beat', 'bar', 'hats'].entries()) {
+    const label = labels[index];
+    const nearest = [...blocks].sort(
+      (one, two) =>
+        Math.hypot(one.x - label.x, one.y - label.y) - Math.hypot(two.x - label.x, two.y - label.y),
+    )[0];
+    assert.equal(nearest.id, near, `label ${index + 1} at ${label.x},${label.y}`);
+  }
 });

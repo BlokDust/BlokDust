@@ -76,6 +76,7 @@ h2,
 h3 {
   margin: 0;
   text-transform: uppercase;
+  text-wrap: balance;
 }
 h1 {
   font:
@@ -94,6 +95,10 @@ h3 {
 }
 p {
   margin-block: 0 30px;
+}
+p,
+li {
+  text-wrap: pretty;
 }
 
 .visually-hidden,
@@ -366,6 +371,7 @@ p {
   margin-inline-end: 0.5rem;
 }
 .intro {
+  text-wrap: balance;
   font:
     italic 300 24px/32px 'Merriweather Sans',
     Arial,

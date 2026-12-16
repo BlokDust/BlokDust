@@ -5,6 +5,8 @@ import { zoomSlotsOf } from './v1Privates.ts';
 import { V1ScenePlayheads } from './playheads.ts';
 
 export abstract class V1SceneTouch extends V1ScenePlayheads {
+  /** The embed player: blocks move and their panels open, but no menus, trash or power switch. */
+  player = false;
   /** A mouse wheel on the UI: the Patches panel's lists scroll; else v1's zoom buttons take it. */
   wheel(event: WheelEvent): void {
     if (this.PatchesPanel.Open) {
@@ -25,7 +27,7 @@ export abstract class V1SceneTouch extends V1ScenePlayheads {
     )
       return true;
     const header = this.Header;
-    if (y < (header.Height * header.Rows + header.DropDown) * App.Unit) return true;
+    if (!this.player && y < (header.Height * header.Rows + header.DropDown) * App.Unit) return true;
     return this.optionsPanelAt(x, y);
   }
   /** Is (x, y) device px on the open options panel? (A trackpad pinch there never zooms.) */

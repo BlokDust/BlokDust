@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 120,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 0.85
-  },
   "blocks": [
     {
       "id": "power",
@@ -195,27 +190,27 @@
   "labels": [
     {
       "id": "l1",
-      "text": "White noise + high pass = hi-hat",
-      "x": 11,
-      "y": -13
+      "text": "White noise and a high\npass Filter: hi-hat",
+      "x": 2,
+      "y": -17.12
     },
     {
       "id": "l2",
-      "text": "Pink noise + band pass = snare",
-      "x": 13,
-      "y": -2
+      "text": "Pink noise and a band\npass Filter: snare",
+      "x": 1.5,
+      "y": -5.5
     },
     {
       "id": "l3",
-      "text": "Brown noise + low pass = kick",
-      "x": 11,
-      "y": 11
+      "text": "Brown noise and a low\npass Filter: kick",
+      "x": 2,
+      "y": 4.88
     },
     {
       "id": "l4",
-      "text": "A short Envelope turns each hit into a drum",
-      "x": -23,
-      "y": 14
+      "text": "A short Envelope keeps\neach hit short",
+      "x": 12,
+      "y": -2
     }
   ]
 }

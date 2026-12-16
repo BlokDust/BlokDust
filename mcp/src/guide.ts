@@ -176,8 +176,9 @@ never contain audio.
 - \`params\` are optional: leave a param out for its default. Values are in the units each param's description says.
 - \`labels\` are words on the stage, to say what a patch does or what to try. Each is drawn in capitals from a
   small dot at \`x\`, \`y\` (grid cells; halves allowed), running right about 0.4 cells per character; \`\\n\`
-  starts a new line below. The engine ignores them. Give each idea one label, beside the block it is about and clear
-  of blocks (\`layout_patch\` places them for you). Write as you would explain it to a friend ("the Gate lets the
+  starts a new line below. The engine ignores them. Give each idea one label, clear of blocks, with its dot nearer the
+  block it is about than any other: people read a label as being about the block by its dot (\`layout_patch\`
+  places them for you). Write as you would explain it to a friend ("the Gate lets the
   hats through while it has power"), not as rules; number labels ("1. ", "2. ") when they should be read in order.
 
 ## Workflow

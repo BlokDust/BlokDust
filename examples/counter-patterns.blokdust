@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 110,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 0.82
-  },
   "blocks": [
     {
       "id": "power",
@@ -163,27 +158,15 @@
   "labels": [
     {
       "id": "l1",
-      "text": "Euclidean: set Steps and Hits",
-      "x": -19,
-      "y": -2
+      "text": "Set Steps and Hits to\nspace the hits evenly",
+      "x": -8,
+      "y": -4
     },
     {
       "id": "l2",
-      "text": "and the hits spread out evenly",
-      "x": -19,
-      "y": -0.5
-    },
-    {
-      "id": "l3",
-      "text": "By hand: click steps on and off",
-      "x": 8,
-      "y": -2
-    },
-    {
-      "id": "l4",
-      "text": "in the Counter's panel",
-      "x": 8,
-      "y": -0.5
+      "text": "Steps clicked on\nby hand",
+      "x": 10,
+      "y": -4
     }
   ]
 }

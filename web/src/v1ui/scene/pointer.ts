@@ -37,6 +37,7 @@ export abstract class V1ScenePointer extends V1SceneTouch {
       this.SoundcloudPanel.MouseDown(point);
       return true;
     }
+    if (this.player) return this.playerDown(point, blockAt);
     const tour = this.Tutorial;
     if (tour.SplashOpen) {
       tour.SplashMouseDown(point);
@@ -62,6 +63,18 @@ export abstract class V1ScenePointer extends V1SceneTouch {
     } // SKIP TOUR / OKAY DONE
     this.RecorderPanel.MouseDown(point);
     if (this.RecorderPanel.Hover) return true;
+    return this.pressBlock(point, blockAt);
+  }
+
+  private playerDown(point: Point, blockAt: () => V1Block | null): boolean {
+    if (this.OptionsPanel.Scale === 1) {
+      this.OptionsPanel.MouseDown(point.x, point.y);
+      if (this.OptionsPanel.Hover) return true;
+    }
+    return this.pressBlock(point, blockAt);
+  }
+
+  private pressBlock(point: Point, blockAt: () => V1Block | null): boolean {
     const hit = blockAt();
     if (hit) {
       this.select(hit);
@@ -84,8 +97,10 @@ export abstract class V1ScenePointer extends V1SceneTouch {
     let result: 'delete' | null = null;
     // Where the pointer is now: a finger lands elsewhere with no move between, so after one drop
     // on the trash the next tap "ended over the trash" too.
-    this.TrashCan.MouseMove(point);
-    if (this.IsDraggingABlock && this.TrashCan.MouseUp()) result = 'delete';
+    if (!this.player) {
+      this.TrashCan.MouseMove(point);
+      if (this.IsDraggingABlock && this.TrashCan.MouseUp()) result = 'delete';
+    }
     this.IsDraggingABlock = false;
     if (!result && this.SelectedBlock) {
       this.SelectedBlock.IsPressed = false;
@@ -121,6 +136,10 @@ export abstract class V1ScenePointer extends V1SceneTouch {
     if (this.SoundcloudPanel.Open) this.SoundcloudPanel.MouseMove(point);
     if (this.PatchesPanel.Open) this.PatchesPanel.MouseMove(point);
     if (this.MessagePanel.Open) this.MessagePanel.MouseMove(point);
+    if (this.player) {
+      this.MainSceneDragger.MouseMove(point);
+      return;
+    }
     this.Header.MouseMove(point);
     this.CreateNew.MouseMove(point);
     if (this.Tutorial.Open || this.Tutorial.SplashOpen) this.Tutorial.MouseMove(point);
