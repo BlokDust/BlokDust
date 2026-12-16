@@ -11,7 +11,7 @@ import {
   open,
   PATCH,
   remote,
-  VIEW,
+  IFRAME_HOST_VIEW,
   OUT,
 } from './harness.ts';
 import { encodePatchToken } from '../../../shared/patchToken.ts';
@@ -79,7 +79,7 @@ export const mcpTests: SharingTests = {
     const embed = (shown?.structuredContent?.embed as string | undefined) ?? '';
     check('mcp: show_patch gives an embed URL', embed.startsWith(`${base}/embed/p`), shown);
     const hostUrl = `${mockServices().url}/host.html?html=${encodeURIComponent(`<iframe src="${embed}" width="640" height="400" allow="autoplay"></iframe>`)}`;
-    const ctx = await browser.newContext(VIEW);
+    const ctx = await browser.newContext(IFRAME_HOST_VIEW);
     const page = await ctx.newPage();
     await page.goto(hostUrl);
     const frame = await (await page.waitForSelector('iframe')).contentFrame();
@@ -120,7 +120,7 @@ export const mcpTests: SharingTests = {
   },
   /** SPEC-SHARING-MCP R7: a host that blocks pop-ups opens OPEN IN BLOKDUST for the player. */
   async mcpPlayerOpensLink(browser) {
-    const hosted = await openInHost(browser, base, PATCH, 672);
+    const hosted = await openInHost(browser, base, PATCH, 672, { windowSized: !!remote });
     let asked: unknown[],
       popups = 0;
     try {

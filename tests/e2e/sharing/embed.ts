@@ -1,5 +1,13 @@
 // The embed plays in a page on another origin, run by tests/e2e/sharing.ts.
-import { type SharingTests, base, mockServices, handoff, check, VIEW, OUT } from './harness.ts';
+import {
+  type SharingTests,
+  base,
+  mockServices,
+  handoff,
+  check,
+  IFRAME_HOST_VIEW,
+  OUT,
+} from './harness.ts';
 
 export const embedTests: SharingTests = {
   /** Acceptance: the embed plays in a test page (iframe on another origin, one tap). */
@@ -15,7 +23,7 @@ export const embedTests: SharingTests = {
     // A third-party page (another origin) pasting the oEmbed HTML. Not a data: URL: an
     // opaque-origin parent can't delegate autoplay to the iframe, which no real embedding site is.
     const hostUrl = `${mockServices().url}/host.html?html=${encodeURIComponent(oembed.html)}`;
-    const ctx = await browser.newContext(VIEW);
+    const ctx = await browser.newContext(IFRAME_HOST_VIEW);
     const page = await ctx.newPage();
     await page.goto(hostUrl);
     const frameEl = await page.waitForSelector('iframe');

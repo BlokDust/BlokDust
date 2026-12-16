@@ -26,11 +26,12 @@ function parse(args: string[]): Options {
   };
 }
 
-const HOST_HTML = (playerUrl: string, toolResult: unknown) => `<!doctype html>
+const HOST_PADDING = 24;
+const HOST_HTML = (playerUrl: string, toolResult: unknown, turnWidth?: number) => `<!doctype html>
 <html><head><meta charset="utf-8"><title>MCP Apps host</title>
 <style>
-  body { margin: 0; padding: 24px; background: #f4f1ea; font: 15px/1.5 system-ui, sans-serif; color: #222; }
-  .turn { max-width: 100%; }
+  body { margin: 0; padding: ${HOST_PADDING}px; background: #f4f1ea; font: 15px/1.5 system-ui, sans-serif; color: #222; }
+  .turn { max-width: 100%;${turnWidth ? ` width: ${turnWidth}px;` : ''} }
   .bubble { background: #fff; border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }
   iframe { display: block; width: 100%; height: 120px; border: 0; border-radius: 8px; }
 </style></head>
@@ -102,15 +103,24 @@ export async function openInHost(
   site: string,
   patch: unknown,
   width = 720,
+  { windowSized = false }: { windowSized?: boolean } = {},
 ): Promise<HostedPlayer> {
   const shown = await showOverHttp(`${site}/mcp`, patch);
   const allowed = frameSrc(shown.playerMeta);
   const csp = `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src ${allowed}`;
   const host = await serve((port) => ({
-    '/host.html': { html: HOST_HTML(`http://localhost:${port}/player.html`, shown.toolResult) },
+    '/host.html': {
+      html: HOST_HTML(
+        `http://localhost:${port}/player.html`,
+        shown.toolResult,
+        windowSized ? width - 2 * HOST_PADDING : undefined,
+      ),
+    },
     '/player.html': { html: shown.playerHtml, csp },
   }));
-  const page = await browser.newPage({ viewport: { width, height: 720 } });
+  const page = await browser.newPage({
+    viewport: windowSized ? null : { width, height: 720 },
+  });
   const embed = page.frameLocator('#app').frameLocator('#player');
   try {
     await page.goto(`http://127.0.0.1:${host.port}/host.html`);
