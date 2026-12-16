@@ -1,6 +1,6 @@
 // v1's tour (ported verbatim), set up for v2: the owner's last step, asked on a first
 // visit only, menu hotspots found by block name, the power on, and steady step checks.
-import { App } from './shim.ts';
+import { App, Point } from './shim.ts';
 import type { Tutorial } from './ported/UI/Tutorial';
 import type { TutorialHotspots } from './ported/UI/TutorialHotspots';
 import type { MenuCategory } from './ported/UI/MenuCategory';
@@ -43,6 +43,34 @@ const SLOT_BLOCK: Partial<Record<string, string>> = {
   '2:0': 'Particle Emitter',
   '2:1': 'Power',
 };
+const CHOPPER_STEP = {
+  category: 1,
+  v1Slot: 3,
+  watched: 4,
+  keysScene: 3,
+  touchScene: 4,
+  keysArrowTask:
+    "Let's make it a bit more interesting: open the EFFECT category, press the right arrow, then drag in a CHOPPER block and connect it.",
+  touchArrowTask:
+    'From the EFFECT category, press the right arrow, then drag in a CHOPPER block and connect it to your TONE block.',
+};
+
+function chopperPage(): number {
+  const header = App.MainScene.Header,
+    category = header.MenuItems[CHOPPER_STEP.category],
+    index = category.Items.findIndex((item) => item.Name.toLowerCase() === 'chopper');
+  return index < 0 ? 0 : Math.floor(index / header.ItemsPerPage);
+}
+
+function taskWithArrowWhenPaged(scene: { Task: string }, arrow: string): void {
+  const task = scene.Task;
+  Object.defineProperty(scene, 'Task', {
+    configurable: true,
+    enumerable: true,
+    get: () => (chopperPage() > 0 ? arrow : task),
+  });
+}
+
 /** NextScene slides for 0.4 s: a check passing again meanwhile must not skip a step. */
 const STEP_SLIDE_MS = 450;
 
@@ -51,6 +79,14 @@ export function installTour(tutorial: Tutorial, hotspots: TutorialHotspots): voi
     const last = text.Scenes[text.Scenes.length - 1];
     last.Intro = TOUR_LAST;
   }
+  taskWithArrowWhenPaged(
+    App.L10n.UI.Tutorial.Scenes[CHOPPER_STEP.keysScene - 1],
+    CHOPPER_STEP.keysArrowTask,
+  );
+  taskWithArrowWhenPaged(
+    App.L10n.UI.TutorialTouch.Scenes[CHOPPER_STEP.touchScene - 1],
+    CHOPPER_STEP.touchArrowTask,
+  );
   tutorial.Debug = false;
   Object.defineProperty(App, 'SkipTutorial', {
     configurable: true,
@@ -76,6 +112,32 @@ export function installTour(tutorial: Tutorial, hotspots: TutorialHotspots): voi
       : -1;
     const v2Slot = i >= 0 ? i % header.ItemsPerPage : slot;
     return category.Pages === 0 ? width * (v2Slot + 0.5) + 20 * units : width * (v2Slot + 1);
+  };
+  const updateHotspots = tutorial.UpdateHotspots.bind(tutorial);
+  tutorial.UpdateHotspots = () => {
+    updateHotspots();
+    const header = App.MainScene.Header,
+      category = header.MenuItems[CHOPPER_STEP.category],
+      page = chopperPage(),
+      scene =
+        tutorial.Text === App.L10n.UI.Tutorial ? CHOPPER_STEP.keysScene : CHOPPER_STEP.touchScene;
+    if (
+      tutorial.CurrentScene !== scene ||
+      tutorial.WatchedBlocks[CHOPPER_STEP.watched] ||
+      page === 0
+    )
+      return;
+    if (!(header.DropDown && category.Selected)) return;
+    const units = App.Unit,
+      y = header.Height * header.Rows * units + header.DropDown * units;
+    if (category.CurrentPage < page) {
+      hotspots.Points = [new Point(App.Width - (header.Margin - 30) * units, y)];
+    } else if (category.CurrentPage === page) {
+      const slotWidth = App.Width / (header.ItemsPerPage + 1);
+      hotspots.Points = [
+        new Point(tutorial.GutterCheck(CHOPPER_STEP.v1Slot, slotWidth, category, units), y),
+      ];
+    }
   };
   // The tour plays what it builds: with the power off, step 7's emitter never fired.
   const openPanel = tutorial.OpenPanel.bind(tutorial);

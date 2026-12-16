@@ -149,4 +149,107 @@ export const tourTests: Record<string, RegressionTest> = {
       end.particles > 0;
     return [pass, { asked, started, steps, last, kept, end, again }];
   },
+  async 'tour-chopper-phone'(errors: string[]) {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      isMobile: true,
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(`${url}/index.html?demo&tour=1`);
+    await page.waitForFunction(() => window.__bd_probe);
+    await page.click('#start');
+    await page.waitForFunction(() => window.__bd_probe.state.snapshots > 10);
+    await page.waitForTimeout(1800);
+    const css = (xy: number[]) =>
+      page.evaluate(
+        (point) => point.map((value) => value / window.__bd_probe.v1App.Metrics.PixelRatio),
+        xy,
+      );
+    const take = await page.evaluate(() => {
+      const v1App = window.__bd_probe.v1App,
+        unit = v1App.Unit;
+      return [v1App.Width / 2 - 60 * unit, v1App.Height / 2 + 20 * unit];
+    });
+    const [tx, ty] = await css(take);
+    await page.touchscreen.tap(tx, ty);
+    await page.waitForTimeout(1500);
+    const host = (type: string, x: number, y: number) =>
+      page.evaluate(([text, gx, gy]) => window.__bd_probe.scene.host.createBlock(text, gx, gy), [
+        type,
+        x,
+        y,
+      ] as const);
+    const until = async (scene: number) => {
+      await page
+        .waitForFunction((k) => window.__bd_probe.scene.Tutorial.CurrentScene >= k, scene, {
+          timeout: 8000,
+        })
+        .catch(() => {});
+      await page.waitForTimeout(600);
+    };
+    await host('ToneSource', 0, 0);
+    await until(2);
+    await host('ParticleEmitter', 0, 4);
+    await until(3);
+    await host('Power', -3, 4);
+    await until(4);
+    const state = () =>
+      page.evaluate(() => {
+        const probe = window.__bd_probe,
+          v1App = probe.v1App,
+          tutorial = probe.scene.Tutorial,
+          header = probe.scene.Header,
+          effects = header.MenuItems[1],
+          units = v1App.Unit,
+          chopper = effects.Items.findIndex((item) => item.Name.toLowerCase() === 'chopper'),
+          rowOffset = (header.Rows - 1) * header.Height * units;
+        return {
+          scene: tutorial.CurrentScene,
+          task: (tutorial.Text as TutorialText).Scenes[tutorial.CurrentScene - 1].Task,
+          perPage: header.ItemsPerPage,
+          chopper,
+          page: effects.CurrentPage,
+          hot: probe.scene.TutorialHotspots.Points.map((point) => point.x),
+          width: v1App.Width,
+          margin: header.Margin * units,
+          chopperX: effects.Items[chopper].Position.x,
+          slot: v1App.Width / (header.ItemsPerPage + 1),
+          effectsTap: [effects.Position.x, rowOffset + (header.Height * units) / 2],
+          arrowTap: [
+            v1App.Width - (header.Margin * units) / 2,
+            rowOffset + (header.Height + header.DropDown / 2) * units,
+          ],
+        };
+      });
+    const step = await state();
+    const [ex, ey] = await css(step.effectsTap);
+    await page.touchscreen.tap(ex, ey);
+    await page.waitForTimeout(1200);
+    const open = await state();
+    await page.screenshot({ path: `${OUT}/tour-chopper-arrow.png` });
+    const [ax, ay] = await css(open.arrowTap);
+    await page.touchscreen.tap(ax, ay);
+    await page.waitForTimeout(1200);
+    const paged = await state();
+    await page.screenshot({ path: `${OUT}/tour-chopper-paged.png` });
+    await host('Chopper', 3, 0);
+    await until(5);
+    const done = await state();
+    await context.close();
+    const pass =
+      step.scene === 4 &&
+      step.chopper >= step.perPage &&
+      step.task.includes('right arrow') &&
+      open.page === 0 &&
+      open.hot.length === 1 &&
+      open.hot[0] > open.width - open.margin &&
+      paged.page === 1 &&
+      paged.hot.length === 1 &&
+      Math.abs(paged.hot[0] - paged.chopperX) < paged.slot / 2 &&
+      done.scene === 5;
+    return [pass, { step, open, paged, done: done.scene }];
+  },
 };

@@ -31,7 +31,7 @@ export interface MessagePanelText {
 
 /** The tour's text (v1 Tutorial.Text, loaded from JSON). */
 export interface TutorialText {
-  Scenes: { Intro: string }[];
+  Scenes: { Intro: string; Task: string }[];
 }
 
 /** The scene's private splash (V1Scene.splash): the start screen while it shows. */
