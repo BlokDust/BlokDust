@@ -9,7 +9,7 @@ related:
   - /blocks/wavetable/
   - /blocks/envelope/
   - /examples/particles/
-  - /examples/particle-circuit/
+  - /examples/particle-snake/
   - /examples/touchpad-chords/
 ---
 

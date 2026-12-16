@@ -557,6 +557,12 @@ li {
   margin-block: 40px;
   border: 0;
 }
+.lead-in {
+  padding-bottom: 0;
+}
+.lead-in .prose > :last-child {
+  margin-bottom: 0;
+}
 .example-group h2 {
   padding-block: 48px 8px;
   font-size: clamp(26px, 6vw, 34px);

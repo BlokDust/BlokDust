@@ -8,7 +8,7 @@ related:
   - /blocks/pulse-power/
   - /blocks/particle-emitter/
   - /blocks/tone/
-  - /examples/particle-circuit/
+  - /examples/particle-snake/
   - /examples/lasers/
 ---
 

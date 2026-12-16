@@ -8,7 +8,7 @@ related:
   - /blocks/tone/
   - /blocks/power/
   - /blocks/envelope/
-  - /examples/particle-circuit/
+  - /examples/particle-snake/
   - /examples/polyrhythm/
   - /examples/prism-harp/
 ---

@@ -11,7 +11,7 @@
   {"slug":"random-melody","kind":"example"},
   {"slug":"arp-chord","kind":"example","keys":[[0.5,60,3],[4,65,3],[7.5,67,2]]},
   {"slug":"call-response","kind":"example"},
-  {"slug":"particle-circuit","kind":"example","seconds":12},
+  {"slug":"particle-snake","kind":"example","seconds":20},
   {"slug":"laser-circuit","kind":"example"},
   {"slug":"ab-toggles","kind":"example","seconds":18},
   {"slug":"song-form","kind":"example","seconds":20},

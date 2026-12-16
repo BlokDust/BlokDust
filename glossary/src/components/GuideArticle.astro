@@ -112,7 +112,7 @@ const related = index ? [] : relatedFor(entry, group);
       </div>
     )}
     {!landing && (
-      <div class="article-width article-body">
+      <div class:list={['article-width article-body', { 'lead-in': exampleIndex }]}>
         {crumbs.length > 0 && (
           <nav class="breadcrumb" aria-label={siteCopy.breadcrumbLabel}>
             <ol>
