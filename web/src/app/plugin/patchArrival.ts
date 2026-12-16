@@ -10,7 +10,7 @@ import { juce } from '../boot/page.ts';
 import { stage } from '../boot/pixi.ts';
 import { startPlacing } from '../editing/placing.ts';
 import { ios, setIos, setStandalone, standalone } from '../model/engineLink.ts';
-import { automation, ccBySlot, model } from '../model/patchModel.ts';
+import { automation, ccBySlot, labels, model } from '../model/patchModel.ts';
 import { innerIds } from '../model/stageWorlds.ts';
 import { setBaseline } from '../model/unsavedChanges.ts';
 import { applyView, fittedView, keepBlocksInView } from '../model/view.ts';
@@ -69,14 +69,17 @@ function finishPendingLoad(view: Patch['view']): void {
   if (!after) return;
   if ('open' in after) {
     if (!view) {
-      applyView(fittedView([...model.values()]));
+      applyView(fittedView([...model.values()], labels));
       keepBlocksInView();
     }
     setBaseline();
     return;
   }
   const placed = [...model].filter(([, block]) => after.place.has(block.uid)).map(([id]) => id);
-  startPlacing(placed, after.touch, after.at);
+  const placedLabels = labels
+    .filter((label) => !after.labelsBefore.has(label.id))
+    .map((label) => label.id);
+  startPlacing(placed, after.touch, after.at, placedLabels);
 }
 
 export function onPatchArrived(message: PatchMessage): void {

@@ -13,6 +13,7 @@ import { endPlacing, lastPointer, lastPointerType, startPlacing } from '../editi
 import { addLabels, readLabels } from '../labels/labels.ts';
 import { send, sendRaw } from '../model/engineLink.ts';
 import {
+  labels,
   model,
   refs,
   setConnectionOrder,
@@ -66,6 +67,7 @@ export function applyPatch(
     } else
       pluginAfterLoad = {
         place: new Set(part.blocks.map((b) => b.id).filter((id): id is string => !!id)),
+        labelsBefore: new Set(labels.map((label) => label.id)),
         touch,
         at,
       };
@@ -129,15 +131,17 @@ export function applyPatch(
         blocks: part.blocks.map((b) => b.id).filter((b): b is string => !!b),
       });
   }
-  addLabels(readLabels(mode === 'open' ? incoming.labels : 'labels' in part ? part.labels : []));
+  const labelIds = addLabels(
+    readLabels(mode === 'open' ? incoming.labels : 'labels' in part ? part.labels : []),
+  );
   if (mode === 'open') {
     setConnectionOrder([...(incoming.connectionOrder ?? [])]);
     send(relinks(incoming, uidToId()));
-    applyView(incoming.view ?? fittedView([...model.values()]));
+    applyView(incoming.view ?? fittedView([...model.values()], labels));
     keepBlocksInView();
   }
   if (mode === 'open') setBaseline();
-  else startPlacing(ids, touch, at);
+  else startPlacing(ids, touch, at, labelIds);
   stage.redraw();
 }
 
@@ -161,15 +165,20 @@ export function insertInStage(patch: Patch): void {
     if (ref && !refs.has(k)) refs.set(k, ref);
   }
   const ids = part.blocks.map((b) => addBlock(b.type, b.x ?? 0, b.y ?? 0, b.params ?? {}, b.id));
-  addLabels(readLabels(part.labels));
-  startPlacing(ids, touch, at);
+  startPlacing(ids, touch, at, addLabels(readLabels(part.labels)));
   stage.redraw();
 }
 
 /** Plugin: what to do once the processor sends the merged patch back. */
 export let pluginAfterLoad:
-  { open: true } | { place: Set<string>; touch: boolean; at: { x: number; y: number } } | null =
-  null;
+  | { open: true }
+  | {
+      place: Set<string>;
+      labelsBefore: Set<string>;
+      touch: boolean;
+      at: { x: number; y: number };
+    }
+  | null = null;
 
 export function setPluginAfterLoad<Value extends typeof pluginAfterLoad>(value: Value): Value {
   pluginAfterLoad = value;

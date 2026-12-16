@@ -1,5 +1,5 @@
 // Editing a label's words where it stands: Enter or a click elsewhere keeps them (no words: it
-// goes); Escape leaves it as it was.
+// goes), Shift+Enter starts a new line; Escape leaves it as it was.
 import { labelCssFont, labelRect } from '../../stage/labels.ts';
 import { stage } from '../boot/pixi.ts';
 import { theme } from '../boot/theme.ts';
@@ -12,38 +12,46 @@ const MAX_LABEL_LENGTH = 200;
 const IOS_MIN_FIELD_PX = 16;
 
 export let measure!: CanvasRenderingContext2D;
-export let labelEdit: { id: string; input: HTMLInputElement } | null = null;
+export let labelEdit: { id: string; input: HTMLTextAreaElement } | null = null;
 
 /** The field is 16 px, scaled down to the label's size. */
-function placeField(input: HTMLInputElement, rect: ReturnType<typeof labelRect>): void {
+function placeField(input: HTMLTextAreaElement, rect: ReturnType<typeof labelRect>): void {
   const metrics = stage.metrics;
   const font = labelCssFont(metrics);
   const fontPx = Number(/([\d.]+)px/.exec(font)?.[1] ?? IOS_MIN_FIELD_PX);
   const scale = Math.min(1, fontPx / IOS_MIN_FIELD_PX);
   const width = Math.max(140, (rect.w + 80 * metrics.scaledUnit) / metrics.dpr);
+  const lineHeight = rect.lineHeight / metrics.dpr;
   const height = rect.h / metrics.dpr;
   input.style.cssText =
     `position:fixed;left:${rect.textX / metrics.dpr}px;top:${rect.y / metrics.dpr}px;` +
     `height:${height / scale}px;width:${width / scale}px;transform:scale(${scale});transform-origin:0 0;` +
+    `line-height:${lineHeight / scale}px;padding-top:${(rect.firstLine / metrics.dpr - lineHeight / 2) / scale}px;` +
     `font:${font.replace(/[\d.]+px/, `${fontPx / scale}px`)};color:${theme.colors[theme.roles.txt]};` +
-    'background:transparent;border:none;outline:none;padding:0;margin:0;text-transform:uppercase;z-index:5;';
+    'background:transparent;border:none;outline:none;padding-inline:0;padding-bottom:0;margin:0;' +
+    'text-transform:uppercase;z-index:5;resize:none;overflow:hidden;white-space:pre;';
 }
 
 export function editLabel(id: string): void {
   endLabelEdit(true);
   const label = labels.find((candidate) => candidate.id === id);
   if (!label) return;
-  const input = document.createElement('input');
+  const input = document.createElement('textarea');
   input.id = 'labelEdit';
-  input.type = 'text';
   input.value = label.text;
   input.maxLength = MAX_LABEL_LENGTH;
   input.spellcheck = false;
-  placeField(input, labelRect(measure, stage.metrics, label));
+  const place = () => {
+    placeField(input, labelRect(measure, stage.metrics, { ...label, text: input.value }));
+  };
+  place();
+  input.addEventListener('input', place);
   input.addEventListener('keydown', (event) => {
     event.stopPropagation();
-    if (event.key === 'Enter') endLabelEdit(true);
-    else if (event.key === 'Escape') endLabelEdit(false);
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      endLabelEdit(true);
+    } else if (event.key === 'Escape') endLabelEdit(false);
   });
   input.addEventListener('blur', () => {
     endLabelEdit(true);

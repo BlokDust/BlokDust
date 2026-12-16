@@ -14,11 +14,8 @@ const related = [...example.blocks, { href: '/examples/', title: siteCopy.exampl
 <Base title={example.title} description={example.summary} {image} isArticle>
   <article class="article example">
     <header class="article-header example-banner">
-      <div class="banner-art example-stage" data-embed={example.embedHref}>
-        <img {...image} />
-        <a class="example-play" href={example.embedHref}>
-          {siteCopy.playHereLabel}
-        </a>
+      <div class="banner-art">
+        <img {...image} alt="" />
       </div>
       <div class="article-width banner-heading">
         <h1>{example.title}</h1>
@@ -34,37 +31,28 @@ const related = [...example.blocks, { href: '/examples/', title: siteCopy.exampl
       </nav>
       <p class="intro">{example.summary}</p>
       <div class="prose">
-        <p>
-          <a class="example-open" href={example.openHref}>
-            {siteCopy.openExampleLabel}
-          </a>
-        </p>
-        <h2>{siteCopy.tryThisLabel}</h2>
-        <ul>
-          {example.try.map((line) => (
-            <li>{line}</li>
-          ))}
-        </ul>
+        {example.about && (
+          <ol class="example-steps">
+            {example.about.map((step) => (
+              <li>{step}</li>
+            ))}
+          </ol>
+        )}
+        {example.try.map((line) => (
+          <p>{line}</p>
+        ))}
       </div>
+      <iframe
+        class="example-embed"
+        src={example.embedHref}
+        title={example.title}
+        loading="lazy"
+        allow="autoplay; fullscreen; midi"
+        allowfullscreen
+      ></iframe>
     </div>
-    <section class="article-width related" aria-labelledby="related-heading">
-      <h2 id="related-heading">{siteCopy.exampleBlocksLabel}</h2>
+    <section class="article-width related" aria-label={siteCopy.exampleBlocksLabel}>
       <RelatedLinks links={related} />
     </section>
   </article>
 </Base>
-
-<script>
-  for (const stage of document.querySelectorAll<HTMLElement>('[data-embed]')) {
-    stage.querySelector('.example-play')?.addEventListener('click', (event) => {
-      event.preventDefault();
-      const frame = document.createElement('iframe');
-      frame.src = stage.dataset.embed ?? '';
-      frame.title = document.querySelector('h1')?.textContent ?? '';
-      frame.allow = 'autoplay; fullscreen; midi';
-      frame.allowFullscreen = true;
-      stage.replaceChildren(frame);
-      stage.classList.add('playing');
-    });
-  }
-</script>

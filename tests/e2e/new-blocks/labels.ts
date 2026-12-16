@@ -168,6 +168,8 @@ export const labelsTests: Tests = {
     await page.mouse.up();
     await page.waitForSelector('#labelEdit');
     await page.keyboard.type('Hello');
+    await page.keyboard.press('Shift+Enter');
+    await page.keyboard.type('World');
     await page.keyboard.press('Enter');
     await page.waitForTimeout(300);
     const made = (await labelsOn(page)).map((label) => label.text);
@@ -203,7 +205,10 @@ export const labelsTests: Tests = {
     await key('ControlOrMeta+z');
     const unbinned = (await labelsOn(page)).at(0);
     const binUndone =
-      !!unbinned && unbinned.x === redone.x && unbinned.y === redone.y && unbinned.text === 'Hello';
+      !!unbinned &&
+      unbinned.x === redone.x &&
+      unbinned.y === redone.y &&
+      unbinned.text === 'Hello\nWorld';
     await key('ControlOrMeta+Shift+z');
     const binRedone = (await labelsOn(page)).length;
     await key('ControlOrMeta+z');
@@ -215,9 +220,9 @@ export const labelsTests: Tests = {
     const restored = { blocks: await blocks(), labels: (await labelsOn(page)).length };
     await page.close();
     const pass =
-      same(made, ['Hello']) &&
+      same(made, ['Hello\nWorld']) &&
       madeUndone === 0 &&
-      same(madeRedone, ['Hello']) &&
+      same(madeRedone, ['Hello\nWorld']) &&
       same(move, { moved: true, undone: true, redone: true }) &&
       binned === 0 &&
       binUndone &&

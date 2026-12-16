@@ -92,6 +92,19 @@ function createProbe() {
       stage.redraw();
     },
     blockPoint,
+    /** The stage without its UI, cropped around the blocks (or those with `focus` ids): a JPEG
+     * data URL. */
+    thumbnail: (width: number, height: number, focus?: string[]) => {
+      const points = focus && toPatch().blocks.filter((block) => focus.includes(block.id));
+      return stage
+        .thumbnail(
+          width,
+          height,
+          undefined,
+          points?.map((block) => ({ x: block.x ?? 0, y: block.y ?? 0 })),
+        )
+        .toDataURL('image/jpeg', 0.86);
+    },
     cssToGrid: (x: number, y: number) => stage.cssToGrid(x, y),
     toCss: gridToCss,
     scene,

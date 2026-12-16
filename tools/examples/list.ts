@@ -9,6 +9,10 @@ export interface Example {
   kind: 'tutorial' | 'example';
   summary: string;
   try: string[];
+  /** What happens, step by step, for the guide page: one paragraph each. */
+  about?: string[];
+  /** The blocks the guide's banner picture frames (all of them without). */
+  hero?: string[];
   /** How long the check plays it. */
   seconds?: number;
   /** Notes its keyboard plays during the check: [second, MIDI note, seconds held]. */

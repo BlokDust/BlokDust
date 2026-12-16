@@ -97,6 +97,7 @@ interface ExampleEntry {
   slug: string;
   kind: 'tutorial' | 'example';
   summary: string;
+  about?: string[];
   try: string[];
 }
 interface ExamplePatch {
@@ -129,8 +130,8 @@ export const examples = await Promise.all(
       path: `/examples/${entry.slug}/`,
       blocks: used.map((block) => ({ href: blockPath(block.id), title: block.data.title })),
       blockIds: new Set(used.map((block) => block.data.blockId)),
-      image: { src: `/guide-media/examples/${entry.slug}.jpg`, width: 1280, height: 800 },
-      openHref: `/?c=${token}&theme=${theme}`,
+      image: { src: `/guide-media/examples/${entry.slug}.jpg`, width: 1800, height: 450 },
+      tile: { src: `/guide-media/examples/${entry.slug}-tile.jpg`, width: 600, height: 600 },
       embedHref: `/embed/${token}?theme=${theme}`,
     };
   }),

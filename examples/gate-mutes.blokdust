@@ -6,11 +6,6 @@
   },
   "seed": 1,
   "tempo": 120,
-  "view": {
-    "x": 0,
-    "y": 0,
-    "zoom": 0.86
-  },
   "blocks": [
     {
       "id": "power",
@@ -160,21 +155,33 @@
   "labels": [
     {
       "id": "l1",
-      "text": "Particles pass the Gate only while it has power",
-      "x": -20,
-      "y": -14
+      "text": "1. Power switches on\nthe three emitters",
+      "x": -27,
+      "y": 0
     },
     {
       "id": "l2",
-      "text": "The Counter powers it for three bars out of four",
-      "x": -20,
-      "y": -12.5
+      "text": "2. This one hits the kick\non every beat",
+      "x": -16,
+      "y": 10
     },
     {
       "id": "l3",
-      "text": "so the hats drop out on every fourth bar",
-      "x": -20,
-      "y": -11
+      "text": "3. This one fires at the hi-hats\nfour times a beat",
+      "x": -18,
+      "y": -4
+    },
+    {
+      "id": "l4",
+      "text": "4. The Gate only lets particles\nthrough while it has power",
+      "x": 2,
+      "y": 0.5
+    },
+    {
+      "id": "l5",
+      "text": "5. Once a bar, the Counter steps on.\nThree of its four steps are on, so\nthe Gate shuts every fourth bar",
+      "x": -7,
+      "y": -12.5
     }
   ]
 }

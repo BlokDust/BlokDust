@@ -81,3 +81,19 @@ void test('SPEC-SHARING-MCP R5: validate_patch checks labels and warns when one 
   );
   assert.match(over.warnings.map((issue) => issue.message).join(), /sits on tone/);
 });
+
+void test('SPEC-SHARING-MCP R6: a label of several lines above its block ends clear of it', async () => {
+  const result = await layoutPatch(
+    engine,
+    {
+      blocks: [{ id: 'tone', type: 'source.tone' }],
+      connections: [],
+      labels: [{ text: 'One\nTwo\nThree', near: 'tone', side: 'above' }],
+    },
+    { site: SITE },
+  );
+  const tonePoint = result.patch.blocks[0];
+  const [label] = result.patch.labels ?? [];
+  const lastLine = label.y + 2 * 1.12;
+  assert.ok(tonePoint.y - lastLine >= 2, `last line at ${lastLine}, block at ${tonePoint.y}`);
+});

@@ -1,6 +1,6 @@
-// Screenshots of the examples in the built app, each in a palette unlike the last one taken, so
-// that shared images differ from each other.
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+// Pictures of the examples from the built app, playing, without menus or labels: a wide banner
+// and a square tile, each in a palette unlike the last one taken, so that shared images differ.
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { extname, join, resolve } from 'node:path';
@@ -10,11 +10,17 @@ import { THEMES } from '../../web/src/generated/palettes.gen.ts';
 import type { Example } from './list.ts';
 import { readPatch } from './list.ts';
 
+interface ProbeWindow {
+  __bd_probe: { thumbnail: (width: number, height: number, focus?: string[]) => string };
+}
+
 const DIST = resolve('web/dist');
 export const SHOTS = resolve('glossary/public/guide-media/examples');
-const VIEWPORT = { width: 1280, height: 800 };
-/** Long enough for the patch to load and its first particles to fly. */
-const SETTLE_MS = 5000;
+const VIEWPORT = { width: 1600, height: 1000 };
+const BANNER = { width: 1800, height: 450 };
+const TILE = { width: 600, height: 600 };
+/** Long enough for the patch to start and its particles to fly. */
+const SETTLE_MS = 4000;
 const TYPES: Record<string, string> = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -56,16 +62,29 @@ export async function takeShots(
   try {
     for (const example of list) {
       const theme = freshTheme([last, themes[example.slug] ?? -1]);
-      const page = await browser.newPage({ viewport: VIEWPORT });
-      const token = await encodePatchToken(readPatch(example.slug));
+      const page = await browser.newPage({ viewport: VIEWPORT, deviceScaleFactor: 2 });
+      const { view: _view, labels: _labels, ...blocksOnly } = readPatch(example.slug);
+      const token = await encodePatchToken(blocksOnly);
       await page.goto(`http://127.0.0.1:${port}/?c=${token}&theme=${theme}`);
+      await page.waitForFunction(() => (window as Partial<ProbeWindow>).__bd_probe);
+      await page.click('#start');
       await page.waitForTimeout(SETTLE_MS);
-      const out = join(SHOTS, `${example.slug}.jpg`);
-      await page.screenshot({ path: out, type: 'jpeg', quality: 82 });
+      for (const [name, size] of [
+        [`${example.slug}.jpg`, BANNER],
+        [`${example.slug}-tile.jpg`, TILE],
+      ] as const) {
+        const dataUrl = await page.evaluate(
+          ({ width, height, focus }) =>
+            (window as unknown as ProbeWindow).__bd_probe.thumbnail(width, height, focus),
+          { ...size, focus: example.hero },
+        );
+        const out = join(SHOTS, name);
+        writeFileSync(out, Buffer.from(dataUrl.split(',')[1], 'base64'));
+        written.push(out);
+      }
       await page.close();
       themes[example.slug] = theme;
       last = theme;
-      written.push(out);
     }
   } finally {
     await browser.close();

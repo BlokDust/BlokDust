@@ -1,6 +1,7 @@
 // The view (zoom and offset): saved with the patch, and never opening on an empty stage.
 import type { Patch } from '../../patch/loadPatch.ts';
 import { fitBlocks, frameBlocks } from '../../stage/frameBlocks.ts';
+import { labelExtent, type Label } from '../../stage/labels.ts';
 import { ZOOM_SLOTS, gridToPx } from '../../stage/metrics.ts';
 import { stage } from '../boot/pixi.ts';
 import { scene } from '../scene/scene.ts';
@@ -53,11 +54,33 @@ const wholeStage = () => {
 
 /** No closer than one zoom button step in from the default. */
 const FIT_CLOSEST = ZOOM_SLOTS[ZOOM_SLOTS.indexOf(1) + 1];
+/** v1 Metrics.HeaderHeight, in units: kept clear above, and as much below for the controls. */
+const HEADER_HEIGHT = 60;
 
-/** A patch saved without a view opens with its blocks filling the window. */
-export const fittedView = (blocks: readonly { x: number; y: number }[]) =>
+const underHeader = () => {
+  const screen = wholeStage(),
+    header = HEADER_HEIGHT * screen.unit;
+  return { ...screen, area: { x: 0, y: header, w: screen.width, h: screen.height - 2 * header } };
+};
+
+/** A label's dot and the far corner of its words. */
+const labelCorners = (labels: readonly Label[]) =>
+  labels.flatMap((label) => {
+    const { right, down } = labelExtent(label);
+    return [
+      { x: label.x, y: label.y },
+      { x: label.x + right, y: label.y + down },
+    ];
+  });
+
+/** A patch saved without a view opens with its blocks and labels filling the window under the
+ * menus. */
+export const fittedView = (
+  blocks: readonly { x: number; y: number }[],
+  labels: readonly Label[] = [],
+) =>
   stage.metrics.width && stage.metrics.height
-    ? fitBlocks(blocks, FIT_CLOSEST, wholeStage())
+    ? fitBlocks([...blocks, ...labelCorners(labels)], FIT_CLOSEST, underHeader())
     : undefined;
 
 /** A saved view with every block out of sight frames them, as opening a Stage does. */

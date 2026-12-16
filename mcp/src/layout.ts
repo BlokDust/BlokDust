@@ -12,7 +12,13 @@ const PARKED = 100000;
 const V1_UNITS_PER_CELL = 15;
 /** How far a label sits from the block it is beside, in cells; text runs right from its dot. */
 const LABEL_GAP = 3;
-const LABEL_CELLS_PER_CHAR = 0.33;
+const LABEL_CELLS_PER_CHAR = 0.4;
+/** Lines of a label are this many cells apart. */
+const LABEL_LINE_CELLS = 1.12;
+
+const labelLines = (text: string) => text.split('\n');
+const labelWidth = (text: string) =>
+  Math.max(...labelLines(text).map((line) => line.length)) * LABEL_CELLS_PER_CHAR;
 export const MAX_LABEL_LENGTH = 200;
 
 export interface LayoutBlock {
@@ -132,10 +138,13 @@ const SIDES: LabelSide[] = ['below', 'above', 'right', 'left'];
 const BLOCK_RADIUS = 2;
 
 function labelAt(text: string, block: Point, side: LabelSide): Point {
-  const width = text.length * LABEL_CELLS_PER_CHAR;
+  const width = labelWidth(text);
   const at =
     side === 'above'
-      ? { x: block.x - 1, y: block.y - LABEL_GAP }
+      ? {
+          x: block.x - 1,
+          y: block.y - LABEL_GAP - (labelLines(text).length - 1) * LABEL_LINE_CELLS,
+        }
       : side === 'left'
         ? { x: block.x - LABEL_GAP - width, y: block.y }
         : side === 'right'
@@ -144,10 +153,15 @@ function labelAt(text: string, block: Point, side: LabelSide): Point {
   return { x: Math.round(at.x * 2) / 2, y: at.y };
 }
 
-/** Whether a label's line of text, from its dot rightwards, keeps clear of every block. */
+/** Whether a label's lines of text, from its dot rightwards, keep clear of every block. */
 function clear(text: string, at: Point, blocks: Point[]): boolean {
-  const end = at.x + text.length * LABEL_CELLS_PER_CHAR;
-  return blocks.every((block) => segmentDistance(block, at, { x: end, y: at.y }) >= BLOCK_RADIUS);
+  return labelLines(text).every((line, index) => {
+    const y = at.y + index * LABEL_LINE_CELLS,
+      end = at.x + line.length * LABEL_CELLS_PER_CHAR;
+    return blocks.every(
+      (block) => segmentDistance(block, { x: at.x, y }, { x: end, y }) >= BLOCK_RADIUS,
+    );
+  });
 }
 
 /** A label beside its block, on the side asked for or else the first side clear of blocks. */

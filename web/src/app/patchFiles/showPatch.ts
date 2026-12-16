@@ -99,7 +99,10 @@ export function init(): void {
   // composition's own view wins.
   const saved =
     start.patch.view ??
-    fittedView(start.patch.blocks.map((block) => ({ x: block.x ?? 0, y: block.y ?? 0 })));
+    fittedView(
+      start.patch.blocks.map((block) => ({ x: block.x ?? 0, y: block.y ?? 0 })),
+      readLabels(start.patch.labels),
+    );
   if (start.view.zoom === undefined && !start.view.drag && saved)
     start.view = {
       ...start.view,

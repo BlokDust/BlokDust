@@ -344,30 +344,15 @@ try {
       'Examples',
     ]);
     assert.equal(await page.locator('.example-group .guide-tile').count(), examples.length);
-    await page.goto(url + '/examples/laser-clock/');
-    assert.equal(await page.locator('iframe').count(), 0);
-    assert.match(
-      (await page.locator('.example-open').getAttribute('href')) ?? '',
-      /^\/\?c=p[\w-]+&theme=\d+$/,
-    );
-    assert.match(
-      (await page.locator('.example-play').getAttribute('href')) ?? '',
-      /^\/embed\/p[\w-]+\?theme=\d+$/,
-    );
-    assert(await page.locator('.related a[href="/blocks/laser/"]').count());
-    await page.goto(url + '/blocks/laser/');
-    assert(await page.locator('.example-list a[href="/examples/laser-clock/"]').count());
-    const scripted = await browser.newPage();
-    await scripted.route('**/embed/**', (route) =>
-      route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>embed</title>' }),
-    );
-    await scripted.goto(url + '/examples/laser-clock/');
-    await scripted.locator('.example-play').click();
-    assert.match(
-      (await scripted.locator('.example-stage iframe').getAttribute('src')) ?? '',
-      /^\/embed\/p/,
-    );
-    await scripted.close();
+    await page.goto(url + '/examples/gate-mutes/');
+    const embed = page.locator('iframe.example-embed');
+    assert.equal(await embed.getAttribute('loading'), 'lazy');
+    assert.match((await embed.getAttribute('src')) ?? '', /^\/embed\/p[\w-]+\?theme=\d+$/);
+    assert.equal(await page.locator('.example-steps li').count(), 5);
+    assert.equal(await page.locator('.related h2').count(), 0);
+    assert(await page.locator('.related a[href="/blocks/gate/"]').count());
+    await page.goto(url + '/blocks/gate/');
+    assert(await page.locator('.example-list a[href="/examples/gate-mutes/"]').count());
 
     console.log(
       JSON.stringify({ pages: paths.size, internalLinks: links.size, socialImages: images.size }),

@@ -69,6 +69,8 @@ export const ORDER = [
   'locate-missing-file',
   'presets-load',
   'patches-web',
+  'insert-moves-labels',
+  'fitted-view-shows-labels',
   'open-confirms-unsaved',
   'patch-delete',
   'share-from-plugin',

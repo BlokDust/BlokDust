@@ -514,41 +514,23 @@ p {
   outline: 2px solid white;
   outline-offset: -4px;
 }
-.example-banner .banner-art {
-  width: 100%;
-  max-width: 1100px;
-  margin-inline: auto;
-}
-.example-banner .banner-art img,
-.example-banner iframe {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1280 / 800;
-  border: 0;
+.example-banner .banner-art img {
+  aspect-ratio: 4;
+  min-height: 150px;
+  object-fit: cover;
 }
 .example-banner .banner-art::after {
   display: none;
 }
-.example-banner .playing ~ .banner-heading {
-  display: none;
+.example-steps li + li {
+  margin-top: 12px;
 }
-.example-play {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  translate: -50% -50%;
-  padding: 14px 22px;
-  background: var(--green);
-  color: white;
-  font:
-    400 20px/1 Dosis,
-    sans-serif;
-  text-transform: uppercase;
-  text-decoration: none;
-}
-.example-play:hover,
-.example-play:focus-visible {
-  text-decoration: underline;
+.example-embed {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  margin-top: 40px;
+  border: 0;
 }
 .example-group h2 {
   padding-block: 40px 16px;
