@@ -64,8 +64,9 @@ struct Block {
   std::array<double, gen::kMaxParams> params{};
 
   // ---- runtime (power, sim) ----
-  int staticPower = 0;  // connected Power blocks (+ Toggle while on)
-  int pulsePower = 0;   // active particle/Pulse pulses
+  int staticPower = 0;  // connected Power blocks (+ Toggle, Counter and Chance while on)
+  int defaultEnvelopePower = 0;
+  int pulsePower = 0;  // active particle/Pulse pulses
   std::array<std::uint32_t, kMaxPulsesPerBlock> pulseEndTick{};
   int pulseDelayCount = 0;  // power.pulse: hits waiting out its Delay (R2b, SIMULATION-0010) ...
   std::array<std::uint32_t, kMaxPulseDelays> pulseFireTick{};  // ... and the tick each fires at

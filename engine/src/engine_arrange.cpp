@@ -334,7 +334,7 @@ void Engine::arrange(int slot, bool trigger, bool keyPress) noexcept BLOKDUST_NO
       releaseVoice(slot, v);
   }
   // v1's rule for the envelope: a source held by a Power block alone plays the default one (R10b).
-  const bool envFromChain = soundingKey || block.staticPower == 0;
+  const bool envFromChain = soundingKey || block.defaultEnvelopePower == 0;
   for (int i = 0; i < n; ++i) {
     const Note& x = notes[static_cast<std::size_t>(i)];
     bool sounding = false;

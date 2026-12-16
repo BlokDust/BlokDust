@@ -481,11 +481,11 @@ void Engine::updateGates() noexcept BLOKDUST_NONBLOCKING {
       arrange(order_[k], want);
       continue;
     }  // power plays the notes the source is given
-    // v1 rule (Source/ConnectionManager): a Power-held source always plays the default envelope
-    // (Power triggers before the chain's Envelope block applies its settings); particle, pulse,
-    // laser, press and key triggers use it.
+    // v1 rule (Source/ConnectionManager): a Power- or Toggle-held source always plays the default
+    // envelope (Power triggers before the chain's Envelope block applies its settings); every other
+    // trigger uses it.
     if (want)
-      voiceOn(order_[k], 0, -1, false, 0.0, block.staticPower == 0);
+      voiceOn(order_[k], 0, -1, false, 0.0, block.defaultEnvelopePower == 0);
     else
       voiceOff(order_[k], 0, -1);
   }

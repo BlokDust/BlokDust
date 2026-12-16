@@ -431,16 +431,20 @@ void Engine::onTopologyChanged(int slot,
 }
 
 void Engine::recomputeStaticPower() noexcept BLOKDUST_NONBLOCKING {
-  for (int k = 0; k < orderCount_; ++k)
+  for (int k = 0; k < orderCount_; ++k) {
     blocks_[order_[k]].staticPower = 0;
+    blocks_[order_[k]].defaultEnvelopePower = 0;
+  }
   if (!worldPower_)
     return;
   for (int k = 0; k < orderCount_; ++k) {
     const Block& block = blocks_[order_[k]];
-    const bool powers =
+    const bool defaultEnvelope =
         (block.type == BlockType::PowerPower && block.gapUntil == 0 &&
          !block.beamCut) ||  // not while a hit cuts it
-        (block.type == BlockType::PowerToggle && block.params[P::PowerToggle::logic] != 0.0) ||
+        (block.type == BlockType::PowerToggle && block.params[P::PowerToggle::logic] != 0.0);
+    const bool powers =
+        defaultEnvelope ||
         ((block.type == BlockType::PowerCounter || block.type == BlockType::PowerChance) &&
          block.counterFired);  // R2c, R2d
     if (!powers)
@@ -448,8 +452,11 @@ void Engine::recomputeStaticPower() noexcept BLOKDUST_NONBLOCKING {
     const auto& row = graph_.row(order_[k]);
     for (int i = 0; i < orderCount_; ++i) {
       const int s = order_[i];
-      if (row[s] && takesPower(blocks_[s].kind()))
+      if (row[s] && takesPower(blocks_[s].kind())) {
         blocks_[s].staticPower++;
+        if (defaultEnvelope)
+          blocks_[s].defaultEnvelopePower++;
+      }
     }
   }
 }

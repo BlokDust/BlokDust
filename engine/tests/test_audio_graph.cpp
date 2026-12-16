@@ -110,6 +110,34 @@ TEST_CASE(
 }
 
 TEST_CASE(
+    "SPEC-SIMULATION-POWER-AND-PARTICLES R10b: a source a Counter or Chance holds uses the chain's "
+    "Envelope") {
+  auto level = [](BlockType kind, bool withEnvelope) {
+    auto engine = makeEngine(48000, 1, false);
+    engine->push(Command::add(1, BlockType::PowerEmitter, -6, 0));
+    engine->push(Command::setParam(1, P::PowerEmitter::angle, 0));
+    engine->push(Command::setParam(1, P::PowerEmitter::selfPoweredMode, 1));
+    engine->push(Command::add(2, kind, 0, 0));
+    if (kind == BlockType::PowerCounter) {
+      engine->push(Command::setParam(2, P::PowerCounter::steps, 1));
+      engine->push(Command::setParam(2, P::PowerCounter::hits, 1));
+    } else {
+      engine->push(Command::setParam(2, P::PowerChance::chance, 1));
+    }
+    sine(*engine, 3, 0, 4);
+    if (withEnvelope) {
+      engine->push(Command::add(4, BlockType::FxEnvelope, 3, 4));
+      engine->push(Command::setParam(4, P::FxEnvelope::attack, 2.0));
+    }
+    return rms(render(*engine, 96000), 0, 96000);
+  };
+  for (const auto kind : {BlockType::PowerCounter, BlockType::PowerChance}) {
+    CHECK(level(kind, false) > 0.01);
+    CHECK(level(kind, true) < 0.5 * level(kind, false));
+  }
+}
+
+TEST_CASE(
     "v1 Reverb: creation-time params are swapped (Tone.Freeverb argument order), later slider "
     "moves are not") {
   auto run = [](bool slidersLater) {
