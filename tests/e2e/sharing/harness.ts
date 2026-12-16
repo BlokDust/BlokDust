@@ -30,6 +30,7 @@ export const probe = (page: Page | Frame) => page.evaluate(() => window.__bd_pro
 export const renderHash = (page: Page | Frame) =>
   page.evaluate(() => window.__bd_probe.renderHash(4));
 export const VIEW = { viewport: { width: 1280, height: 800 } };
+export const IFRAME_HOST_VIEW = remote ? { viewport: null } : VIEW;
 export const OUT = 'tests/e2e/output/sharing';
 mkdirSync(OUT, { recursive: true });
 
