@@ -10,7 +10,7 @@ import {
   categoryLinks,
   categoryPath,
   categoryTitle,
-  examples,
+  exampleGroups,
   examplesForBlock,
   guide,
   guideArt,
@@ -22,7 +22,14 @@ interface Props {
   entry: CollectionEntry<'blocks'> | CollectionEntry<'guide'>;
 }
 const { entry } = Astro.props;
-const { title, heading = title, description, image } = entry.data;
+const {
+  title,
+  heading = title,
+  seoTitle = title,
+  description,
+  intro = description,
+  image,
+} = entry.data;
 const block = entry.collection === 'blocks' ? entry.data : undefined;
 const route = entry.collection === 'guide' ? entry.data.route : undefined;
 const group = categories.find((category) => route === `blocks/categories/${category}`);
@@ -30,20 +37,17 @@ const platforms = entry.collection === 'guide' ? entry.data.platforms : undefine
 const shortcuts = entry.collection === 'guide' ? entry.data.shortcuts : undefined;
 const index = route === 'blocks';
 const exampleIndex = route === 'examples';
-const exampleGroups = exampleIndex
-  ? [
-      { title: siteCopy.tutorialsLabel, kind: 'tutorial', accent: 'green' },
-      { title: siteCopy.exampleGroupLabel, kind: 'example', accent: 'sky' },
-    ].map(({ title, kind, accent }) => ({
+const groupAccents = ['green', 'sky', 'power', 'orange', 'source', 'interaction'];
+const tileGroups = exampleIndex
+  ? exampleGroups.map(({ title, examples }, i) => ({
       title,
-      tiles: examples
-        .filter((example) => example.kind === kind)
-        .map((example) => ({
-          href: example.path,
-          title: example.title,
-          image: example.tile,
-          accent,
-        })),
+      tiles: examples.map((example) => ({
+        href: example.path,
+        title: example.title,
+        image: example.tile,
+        accent: groupAccents[i % groupAccents.length] ?? 'green',
+        text: example.description,
+      })),
     }))
   : [];
 const blockExamples = block ? [...block.examples, ...examplesForBlock(block.blockId)] : [];
@@ -83,7 +87,12 @@ const { Content } = await render(entry);
 const related = index ? [] : relatedFor(entry, group);
 ---
 
-<Base {title} {description} image={socialImage} isArticle={!index && !landing && route !== 'about'}>
+<Base
+  title={seoTitle}
+  {description}
+  image={socialImage}
+  isArticle={!index && !landing && route !== 'about'}
+>
   <article class:list={['article', block?.category ?? group]}>
     {landing ? (
       <h1 class="visually-hidden">{title}</h1>
@@ -127,7 +136,7 @@ const related = index ? [] : relatedFor(entry, group);
             </ol>
           </nav>
         )}
-        <p class="intro">{description}</p>
+        <p class="intro">{intro}</p>
         <div class="prose">
           {platforms?.map(({ key, title, description, linkLabel }) => (
             <section class="download-platform">
@@ -169,7 +178,7 @@ const related = index ? [] : relatedFor(entry, group);
         )}
       </div>
     )}
-    {exampleGroups.map(({ title, tiles }) => (
+    {tileGroups.map(({ title, tiles }) => (
       <section class="example-group" aria-label={title}>
         <h2 class="article-width">{title}</h2>
         <div class="guide-grid">

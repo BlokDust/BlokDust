@@ -2,7 +2,7 @@
   "format": "blokdust.patch",
   "version": 2,
   "meta": {
-    "title": "Wavetable Morph"
+    "title": "Wavetable Morphing"
   },
   "seed": 1,
   "tempo": 90,

@@ -1,7 +1,8 @@
 ---
+import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import RelatedLinks from './RelatedLinks.astro';
-import { siteCopy, type Example } from '../catalogue';
+import { siteCopy, titleFor, type Example } from '../catalogue';
 
 interface Props {
   example: Example;
@@ -9,10 +10,11 @@ interface Props {
 }
 const { example, next } = Astro.props;
 const image = { ...example.image, alt: `${example.title}: ${siteCopy.exampleShotAlt}` };
-const related = [...example.blocks, { href: '/examples/', title: siteCopy.examplesCrumb }];
+const related = example.related.map((href) => ({ href, title: titleFor(href) }));
+const { Content } = await render(example.copy);
 ---
 
-<Base title={example.title} description={example.summary} {image} isArticle>
+<Base title={example.seoTitle} description={example.description} {image} isArticle>
   <article class="article example">
     <header class="article-header example-banner">
       <div class="banner-art">
@@ -30,15 +32,7 @@ const related = [...example.blocks, { href: '/examples/', title: siteCopy.exampl
           </li>
         </ol>
       </nav>
-      <p class="intro">{example.summary}</p>
-      <div class="prose">
-        <h2>{example.question}</h2>
-        <p>{example.answer}</p>
-        {example.about && <p>{example.about.join(' ')}</p>}
-        {example.try.map((line) => (
-          <p>{line}</p>
-        ))}
-      </div>
+      <p class="intro">{example.description}</p>
       <iframe
         class="example-embed"
         src={example.embedHref}
@@ -53,8 +47,12 @@ const related = [...example.blocks, { href: '/examples/', title: siteCopy.exampl
           <path d="m1 1 6 6-6 6" />
         </svg>
       </a>
+      <div class="prose">
+        <Content />
+      </div>
     </div>
-    <section class="article-width related" aria-label={siteCopy.exampleBlocksLabel}>
+    <section class="article-width related" aria-labelledby="related-heading">
+      <h2 id="related-heading">{siteCopy.relatedLabel}</h2>
       <RelatedLinks links={related} />
     </section>
   </article>

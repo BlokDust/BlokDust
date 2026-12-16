@@ -8,6 +8,9 @@ const copy = {
   legacySource: z.string().url().optional(),
   artwork: z.string().optional(),
   tileTitle: z.string().min(1).optional(),
+  seoTitle: z.string().min(1).optional(),
+  intro: z.string().min(1).optional(),
+  related: z.array(z.string().regex(/^\/[a-z0-9/-]*\/$/)).optional(),
   image: z
     .object({
       src: z.string().startsWith('/guide-media/'),
@@ -96,4 +99,15 @@ const guide = defineCollection({
   }),
 });
 
-export const collections = { blocks, guide };
+const examples = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/examples' }),
+  schema: z.object({
+    title: z.string().min(1),
+    seoTitle: z.string().min(1),
+    description: z.string().min(1),
+    group: z.string().min(1),
+    related: z.array(z.string().regex(/^\/[a-z0-9/-]*\/$/)).nonempty(),
+  }),
+});
+
+export const collections = { blocks, guide, examples };

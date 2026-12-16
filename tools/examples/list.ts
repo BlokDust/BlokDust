@@ -1,4 +1,5 @@
-// The examples: examples/index.json (order, kind, words) and one .blokdust patch each.
+// The examples: examples/index.json (order, kind) and one .blokdust patch each; their guide
+// words are in glossary/src/content/examples/.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Patch } from '../../web/src/patch/loadPatch.ts';
@@ -7,13 +8,6 @@ export const DIR = resolve('examples');
 export interface Example {
   slug: string;
   kind: 'tutorial' | 'example';
-  summary: string;
-  /** The guide page's heading, a question the answer below it settles. */
-  question: string;
-  answer: string;
-  try: string[];
-  /** What happens, in order, for the guide page; numbered only on the patch's labels. */
-  about?: string[];
   /** The blocks the guide's banner picture frames (all of them without). */
   hero?: string[];
   /** How long the check plays it. */

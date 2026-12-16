@@ -2,7 +2,7 @@
   "format": "blokdust.patch",
   "version": 2,
   "meta": {
-    "title": "LFO on an Emitter"
+    "title": "LFO on a Particle Emitter"
   },
   "seed": 1,
   "tempo": 120,

@@ -58,6 +58,8 @@ export const categoryLinks = (category: Category) =>
     .map((block) => ({ href: blockPath(block.id), title: block.data.title }));
 
 export function relatedFor(entry: Article, group?: Category) {
+  const chosen = entry.data.related;
+  if (chosen) return chosen.map((href) => ({ href, title: titleFor(href) }));
   const ownPath = articlePath(entry);
   const members = group ? categoryLinks(group) : [];
   const outgoing = linksByPath.get(ownPath) ?? [];
@@ -96,14 +98,8 @@ export function guideArt(legacySource?: string) {
 interface ExampleEntry {
   slug: string;
   kind: 'tutorial' | 'example';
-  summary: string;
-  question: string;
-  answer: string;
-  about?: string[];
-  try: string[];
 }
 interface ExamplePatch {
-  meta: { title: string };
   blocks: { type: string }[];
 }
 const examplePatches = import.meta.glob<string>('../../examples/*.blokdust', {
@@ -113,12 +109,14 @@ const examplePatches = import.meta.glob<string>('../../examples/*.blokdust', {
 });
 const exampleThemes: Record<string, number> = publishedExamples.themes;
 const exampleList: ExampleEntry[] = exampleIndex as ExampleEntry[];
+const exampleCopy = new Map((await getCollection('examples')).map((entry) => [entry.id, entry]));
 const blocksById = new Map(blocks.map((block) => [block.data.blockId, block]));
 
 export const examples = await Promise.all(
   exampleList.map(async (entry) => {
     const text = examplePatches[`../../examples/${entry.slug}.blokdust`];
-    if (!text) throw new Error(`Missing example patch: ${entry.slug}`);
+    const copy = exampleCopy.get(entry.slug);
+    if (!text || !copy) throw new Error(`Missing example patch or copy: ${entry.slug}`);
     const patch = JSON.parse(text) as ExamplePatch;
     const used = [...new Set(patch.blocks.map((block) => block.type))].flatMap((type) => {
       const block = blocksById.get(type);
@@ -128,15 +126,25 @@ export const examples = await Promise.all(
     const theme = exampleThemes[entry.slug] ?? 0;
     return {
       ...entry,
-      title: patch.meta.title,
+      ...copy.data,
+      copy,
       path: `/examples/${entry.slug}/`,
-      blocks: used.map((block) => ({ href: blockPath(block.id), title: block.data.title })),
       blockIds: new Set(used.map((block) => block.data.blockId)),
       image: { src: `/guide-media/examples/${entry.slug}.jpg`, width: 1800, height: 450 },
       tile: { src: `/guide-media/examples/${entry.slug}-tile.jpg`, width: 600, height: 600 },
       embedHref: `/embed/${token}?theme=${theme}`,
     };
   }),
+);
+if (exampleCopy.size !== examples.length) throw new Error('Example copy without a patch.');
+const examplesByPath = new Map(examples.map((example) => [example.path, example]));
+export function titleFor(href: string) {
+  const title = articlesByPath.get(href)?.data.title ?? examplesByPath.get(href)?.title;
+  if (!title) throw new Error(`Related link to no page: ${href}`);
+  return title;
+}
+export const exampleGroups = [...new Set(examples.map((example) => example.group))].map(
+  (title) => ({ title, examples: examples.filter((example) => example.group === title) }),
 );
 const articleTitles = new Set(articles.map((entry) => entry.data.title));
 const clash = examples.find((example) => articleTitles.has(example.title));

@@ -496,6 +496,31 @@ li {
   background: var(--accent);
   clip-path: polygon(0 0, 100% 0, 0 100%);
 }
+.tile-art {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+.guide-tile.with-text {
+  aspect-ratio: auto;
+  background: var(--chrome);
+  text-decoration: none;
+}
+.with-text .tile-art {
+  height: auto;
+  aspect-ratio: 1;
+  background: #292929;
+}
+.guide-tile.with-text::before {
+  inset: 0 0 auto;
+  aspect-ratio: 1;
+}
+.tile-text {
+  display: block;
+  padding: 14px 16px 22px;
+  font-size: 15px;
+  line-height: 1.45;
+}
 .tile-title {
   position: absolute;
   z-index: 2;
@@ -533,7 +558,7 @@ li {
   gap: 12px;
   align-items: center;
   width: fit-content;
-  margin: 16px 0 0 auto;
+  margin: 16px 0 40px auto;
   padding: 12px 18px;
   background: var(--chrome);
   text-decoration: none;

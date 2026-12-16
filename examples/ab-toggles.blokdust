@@ -2,7 +2,7 @@
   "format": "blokdust.patch",
   "version": 2,
   "meta": {
-    "title": "A/B With Toggles"
+    "title": "Switching Between Parts with Toggles"
   },
   "seed": 1,
   "tempo": 112,

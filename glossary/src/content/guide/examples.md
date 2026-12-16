@@ -1,7 +1,14 @@
 ---
 title: "Examples"
-description: "Patches to open, play and take apart: short tutorials first, then sequencers, switches, effects and sounds made by the BlokDust account."
+seoTitle: "BlokDust Examples"
+description: "Explore interactive BlokDust patches and learn how to combine blocks to create synths, rhythms, effects and self-playing scenes."
+intro: "Explore some of the ways in which blocks can be combined to make synths, effects, sequences and self-playing scenes."
 route: "examples"
+related:
+  - /guide/get-started/
+  - /guide/synths/
+  - /blocks/
+  - /guide/keyboard-shortcuts/
 image:
   src: /guide-media/examples/laser-clock.jpg
   alt: A turning laser playing drums placed around its ring.
@@ -10,4 +17,4 @@ image:
   height: 800
 ---
 
-Each example opens in BlokDust with labels that explain its blocks. Play it on the page, open it in the app to change it, then save your own copy. The tutorials cover the basics; the examples show sequencers, switching between sections, effects and every kind of sound.
+Each example contains a playable patch and an explanation of how it works. Open a patch in BlokDust to have a play with its blocks, make changes and save a version of your own. Start with the basics if you’re new to BlokDust, or explore something that interests you.

@@ -340,20 +340,29 @@ try {
     assert(examples.length >= 30, `examples: ${examples.length}`);
     await page.goto(url + '/examples/');
     assert.deepEqual(await page.locator('.example-group h2').allTextContents(), [
-      'Tutorials',
-      'Examples',
+      'The Basics',
+      'Sequences & Rhythms',
+      'Circuits & Arrangements',
+      'Effects & Modulation',
+      'Synthesis & Sound Design',
+      'Playing & Processing Audio',
     ]);
     assert.equal(await page.locator('.example-group .guide-tile').count(), examples.length);
+    assert.equal(await page.locator('.example-group .tile-text').count(), examples.length);
     await page.goto(url + '/examples/gate-mutes/');
+    assert.equal(await page.title(), 'Mute Drum Patterns with a Gate | BlokDust 2 Guide');
+    assert.deepEqual(await page.locator('.prose h2').allTextContents(), [
+      'How it works',
+      'Things to try',
+    ]);
     const embed = page.locator('iframe.example-embed');
     assert.equal(await embed.getAttribute('loading'), 'lazy');
     assert.match((await embed.getAttribute('src')) ?? '', /^\/embed\/p[\w-]+\?theme=\d+$/);
-    assert.match((await page.locator('.prose h2').textContent()) ?? '', /^How .+\?$/);
-    assert.equal(await page.locator('.prose ol').count(), 0);
+    assert(await embed.evaluate((frame) => frame.nextElementSibling?.matches('a.example-next')));
     const next = page.locator('a.example-next');
     assert.equal(await next.getAttribute('href'), '/examples/void-drop/');
     assert.equal((await next.textContent())?.trim(), 'Next example');
-    assert.equal(await page.locator('.related h2').count(), 0);
+    assert(await page.locator('.prose a[href="/blocks/counter/"]').count());
     assert(await page.locator('.related a[href="/blocks/gate/"]').count());
     await page.goto(url + '/blocks/gate/');
     assert(await page.locator('.example-list a[href="/examples/gate-mutes/"]').count());

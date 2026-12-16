@@ -2,7 +2,7 @@
   "format": "blokdust.patch",
   "version": 2,
   "meta": {
-    "title": "Mute With a Gate"
+    "title": "Muting with a Gate"
   },
   "seed": 1,
   "tempo": 120,

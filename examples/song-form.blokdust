@@ -2,7 +2,7 @@
   "format": "blokdust.patch",
   "version": 2,
   "meta": {
-    "title": "Song Form With Counters"
+    "title": "Song Form with Counters"
   },
   "seed": 1,
   "tempo": 116,

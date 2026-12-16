@@ -4,11 +4,15 @@ interface Props {
   title: string;
   image: { src: string; width: number; height: number };
   accent: string;
+  text?: string;
 }
-const { href, title, image, accent } = Astro.props;
+const { href, title, image, accent, text } = Astro.props;
 ---
 
-<a class:list={['guide-tile', accent]} href={href}>
-  <img {...image} alt="" decoding="async" />
-  <span class="tile-title">{title}</span>
+<a class:list={['guide-tile', accent, { 'with-text': text }]} href={href}>
+  <span class="tile-art">
+    <img {...image} alt="" decoding="async" />
+    <span class="tile-title">{title}</span>
+  </span>
+  {text && <span class="tile-text">{text}</span>}
 </a>
