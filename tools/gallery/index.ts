@@ -13,11 +13,10 @@
 //                                                     signing in that way is signing in as @blokdust (make a fresh
 //                                                     account for it first: it is emptied and deleted)
 //   pnpm bd gallery kind <id> example|tutorial|none  move one of @blokdust's patches between EXAMPLES and TUTORIALS
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
-import { WRANGLER, run } from '../server/lib.ts';
-import { remoteConfig } from '../server/config.ts';
+import { OFFICIAL, blockTypes, newId, officialId as official_, quote, sql as sql_ } from './d1.ts';
 
 const args = process.argv.slice(2);
 const opt = (k: string) => {
@@ -27,78 +26,9 @@ const opt = (k: string) => {
 const cmd = args[0],
   id = args[1];
 const ID_RE = /^[0-9A-Za-oq-z][0-9A-Za-z]{9}$/;
-
-function target(): string[] {
-  const local = opt('--local'),
-    env = opt('--env');
-  if (local) return ['blokdust-dev', '--local', '--persist-to', resolve('.cache/server', local)];
-  if (env !== 'staging' && env !== 'production')
-    throw new Error('--env staging|production or --local <state> required');
-  const envName = env;
-  return [
-    envName === 'staging' ? 'blokdust-staging' : 'blokdust',
-    '--remote',
-    '--env',
-    envName,
-    '--config',
-    remoteConfig(envName),
-  ];
-}
-async function sql<T>(command: string): Promise<T[]> {
-  // Long statements (whole patches) go through a file: a command line has a length limit.
-  const file = resolve('.cache', `gallery-${process.pid}.sql`);
-  if (command.length > 4000) writeFileSync(file, command);
-  const r = await run(
-    [
-      WRANGLER,
-      'd1',
-      'execute',
-      ...target(),
-      '--json',
-      ...(command.length > 4000 ? ['--file', file] : ['--command', command]),
-    ],
-    { quiet: true },
-  );
-  if (r.code) throw new Error(`d1 execute failed:\n${r.out}`);
-  let j: { results?: T[] }[] = [];
-  // The JSON starts on a line of its own: wrangler's warnings before it hold brackets too ("[WARNING]").
-  try {
-    j = JSON.parse(r.out.slice(r.out.search(/^\[/m)));
-  } catch {
-    /* a --file import answers without rows */
-  }
-  // Several statements: the last one's rows (the SELECT comes last).
-  return (
-    j
-      .map((x) => x.results ?? [])
-      .filter((x) => x.length)
-      .pop() ?? []
-  );
-}
-
-const q = (v: string) => `'${v.replace(/'/g, "''")}'`;
-const ID_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-/** A share id as the Worker makes them (server/src/patches.ts newId). */
-function newId(): string {
-  const nonSharedBuffer = randomBytes(10);
-  let s = '';
-  for (let i = 0; i < 10; i++) {
-    const c = ID_CHARS[nonSharedBuffer[i] % 62];
-    s += i === 0 && c === 'p' ? 'P' : c;
-  }
-  return s;
-}
-const OFFICIAL = 'blokdust';
-async function officialId(make: boolean): Promise<string | null> {
-  const u = await sql<{ id: string }>(`SELECT id FROM users WHERE handle = ${q(OFFICIAL)}`);
-  if (u[0]) return u[0].id;
-  if (!make) return null;
-  const id = `u_${randomBytes(12).toString('hex')}`;
-  await sql(
-    `INSERT INTO users (id, handle, created) VALUES (${q(id)}, ${q(OFFICIAL)}, ${Date.now()})`,
-  );
-  return id;
-}
+const where = { env: opt('--env'), local: opt('--local') };
+const sql = <T>(command: string) => sql_<T>(where, command);
+const officialId = (make: boolean) => official_(where, make);
 
 /** The built-in presets, as @blokdust's first EXAMPLES, in their file order (EXAMPLES lists oldest first). */
 async function presets(): Promise<void> {
@@ -106,7 +36,9 @@ async function presets(): Promise<void> {
     dir = resolve('web/src/patch/presets');
   const have = new Set(
     (
-      await sql<{ title: string }>(`SELECT g.title FROM gallery g WHERE g.user_id = ${q(owner)}`)
+      await sql<{ title: string }>(
+        `SELECT g.title FROM gallery g WHERE g.user_id = ${quote(owner)}`,
+      )
     ).map((r) => r.title),
   );
   const files = readdirSync(dir)
@@ -123,15 +55,13 @@ async function presets(): Promise<void> {
     if (have.has(title)) continue;
     const id = newId(),
       json = JSON.stringify(patch),
-      blocks = [...new Set((patch.blocks ?? []).map((b) => String(b.type ?? '')).filter(Boolean))]
-        .sort()
-        .join(' ');
+      blocks = blockTypes(patch);
     // No edit token can match this hash: the patch changes only by @blokdust saving over it, signed in.
     const editHash = randomBytes(32).toString('hex');
     t += 1;
-    await sql(`INSERT INTO patches (id, title, parent, edit_hash, rev, created, updated, owner_id) VALUES (${q(id)}, ${q(title)}, NULL, ${q(editHash)}, 1, ${t}, ${t}, ${q(owner)});
-      INSERT INTO revisions (patch_id, rev, json, title, created) VALUES (${q(id)}, 1, ${q(json)}, ${q(title)}, ${t});
-      INSERT INTO gallery (patch_id, user_id, title, blocks, published, kind) VALUES (${q(id)}, ${q(owner)}, ${q(title)}, ${q(blocks)}, ${t}, 'example')`);
+    await sql(`INSERT INTO patches (id, title, parent, edit_hash, rev, created, updated, owner_id) VALUES (${quote(id)}, ${quote(title)}, NULL, ${quote(editHash)}, 1, ${t}, ${t}, ${quote(owner)});
+      INSERT INTO revisions (patch_id, rev, json, title, created) VALUES (${quote(id)}, 1, ${quote(json)}, ${quote(title)}, ${t});
+      INSERT INTO gallery (patch_id, user_id, title, blocks, published, kind) VALUES (${quote(id)}, ${quote(owner)}, ${quote(title)}, ${quote(blocks)}, ${t}, 'example')`);
     added.push({ id, title });
   }
   console.log(
@@ -143,18 +73,18 @@ async function presets(): Promise<void> {
 async function official(name: string): Promise<void> {
   const from = (
     await sql<{ id: string }>(
-      `SELECT id FROM users WHERE handle = ${q(name.replace(/^@/, '').toLowerCase())}`,
+      `SELECT id FROM users WHERE handle = ${quote(name.replace(/^@/, '').toLowerCase())}`,
     )
   )[0]?.id;
   if (!from) throw new Error(`no account @${name}`);
   const to = await officialId(false);
   if (!to) {
-    await sql(`UPDATE users SET handle = ${q(OFFICIAL)} WHERE id = ${q(from)}`);
+    await sql(`UPDATE users SET handle = ${quote(OFFICIAL)} WHERE id = ${quote(from)}`);
     console.log(JSON.stringify({ renamed: name, to: OFFICIAL }));
     return;
   }
   if (to === from) throw new Error(`@${name} is @${OFFICIAL}`);
-  const [a, b] = [q(from), q(to)];
+  const [a, b] = [quote(from), quote(to)];
   await sql(`UPDATE credentials SET user_id = ${b} WHERE user_id = ${a};
     UPDATE identities SET user_id = ${b} WHERE user_id = ${a};
     UPDATE sessions SET user_id = ${b} WHERE user_id = ${a};
@@ -183,7 +113,7 @@ async function main(): Promise<void> {
     const owner = await officialId(false);
     if (!owner) throw new Error(`there is no @${OFFICIAL} account yet`);
     await sql(
-      `UPDATE gallery SET kind = ${q(k === 'none' ? '' : k)} WHERE patch_id = ${q(id)} AND user_id = ${q(owner)}`,
+      `UPDATE gallery SET kind = ${quote(k === 'none' ? '' : k)} WHERE patch_id = ${quote(id)} AND user_id = ${quote(owner)}`,
     );
     console.log(JSON.stringify({ kind: k, id }));
     return;

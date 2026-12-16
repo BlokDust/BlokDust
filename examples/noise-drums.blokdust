@@ -1,0 +1,221 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Noise Drums"
+  },
+  "seed": 1,
+  "tempo": 120,
+  "view": {
+    "x": 0,
+    "y": 0,
+    "zoom": 0.85
+  },
+  "blocks": [
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": -21,
+      "y": -2
+    },
+    {
+      "id": "e_hat",
+      "type": "power.emitter",
+      "x": -18,
+      "y": -5,
+      "params": {
+        "sync": true,
+        "division": 0.25,
+        "speed": 8,
+        "angle": -21,
+        "range": 352
+      }
+    },
+    {
+      "id": "e_snare",
+      "type": "power.emitter",
+      "x": -17,
+      "y": -1,
+      "params": {
+        "sync": true,
+        "division": 2,
+        "offset": 0.5,
+        "speed": 8,
+        "angle": -3,
+        "range": 345
+      }
+    },
+    {
+      "id": "e_kick",
+      "type": "power.emitter",
+      "x": -19,
+      "y": 2,
+      "params": {
+        "sync": true,
+        "division": 1,
+        "speed": 8,
+        "angle": 18,
+        "range": 361
+      }
+    },
+    {
+      "id": "hat",
+      "type": "source.noise",
+      "x": 3,
+      "y": -13,
+      "params": {
+        "waveform": 0
+      }
+    },
+    {
+      "id": "hat_env",
+      "type": "fx.envelope",
+      "x": 7,
+      "y": -13,
+      "params": {
+        "attack": 0,
+        "decay": 0.04,
+        "sustain": 0,
+        "release": 0.05
+      }
+    },
+    {
+      "id": "hat_f",
+      "type": "fx.filter",
+      "x": 7,
+      "y": -9,
+      "params": {
+        "type": 2,
+        "frequency": 7000
+      }
+    },
+    {
+      "id": "snare",
+      "type": "source.noise",
+      "x": 5,
+      "y": -2,
+      "params": {
+        "waveform": 1
+      }
+    },
+    {
+      "id": "snare_env",
+      "type": "fx.envelope",
+      "x": 9,
+      "y": -2,
+      "params": {
+        "attack": 0,
+        "decay": 0.12,
+        "sustain": 0,
+        "release": 0.12
+      }
+    },
+    {
+      "id": "snare_f",
+      "type": "fx.filter",
+      "x": 9,
+      "y": 2,
+      "params": {
+        "type": 3,
+        "frequency": 1800,
+        "Q": 1
+      }
+    },
+    {
+      "id": "kick",
+      "type": "source.noise",
+      "x": 3,
+      "y": 9,
+      "params": {
+        "waveform": 2
+      }
+    },
+    {
+      "id": "kick_env",
+      "type": "fx.envelope",
+      "x": 7,
+      "y": 10,
+      "params": {
+        "attack": 0,
+        "decay": 0.2,
+        "sustain": 0,
+        "release": 0.15
+      }
+    },
+    {
+      "id": "kick_f",
+      "type": "fx.filter",
+      "x": 5,
+      "y": 13,
+      "params": {
+        "type": 1,
+        "frequency": 150,
+        "gain": 10
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "e_hat"
+    ],
+    [
+      "power",
+      "e_snare"
+    ],
+    [
+      "power",
+      "e_kick"
+    ],
+    [
+      "hat",
+      "hat_env"
+    ],
+    [
+      "hat",
+      "hat_f"
+    ],
+    [
+      "snare",
+      "snare_env"
+    ],
+    [
+      "snare",
+      "snare_f"
+    ],
+    [
+      "kick",
+      "kick_env"
+    ],
+    [
+      "kick",
+      "kick_f"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "White noise + high pass = hi-hat",
+      "x": 11,
+      "y": -13
+    },
+    {
+      "id": "l2",
+      "text": "Pink noise + band pass = snare",
+      "x": 13,
+      "y": -2
+    },
+    {
+      "id": "l3",
+      "text": "Brown noise + low pass = kick",
+      "x": 11,
+      "y": 11
+    },
+    {
+      "id": "l4",
+      "text": "A short Envelope turns each hit into a drum",
+      "x": -23,
+      "y": 14
+    }
+  ]
+}

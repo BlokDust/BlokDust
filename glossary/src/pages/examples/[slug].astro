@@ -1,0 +1,15 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ExampleArticle from '../../components/ExampleArticle.astro';
+import { examples } from '../../catalogue';
+
+export const getStaticPaths = (() =>
+  examples.map((example) => ({
+    params: { slug: example.slug },
+    props: { example },
+  }))) satisfies GetStaticPaths;
+
+const { example } = Astro.props;
+---
+
+<ExampleArticle {example} />

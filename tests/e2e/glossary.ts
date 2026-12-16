@@ -127,6 +127,7 @@ try {
         assert.equal((await context.request.get(url + path)).status(), 200);
         continue;
       }
+      if (path.startsWith('/embed/p')) continue;
       assert(paths.has(path), `Missing page: ${link}`);
       if (fragment) assert(fragments.get(path)?.includes(fragment), `Missing target: ${link}`);
     }
@@ -334,6 +335,40 @@ try {
         .evaluate((panel) => (panel as HTMLElement).offsetParent?.className),
       'guide-menu',
     );
+    // SPEC-SHARING-BLOKDUST-GLOSSARY R5: example pages, embeds loaded on demand, block links.
+    const examples = [...paths].filter((path) => /^\/examples\/[^/]+\/$/.test(path));
+    assert(examples.length >= 30, `examples: ${examples.length}`);
+    await page.goto(url + '/examples/');
+    assert.deepEqual(await page.locator('.example-group h2').allTextContents(), [
+      'Tutorials',
+      'Examples',
+    ]);
+    assert.equal(await page.locator('.example-group .guide-tile').count(), examples.length);
+    await page.goto(url + '/examples/laser-clock/');
+    assert.equal(await page.locator('iframe').count(), 0);
+    assert.match(
+      (await page.locator('.example-open').getAttribute('href')) ?? '',
+      /^\/\?c=p[\w-]+&theme=\d+$/,
+    );
+    assert.match(
+      (await page.locator('.example-play').getAttribute('href')) ?? '',
+      /^\/embed\/p[\w-]+\?theme=\d+$/,
+    );
+    assert(await page.locator('.related a[href="/blocks/laser/"]').count());
+    await page.goto(url + '/blocks/laser/');
+    assert(await page.locator('.example-list a[href="/examples/laser-clock/"]').count());
+    const scripted = await browser.newPage();
+    await scripted.route('**/embed/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>embed</title>' }),
+    );
+    await scripted.goto(url + '/examples/laser-clock/');
+    await scripted.locator('.example-play').click();
+    assert.match(
+      (await scripted.locator('.example-stage iframe').getAttribute('src')) ?? '',
+      /^\/embed\/p/,
+    );
+    await scripted.close();
+
     console.log(
       JSON.stringify({ pages: paths.size, internalLinks: links.size, socialImages: images.size }),
     );

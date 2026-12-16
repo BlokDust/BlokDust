@@ -1,0 +1,230 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Envelope Shapes"
+  },
+  "seed": 1,
+  "tempo": 90,
+  "view": {
+    "x": 0,
+    "y": 0,
+    "zoom": 0.99
+  },
+  "blocks": [
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": -19,
+      "y": 2
+    },
+    {
+      "id": "e_pluck",
+      "type": "power.emitter",
+      "x": -15,
+      "y": -1,
+      "params": {
+        "sync": true,
+        "division": 4,
+        "offset": 0,
+        "speed": 8,
+        "angle": -23,
+        "range": 243
+      }
+    },
+    {
+      "id": "pulse_pluck",
+      "type": "power.pulse",
+      "x": -1,
+      "y": -7,
+      "params": {
+        "sync": true,
+        "pulseBeats": 1
+      }
+    },
+    {
+      "id": "pluck",
+      "type": "source.tone",
+      "x": 3,
+      "y": -7,
+      "params": {
+        "waveform": 3,
+        "transpose": 0
+      }
+    },
+    {
+      "id": "pluck_env",
+      "type": "fx.envelope",
+      "x": 7,
+      "y": -7,
+      "params": {
+        "attack": 0,
+        "decay": 0.3,
+        "sustain": 0,
+        "release": 0.3
+      }
+    },
+    {
+      "id": "e_organ",
+      "type": "power.emitter",
+      "x": -15,
+      "y": 2,
+      "params": {
+        "sync": true,
+        "division": 4,
+        "offset": 0.3333333333333333,
+        "speed": 8,
+        "angle": 0,
+        "range": 225
+      }
+    },
+    {
+      "id": "pulse_organ",
+      "type": "power.pulse",
+      "x": -1,
+      "y": 2,
+      "params": {
+        "sync": true,
+        "pulseBeats": 1
+      }
+    },
+    {
+      "id": "organ",
+      "type": "source.tone",
+      "x": 3,
+      "y": 2,
+      "params": {
+        "waveform": 3,
+        "transpose": 4
+      }
+    },
+    {
+      "id": "organ_env",
+      "type": "fx.envelope",
+      "x": 7,
+      "y": 2,
+      "params": {
+        "attack": 0.02,
+        "decay": 0.1,
+        "sustain": 1,
+        "release": 0.1
+      }
+    },
+    {
+      "id": "e_swell",
+      "type": "power.emitter",
+      "x": -15,
+      "y": 5,
+      "params": {
+        "sync": true,
+        "division": 4,
+        "offset": 0.6666666666666666,
+        "speed": 8,
+        "angle": 23,
+        "range": 243
+      }
+    },
+    {
+      "id": "pulse_swell",
+      "type": "power.pulse",
+      "x": -1,
+      "y": 11,
+      "params": {
+        "sync": true,
+        "pulseBeats": 1
+      }
+    },
+    {
+      "id": "swell",
+      "type": "source.tone",
+      "x": 3,
+      "y": 11,
+      "params": {
+        "waveform": 3,
+        "transpose": 7
+      }
+    },
+    {
+      "id": "swell_env",
+      "type": "fx.envelope",
+      "x": 7,
+      "y": 11,
+      "params": {
+        "attack": 1.2,
+        "decay": 0.5,
+        "sustain": 0.8,
+        "release": 2.5
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "e_pluck"
+    ],
+    [
+      "pulse_pluck",
+      "pluck"
+    ],
+    [
+      "pluck",
+      "pluck_env"
+    ],
+    [
+      "power",
+      "e_organ"
+    ],
+    [
+      "pulse_organ",
+      "organ"
+    ],
+    [
+      "organ",
+      "organ_env"
+    ],
+    [
+      "power",
+      "e_swell"
+    ],
+    [
+      "pulse_swell",
+      "swell"
+    ],
+    [
+      "swell",
+      "swell_env"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "Pluck: no attack, quick decay",
+      "x": 10,
+      "y": -7
+    },
+    {
+      "id": "l2",
+      "text": "Organ: full sustain",
+      "x": 10,
+      "y": 2
+    },
+    {
+      "id": "l3",
+      "text": "Swell: slow attack, long release",
+      "x": 10,
+      "y": 11
+    },
+    {
+      "id": "l4",
+      "text": "Each Pulse holds its note for one beat",
+      "x": -19,
+      "y": -12
+    },
+    {
+      "id": "l5",
+      "text": "The Envelopes give the same note three shapes",
+      "x": -19,
+      "y": -10.5
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Mute With a Gate"
+  },
+  "seed": 1,
+  "tempo": 120,
+  "view": {
+    "x": 0,
+    "y": 0,
+    "zoom": 0.86
+  },
+  "blocks": [
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": -18,
+      "y": 4
+    },
+    {
+      "id": "hats",
+      "type": "power.emitter",
+      "x": -14,
+      "y": 1,
+      "params": {
+        "sync": true,
+        "division": 0.25,
+        "speed": 8,
+        "angle": -12,
+        "range": 460
+      }
+    },
+    {
+      "id": "beat",
+      "type": "power.emitter",
+      "x": -14,
+      "y": 7,
+      "params": {
+        "sync": true,
+        "division": 1,
+        "speed": 8,
+        "angle": 11,
+        "range": 412
+      }
+    },
+    {
+      "id": "bar",
+      "type": "power.emitter",
+      "x": -18,
+      "y": 8,
+      "params": {
+        "sync": true,
+        "division": 4,
+        "speed": 8,
+        "angle": -40,
+        "range": 366
+      }
+    },
+    {
+      "id": "gate",
+      "type": "power.gate",
+      "x": 0,
+      "y": -2
+    },
+    {
+      "id": "counter",
+      "type": "power.counter",
+      "x": 0,
+      "y": -7,
+      "params": {
+        "steps": 4,
+        "pattern": 7
+      }
+    },
+    {
+      "id": "hat",
+      "type": "source.noise",
+      "x": 14,
+      "y": -5,
+      "params": {
+        "waveform": 0
+      }
+    },
+    {
+      "id": "hat_env",
+      "type": "fx.envelope",
+      "x": 17,
+      "y": -6,
+      "params": {
+        "attack": 0,
+        "decay": 0.04,
+        "sustain": 0,
+        "release": 0.05
+      }
+    },
+    {
+      "id": "hat_f",
+      "type": "fx.filter",
+      "x": 19,
+      "y": -3,
+      "params": {
+        "type": 2,
+        "frequency": 7000
+      }
+    },
+    {
+      "id": "kick",
+      "type": "source.tone",
+      "x": 12,
+      "y": 12,
+      "params": {
+        "waveform": 0,
+        "transpose": -24
+      }
+    },
+    {
+      "id": "kick_env",
+      "type": "fx.envelope",
+      "x": 15,
+      "y": 13,
+      "params": {
+        "attack": 0,
+        "decay": 0.18,
+        "sustain": 0,
+        "release": 0.12
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "hats"
+    ],
+    [
+      "power",
+      "beat"
+    ],
+    [
+      "power",
+      "bar"
+    ],
+    [
+      "counter",
+      "gate"
+    ],
+    [
+      "hat",
+      "hat_env"
+    ],
+    [
+      "hat",
+      "hat_f"
+    ],
+    [
+      "kick",
+      "kick_env"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "Particles pass the Gate only while it has power",
+      "x": -20,
+      "y": -14
+    },
+    {
+      "id": "l2",
+      "text": "The Counter powers it for three bars out of four",
+      "x": -20,
+      "y": -12.5
+    },
+    {
+      "id": "l3",
+      "text": "so the hats drop out on every fourth bar",
+      "x": -20,
+      "y": -11
+    }
+  ]
+}

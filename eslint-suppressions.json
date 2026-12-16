@@ -105,16 +105,13 @@
       "count": 1
     },
     "@typescript-eslint/no-unnecessary-type-conversion": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unsafe-assignment": {
       "count": 1
     },
     "@typescript-eslint/use-unknown-in-catch-callback-variable": {
       "count": 1
     },
     "id-length": {
-      "count": 11
+      "count": 5
     }
   },
   "tools/index/index.ts": {

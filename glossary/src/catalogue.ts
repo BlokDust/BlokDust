@@ -1,6 +1,9 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import art from './original-art.json';
 import { frontmatter as siteCopy } from './content/site.md';
+import exampleIndex from '../../examples/index.json';
+import publishedExamples from '../../examples/published.json';
+import { encodePatchToken } from '../../shared/patchToken.ts';
 
 export const categories = ['source', 'effect', 'power', 'interaction'] as const;
 type Category = (typeof categories)[number];
@@ -89,3 +92,59 @@ export function guideArt(legacySource?: string) {
   const name = legacySource?.split('/').pop();
   return name ? originalArt[name] : undefined;
 }
+
+interface ExampleEntry {
+  slug: string;
+  kind: 'tutorial' | 'example';
+  summary: string;
+  try: string[];
+}
+interface ExamplePatch {
+  meta: { title: string };
+  blocks: { type: string }[];
+}
+const examplePatches = import.meta.glob<string>('../../examples/*.blokdust', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const exampleThemes: Record<string, number> = publishedExamples.themes;
+const exampleList: ExampleEntry[] = exampleIndex as ExampleEntry[];
+const blocksById = new Map(blocks.map((block) => [block.data.blockId, block]));
+
+export const examples = await Promise.all(
+  exampleList.map(async (entry) => {
+    const text = examplePatches[`../../examples/${entry.slug}.blokdust`];
+    if (!text) throw new Error(`Missing example patch: ${entry.slug}`);
+    const patch = JSON.parse(text) as ExamplePatch;
+    const used = [...new Set(patch.blocks.map((block) => block.type))].flatMap((type) => {
+      const block = blocksById.get(type);
+      return block ? [block] : [];
+    });
+    const token = await encodePatchToken(patch);
+    const theme = exampleThemes[entry.slug] ?? 0;
+    return {
+      ...entry,
+      title: patch.meta.title,
+      path: `/examples/${entry.slug}/`,
+      blocks: used.map((block) => ({ href: blockPath(block.id), title: block.data.title })),
+      blockIds: new Set(used.map((block) => block.data.blockId)),
+      image: { src: `/guide-media/examples/${entry.slug}.jpg`, width: 1280, height: 800 },
+      openHref: `/?c=${token}&theme=${theme}`,
+      embedHref: `/embed/${token}?theme=${theme}`,
+    };
+  }),
+);
+const articleTitles = new Set(articles.map((entry) => entry.data.title));
+const clash = examples.find((example) => articleTitles.has(example.title));
+if (clash) throw new Error(`Example title matches a guide article: ${clash.title}`);
+export type Example = (typeof examples)[number];
+export const exampleRoutes = examples.map((example) => example.path.slice(1, -1));
+
+const MAX_BLOCK_EXAMPLES = 8;
+export const examplesForBlock = (blockId: string) =>
+  examples
+    .filter((example) => example.blockIds.has(blockId))
+    .sort((a, b) => a.blockIds.size - b.blockIds.size)
+    .slice(0, MAX_BLOCK_EXAMPLES)
+    .map((example) => ({ href: example.path, title: example.title }));

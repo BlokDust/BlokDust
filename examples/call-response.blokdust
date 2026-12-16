@@ -1,0 +1,146 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Call and Response"
+  },
+  "seed": 1,
+  "tempo": 104,
+  "view": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "blocks": [
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": -17,
+      "y": 1
+    },
+    {
+      "id": "clock",
+      "type": "power.emitter",
+      "x": -13,
+      "y": 1,
+      "params": {
+        "sync": true,
+        "division": 1,
+        "speed": 8,
+        "angle": 0,
+        "range": 195
+      }
+    },
+    {
+      "id": "kick",
+      "type": "source.tone",
+      "x": -1,
+      "y": 1,
+      "params": {
+        "waveform": 0,
+        "transpose": -24
+      }
+    },
+    {
+      "id": "kick_env",
+      "type": "fx.envelope",
+      "x": -1,
+      "y": 5,
+      "params": {
+        "attack": 0,
+        "decay": 0.18,
+        "sustain": 0,
+        "release": 0.12
+      }
+    },
+    {
+      "id": "ear",
+      "type": "power.sound-laser",
+      "x": 2,
+      "y": -3,
+      "params": {
+        "band": 1,
+        "threshold": -30,
+        "hold": 0.15,
+        "angle": 0,
+        "range": 180
+      }
+    },
+    {
+      "id": "bell",
+      "type": "source.tone",
+      "x": 13,
+      "y": -3,
+      "params": {
+        "waveform": 0,
+        "transpose": 19
+      }
+    },
+    {
+      "id": "bell_env",
+      "type": "fx.envelope",
+      "x": 16,
+      "y": 0,
+      "params": {
+        "attack": 0,
+        "decay": 0.6,
+        "sustain": 0,
+        "release": 0.8
+      }
+    },
+    {
+      "id": "bell_d",
+      "type": "fx.stereo-delay",
+      "x": 17,
+      "y": -6,
+      "params": {
+        "sync": true,
+        "delayBeats": 0.5,
+        "feedback": 0.5,
+        "mix": 0.4
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "clock"
+    ],
+    [
+      "kick",
+      "kick_env"
+    ],
+    [
+      "kick",
+      "ear"
+    ],
+    [
+      "bell",
+      "bell_env"
+    ],
+    [
+      "bell",
+      "bell_d"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "The Sound Laser listens to the kick",
+      "x": -17,
+      "y": -10
+    },
+    {
+      "id": "l2",
+      "text": "When the kick is loud, its beam plays the bell",
+      "x": -17,
+      "y": -8.5
+    },
+    {
+      "id": "l3",
+      "text": "Try its Band and Threshold settings",
+      "x": -17,
+      "y": 10
+    }
+  ]
+}

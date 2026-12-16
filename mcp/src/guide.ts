@@ -168,11 +168,16 @@ never contain audio.
 \`\`\`json
 { "format": "blokdust.patch", "version": 2, "seed": 1,
   "blocks": [ { "id": "<your id>", "type": "<block id>", "x": 0, "y": 0, "params": { } } ],
-  "connectionOrder": [ ["<id>", "<id>"] ], "meta": { "title": "<name>" } }
+  "connectionOrder": [ ["<id>", "<id>"] ],
+  "labels": [ { "id": "l1", "text": "<words>", "x": 0, "y": 4 } ], "meta": { "title": "<name>" } }
 \`\`\`
 
 - \`type\` is a block id from \`find_blocks\` or \`blokdust://blocks\`; \`id\` is any name unique in the patch.
 - \`params\` are optional: leave a param out for its default. Values are in the units each param's description says.
+- \`labels\` are words on the stage, to say what a patch does or what to try. Each is one line, drawn in capitals
+  from a small dot at \`x\`, \`y\` (grid cells; halves allowed), running right about a third of a cell per
+  character. The engine ignores them. Keep them short and clear of blocks; \`layout_patch\` places them beside a
+  block for you.
 
 ## Workflow
 

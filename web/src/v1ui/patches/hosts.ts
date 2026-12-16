@@ -64,10 +64,9 @@ export interface AccountHost {
   };
 }
 
-/** POPULAR · ALL TIME TOP · NEW · EXAMPLES (@blokdust's patches); ALL TIME TOP is popular without
- * the fade, in TUTORIALS' place while there are none (the server says tutorials). */
-export type GallerySort = 'popular' | 'top' | 'new' | 'examples' | 'tutorials';
-export const GALLERY_SORTS: GallerySort[] = ['popular', 'top', 'new', 'examples'];
+/** NEW · POPULAR · EXAMPLES · TUTORIALS (the last two: @blokdust's patches). */
+export type GallerySort = 'new' | 'popular' | 'examples' | 'tutorials';
+export const GALLERY_SORTS: GallerySort[] = ['new', 'popular', 'examples', 'tutorials'];
 /** An Open or Insert: a promise while the patch is fetched (false: it couldn't be). */
 /** Open or insert; a promise ends true, or false / the message bar's words for why it couldn't. */
 export type OpenRun = () => undefined | Promise<boolean | string>;

@@ -1,0 +1,214 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Drop With a Void"
+  },
+  "seed": 1,
+  "tempo": 124,
+  "view": {
+    "x": 0,
+    "y": 0,
+    "zoom": 0.82
+  },
+  "blocks": [
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": -19,
+      "y": -2
+    },
+    {
+      "id": "e_hat",
+      "type": "power.emitter",
+      "x": -15,
+      "y": -6,
+      "params": {
+        "sync": true,
+        "division": 0.5,
+        "offset": 0.5,
+        "speed": 8,
+        "angle": -14,
+        "range": 448
+      }
+    },
+    {
+      "id": "e_kick",
+      "type": "power.emitter",
+      "x": -15,
+      "y": 2,
+      "params": {
+        "sync": true,
+        "division": 1,
+        "speed": 8,
+        "angle": 14,
+        "range": 448
+      }
+    },
+    {
+      "id": "e_bass",
+      "type": "power.emitter",
+      "x": -16,
+      "y": -2,
+      "params": {
+        "sync": true,
+        "division": 0.5,
+        "speed": 8,
+        "angle": 0,
+        "range": 480
+      }
+    },
+    {
+      "id": "hat",
+      "type": "source.noise",
+      "x": 13,
+      "y": -13,
+      "params": {
+        "waveform": 0
+      }
+    },
+    {
+      "id": "hat_env",
+      "type": "fx.envelope",
+      "x": 16,
+      "y": -14,
+      "params": {
+        "attack": 0,
+        "decay": 0.04,
+        "sustain": 0,
+        "release": 0.05
+      }
+    },
+    {
+      "id": "hat_f",
+      "type": "fx.filter",
+      "x": 17,
+      "y": -11,
+      "params": {
+        "type": 2,
+        "frequency": 7000
+      }
+    },
+    {
+      "id": "kick",
+      "type": "source.tone",
+      "x": 13,
+      "y": 9,
+      "params": {
+        "waveform": 0,
+        "transpose": -24
+      }
+    },
+    {
+      "id": "kick_env",
+      "type": "fx.envelope",
+      "x": 16,
+      "y": 10,
+      "params": {
+        "attack": 0,
+        "decay": 0.18,
+        "sustain": 0,
+        "release": 0.12
+      }
+    },
+    {
+      "id": "bass",
+      "type": "source.tone",
+      "x": 15,
+      "y": -2,
+      "params": {
+        "waveform": 3,
+        "transpose": -24
+      }
+    },
+    {
+      "id": "bass_env",
+      "type": "fx.envelope",
+      "x": 19,
+      "y": -2,
+      "params": {
+        "attack": 0.01,
+        "decay": 0.25,
+        "sustain": 0.3,
+        "release": 0.2
+      }
+    },
+    {
+      "id": "bass_f",
+      "type": "fx.filter",
+      "x": 19,
+      "y": 2,
+      "params": {
+        "type": 1,
+        "frequency": 900,
+        "gain": 4
+      }
+    },
+    {
+      "id": "void",
+      "type": "power.void",
+      "x": 1,
+      "y": -10
+    },
+    {
+      "id": "spare",
+      "type": "power.void",
+      "x": -1,
+      "y": 13
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "e_hat"
+    ],
+    [
+      "power",
+      "e_kick"
+    ],
+    [
+      "power",
+      "e_bass"
+    ],
+    [
+      "hat",
+      "hat_env"
+    ],
+    [
+      "hat",
+      "hat_f"
+    ],
+    [
+      "kick",
+      "kick_env"
+    ],
+    [
+      "bass",
+      "bass_env"
+    ],
+    [
+      "bass",
+      "bass_f"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "This Void blocks the hats: drag it away",
+      "x": -13,
+      "y": -14
+    },
+    {
+      "id": "l2",
+      "text": "Drag this Void into a particle's path",
+      "x": 1,
+      "y": 13
+    },
+    {
+      "id": "l3",
+      "text": "to drop that part out",
+      "x": 1,
+      "y": 14.5
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Arp From One Key"
+  },
+  "seed": 1,
+  "tempo": 112,
+  "view": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "blocks": [
+    {
+      "id": "keys",
+      "type": "input.computer-keyboard",
+      "x": -2,
+      "y": 0
+    },
+    {
+      "id": "pad",
+      "type": "input.touchpad",
+      "x": -1,
+      "y": 4
+    },
+    {
+      "id": "tone",
+      "type": "source.tone",
+      "x": 3,
+      "y": 1,
+      "params": {
+        "waveform": 3
+      }
+    },
+    {
+      "id": "chord",
+      "type": "fx.chord",
+      "x": 7,
+      "y": -3
+    },
+    {
+      "id": "arp",
+      "type": "fx.arpeggiator",
+      "x": 8,
+      "y": 2,
+      "params": {
+        "pattern": 2,
+        "sync": true,
+        "division": 0.25,
+        "octaves": 2
+      }
+    },
+    {
+      "id": "env",
+      "type": "fx.envelope",
+      "x": 3,
+      "y": 5,
+      "params": {
+        "attack": 0,
+        "decay": 0.2,
+        "sustain": 0.3,
+        "release": 0.3
+      }
+    },
+    {
+      "id": "filter",
+      "type": "fx.filter",
+      "x": 2,
+      "y": -4,
+      "params": {
+        "type": 1,
+        "frequency": 1800,
+        "gain": 5
+      }
+    },
+    {
+      "id": "delay",
+      "type": "fx.stereo-delay",
+      "x": 6,
+      "y": 6,
+      "params": {
+        "sync": true,
+        "delayBeats": 0.75,
+        "feedback": 0.4,
+        "mix": 0.3
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "keys",
+      "tone"
+    ],
+    [
+      "pad",
+      "tone"
+    ],
+    [
+      "tone",
+      "chord"
+    ],
+    [
+      "tone",
+      "arp"
+    ],
+    [
+      "tone",
+      "env"
+    ],
+    [
+      "tone",
+      "filter"
+    ],
+    [
+      "tone",
+      "delay"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "Hold one key: Chord turns it into a chord",
+      "x": -9,
+      "y": -10
+    },
+    {
+      "id": "l2",
+      "text": "and the Arpeggiator plays it one note at a time",
+      "x": -9,
+      "y": -8.5
+    },
+    {
+      "id": "l3",
+      "text": "No keyboard? Open the Touchpad and hold a pad",
+      "x": -9,
+      "y": 10
+    }
+  ]
+}

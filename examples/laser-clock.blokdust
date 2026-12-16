@@ -1,0 +1,335 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Laser Clock"
+  },
+  "seed": 1,
+  "tempo": 112,
+  "view": {
+    "x": 0,
+    "y": 0,
+    "zoom": 0.72
+  },
+  "blocks": [
+    {
+      "id": "laser",
+      "type": "power.laser",
+      "x": -1,
+      "y": 0,
+      "params": {
+        "angle": -90,
+        "range": 180,
+        "sync": true,
+        "turnBeats": 4
+      }
+    },
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": -1,
+      "y": 3
+    },
+    {
+      "id": "s1_kick",
+      "type": "source.tone",
+      "x": -1,
+      "y": -10,
+      "params": {
+        "waveform": 0,
+        "transpose": -24
+      }
+    },
+    {
+      "id": "s1_kick_env",
+      "type": "fx.envelope",
+      "x": -1,
+      "y": -13,
+      "params": {
+        "attack": 0,
+        "decay": 0.18,
+        "sustain": 0,
+        "release": 0.12
+      }
+    },
+    {
+      "id": "s2_hat",
+      "type": "source.noise",
+      "x": 6,
+      "y": -7,
+      "params": {
+        "waveform": 0
+      }
+    },
+    {
+      "id": "s2_hat_env",
+      "type": "fx.envelope",
+      "x": 8,
+      "y": -9,
+      "params": {
+        "attack": 0,
+        "decay": 0.04,
+        "sustain": 0,
+        "release": 0.05
+      }
+    },
+    {
+      "id": "s2_hat_f",
+      "type": "fx.filter",
+      "x": 11,
+      "y": -7,
+      "params": {
+        "type": 2,
+        "frequency": 7000
+      }
+    },
+    {
+      "id": "s3_snare",
+      "type": "source.noise",
+      "x": 9,
+      "y": 0,
+      "params": {
+        "waveform": 1
+      }
+    },
+    {
+      "id": "s3_snare_env",
+      "type": "fx.envelope",
+      "x": 13,
+      "y": 0,
+      "params": {
+        "attack": 0,
+        "decay": 0.12,
+        "sustain": 0,
+        "release": 0.12
+      }
+    },
+    {
+      "id": "s3_snare_f",
+      "type": "fx.filter",
+      "x": 13,
+      "y": 4,
+      "params": {
+        "type": 3,
+        "frequency": 1800,
+        "Q": 1
+      }
+    },
+    {
+      "id": "s4_hat",
+      "type": "source.noise",
+      "x": 6,
+      "y": 7,
+      "params": {
+        "waveform": 0
+      }
+    },
+    {
+      "id": "s4_hat_env",
+      "type": "fx.envelope",
+      "x": 8,
+      "y": 9,
+      "params": {
+        "attack": 0,
+        "decay": 0.04,
+        "sustain": 0,
+        "release": 0.05
+      }
+    },
+    {
+      "id": "s4_hat_f",
+      "type": "fx.filter",
+      "x": 6,
+      "y": 12,
+      "params": {
+        "type": 2,
+        "frequency": 7000
+      }
+    },
+    {
+      "id": "s5_kick",
+      "type": "source.tone",
+      "x": -1,
+      "y": 10,
+      "params": {
+        "waveform": 0,
+        "transpose": -24
+      }
+    },
+    {
+      "id": "s5_kick_env",
+      "type": "fx.envelope",
+      "x": -1,
+      "y": 14,
+      "params": {
+        "attack": 0,
+        "decay": 0.18,
+        "sustain": 0,
+        "release": 0.12
+      }
+    },
+    {
+      "id": "s6_kick",
+      "type": "source.tone",
+      "x": -8,
+      "y": 7,
+      "params": {
+        "waveform": 0,
+        "transpose": -24
+      }
+    },
+    {
+      "id": "s6_kick_env",
+      "type": "fx.envelope",
+      "x": -10,
+      "y": 9,
+      "params": {
+        "attack": 0,
+        "decay": 0.18,
+        "sustain": 0,
+        "release": 0.12
+      }
+    },
+    {
+      "id": "s7_snare",
+      "type": "source.noise",
+      "x": -11,
+      "y": 0,
+      "params": {
+        "waveform": 1
+      }
+    },
+    {
+      "id": "s7_snare_env",
+      "type": "fx.envelope",
+      "x": -14,
+      "y": 0,
+      "params": {
+        "attack": 0,
+        "decay": 0.12,
+        "sustain": 0,
+        "release": 0.12
+      }
+    },
+    {
+      "id": "s7_snare_f",
+      "type": "fx.filter",
+      "x": -14,
+      "y": -3,
+      "params": {
+        "type": 3,
+        "frequency": 1800,
+        "Q": 1
+      }
+    },
+    {
+      "id": "s8_hat",
+      "type": "source.noise",
+      "x": -8,
+      "y": -7,
+      "params": {
+        "waveform": 0
+      }
+    },
+    {
+      "id": "s8_hat_env",
+      "type": "fx.envelope",
+      "x": -10,
+      "y": -9,
+      "params": {
+        "attack": 0,
+        "decay": 0.04,
+        "sustain": 0,
+        "release": 0.05
+      }
+    },
+    {
+      "id": "s8_hat_f",
+      "type": "fx.filter",
+      "x": -8,
+      "y": -12,
+      "params": {
+        "type": 2,
+        "frequency": 7000
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "laser"
+    ],
+    [
+      "s1_kick",
+      "s1_kick_env"
+    ],
+    [
+      "s2_hat",
+      "s2_hat_env"
+    ],
+    [
+      "s2_hat",
+      "s2_hat_f"
+    ],
+    [
+      "s3_snare",
+      "s3_snare_env"
+    ],
+    [
+      "s3_snare",
+      "s3_snare_f"
+    ],
+    [
+      "s4_hat",
+      "s4_hat_env"
+    ],
+    [
+      "s4_hat",
+      "s4_hat_f"
+    ],
+    [
+      "s5_kick",
+      "s5_kick_env"
+    ],
+    [
+      "s6_kick",
+      "s6_kick_env"
+    ],
+    [
+      "s7_snare",
+      "s7_snare_env"
+    ],
+    [
+      "s7_snare",
+      "s7_snare_f"
+    ],
+    [
+      "s8_hat",
+      "s8_hat_env"
+    ],
+    [
+      "s8_hat",
+      "s8_hat_f"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "One turn of the laser is one bar",
+      "x": -15,
+      "y": -17
+    },
+    {
+      "id": "l2",
+      "text": "Every block on the ring is a step",
+      "x": -15,
+      "y": -15.5
+    },
+    {
+      "id": "l3",
+      "text": "Move a drum around the ring to change the beat",
+      "x": -15,
+      "y": 17
+    }
+  ]
+}

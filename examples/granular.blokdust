@@ -1,0 +1,90 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Granular Textures"
+  },
+  "seed": 1,
+  "tempo": 90,
+  "view": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "blocks": [
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": -4,
+      "y": -3
+    },
+    {
+      "id": "grains",
+      "type": "source.granular",
+      "x": 1,
+      "y": -1,
+      "params": {
+        "density": 8,
+        "grainlength": 0.2,
+        "spread": 1
+      }
+    },
+    {
+      "id": "lfo",
+      "type": "fx.lfo",
+      "x": 5,
+      "y": -4,
+      "params": {
+        "target": "grains:grainlength",
+        "rate": 0.07,
+        "depth": 0.8
+      }
+    },
+    {
+      "id": "lfo2",
+      "type": "fx.lfo",
+      "x": -2,
+      "y": 3,
+      "params": {
+        "target": "grains:spread",
+        "rate": 0.11,
+        "depth": 0.7,
+        "shape": 2
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "grains"
+    ],
+    [
+      "lfo",
+      "grains"
+    ],
+    [
+      "lfo2",
+      "grains"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "Granular plays a sample as tiny overlapping grains",
+      "x": -9,
+      "y": -9
+    },
+    {
+      "id": "l2",
+      "text": "Two LFOs slowly change the grain length and spread",
+      "x": -9,
+      "y": -7.5
+    },
+    {
+      "id": "l3",
+      "text": "Open it to load your own sound from Freesound",
+      "x": -9,
+      "y": 8
+    }
+  ]
+}

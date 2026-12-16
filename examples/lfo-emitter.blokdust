@@ -1,0 +1,158 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "LFO on an Emitter"
+  },
+  "seed": 1,
+  "tempo": 120,
+  "view": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "blocks": [
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": -13,
+      "y": 3
+    },
+    {
+      "id": "emitter",
+      "type": "power.emitter",
+      "x": -9,
+      "y": 3,
+      "params": {
+        "sync": false,
+        "rate": 15,
+        "speed": 10,
+        "angle": 0,
+        "range": 285
+      }
+    },
+    {
+      "id": "lfo",
+      "type": "fx.lfo",
+      "x": -9,
+      "y": 8,
+      "params": {
+        "target": "emitter:rate",
+        "rate": 0.15,
+        "depth": 0.12
+      }
+    },
+    {
+      "id": "hat",
+      "type": "source.noise",
+      "x": 9,
+      "y": 3,
+      "params": {
+        "waveform": 0
+      }
+    },
+    {
+      "id": "hat_env",
+      "type": "fx.envelope",
+      "x": 13,
+      "y": 3,
+      "params": {
+        "attack": 0,
+        "decay": 0.04,
+        "sustain": 0,
+        "release": 0.05
+      }
+    },
+    {
+      "id": "hat_f",
+      "type": "fx.filter",
+      "x": 13,
+      "y": 7,
+      "params": {
+        "type": 2,
+        "frequency": 7000
+      }
+    },
+    {
+      "id": "beat",
+      "type": "power.emitter",
+      "x": -11,
+      "y": -1,
+      "params": {
+        "sync": true,
+        "division": 1,
+        "speed": 10,
+        "angle": -18,
+        "range": 300
+      }
+    },
+    {
+      "id": "kick",
+      "type": "source.tone",
+      "x": 7,
+      "y": -7,
+      "params": {
+        "waveform": 0,
+        "transpose": -24
+      }
+    },
+    {
+      "id": "kick_env",
+      "type": "fx.envelope",
+      "x": 11,
+      "y": -7,
+      "params": {
+        "attack": 0,
+        "decay": 0.18,
+        "sustain": 0,
+        "release": 0.12
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "emitter"
+    ],
+    [
+      "lfo",
+      "emitter"
+    ],
+    [
+      "hat",
+      "hat_env"
+    ],
+    [
+      "hat",
+      "hat_f"
+    ],
+    [
+      "power",
+      "beat"
+    ],
+    [
+      "kick",
+      "kick_env"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "An LFO can move an Emitter's fire rate",
+      "x": -15,
+      "y": -12
+    },
+    {
+      "id": "l2",
+      "text": "so the hats speed up and slow down",
+      "x": -15,
+      "y": -10.5
+    },
+    {
+      "id": "l3",
+      "text": "LFOs can move power blocks too",
+      "x": -15,
+      "y": 12
+    }
+  ]
+}

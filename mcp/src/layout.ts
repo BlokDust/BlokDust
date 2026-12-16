@@ -10,6 +10,10 @@ const HIT_DISTANCE: [number, number] = [5, 12];
 const PATH_CLEARANCE = 2;
 const PARKED = 100000;
 const V1_UNITS_PER_CELL = 15;
+/** How far a label sits from the block it is beside, in cells; text runs right from its dot. */
+const LABEL_GAP = 3;
+const LABEL_CELLS_PER_CHAR = 0.33;
+export const MAX_LABEL_LENGTH = 200;
 
 export interface LayoutBlock {
   id: string;
@@ -24,6 +28,20 @@ export interface LayoutRequest {
   tempo?: number;
   title?: string;
   seed?: number;
+  /** Words on the stage beside a block. */
+  labels?: LabelRequest[];
+}
+export type LabelSide = 'above' | 'below' | 'left' | 'right';
+export interface LabelRequest {
+  text: string;
+  near: string;
+  side?: LabelSide;
+}
+export interface PatchLabel {
+  id: string;
+  text: string;
+  x: number;
+  y: number;
 }
 export interface PlacedPatchBlock extends LayoutBlock {
   x: number;
@@ -36,6 +54,7 @@ export interface LaidOutPatch {
   tempo?: number;
   blocks: PlacedPatchBlock[];
   connectionOrder: [string, string][];
+  labels?: PatchLabel[];
   meta?: { title: string };
 }
 export interface LayoutResult {
@@ -100,6 +119,45 @@ function checkRequest(request: LayoutRequest): void {
   }
   for (const [a, b] of [...request.connections, ...(request.hits ?? [])])
     for (const id of [a, b]) if (!ids.has(id)) throw new Error(`"${id}" is not one of the blocks`);
+  for (const label of request.labels ?? []) {
+    if (!ids.has(label.near))
+      throw new Error(`label "${label.text}": "${label.near}" is not one of the blocks`);
+    if (!label.text.trim() || label.text.length > MAX_LABEL_LENGTH)
+      throw new Error(`label text must be 1 to ${MAX_LABEL_LENGTH} characters`);
+  }
+}
+
+const SIDES: LabelSide[] = ['below', 'above', 'right', 'left'];
+/** Blocks are about this far across from their centre. */
+const BLOCK_RADIUS = 2;
+
+function labelAt(text: string, block: Point, side: LabelSide): Point {
+  const width = text.length * LABEL_CELLS_PER_CHAR;
+  const at =
+    side === 'above'
+      ? { x: block.x - 1, y: block.y - LABEL_GAP }
+      : side === 'left'
+        ? { x: block.x - LABEL_GAP - width, y: block.y }
+        : side === 'right'
+          ? { x: block.x + LABEL_GAP, y: block.y }
+          : { x: block.x - 1, y: block.y + LABEL_GAP };
+  return { x: Math.round(at.x * 2) / 2, y: at.y };
+}
+
+/** Whether a label's line of text, from its dot rightwards, keeps clear of every block. */
+function clear(text: string, at: Point, blocks: Point[]): boolean {
+  const end = at.x + text.length * LABEL_CELLS_PER_CHAR;
+  return blocks.every((block) => segmentDistance(block, at, { x: end, y: at.y }) >= BLOCK_RADIUS);
+}
+
+/** A label beside its block, on the side asked for or else the first side clear of blocks. */
+function placeLabel(label: LabelRequest, block: Point, blocks: Point[], index: number): PatchLabel {
+  const wanted = label.side ?? 'below';
+  const side =
+    [wanted, ...SIDES.filter((other) => other !== wanted)].find((candidate) =>
+      clear(label.text, labelAt(label.text, block, candidate), blocks),
+    ) ?? wanted;
+  return { id: `l${index + 1}`, text: label.text, ...labelAt(label.text, block, side) };
 }
 
 /** Breadth first from the most connected block, so each block meets a placed neighbour. */
@@ -243,6 +301,14 @@ function laidOut(request: LayoutRequest, placed: Map<string, Point>): LaidOutPat
     const target = blocks.find((block) => block.id === to);
     if (target) blocks = blocks.map((block) => (block.id === from ? aim(block, target) : block));
   }
+  const labels = (request.labels ?? []).map((label, index) =>
+    placeLabel(
+      label,
+      blocks.find((block) => block.id === label.near) ?? { x: 0, y: 0 },
+      blocks,
+      index,
+    ),
+  );
   return {
     format: 'blokdust.patch',
     version: 2,
@@ -250,6 +316,7 @@ function laidOut(request: LayoutRequest, placed: Map<string, Point>): LaidOutPat
     ...(request.tempo !== undefined ? { tempo: request.tempo } : {}),
     blocks,
     connectionOrder: request.connections,
+    ...(labels.length ? { labels } : {}),
     ...(request.title ? { meta: { title: request.title } } : {}),
   };
 }

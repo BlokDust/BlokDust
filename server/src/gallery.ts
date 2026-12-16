@@ -10,10 +10,11 @@ import { currentUser, requireUser } from './auth/session.ts';
 export const PAGE = 20;
 /** The site's own account: its patches are EXAMPLES and TUTORIALS (R16); the name is reserved. */
 export const OFFICIAL = 'blokdust';
-export type Sort = 'popular' | 'top' | 'new' | 'examples' | 'tutorials';
+export type Sort = 'new' | 'popular' | 'examples' | 'tutorials';
+/** What a view adds to POPULAR's rank, against a like's 1 and a remix's 2. */
+const VIEW_WEIGHT = 0.1;
 /** R9: reports that hide a patch (5: throwaway accounts are cheap; security review, PR 13). */
 export const REPORTS_TO_HIDE = 5;
-const HOUR = 3_600_000;
 
 async function body<T>(req: Request): Promise<T> {
   const raw = await req.text();
@@ -131,17 +132,13 @@ export async function unpublish(
   return json({ published: false });
 }
 
-/** GET /api/gallery?sort=popular|top|new|examples|tutorials&q=&page= (R7, R8, R16): `q` matches
+/** GET /api/gallery?sort=new|popular|examples|tutorials&q=&page= (R7, R8, R16): `q` matches
  * titles, block types and names, `@name` one person; sorts' formulas are in the queries below. */
 export async function list(env: Env, req: Request, url: URL): Promise<Response> {
-  const me = await currentUser(env, req, { app: true }),
-    now = Date.now();
+  const me = await currentUser(env, req, { app: true });
   const searchParam = url.searchParams.get('sort'),
     sort: Sort =
-      searchParam === 'top' ||
-      searchParam === 'new' ||
-      searchParam === 'examples' ||
-      searchParam === 'tutorials'
+      searchParam === 'new' || searchParam === 'examples' || searchParam === 'tutorials'
         ? searchParam
         : 'popular';
   const kind = sort === 'examples' ? 'example' : sort === 'tutorials' ? 'tutorial' : null;
@@ -152,7 +149,7 @@ export async function list(env: Env, req: Request, url: URL): Promise<Response> 
   if (kind) {
     where.push('g.kind = ?');
     binds.push(kind);
-  }
+  } else if (sort === 'popular') where.push("g.kind NOT IN ('example', 'tutorial')");
   for (const word of query.split(/\s+/).filter(Boolean).slice(0, 4)) {
     if (word.startsWith('@')) {
       const handle = word.slice(1);
@@ -167,24 +164,17 @@ export async function list(env: Env, req: Request, url: URL): Promise<Response> 
     binds.push(like, like, like);
   }
   const remixes = '(SELECT COUNT(*) FROM patches c WHERE c.parent = g.patch_id AND c.deleted = 0)';
+  const views = '(SELECT views FROM patches v WHERE v.id = g.patch_id)';
   const order = kind
     ? 'g.published ASC'
     : sort === 'new'
       ? 'g.published DESC'
-      : sort === 'top'
-        ? `(g.likes + 2 * ${remixes}) DESC, g.published DESC`
-        : `((g.likes + 2 * ${remixes} + 1) * ${HOUR}.0 / (? - g.published + 2 * ${HOUR})) DESC, g.published DESC`;
+      : `(g.likes + 2 * ${remixes} + ${VIEW_WEIGHT} * ${views}) DESC, g.published DESC`;
   const sql = `SELECT g.patch_id AS id, g.title, u.handle AS by, g.likes, ${remixes} AS remixes, g.published,
       (SELECT views FROM patches v WHERE v.id = g.patch_id) AS views,
       ${me ? 'EXISTS (SELECT 1 FROM likes l WHERE l.patch_id = g.patch_id AND l.user_id = ?)' : '0'} AS liked
     FROM gallery g JOIN users u ON u.id = g.user_id WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT ? OFFSET ?`;
-  const args = [
-    ...(me ? [me.id] : []),
-    ...binds,
-    ...(sort === 'popular' ? [now] : []),
-    PAGE + 1,
-    (page - 1) * PAGE,
-  ];
+  const args = [...(me ? [me.id] : []), ...binds, PAGE + 1, (page - 1) * PAGE];
   const rows = (
     await env.DB.prepare(sql)
       .bind(...args)

@@ -10,6 +10,8 @@ import {
   categoryLinks,
   categoryPath,
   categoryTitle,
+  examples,
+  examplesForBlock,
   guide,
   guideArt,
   relatedFor,
@@ -27,6 +29,24 @@ const group = categories.find((category) => route === `blocks/categories/${categ
 const platforms = entry.collection === 'guide' ? entry.data.platforms : undefined;
 const shortcuts = entry.collection === 'guide' ? entry.data.shortcuts : undefined;
 const index = route === 'blocks';
+const exampleIndex = route === 'examples';
+const exampleGroups = exampleIndex
+  ? [
+      { title: siteCopy.tutorialsLabel, kind: 'tutorial', accent: 'green' },
+      { title: siteCopy.exampleGroupLabel, kind: 'example', accent: 'sky' },
+    ].map(({ title, kind, accent }) => ({
+      title,
+      tiles: examples
+        .filter((example) => example.kind === kind)
+        .map((example) => ({
+          href: example.path,
+          title: example.title,
+          image: example.image,
+          accent,
+        })),
+    }))
+  : [];
+const blockExamples = block ? [...block.examples, ...examplesForBlock(block.blockId)] : [];
 const landing = route === 'guide';
 const original = guideArt(entry.data.artwork ?? entry.data.legacySource);
 const banner = original?.banner ?? image;
@@ -135,11 +155,11 @@ const related = index ? [] : relatedFor(entry, group);
             decoding="async"
           />
         )}
-        {block && block.examples.length > 0 && (
+        {blockExamples.length > 0 && (
           <section class="example-list" aria-labelledby="examples-heading">
             <h2 id="examples-heading">{siteCopy.examplesLabel}</h2>
             <ul>
-              {block.examples.map(({ href, title }) => (
+              {blockExamples.map(({ href, title }) => (
                 <li>
                   <a href={href}>{title}</a>
                 </li>
@@ -149,6 +169,16 @@ const related = index ? [] : relatedFor(entry, group);
         )}
       </div>
     )}
+    {exampleGroups.map(({ title, tiles }) => (
+      <section class="example-group" aria-label={title}>
+        <h2 class="article-width">{title}</h2>
+        <div class="guide-grid">
+          {tiles.map((tile) => (
+            <GuideTile {...tile} />
+          ))}
+        </div>
+      </section>
+    ))}
     <section class="article-width related" aria-labelledby="related-heading">
       <h2 id="related-heading">{siteCopy.relatedLabel}</h2>
       {index ? (

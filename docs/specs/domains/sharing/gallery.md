@@ -27,11 +27,11 @@ saving, browsed in the Patches panel's GALLERY tab (search, popular or new, like
   be published (R3, R4), it is withdrawn.
 - **R6.** Switching ADD TO GALLERY off and saving takes the patch out (the account, or a browser with the edit token).
   The link keeps working.
-- **R7.** The gallery lists a page at a time, sorted POPULAR, ALL TIME TOP, NEW, EXAMPLES or TUTORIALS (R16). TOP (all time)
-  ranks by likes and remixes with no decay, newest first among equals.
+- **R7.** The gallery lists a page at a time, sorted NEW, POPULAR, EXAMPLES or TUTORIALS (R16).
   - Each row: title, `by @handle`, remixes, likes, and whether you liked it.
   - `q` words match titles, block types and names; `@name` matches exactly one person.
-  - POPULAR ranks by likes and remixes, weighted towards newer patches.
+  - *(owner)* POPULAR ranks all time by likes, remixes and views (remixes most, views least), newest
+    first among equals, without EXAMPLES and TUTORIALS.
   - Hidden patches are never listed.
 - **R7a.** The tab's rows are one list that scrolls (mouse wheel, or a drag, which never opens the row it started
   on) and fetches the next page as it nears its end, with v1's spinner where the next row will go (owner:
@@ -53,12 +53,12 @@ saving, browsed in the Patches panel's GALLERY tab (search, popular or new, like
   new link with `parent` set (a remix), which the original's row counts.
 - **R12.** Deleting an account removes its gallery entries, likes and reports.
 - **R13.** The tab is v1 SoundcloudPanel's layout: the search field (plain, no clear button) over its rule with a
-  bordered SEARCH above the rule at the right, the list (R7a), and POPULAR · ALL TIME TOP · NEW ·
-  EXAMPLES along the bottom where v1 had its count and RANDOMISE (no TUTORIALS while there are none: owner), the
+  bordered SEARCH above the rule at the right, the list (R7a), and NEW · POPULAR · EXAMPLES · TUTORIALS
+  along the bottom where v1 had its count and RANDOMISE, the
   chosen one underlined and remembered in this browser. The window holds whole rows and a half, rows scroll under the
   search rule, the last ends just above the window's foot, and with more to fetch the next row reads SHOW MORE.
   OPEN's list is laid out the same way. Rows read `by @name · N remixes · N views` with OPEN and INSERT (owner: INSERT
-  adds the blocks to yours, as OPEN's INSERT, without asking and without a credit). The plugins have GALLERY through
+  adds the blocks to yours without asking or a credit). The plugins have GALLERY through
   the public site (the API allows their origins, never with credentials); a patch opened there goes to the processor,
   which the DAW project keeps. Embeds have no GALLERY.
 - **R14.** Opening a patch in the app counts a view, roughly (pages and previews don't).
@@ -67,11 +67,10 @@ saving, browsed in the Patches panel's GALLERY tab (search, popular or new, like
   @NAME (and SIGNED IN AS, top right) is underlined only under the mouse. Pressing @NAME opens
   the gallery searching `@name`. Saving it (a remix, or over a
   link of yours) removes the credit.
-- **R16.** The site's own account, @blokdust (owner), makes the EXAMPLES and TUTORIALS: its
-  patches, oldest first. The web's built-in presets are its EXAMPLES; the web OPEN lists only the user's own patches.
-  Nobody can choose the name. `pnpm bd gallery` publishes the presets and hands an account made for the purpose to
-  @blokdust, so the site owner signs in as @blokdust to add more; what it publishes goes in EXAMPLES unless moved to
-  TUTORIALS.
+- **R16.** The site's own account, @blokdust (owner), makes the EXAMPLES and TUTORIALS, oldest first; nobody can
+  choose the name. The web's built-in presets are among its EXAMPLES; the web OPEN lists only the user's own patches.
+  The site owner signs in as @blokdust to add more. *(owner)* Example patches live in the repo; republishing one keeps
+  its link.
 
 - **R17.** *(owner)* Someone else's patch on the website (opened from a link or the gallery and
   neither this browser's nor the signed-in account's; and every embed) is guarded until you save it as yours: its

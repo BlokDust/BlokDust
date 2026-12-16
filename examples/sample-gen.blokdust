@@ -1,0 +1,156 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "meta": {
+    "title": "Sample Gen Sounds"
+  },
+  "seed": 1,
+  "tempo": 100,
+  "view": {
+    "x": 0,
+    "y": 0,
+    "zoom": 0.87
+  },
+  "blocks": [
+    {
+      "id": "power",
+      "type": "power.power",
+      "x": -17,
+      "y": 0
+    },
+    {
+      "id": "clock",
+      "type": "power.emitter",
+      "x": -13,
+      "y": 0,
+      "params": {
+        "sync": true,
+        "division": 8,
+        "speed": 6,
+        "angle": 0,
+        "range": 330
+      }
+    },
+    {
+      "id": "prism",
+      "type": "power.prism",
+      "x": -3,
+      "y": 0,
+      "params": {
+        "angle": 0,
+        "streams": 2,
+        "spread": 90
+      }
+    },
+    {
+      "id": "toggle_a",
+      "type": "power.toggle",
+      "x": 5,
+      "y": -7,
+      "params": {
+        "logic": true
+      }
+    },
+    {
+      "id": "toggle_b",
+      "type": "power.toggle",
+      "x": 5,
+      "y": 7,
+      "params": {
+        "logic": false
+      }
+    },
+    {
+      "id": "gen_a",
+      "type": "source.sample-gen",
+      "x": 9,
+      "y": -11,
+      "params": {
+        "sound": 42
+      }
+    },
+    {
+      "id": "gen_b",
+      "type": "source.sample-gen",
+      "x": 9,
+      "y": 11,
+      "params": {
+        "sound": 317
+      }
+    },
+    {
+      "id": "rev_a",
+      "type": "fx.reverb",
+      "x": 13,
+      "y": -8,
+      "params": {
+        "mix": 0.3
+      }
+    },
+    {
+      "id": "rev_b",
+      "type": "fx.stereo-delay",
+      "x": 13,
+      "y": 8,
+      "params": {
+        "sync": true,
+        "delayBeats": 0.75,
+        "mix": 0.3
+      }
+    }
+  ],
+  "connectionOrder": [
+    [
+      "power",
+      "clock"
+    ],
+    [
+      "toggle_a",
+      "gen_a"
+    ],
+    [
+      "toggle_b",
+      "gen_b"
+    ],
+    [
+      "gen_a",
+      "rev_a"
+    ],
+    [
+      "gen_b",
+      "rev_b"
+    ]
+  ],
+  "labels": [
+    {
+      "id": "l1",
+      "text": "Sample Gen makes a sound from a number",
+      "x": -19,
+      "y": -14
+    },
+    {
+      "id": "l2",
+      "text": "The same number always makes the same sound",
+      "x": -19,
+      "y": -12.5
+    },
+    {
+      "id": "l3",
+      "text": "Sound 42",
+      "x": 15,
+      "y": -13
+    },
+    {
+      "id": "l4",
+      "text": "Sound 317",
+      "x": 15,
+      "y": 13
+    },
+    {
+      "id": "l5",
+      "text": "Open one and try another number",
+      "x": -19,
+      "y": 14
+    }
+  ]
+}

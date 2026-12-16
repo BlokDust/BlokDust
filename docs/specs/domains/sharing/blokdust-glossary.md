@@ -4,16 +4,17 @@ title: BlokDust glossary
 status: active
 domain: sharing
 adrs: []
-updated: 2026-11-26
+updated: 2026-12-15
 ---
 # BlokDust glossary
 
 ## Requirements
 
 - **R1.** The main website serves static, directly linkable HTML at `/guide/`, `/about/`, `/blocks/`, `/downloads/`, `/privacy/`, and the article paths. The cover’s first tile opens the V2 updates article. The Get Started article follows the original guide’s two illustrated tutorials. Keyboard Shortcuts pairs each action with its keys, shows playable notes in piano layouts and describes relevant touchscreen gestures below. Each page offers related guide links. The pages work without JavaScript. The canvas app remains the entry point at `/`.
-- **R2.** Every manifest has one block article under `/blocks/`. The index and four category pages list those articles once in their Related sections. The copy and optional example patch links live in Markdown. Supported example links appear only once supplied.
+- **R2.** Every manifest has one block article under `/blocks/`. The index and four category pages list those articles once in their Related sections. The copy lives in Markdown.
 - **R3.** Pages share a mobile-first layout based on the original guide, including its tiled cover, illustrated article banners and menu drawer. Screenshots have alternative text and intrinsic dimensions. New block screenshots come from the V2 app in several of its built-in themes.
 - **R4.** Each page has a unique title and description, a canonical URL, social preview metadata and a sitemap entry. Page titles end in "| BlokDust 2 Guide". `/sitemap.xml` lists the app's page (`/`) first, then every guide page; `robots.txt` names it. No page links to blokdust.com or guide.blokdust.com, which now serve spam. The footer links to BlokDust on Instagram and TikTok. The downloads page reads the published desktop installers from the app’s release manifest and shows the iPad app’s availability.
+- **R5.** `/examples/` tiles the repo's example patches, tutorials first. Each page links its blocks, opens the patch from its link alone and loads the live embed only on request. Block pages link their most focused examples.
 
 ## Verification
 

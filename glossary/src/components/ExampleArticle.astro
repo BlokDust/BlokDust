@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import RelatedLinks from './RelatedLinks.astro';
+import { siteCopy, type Example } from '../catalogue';
+
+interface Props {
+  example: Example;
+}
+const { example } = Astro.props;
+const image = { ...example.image, alt: `${example.title}: ${siteCopy.exampleShotAlt}` };
+const related = [...example.blocks, { href: '/examples/', title: siteCopy.examplesCrumb }];
+---
+
+<Base title={example.title} description={example.summary} {image} isArticle>
+  <article class="article example">
+    <header class="article-header example-banner">
+      <div class="banner-art example-stage" data-embed={example.embedHref}>
+        <img {...image} />
+        <a class="example-play" href={example.embedHref}>
+          {siteCopy.playHereLabel}
+        </a>
+      </div>
+      <div class="article-width banner-heading">
+        <h1>{example.title}</h1>
+      </div>
+    </header>
+    <div class="article-width article-body">
+      <nav class="breadcrumb" aria-label={siteCopy.breadcrumbLabel}>
+        <ol>
+          <li>
+            <a href="/examples/">{siteCopy.examplesCrumb}</a>
+          </li>
+        </ol>
+      </nav>
+      <p class="intro">{example.summary}</p>
+      <div class="prose">
+        <p>
+          <a class="example-open" href={example.openHref}>
+            {siteCopy.openExampleLabel}
+          </a>
+        </p>
+        <h2>{siteCopy.tryThisLabel}</h2>
+        <ul>
+          {example.try.map((line) => (
+            <li>{line}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <section class="article-width related" aria-labelledby="related-heading">
+      <h2 id="related-heading">{siteCopy.exampleBlocksLabel}</h2>
+      <RelatedLinks links={related} />
+    </section>
+  </article>
+</Base>
+
+<script>
+  for (const stage of document.querySelectorAll<HTMLElement>('[data-embed]')) {
+    stage.querySelector('.example-play')?.addEventListener('click', (event) => {
+      event.preventDefault();
+      const frame = document.createElement('iframe');
+      frame.src = stage.dataset.embed ?? '';
+      frame.title = document.querySelector('h1')?.textContent ?? '';
+      frame.allow = 'autoplay; fullscreen; midi';
+      frame.allowFullscreen = true;
+      stage.replaceChildren(frame);
+      stage.classList.add('playing');
+    });
+  }
+</script>
