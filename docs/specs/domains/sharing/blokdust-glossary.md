@@ -14,7 +14,7 @@ updated: 2026-12-15
 - **R2.** Every manifest has one block article under `/blocks/`. The index and four category pages list those articles once in their Related sections. The copy lives in Markdown.
 - **R3.** Pages share a mobile-first layout based on the original guide, including its tiled cover, illustrated article banners and menu drawer. Screenshots have alternative text and intrinsic dimensions. New block screenshots come from the V2 app in several of its built-in themes.
 - **R4.** Each page has a unique title and description, a canonical URL, social preview metadata and a sitemap entry. Page titles end in "| BlokDust 2 Guide". `/sitemap.xml` lists the app's page (`/`) first, then every guide page; `robots.txt` names it. No page links to blokdust.com or guide.blokdust.com, which now serve spam. The footer links to BlokDust on Instagram and TikTok. The downloads page reads the published desktop installers from the app’s release manifest and shows the iPad app’s availability.
-- **R5.** `/examples/` tiles the repo's example patches, tutorials first. Each page links its blocks, opens the patch from its link alone and loads the live embed only on request. Block pages link their most focused examples.
+- **R5.** `/examples/` tiles the example patches, tutorials first. Each page links its blocks and the next example, opens the patch from its link alone and loads the embed on request. Block pages link their focused examples.
 
 ## Verification
 

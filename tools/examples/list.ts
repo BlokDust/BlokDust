@@ -8,8 +8,11 @@ export interface Example {
   slug: string;
   kind: 'tutorial' | 'example';
   summary: string;
+  /** The guide page's heading, a question the answer below it settles. */
+  question: string;
+  answer: string;
   try: string[];
-  /** What happens, step by step, for the guide page: one paragraph each. */
+  /** What happens, in order, for the guide page; numbered only on the patch's labels. */
   about?: string[];
   /** The blocks the guide's banner picture frames (all of them without). */
   hero?: string[];

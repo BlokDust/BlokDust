@@ -5,8 +5,9 @@ import { siteCopy, type Example } from '../catalogue';
 
 interface Props {
   example: Example;
+  next: Example;
 }
-const { example } = Astro.props;
+const { example, next } = Astro.props;
 const image = { ...example.image, alt: `${example.title}: ${siteCopy.exampleShotAlt}` };
 const related = [...example.blocks, { href: '/examples/', title: siteCopy.examplesCrumb }];
 ---
@@ -31,13 +32,9 @@ const related = [...example.blocks, { href: '/examples/', title: siteCopy.exampl
       </nav>
       <p class="intro">{example.summary}</p>
       <div class="prose">
-        {example.about && (
-          <ol class="example-steps">
-            {example.about.map((step) => (
-              <li>{step}</li>
-            ))}
-          </ol>
-        )}
+        <h2>{example.question}</h2>
+        <p>{example.answer}</p>
+        {example.about && <p>{example.about.join(' ')}</p>}
         {example.try.map((line) => (
           <p>{line}</p>
         ))}
@@ -50,6 +47,12 @@ const related = [...example.blocks, { href: '/examples/', title: siteCopy.exampl
         allow="autoplay; fullscreen; midi"
         allowfullscreen
       ></iframe>
+      <a class="example-next" href={next.path} title={next.title}>
+        {siteCopy.nextExampleLabel}
+        <svg viewBox="0 0 8 14" width="8" height="14" aria-hidden="true">
+          <path d="m1 1 6 6-6 6" />
+        </svg>
+      </a>
     </div>
     <section class="article-width related" aria-label={siteCopy.exampleBlocksLabel}>
       <RelatedLinks links={related} />

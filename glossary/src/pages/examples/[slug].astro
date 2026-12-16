@@ -4,12 +4,12 @@ import ExampleArticle from '../../components/ExampleArticle.astro';
 import { examples } from '../../catalogue';
 
 export const getStaticPaths = (() =>
-  examples.map((example) => ({
+  examples.map((example, i) => ({
     params: { slug: example.slug },
-    props: { example },
+    props: { example, next: examples.at((i + 1) % examples.length) ?? example },
   }))) satisfies GetStaticPaths;
 
-const { example } = Astro.props;
+const { example, next } = Astro.props;
 ---
 
-<ExampleArticle {example} />
+<ExampleArticle {example} {next} />

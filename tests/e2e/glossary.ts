@@ -335,7 +335,7 @@ try {
         .evaluate((panel) => (panel as HTMLElement).offsetParent?.className),
       'guide-menu',
     );
-    // SPEC-SHARING-BLOKDUST-GLOSSARY R5: example pages, embeds loaded on demand, block links.
+    // SPEC-SHARING-BLOKDUST-GLOSSARY R5: example pages, embeds on demand, block and next links.
     const examples = [...paths].filter((path) => /^\/examples\/[^/]+\/$/.test(path));
     assert(examples.length >= 30, `examples: ${examples.length}`);
     await page.goto(url + '/examples/');
@@ -348,7 +348,11 @@ try {
     const embed = page.locator('iframe.example-embed');
     assert.equal(await embed.getAttribute('loading'), 'lazy');
     assert.match((await embed.getAttribute('src')) ?? '', /^\/embed\/p[\w-]+\?theme=\d+$/);
-    assert.equal(await page.locator('.example-steps li').count(), 5);
+    assert.match((await page.locator('.prose h2').textContent()) ?? '', /^How .+\?$/);
+    assert.equal(await page.locator('.prose ol').count(), 0);
+    const next = page.locator('a.example-next');
+    assert.equal(await next.getAttribute('href'), '/examples/void-drop/');
+    assert.equal((await next.textContent())?.trim(), 'Next example');
     assert.equal(await page.locator('.related h2').count(), 0);
     assert(await page.locator('.related a[href="/blocks/gate/"]').count());
     await page.goto(url + '/blocks/gate/');

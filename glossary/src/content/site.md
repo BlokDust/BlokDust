@@ -17,6 +17,7 @@ exampleGroupLabel: Examples
 examplesCrumb: Examples
 exampleShotAlt: The patch on the BlokDust stage.
 exampleBlocksLabel: Blocks in this patch
+nextExampleLabel: Next example
 instagramLabel: Instagram
 tiktokLabel: TikTok
 sourceLabel: Source code

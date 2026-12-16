@@ -528,8 +528,28 @@ li {
 .example-banner .banner-art::after {
   display: none;
 }
-.example-steps li + li {
-  margin-top: 12px;
+.example-next {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: fit-content;
+  margin: 16px 0 0 auto;
+  padding: 12px 18px;
+  background: var(--chrome);
+  text-decoration: none;
+  text-transform: uppercase;
+  font:
+    400 17px/1 Dosis,
+    sans-serif;
+}
+.example-next:hover,
+.example-next:focus-visible {
+  background: var(--green);
+}
+.example-next svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
 }
 .example-embed {
   display: block;

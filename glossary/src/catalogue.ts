@@ -97,6 +97,8 @@ interface ExampleEntry {
   slug: string;
   kind: 'tutorial' | 'example';
   summary: string;
+  question: string;
+  answer: string;
   about?: string[];
   try: string[];
 }
