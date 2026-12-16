@@ -496,31 +496,6 @@ li {
   background: var(--accent);
   clip-path: polygon(0 0, 100% 0, 0 100%);
 }
-.tile-art {
-  position: relative;
-  display: block;
-  height: 100%;
-}
-.guide-tile.with-text {
-  aspect-ratio: auto;
-  background: var(--chrome);
-  text-decoration: none;
-}
-.with-text .tile-art {
-  height: auto;
-  aspect-ratio: 1;
-  background: #292929;
-}
-.guide-tile.with-text::before {
-  inset: 0 0 auto;
-  aspect-ratio: 1;
-}
-.tile-text {
-  display: block;
-  padding: 14px 16px 22px;
-  font-size: 15px;
-  line-height: 1.45;
-}
 .tile-title {
   position: absolute;
   z-index: 2;
@@ -553,12 +528,11 @@ li {
 .example-banner .banner-art::after {
   display: none;
 }
-.example-next {
+.example-pager a {
   display: flex;
   gap: 12px;
   align-items: center;
   width: fit-content;
-  margin: 16px 0 40px auto;
   padding: 12px 18px;
   background: var(--chrome);
   text-decoration: none;
@@ -567,11 +541,11 @@ li {
     400 17px/1 Dosis,
     sans-serif;
 }
-.example-next:hover,
-.example-next:focus-visible {
+.example-pager a:hover,
+.example-pager a:focus-visible {
   background: var(--green);
 }
-.example-next svg {
+.example-pager svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -580,11 +554,55 @@ li {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 10;
-  margin-top: 40px;
+  margin-block: 40px;
   border: 0;
 }
 .example-group h2 {
-  padding-block: 40px 16px;
+  padding-block: 40px 8px;
+}
+.example-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.example-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  padding-block: 12px;
+  text-decoration: none;
+}
+.example-row img {
+  width: 64px;
+  height: 64px;
+}
+.example-row-title {
+  display: block;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  font:
+    400 19px/1.15 Dosis,
+    sans-serif;
+}
+.example-row-text {
+  display: block;
+  line-height: 1.45;
+}
+.example-row:hover .example-row-title,
+.example-row:focus-visible .example-row-title {
+  text-decoration: underline;
+}
+.example .prose {
+  border-top: 0;
+  padding-top: 0;
+}
+.example-pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  margin-top: 40px;
 }
 
 .example-list {

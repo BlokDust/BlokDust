@@ -347,8 +347,7 @@ try {
       'Synthesis & Sound Design',
       'Playing & Processing Audio',
     ]);
-    assert.equal(await page.locator('.example-group .guide-tile').count(), examples.length);
-    assert.equal(await page.locator('.example-group .tile-text').count(), examples.length);
+    assert.equal(await page.locator('.example-group .example-row-text').count(), examples.length);
     await page.goto(url + '/examples/gate-mutes/');
     assert.equal(await page.title(), 'Mute Drum Patterns with a Gate | BlokDust 2 Guide');
     assert.deepEqual(await page.locator('.prose h2').allTextContents(), [
@@ -358,10 +357,16 @@ try {
     const embed = page.locator('iframe.example-embed');
     assert.equal(await embed.getAttribute('loading'), 'lazy');
     assert.match((await embed.getAttribute('src')) ?? '', /^\/embed\/p[\w-]+\?theme=\d+$/);
-    assert(await embed.evaluate((frame) => frame.nextElementSibling?.matches('a.example-next')));
-    const next = page.locator('a.example-next');
-    assert.equal(await next.getAttribute('href'), '/examples/void-drop/');
-    assert.equal((await next.textContent())?.trim(), 'Next example');
+    assert(await page.locator('.prose + nav.example-pager').count());
+    const pages = page.locator('.example-pager a');
+    assert.deepEqual(await pages.evaluateAll((links) => links.map((a) => a.getAttribute('href'))), [
+      '/examples/song-form/',
+      '/examples/void-drop/',
+    ]);
+    assert.match(
+      (await pages.nth(1).textContent()) ?? '',
+      /Next example: Dropping Parts with a Void/,
+    );
     assert(await page.locator('.prose a[href="/blocks/counter/"]').count());
     assert(await page.locator('.related a[href="/blocks/gate/"]').count());
     await page.goto(url + '/blocks/gate/');

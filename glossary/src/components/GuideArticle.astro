@@ -37,19 +37,7 @@ const platforms = entry.collection === 'guide' ? entry.data.platforms : undefine
 const shortcuts = entry.collection === 'guide' ? entry.data.shortcuts : undefined;
 const index = route === 'blocks';
 const exampleIndex = route === 'examples';
-const groupAccents = ['green', 'sky', 'power', 'orange', 'source', 'interaction'];
-const tileGroups = exampleIndex
-  ? exampleGroups.map(({ title, examples }, i) => ({
-      title,
-      tiles: examples.map((example) => ({
-        href: example.path,
-        title: example.title,
-        image: example.tile,
-        accent: groupAccents[i % groupAccents.length] ?? 'green',
-        text: example.description,
-      })),
-    }))
-  : [];
+const listGroups = exampleIndex ? exampleGroups : [];
 const blockExamples = block ? [...block.examples, ...examplesForBlock(block.blockId)] : [];
 const landing = route === 'guide';
 const original = guideArt(entry.data.artwork ?? entry.data.legacySource);
@@ -178,14 +166,22 @@ const related = index ? [] : relatedFor(entry, group);
         )}
       </div>
     )}
-    {tileGroups.map(({ title, tiles }) => (
-      <section class="example-group" aria-label={title}>
-        <h2 class="article-width">{title}</h2>
-        <div class="guide-grid">
-          {tiles.map((tile) => (
-            <GuideTile {...tile} />
+    {listGroups.map(({ title, examples }) => (
+      <section class="article-width example-group" aria-label={title}>
+        <h2>{title}</h2>
+        <ul class="example-rows" role="list">
+          {examples.map((example) => (
+            <li>
+              <a class="example-row" href={example.path}>
+                <img {...example.tile} alt="" loading="lazy" decoding="async" />
+                <span>
+                  <span class="example-row-title">{example.title}</span>
+                  <span class="example-row-text">{example.description}</span>
+                </span>
+              </a>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
     ))}
     <section class="article-width related" aria-labelledby="related-heading">

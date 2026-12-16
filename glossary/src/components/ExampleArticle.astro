@@ -6,9 +6,10 @@ import { siteCopy, titleFor, type Example } from '../catalogue';
 
 interface Props {
   example: Example;
+  previous: Example;
   next: Example;
 }
-const { example, next } = Astro.props;
+const { example, previous, next } = Astro.props;
 const image = { ...example.image, alt: `${example.title}: ${siteCopy.exampleShotAlt}` };
 const related = example.related.map((href) => ({ href, title: titleFor(href) }));
 const { Content } = await render(example.copy);
@@ -41,15 +42,23 @@ const { Content } = await render(example.copy);
         allow="autoplay; fullscreen; midi"
         allowfullscreen
       ></iframe>
-      <a class="example-next" href={next.path} title={next.title}>
-        {siteCopy.nextExampleLabel}
-        <svg viewBox="0 0 8 14" width="8" height="14" aria-hidden="true">
-          <path d="m1 1 6 6-6 6" />
-        </svg>
-      </a>
       <div class="prose">
         <Content />
       </div>
+      <nav class="example-pager" aria-label={siteCopy.examplesCrumb}>
+        <a href={previous.path} rel="prev">
+          <svg viewBox="0 0 8 14" width="8" height="14" aria-hidden="true">
+            <path d="m7 1-6 6 6 6" />
+          </svg>
+          {siteCopy.previousExampleLabel}: {previous.title}
+        </a>
+        <a href={next.path} rel="next">
+          {siteCopy.nextExampleLabel}: {next.title}
+          <svg viewBox="0 0 8 14" width="8" height="14" aria-hidden="true">
+            <path d="m1 1 6 6-6 6" />
+          </svg>
+        </a>
+      </nav>
     </div>
     <section class="article-width related" aria-labelledby="related-heading">
       <h2 id="related-heading">{siteCopy.relatedLabel}</h2>
