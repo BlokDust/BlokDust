@@ -80,11 +80,20 @@ export function blockPoint(id: number): [number, number] | null {
   const centreX = toCss(metrics.originX + block.x * metrics.scaledGridSize);
   const centreY = toCss(metrics.originY + block.y * metrics.scaledGridSize);
   const gridSize = toCss(metrics.scaledGridSize);
+  const margin = gridSize * 0.1;
+  const hitsWithMargin = (x: number, y: number) =>
+    [
+      [0, 0],
+      [margin, 0],
+      [-margin, 0],
+      [0, margin],
+      [0, -margin],
+    ].every(([dx, dy]) => stage.hitTest(x + dx, y + dy)?.id === id);
   for (let radius = 0; radius <= 2.5; radius += 0.25)
     for (let step = 0; step < 8; step++) {
       const x = centreX + Math.cos((step * Math.PI) / 4) * radius * gridSize;
       const y = centreY + Math.sin((step * Math.PI) / 4) * radius * gridSize;
-      if (stage.hitTest(x, y)?.id === id) return [x, y];
+      if (hitsWithMargin(x, y)) return [x, y];
     }
   return null;
 }

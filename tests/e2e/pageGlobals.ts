@@ -133,7 +133,7 @@ export interface RowShown {
   thresholdX?: number;
   width?: number;
   pattern?: string;
-  next?: number;
+  underlined?: number;
   values?: number[];
   key?: number;
   held?: number | number[] | string | null;
