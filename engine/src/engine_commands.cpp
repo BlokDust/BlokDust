@@ -180,6 +180,7 @@ void Engine::apply(const Command& command) noexcept BLOKDUST_NONBLOCKING {
       if (on)
         for (int k = 0; k < orderCount_; ++k) {
           blocks_[order_[k]].counterStep = 0;
+          blocks_[order_[k]].counterHeardStep = -1;
           blocks_[order_[k]].counterFired = false;
         }
       if (!on) {  // everything the world was powering lets go at once
@@ -241,6 +242,7 @@ void Engine::apply(const Command& command) noexcept BLOKDUST_NONBLOCKING {
       const int slot = slotOf(command.id);
       if (slot >= 0) {
         blocks_[slot].counterStep = 0;
+        blocks_[slot].counterHeardStep = -1;
         blocks_[slot].counterFired = false;
         recomputeStaticPower();
       }

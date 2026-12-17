@@ -1,30 +1,7 @@
-// Engine: the simulation tick (SIMULATION-0001): counters, beams traced, beat slots, runTick,
-// gates.
+// Engine: the simulation tick (SIMULATION-0001): beams traced, beat slots, runTick, gates.
 #include "engine_internal.hpp"
 
 namespace blokdust {
-
-bool Engine::advanceCounter(Block& block) noexcept BLOKDUST_NONBLOCKING {
-  const int steps =
-      std::clamp(static_cast<int>(std::lround(block.params[P::PowerCounter::steps])), 1, 16);
-  const int hits =
-      std::clamp(static_cast<int>(std::lround(block.params[P::PowerCounter::hits])), 0, steps);
-  const int rotate =
-      std::clamp(static_cast<int>(std::lround(block.params[P::PowerCounter::rotate])), 0, 15);
-  const int at = (block.counterStep % steps + rotate) % steps;
-  const long mask = std::lround(block.params[P::PowerCounter::pattern]);
-  const bool active = mask >= 0 ? ((mask >> (block.counterStep % steps)) & 1) != 0
-                                : (at * hits) % steps < hits;  // steps set by hand win
-  block.counterStep = (block.counterStep % steps + 1) % steps;
-  block.counterFired = active;
-  return active;
-}
-
-/// A Chance rolls for one hit (R2d): its own random stream (seeded by block id, as Granular's
-/// grains, so the patch seed stays visual-only).
-bool Engine::chanceRoll(Block& block) noexcept BLOKDUST_NONBLOCKING {
-  return static_cast<double>(block.grainRng.nextFloat()) < block.params[P::PowerChance::chance];
-}
 
 /// One laser's beams (SPEC-SIMULATION R7, R7a). A beam runs to the nearest thing that stops it: a
 /// Void or a Prism, where it carries on as the Prism's streams with the length it has left
@@ -158,6 +135,7 @@ void Engine::resyncToTransport(double beat) noexcept BLOKDUST_NONBLOCKING {
     block.pulsePower = 0;
     block.pulseDelayCount = 0;
     block.counterStep = 0;
+    block.counterHeardStep = -1;
     block.counterFired = false;
     block.laserTurning = false;  // a Laser with Restart starts the take from its Angle (R9a)
     if (block.type != BlockType::PowerEmitter)

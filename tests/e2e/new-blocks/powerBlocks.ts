@@ -66,8 +66,8 @@ export const powerBlockTests: Tests = {
       !names.includes('Rotate');
     return [pass, { onBeams, offBeams, invertedBeams, powered, meter, names, saved }];
   },
-  // Counter, Chance and Prism are in the Power menu; the Counter's panel shows its
-  // pattern and step, and its Reset (R2c) goes back to step 1. It powers the Tone beside it.
+  // Counter, Chance and Prism are in the Power menu; the Counter underlines the step it plays
+  // (filled while on) and Reset (R2c) clears it. It powers the Tone beside it.
   async 'counter-panel'(errors) {
     const page = await open(
       browser,
@@ -81,8 +81,14 @@ export const powerBlockTests: Tests = {
     const menu = await menuItems(page, 'Power');
     await openPanel(page, 'c');
     const first = await liveShown(page);
-    // A couple more particles.
-    await page.waitForTimeout(1200);
+    const underlineMismatches: string[] = [];
+    for (let i = 0; i < 24; i++) {
+      await page.waitForTimeout(50);
+      const shown = await liveShown(page);
+      const underlined = shown?.underlined ?? -1;
+      if (underlined >= 0 && (shown?.pattern?.[underlined] === 'x') !== shown?.on)
+        underlineMismatches.push(`${shown?.pattern} step ${underlined} on ${shown?.on}`);
+    }
     const later = await liveShown(page);
     await setParam(page, 'hits', 5);
     await page.waitForTimeout(300);
@@ -115,21 +121,22 @@ export const powerBlockTests: Tests = {
       cleared = (await savedParams(page, 'c')).pattern;
     // Reset: wait until the next step is 2–5, so one more hit in the meantime cannot bring it
     // back to 0 or 1 by itself.
-    const nextStep = async () => (await liveShown(page))?.next ?? -1;
-    let beforeReset = await nextStep();
+    const underlinedStep = async () => (await liveShown(page))?.underlined ?? -2;
+    let beforeReset = await underlinedStep();
     for (let i = 0; i < 60 && (beforeReset < 2 || beforeReset > 5); i++) {
       await page.waitForTimeout(100);
-      beforeReset = await nextStep();
+      beforeReset = await underlinedStep();
     }
     await page.mouse.click(...(await rowPoint(page, 'resetCounter', 0.5)));
     await page.waitForTimeout(150);
-    const afterReset = await nextStep();
+    const afterReset = await underlinedStep();
     await page.close();
     const pass =
       ['Counter', 'Chance', 'Prism', 'Gate'].every((name) => menu.includes(name)) &&
       first?.pattern === 'x..x..x.' &&
       !!later &&
-      later.next !== first.next &&
+      later.underlined !== first.underlined &&
+      underlineMismatches.length === 0 &&
       five?.pattern === 'x.x.xx.x' &&
       snapshot.hits > 0 &&
       snapshot.connections.length > 0 &&
@@ -139,14 +146,15 @@ export const powerBlockTests: Tests = {
       (cleared ?? -1) === -1 &&
       beforeReset >= 2 &&
       beforeReset <= 5 &&
-      afterReset >= 0 &&
-      afterReset <= 1;
+      afterReset >= -1 &&
+      afterReset <= 0;
     return [
       pass,
       {
         menu,
         first,
         later,
+        underlineMismatches,
         five: five?.pattern,
         hits: snapshot.hits,
         connections: snapshot.connections,

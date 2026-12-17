@@ -172,6 +172,43 @@ TEST_CASE("R2c Counter: the world power switch and the panel's Reset send it bac
   CHECK(play(*engine, 4) == "x..x");
 }
 
+static Engine::Monitor counterMonitor(const Engine& engine, BlockId counter = 2) {
+  Engine::Monitor monitors[8];
+  const int count = engine.monitors(monitors, 8);
+  for (int i = 0; i < count; ++i)
+    if (monitors[i].block == counter)
+      return monitors[i];
+  FAIL("the Counter has no monitor");
+  return {};
+}
+
+TEST_CASE("R2c Counter: its monitor reports the step the last hit took, none before the first") {
+  auto engine = counterRig();
+  settle(*engine);
+  CHECK(counterMonitor(*engine).v[0] == -1.0f);
+  CHECK(play(*engine, 1) == "x");
+  CHECK(counterMonitor(*engine).v[0] == 0.0f);
+  CHECK(counterMonitor(*engine).v[1] == 1.0f);
+  CHECK(play(*engine, 1) == ".");
+  CHECK(counterMonitor(*engine).v[0] == 1.0f);
+  CHECK(counterMonitor(*engine).v[1] == 0.0f);
+  CHECK(play(*engine, 1) == ".");
+  CHECK(play(*engine, 1) == "x");
+  CHECK(counterMonitor(*engine).v[0] == 3.0f);
+  CHECK(counterMonitor(*engine).v[1] == 1.0f);
+  engine->push(Command::reset(2));
+  render(*engine, kTick);
+  CHECK(counterMonitor(*engine).v[0] == -1.0f);
+  engine->push(Command::worldPower(false));
+  engine->push(Command::worldPower(true));
+  CHECK(play(*engine, 1) == "x");
+  CHECK(counterMonitor(*engine).v[0] == 0.0f);
+  engine->push(Command::worldPower(false));
+  engine->push(Command::worldPower(true));
+  render(*engine, kTick);
+  CHECK(counterMonitor(*engine).v[0] == -1.0f);
+}
+
 TEST_CASE("R2c Counter: a Counter inside a Stage starts over when the Stage gains power (R13)") {
   auto outer = makeEngine(48000, 1, false);
   outer->push(Command::add(1, BlockType::SourceStage, 0, 0));

@@ -331,5 +331,27 @@ void Engine::runLasers() noexcept BLOKDUST_NONBLOCKING {
 /// A Counter takes one hit (R2c): the Euclidean pattern E(hits, steps), read from `rotate`, one
 /// step per hit, unless its steps were set by hand (`pattern` ≥ 0). Returns whether the step was
 /// active.
+bool Engine::advanceCounter(Block& block) noexcept BLOKDUST_NONBLOCKING {
+  const int steps =
+      std::clamp(static_cast<int>(std::lround(block.params[P::PowerCounter::steps])), 1, 16);
+  const int hits =
+      std::clamp(static_cast<int>(std::lround(block.params[P::PowerCounter::hits])), 0, steps);
+  const int rotate =
+      std::clamp(static_cast<int>(std::lround(block.params[P::PowerCounter::rotate])), 0, 15);
+  const int at = (block.counterStep % steps + rotate) % steps;
+  const long mask = std::lround(block.params[P::PowerCounter::pattern]);
+  const bool active = mask >= 0 ? ((mask >> (block.counterStep % steps)) & 1) != 0
+                                : (at * hits) % steps < hits;  // steps set by hand win
+  block.counterHeardStep = block.counterStep % steps;
+  block.counterStep = (block.counterStep % steps + 1) % steps;
+  block.counterFired = active;
+  return active;
+}
+
+/// A Chance rolls for one hit (R2d): its own random stream (seeded by block id, as Granular's
+/// grains, so the patch seed stays visual-only).
+bool Engine::chanceRoll(Block& block) noexcept BLOKDUST_NONBLOCKING {
+  return static_cast<double>(block.grainRng.nextFloat()) < block.params[P::PowerChance::chance];
+}
 
 }  // namespace blokdust

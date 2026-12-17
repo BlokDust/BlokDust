@@ -115,15 +115,16 @@ const drawLevelMeter: RowDraw = function (ctx, units, i, panel) {
 /** Where a Counter's steps were drawn (tests read it; a press toggles the step under it). */
 interface CounterShown {
   pattern: string;
-  next: number;
+  underlined: number;
+  on: boolean;
   cells: number[];
   cell: number;
 }
 const isCounterShown = (shown: unknown): shown is CounterShown =>
   typeof shown === 'object' && shown !== null && 'cells' in shown && 'cell' in shown;
 
-/** The Counter's pattern: a diamond per step, filled where it fires; the step the next hit lands
- * on underlined (v1's selection bar). */
+/** The Counter's pattern: a diamond per step, filled where it fires; the step the last hit took
+ * underlined (v1's selection bar), none before the first hit. */
 const drawCounterPattern: RowDraw = function (ctx, units, i, panel) {
   const x = panel.Margin,
     range = panel.Range,
@@ -132,11 +133,11 @@ const drawCounterPattern: RowDraw = function (ctx, units, i, panel) {
     mid = y + height * 0.5;
   const block = panel.SelectedBlock,
     pattern = counterSteps(block?.Params ?? {}),
-    [counted] = monitorOf(block?.Id) ?? [0, 0];
+    [heardStep, fired] = monitorOf(block?.Id) ?? [-1, 0];
   const cell = range / 16,
     size = Math.min(cell * 0.36, height * 0.3),
     left = x + (range - cell * pattern.length) * 0.5,
-    next = Math.round(counted) % pattern.length;
+    underlined = heardStep >= 0 ? Math.round(heardStep) % pattern.length : -1;
   const colours = panel.SliderColours;
   drawDivider(ctx, this, units, i, panel);
   ctx.lineWidth = units;
@@ -157,7 +158,7 @@ const drawCounterPattern: RowDraw = function (ctx, units, i, panel) {
       ctx.stroke();
       ctx.globalAlpha = 1;
     }
-    if (k === next) {
+    if (k === underlined) {
       App.FillColor(ctx, App.Palette[App.ThemeManager.Txt]);
       ctx.fillRect(cx - size, mid + size + 3 * units, 2 * size, 2 * units);
     }
@@ -166,7 +167,8 @@ const drawCounterPattern: RowDraw = function (ctx, units, i, panel) {
   drawName(ctx, this, units, panel);
   const shown: CounterShown = {
     pattern: pattern.map((on) => (on ? 'x' : '.')).join(''),
-    next,
+    underlined,
+    on: fired === 1,
     cells: pattern.map((_, k) => left + cell * (k + 0.5)),
     cell,
   };

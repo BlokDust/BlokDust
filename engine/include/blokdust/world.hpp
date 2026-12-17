@@ -104,8 +104,10 @@ struct Block {
   double listenEnv = 0.0;
   std::uint32_t holdUntil = 0;
   bool listenOn = false;
-  // ---- power.counter: the step the next hit lands on; whether the last one fired (monitor) ----
+  // ---- power.counter: the step the next hit lands on; the step the last one took (-1 before
+  // the first) and whether it fired (monitor) ----
   int counterStep = 0;
+  int counterHeardStep = -1;
   bool counterFired = false;
   double beamLength = 0.0;  // grid units, after Void truncation
 

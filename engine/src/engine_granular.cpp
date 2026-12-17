@@ -96,9 +96,9 @@ int Engine::monitors(Monitor* out, int max) const noexcept BLOKDUST_NONBLOCKING 
     else if (block.type == BlockType::PowerChance)
       out[n++] = {block.id, {0.0f, block.counterFired ? 1.0f : 0.0f, 0.0f, 0.0f}};
     else if (block.type == BlockType::PowerCounter)
-      out[n++] = {
-          block.id,
-          {static_cast<float>(block.counterStep), block.counterFired ? 1.0f : 0.0f, 0.0f, 0.0f}};
+      out[n++] = {block.id,
+                  {static_cast<float>(block.counterHeardStep), block.counterFired ? 1.0f : 0.0f,
+                   0.0f, 0.0f}};
     else if (block.type == BlockType::PowerGate)
       out[n++] = {block.id, {gateOpen(block) ? 1.0f : 0.0f, 0.0f, 0.0f, 0.0f}};
     else if (block.type == BlockType::PowerPrism)
