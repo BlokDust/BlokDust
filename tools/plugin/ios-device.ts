@@ -37,16 +37,15 @@ function findDevice(family: Family): Device {
     'devicectl list',
   );
   const devices = (JSON.parse(readFileSync(tmp, 'utf8')).result.devices as Device[]).filter(
-    (device) => device.connectionProperties.pairingState === 'paired',
+    (device) =>
+      device.connectionProperties.pairingState === 'paired' &&
+      (device.hardwareProperties.deviceType === kind.type ||
+        (device.hardwareProperties.productType ?? '').startsWith(kind.type)),
   );
   const want = setting(kind.setting);
   const found = want
     ? devices.find((device) => device.identifier === want || device.deviceProperties.name === want)
-    : devices.find(
-        (device) =>
-          device.hardwareProperties.deviceType === kind.type ||
-          (device.hardwareProperties.productType ?? '').startsWith(kind.type),
-      );
+    : devices[0];
   if (!found)
     throw new Error(
       `no paired ${kind.type}: connect it (USB or the same network), trust this Mac, and enable Developer Mode on it`,

@@ -11,5 +11,5 @@ supersedes: [UI-0004]
 
 ## Decision
 Target desktops, tablets and phones. The iOS app and its AUv3s run on iPhone and iPad as one
-product. No phone redesign of the stage or blocks; the panels a phone needs (Settings, Patches, accounts, options)
-lay out for a phone held upright (owner).
+product. No phone redesign of the stage or blocks; its panels (Settings, Patches, accounts, options) lay
+out for a phone held upright (owner).

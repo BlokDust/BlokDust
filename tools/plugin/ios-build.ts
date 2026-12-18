@@ -62,9 +62,9 @@ export function iosBuild(): void {
 export type Family = 'ipad' | 'iphone';
 export const FAMILIES: Family[] = ['ipad', 'iphone'];
 
-const SIMULATORS: Record<Family, { setting: string; fallback: string; prefix: string }> = {
-  ipad: { setting: 'BLOKDUST_IOS_SIMULATOR', fallback: 'iPad Pro 11-inch', prefix: 'iPad' },
-  iphone: { setting: 'BLOKDUST_IPHONE_SIMULATOR', fallback: 'iPhone 17', prefix: 'iPhone' },
+const SIMULATORS: Record<Family, { setting: string; type: string; prefix: string }> = {
+  ipad: { setting: 'BLOKDUST_IOS_SIMULATOR', type: 'iPad Pro 11-inch', prefix: 'iPad' },
+  iphone: { setting: 'BLOKDUST_IPHONE_SIMULATOR', type: 'iPhone 17', prefix: 'iPhone' },
 };
 
 interface SimDevice {
@@ -72,34 +72,52 @@ interface SimDevice {
   name: string;
 }
 
-function availableDevices(prefix: string): SimDevice[] {
-  const list = JSON.parse(
-    must(run('xcrun', ['simctl', 'list', 'devices', 'available', '-j'], true), 'simctl list')
-      .stdout,
-  ) as { devices: Record<string, SimDevice[]> };
-  return Object.entries(list.devices)
-    .filter(([rt]) => rt.includes('iOS'))
-    .flatMap(([, ds]) => ds)
-    .filter((device) => device.name.startsWith(prefix));
+interface SimRuntime {
+  identifier: string;
+  platform?: string;
+  isAvailable: boolean;
+  supportedDeviceTypes?: { name: string; identifier: string }[];
 }
 
-/** An available Simulator of the family, made from its device type when none exists yet. */
+const simctlJson = (args: string[]): unknown =>
+  JSON.parse(must(run('xcrun', ['simctl', 'list', ...args, '-j'], true), 'simctl list').stdout);
+
+function iosDevices(): SimDevice[] {
+  const { devices } = simctlJson(['devices', 'available']) as {
+    devices: Record<string, SimDevice[]>;
+  };
+  return Object.entries(devices)
+    .filter(([runtime]) => runtime.includes('iOS'))
+    .flatMap(([, list]) => list);
+}
+
+/** The Simulator the tests use: the one named in the family's setting, else the tests' own (they
+ * erase BlokDust's data on it), made on the newest iOS runtime that supports the device type. */
 export function simulator(family: Family = 'ipad'): SimDevice {
-  const { setting: key, fallback, prefix } = SIMULATORS[family];
-  const want = setting(key, fallback);
-  const all = availableDevices(prefix);
-  const chosen = all.find((x) => x.name.startsWith(want)) ?? all[0];
-  if (chosen) return chosen;
-  const { devicetypes } = JSON.parse(
-    must(run('xcrun', ['simctl', 'list', 'devicetypes', '-j'], true), 'simctl devicetypes').stdout,
-  ) as { devicetypes: { name: string; identifier: string }[] };
-  const type =
-    devicetypes.find((candidate) => candidate.name === want) ??
-    devicetypes.find((candidate) => candidate.name.startsWith(prefix));
-  const made = type && run('xcrun', ['simctl', 'create', type.name, type.identifier], true);
-  if (made?.status !== 0 || !type)
-    throw new Error(
-      `no ${prefix} Simulator available (Xcode → Settings → Components: install an iOS runtime)`,
-    );
-  return { udid: made.stdout.trim(), name: type.name };
+  const { setting: key, type: wanted, prefix } = SIMULATORS[family];
+  const named = setting(key);
+  const devices = iosDevices();
+  if (named) {
+    const found = devices.find((device) => device.name === named || device.udid === named);
+    if (!found) throw new Error(`${key}: no available Simulator named ${named}`);
+    return found;
+  }
+  const own = `BlokDust Test ${wanted}`;
+  const existing = devices.find((device) => device.name === own);
+  if (existing) return existing;
+  const runtimes = (simctlJson(['runtimes']) as { runtimes: SimRuntime[] }).runtimes
+    .filter((runtime) => runtime.isAvailable && runtime.platform === 'iOS')
+    .reverse();
+  for (const runtime of runtimes) {
+    const types = runtime.supportedDeviceTypes ?? [];
+    const type =
+      types.find((candidate) => candidate.name === wanted) ??
+      types.find((candidate) => candidate.name.startsWith(prefix));
+    if (!type) continue;
+    const made = run('xcrun', ['simctl', 'create', own, type.identifier, runtime.identifier], true);
+    if (made.status === 0) return { udid: made.stdout.trim(), name: own };
+  }
+  throw new Error(
+    `no ${prefix} Simulator available (Xcode → Settings → Components: install an iOS runtime)`,
+  );
 }

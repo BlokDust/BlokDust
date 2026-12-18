@@ -13,8 +13,8 @@ Tools fail with the missing variable's name when an operation needs an unconfigu
 - Plugin deployment: `BLOKDUST_TEST_HOST` (SSH host alias or user/host); private keys stay in the SSH agent or SSH directory.
 - Signing: `BLOKDUST_SIGNING_IDENTITY`, `BLOKDUST_INSTALLER_IDENTITY`, `BLOKDUST_APPLE_TEAM_ID` and
   `BLOKDUST_NOTARY_PROFILE`. Certificates, private keys and notarization credentials stay in macOS Keychain.
-- iPad: `BLOKDUST_IOS_SIMULATOR` (a Simulator name for `bd plugin ios test`) and `BLOKDUST_IOS_DEVICE` (an
-  iPad's name or identifier for `bd plugin ios device`). Device builds sign with `BLOKDUST_APPLE_TEAM_ID` through
+- iPad and iPhone: `BLOKDUST_IOS_SIMULATOR`, `BLOKDUST_IPHONE_SIMULATOR` (a Simulator `bd plugin ios test` may
+  erase; default its own) and `BLOKDUST_IOS_DEVICE`, `BLOKDUST_IPHONE_DEVICE` (name or identifier). Device builds sign with `BLOKDUST_APPLE_TEAM_ID` through
   Xcode's automatic signing, which needs the team's Apple account in Xcode → Settings → Accounts.
   `BLOKDUST_IOS_NATIVE_SIGN_IN=1` builds in Sign in with Apple and the site's passkeys (SHARING-0011) once the App ID
   has the Sign in with Apple and Associated Domains capabilities; the sites come from the public URLs below.

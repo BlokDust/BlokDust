@@ -99,10 +99,13 @@ function testOn(family: Family) {
   writeFileSync(resolve(group, STATS_FILE), statsFile(false));
   const app = appCheck(sim.udid, group);
 
-  const out = resolve(OUT, 'result.json');
-  rmSync(out, { force: true });
-  rmSync(resolve(OUT, 'editor-small.png'), { force: true });
-  const job = resolve(OUT, 'job.json');
+  // This run's own files: another run's result never counts for it.
+  const dir = resolve(OUT, family);
+  mkdirSync(dir, { recursive: true });
+  const runId = `${process.pid}-${Date.now()}`;
+  const out = resolve(dir, `result-${runId}.json`);
+  rmSync(resolve(dir, 'editor-small.png'), { force: true });
+  const job = resolve(dir, `job-${runId}.json`);
   writeFileSync(
     job,
     JSON.stringify({
@@ -127,14 +130,18 @@ function testOn(family: Family) {
     'launch test host',
   );
   for (let i = 0; i < 120 && !existsSync(out); ++i) sleep(1000);
-  if (!existsSync(out))
+  if (!existsSync(out)) {
+    run('xcrun', ['simctl', 'terminate', sim.udid, HOST_ID], true);
     throw new Error(
       `the test host wrote no result in 120 s (log: xcrun simctl spawn ${sim.udid} log show --last 5m --predicate 'subsystem BEGINSWITH "com.funputs.blokdust"')`,
     );
+  }
   const result = JSON.parse(readFileSync(out, 'utf8')) as HostResult;
-  const shot = resolve(OUT, 'editor.png');
+  rmSync(out, { force: true });
+  rmSync(job, { force: true });
+  const shot = resolve(dir, 'editor.png');
   run('xcrun', ['simctl', 'io', sim.udid, 'screenshot', shot], true);
-  const small = resolve(OUT, 'editor-small.png');
+  const small = resolve(dir, 'editor-small.png');
   if (
     waitForLog(sim.udid, started, [/view small/], 10, 'com.funputs.blokdust.ioshost').includes(
       'view small',

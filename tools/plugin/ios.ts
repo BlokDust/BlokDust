@@ -14,9 +14,8 @@
 //   --ipad | --iphone          test on that family only; device and log use it (default iPad)
 //   pnpm bd plugin ios device|log   a real iPad or iPhone: tools/plugin/ios-device.ts
 //   pnpm bd plugin ios archive      the App Store build: tools/plugin/ios-release.ts
-// Simulators are picked by name: BLOKDUST_IOS_SIMULATOR (local config) or the first
-// "iPad Pro 11-inch", and BLOKDUST_IPHONE_SIMULATOR or the first "iPhone 17" (made from its
-// device type when there is none).
+// Simulators: BLOKDUST_IOS_SIMULATOR / BLOKDUST_IPHONE_SIMULATOR (local config), else the tests'
+// own "BlokDust Test …" Simulators, made when missing (the tests erase BlokDust's data on them).
 import { iosDevice, iosLog } from './ios-device.ts';
 import { iosArchive } from './ios-release.ts';
 import { type Family, FAMILIES, iosBuild } from './ios-build.ts';

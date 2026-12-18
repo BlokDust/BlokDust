@@ -228,11 +228,6 @@
       "count": 11
     }
   },
-  "tools/plugin/ios-build.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "tools/plugin/ios-device.ts": {
     "@typescript-eslint/no-unsafe-member-access": {
       "count": 1
