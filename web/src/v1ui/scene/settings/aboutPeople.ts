@@ -2,6 +2,7 @@
 // line up under blurbs of different lengths. A phone shows them one a row (drawPeoplePhone).
 import { pageWidth } from '../../accountPage/metrics.ts';
 import { App, Dimensions } from '../../shim.ts';
+import { guideDrop } from './aboutGuide.ts';
 import { ABOUT_TAB, type SettingsContext, tabPageTop } from './context.ts';
 import { PEOPLE_ICONS, type PersonIcon } from './peopleIcons.ts';
 import type { AppSettingsPanel, AttributedPerson, PanelPoint } from './settingsView.ts';
@@ -35,7 +36,11 @@ function peopleRows(panel: AppSettingsPanel): PersonRow[] {
     grid = App.GridSize * 1.35;
   ctx.font = App.Metrics.TxtLarge;
   const aboutLines = wrapLines(ctx, panel._Attribution.about, columnWidth).length;
-  let y = tabPageTop(panel, ABOUT_TAB, unit) + Math.max(aboutLines, 1) * 16 * unit + 40 * unit;
+  let y =
+    tabPageTop(panel, ABOUT_TAB, unit) +
+    guideDrop(panel) +
+    Math.max(aboutLines, 1) * 16 * unit +
+    40 * unit;
   const textX = left + 3 * grid + 20 * unit,
     textWidth = columnWidth - (textX - left);
   ctx.font = App.Metrics.TxtItalic2;

@@ -17,6 +17,16 @@ export const SOURCE_LINK = {
   label: 'View the code on GitHub',
   url: 'https://github.com/BlokDust/BlokDust',
 };
+/** About's links into the guide, never the old guide.blokdust.com, which now serves spam. */
+export const GUIDE = {
+  label: 'Learn BlokDust in the guide:',
+  links: [
+    { label: 'Get started', url: 'https://blokdust.funputs.com/guide/get-started/' },
+    { label: 'Blocks', url: 'https://blokdust.funputs.com/blocks/' },
+    { label: 'Examples', url: 'https://blokdust.funputs.com/examples/' },
+    { label: 'FAQ', url: 'https://blokdust.funputs.com/guide/faq/' },
+  ],
+};
 /** The published installers (`pnpm bd release publish` writes them; null before a release). */
 export type Release = {
   file: string;

@@ -150,4 +150,5 @@ export const ORDER = [
   'embed-blocks-move-and-open',
   'panels-draw-without-sync-wasm',
   'wavetable-drag-survives-wasm-load',
+  'about-guide-links',
 ];
