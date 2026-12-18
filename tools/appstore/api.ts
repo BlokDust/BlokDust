@@ -25,7 +25,7 @@ export interface Resource {
   };
   relationships?: Partial<Record<string, { data?: { id: string } | null }>>;
 }
-function token(scope: string) {
+function token(method: string, path: string) {
   const key = readFileSync(
     setting('BLOKDUST_ASC_KEY_PATH', resolve(CONFIG_DIR, 'app_store_connect_key.p8')),
   );
@@ -37,7 +37,7 @@ function token(scope: string) {
       iat: now - 5,
       exp: now + 120,
       aud: 'appstoreconnect-v1',
-      scope: [scope],
+      ...(method === 'GET' && { scope: [method + ' ' + path] }),
     },
   ]
     .map((part) => Buffer.from(JSON.stringify(part)).toString('base64url'))
@@ -55,7 +55,7 @@ async function page(path: string, method: 'GET' | 'POST' | 'PATCH', data?: unkno
     redirect: 'error',
     signal: AbortSignal.timeout(30000),
     headers: {
-      Authorization: 'Bearer ' + token(method + ' ' + path),
+      Authorization: 'Bearer ' + token(method, path),
       'Content-Type': 'application/json',
     },
     body: data ? JSON.stringify({ data }) : undefined,
