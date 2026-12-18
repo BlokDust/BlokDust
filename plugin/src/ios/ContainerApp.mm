@@ -9,9 +9,8 @@
 // (no input); in a host it hears the host's side-chain as before.
 //
 // The patch is kept between launches like the desktop standalone (the processor's state, saved when
-// the app leaves the foreground and restored at launch), so the Rotating Sequencer start patch only
-// shows on the first launch. Compiled with ARC (plugin/CMakeLists.txt), into the app only: the
-// extension never links it.
+// the app leaves the foreground and restored at launch). Compiled with ARC (plugin/CMakeLists.txt),
+// into the app only: the extension never links it.
 #import <AVFoundation/AVFoundation.h>
 
 #include <juce_audio_devices/juce_audio_devices.h>

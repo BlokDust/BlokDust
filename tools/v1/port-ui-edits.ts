@@ -109,6 +109,18 @@ export const REWRITES: Record<
       "bar and peak in a taller row's middle",
       'all',
     ],
+    [
+      'px PT Sans"; //TODO: convert to newer font system',
+      'px BlokDust Numerals"; //TODO: convert to newer font system',
+      'PT Sans, bundled as a subset (macOS has it; iOS and Windows do not)',
+    ],
+  ],
+  'UI/Options/OptionParametric.ts': [
+    [
+      'px PT Sans"; //TODO: convert to newer font system',
+      'px BlokDust Numerals"; //TODO: convert to newer font system',
+      'PT Sans, bundled as a subset (macOS has it; iOS and Windows do not)',
+    ],
   ],
   // v1 sized everything from the width alone, so a short wide view (a plugin above GarageBand's keyboard on an iPad)
   // got panels taller than the view: past App.MaxAspect (shim.ts) the unit follows the height (owner, 2026-11-16).

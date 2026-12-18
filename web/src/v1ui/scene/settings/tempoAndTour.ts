@@ -1,5 +1,5 @@
-// SETTINGS' last rows: the patch Tempo (web) in place of v1's Tour row (one tempo here, not a row
-// on every synced block; in a DAW the host's tempo rules, so the row is empty), and the tour below.
+// SETTINGS' last rows: the patch Tempo in place of v1's Tour row (one tempo, not one per synced
+// block; none in a DAW, where the host's tempo rules), and the tour below.
 import { App, Dimensions, Point, Size } from '../../shim.ts';
 import { OptionActionButton } from '../../ported/UI/Options/OptionActionButton';
 import { Slider } from '../../ported/UI/Options/OptionSlider';
@@ -9,15 +9,15 @@ import type { AppSettingsPanel, PanelPoint, SettingsRow } from './settingsView.t
 const tempoRow = (panel: AppSettingsPanel) =>
   panel.Options.findIndex((row) => row.Type === 'tempo');
 
-/** The TOUR row (web; its last step is about the gallery): under Tempo, where v1 would
- * have put a fifth row. 204 units (v1's rows: 60, then 48 each); taller rows on a phone. */
-const tourY = () => 60 + 3 * App.SettingsRow;
+/** The TOUR row: under Tempo, where v1 would have put a fifth row (v1's rows: 60 units, then 48
+ * each; taller rows on a phone), or in Tempo's place in a DAW. */
+const tourY = (panel: AppSettingsPanel) => 60 + (tempoRow(panel) < 0 ? 2 : 3) * App.SettingsRow;
 const tourRow = (panel: AppSettingsPanel) =>
   panel.Options.findIndex((row) => row.Type === 'actionbutton' && row.Setting === 'tutorial');
 
 /** The y of SETTINGS' TOUR row on screen. */
 const tourTop = (panel: AppSettingsPanel, unit: number) =>
-  panel.OffsetY + 120 * unit + panel.MenuItems[SETTINGS_TAB].YOffset + tourY() * unit;
+  panel.OffsetY + 120 * unit + panel.MenuItems[SETTINGS_TAB].YOffset + tourY(panel) * unit;
 
 function placeTempo(context: SettingsContext, row: SettingsRow): void {
   row.Value = context.host.tempo();
@@ -33,29 +33,11 @@ function setTempo(context: SettingsContext, x: number): void {
   context.host.setTempo(row.Value);
 }
 
-/** v1's Tour row becomes Tempo plus a TOUR row on the web, and an empty row in the plugins. */
+/** v1's Tour row becomes Tempo plus a TOUR row; in a DAW, the TOUR row alone. */
 function replaceTourRow(context: SettingsContext): void {
   const rows = context.panel.Options,
     i = rows.findIndex((row) => row.Setting === 'tutorial');
   if (i < 0) return;
-  if (App.IsPlugin) {
-    const hidden: Pick<
-      SettingsRow,
-      'Type' | 'Name' | 'Selected' | 'HandleRoll' | 'Position' | 'Size' | 'Draw'
-    > = {
-      Type: 'hidden',
-      Name: rows[i].Name,
-      Selected: false,
-      HandleRoll: [false, false],
-      Position: rows[i].Position,
-      Size: rows[i].Size,
-      Draw() {
-        // an empty row
-      },
-    };
-    rows[i] = hidden as SettingsRow;
-    return;
-  }
   const rowSize = new Size(1, App.SettingsRow * App.Unit);
   const slider: SettingsRow = new Slider(
     new Point(0, 0),
@@ -72,9 +54,12 @@ function replaceTourRow(context: SettingsContext): void {
   slider.Type = 'tempo';
   slider.DisplayConversion = (value: number) => `${Math.round(value)} BPM`;
   placeTempo(context, slider);
-  rows[i] = slider;
-  // v1's own row
-  rows.push(new OptionActionButton(new Point(0, 0), rowSize, 'Tour', 'Launch Tour', 'tutorial'));
+  const tour = new OptionActionButton(new Point(0, 0), rowSize, 'Tour', 'Launch Tour', 'tutorial');
+  if (App.HostTempo) rows.splice(i, 1, tour);
+  else {
+    rows[i] = slider;
+    rows.push(tour);
+  }
 }
 
 export function installTempoAndTour(context: SettingsContext): void {

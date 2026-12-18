@@ -152,7 +152,7 @@
   },
   "plugin/CMakeLists.txt": {
     "comment-block-lines": 4,
-    "comment-line-length": 23
+    "comment-line-length": 21
   },
   "plugin/src/AccountStore.h": {
     "comment-block-lines": 1
@@ -173,7 +173,7 @@
     "comment-block-lines": 2
   },
   "plugin/src/PluginProcessor.cpp": {
-    "comment-block-lines": 8
+    "comment-block-lines": 7
   },
   "plugin/src/PluginProcessor.h": {
     "comment-block-lines": 13

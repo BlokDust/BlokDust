@@ -20,10 +20,8 @@ juce_add_binary_data(blokdust_plugin_resources
   SOURCES "${BLOKDUST_WEB_DIST}/index.html" ${BLOKDUST_WEB_ASSETS}
           # The engine as WASM: the page draws the Wavetable's frames with it (owner, iPad 2026-11-20: it spun forever).
           "${BLOKDUST_WEB_DIST}/blokdust.wasm"
-          # Start patches: the instrument opens an empty scene, FX opens Audio In alone; the standalone app's
-          # first launch opens the Rotating Sequencer preset (later launches restore the last session).
+          # Start patches: the instrument opens an empty scene, FX opens Audio In alone.
           "${CMAKE_SOURCE_DIR}/web/src/demo/plugin-start.patch.json" "${CMAKE_SOURCE_DIR}/web/src/demo/fx.patch.json"
-          "${CMAKE_SOURCE_DIR}/web/src/patch/presets/04-rotating-sequencer.blokdust"
           # The licences travel inside every plugin: v1's MIT notice and the others, and the AGPL.
           "${BLOKDUST_WEB_DIST}/NOTICE.txt" "${BLOKDUST_WEB_DIST}/LICENSE.txt")
 
@@ -118,7 +116,7 @@ function(blokdust_plugin target)
     set_source_files_properties(src/ios/NativeSignIn.mm PROPERTIES COMPILE_OPTIONS -fobjc-arc)
     target_link_libraries(${target} PRIVATE "-framework AuthenticationServices")
   endif()
-  target_sources(${target} PRIVATE src/PluginProcessor.cpp src/PluginDust.cpp src/PluginEditor.cpp src/EditorTestHooks.cpp src/Samples.cpp src/PatchFiles.cpp src/StageWorlds.cpp src/PluginStages.cpp src/AccountStore.cpp src/Telemetry.cpp src/EditorResources.cpp src/EditorSend.cpp)
+  target_sources(${target} PRIVATE src/PluginProcessor.cpp src/PluginDust.cpp src/PluginSnapshot.cpp src/PluginEditor.cpp src/EditorTestHooks.cpp src/Samples.cpp src/PatchFiles.cpp src/StageWorlds.cpp src/PluginStages.cpp src/AccountStore.cpp src/Telemetry.cpp src/EditorResources.cpp src/EditorSend.cpp)
   if(APPLE)
     target_sources(${target} PRIVATE src/WebViewDrops.mm)
   else()
@@ -199,7 +197,7 @@ blokdust_plugin(BlokDustFX PRODUCT "BlokDust FX" CODE Bdfx FX TRUE FORMATS VST3 
 
 # Headless host test: loads the built plugin binary like a DAW.
 juce_add_console_app(blokdust_host_test PRODUCT_NAME "blokdust_host_test")
-target_sources(blokdust_host_test PRIVATE tests/host_render.cpp tests/selftest_patches.cpp tests/selftest_stages.cpp src/PatchFiles.cpp src/StageWorlds.cpp)
+target_sources(blokdust_host_test PRIVATE tests/host_render.cpp tests/host_editor.cpp tests/selftest_patches.cpp tests/selftest_stages.cpp src/PatchFiles.cpp src/StageWorlds.cpp)
 target_include_directories(blokdust_host_test PRIVATE src)
 target_compile_definitions(blokdust_host_test PRIVATE JUCE_PLUGINHOST_VST3=1 JUCE_PLUGINHOST_AU=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
   JUCE_MODAL_LOOPS_PERMITTED=1)

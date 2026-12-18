@@ -492,9 +492,8 @@ void BlokDustEditor::tick() {
   for (int i = 0; i < s->poweredCount; ++i)
     powered.add(static_cast<int>(s->powered[static_cast<std::size_t>(i)]));
   auto* obj = new juce::DynamicObject();
-  obj->setProperty(
-      "view",
-      static_cast<int>(s->view));  // the world it shows: the page drops another world's
+  obj->setProperty("view", static_cast<int>(s->view));
+  obj->setProperty("rms", s->rms);
   obj->setProperty("particles", particles);
   obj->setProperty("connections", pairs);
   obj->setProperty("powered", powered);

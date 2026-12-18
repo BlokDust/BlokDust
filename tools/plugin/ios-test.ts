@@ -16,7 +16,8 @@ import {
   APPEX,
   APP_GROUP,
   COMPONENT,
-  FIRST_PATCH,
+  SHARED_TEST,
+  TEST_PATCH,
   FIXTURES,
   FX_APPEX,
   FX_COMPONENT,
@@ -93,7 +94,7 @@ function testOn(family: Family) {
   ).stdout.trim();
   rmSync(resolve(group, 'BlokDust/Patches'), { recursive: true, force: true });
   mkdirSync(resolve(group, 'BlokDust/Patches'), { recursive: true });
-  cpSync(FIRST_PATCH, resolve(group, 'BlokDust/Patches/Shared Test.blokdust'));
+  cpSync(TEST_PATCH, resolve(group, SHARED_TEST));
   const sampleCase = sampleRelinkFixture(group);
   writeFileSync(resolve(group, STATS_FILE), statsFile(false));
   const app = appCheck(sim.udid, group);

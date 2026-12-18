@@ -28,6 +28,7 @@
 #include "blokdust/hash.hpp"
 #include "blokdust/patch_loader.hpp"
 #include "blokdust/test_signal.hpp"
+#include "host_editor.h"
 
 int selftestPatches();  // selftest_patches.cpp
 int selftestStages();   // selftest_stages.cpp
@@ -68,8 +69,8 @@ int main(int argc, char** argv) {
        playAgainAt =
            -1;  // --stopped a:b: the transport stops at a, and plays again from bar 1 at b
   long peakFrom = -1, peakTo = -1;  // --peak a:b: also the peak over samples [a, b) ("windowPeak")
-  bool reroute = false;  // --reroute: with --editor, after the page turns the power off, the
-                         // audio route changes (prepareToPlay again) and a second renders
+  bool reroute = false;             // --reroute, with --editor (EditorRun)
+  juce::String meterFile;           // --meter <file>, with --editor (EditorRun)
   bool idle = false;  // --idle: never process audio (a disabled plugin); with --editor, the UI must
                       // still update
   bool reload =
@@ -87,6 +88,8 @@ int main(int argc, char** argv) {
       wavOut = argv[++i];
     else if (text == "--reroute")
       reroute = true;
+    else if (text == "--meter" && i + 1 < argc)
+      meterFile = argv[++i];
     else if (text == "--reload")
       reload = true;
     else if (text == "--idle")
@@ -351,45 +354,9 @@ int main(int argc, char** argv) {
                         {"stateAfter", stateAfter}};
 
   if (editorDiag.isNotEmpty()) {
-    const juce::File diag(editorDiag);
-    diag.deleteFile();
-    std::unique_ptr<juce::AudioProcessorEditor> editor(plugin->createEditorAndMakeActive());
-    if (!editor) {
-      std::cerr << "error: no editor\n";
+    const EditorRun run{editorDiag, meterFile, reroute, getPatch, sr, kBlock};
+    if (editorChecks(*plugin, run, out) != 0)
       return 1;
-    }
-    editor->setOpaque(true);
-    editor->addToDesktop(juce::ComponentPeer::windowHasTitleBar);
-    editor->setVisible(true);
-    for (int i = 0; i < 150 && !diag.existsAsFile(); ++i)
-      juce::MessageManager::getInstance()->runDispatchLoopUntil(100);
-    out["editor"] = diag.existsAsFile()
-                        ? nlohmann::json::parse(diag.loadFileAsString().toStdString())
-                        : nlohmann::json("timeout");
-    if (reroute) {
-      juce::MessageManager::getInstance()->runDispatchLoopUntil(1500);
-      float offPeak = 0;
-      for (long done = 0; done < static_cast<long>(sr * 4); done += kBlock) {
-        buf.clear();
-        midi.clear();
-        plugin->processBlock(buf, midi);
-        if (done >= static_cast<long>(sr / 2))
-          offPeak = std::max(offPeak, buf.getMagnitude(0, kBlock));
-      }
-      out["offPeak"] = offPeak;
-      plugin->releaseResources();
-      plugin->prepareToPlay(sr, kBlock);
-      float reroutedPeak = 0;
-      for (long done = 0; done < static_cast<long>(sr * 4); done += kBlock) {
-        buf.clear();
-        midi.clear();
-        plugin->processBlock(buf, midi);
-        reroutedPeak = std::max(reroutedPeak, buf.getMagnitude(0, kBlock));
-      }
-      out["reroutedPeak"] = reroutedPeak;
-    }
-    plugin->editorBeingDeleted(editor.get());
-    editor.reset();
   }
   plugin->releaseResources();
   std::cout << out.dump() << "\n";

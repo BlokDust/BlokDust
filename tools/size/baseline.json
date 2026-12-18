@@ -2,7 +2,7 @@
   "engine/include/blokdust/effects.hpp": 7819,
   "engine/tests/test_controllers.cpp": 5926,
   "engine/tests/test_note_effects.cpp": 5396,
-  "plugin/src/PluginEditor.cpp": 7204,
-  "plugin/src/PluginProcessor.cpp": 11777,
+  "plugin/src/PluginEditor.cpp": 7196,
+  "plugin/src/PluginProcessor.cpp": 11072,
   "tools/block-designer/page.html": 11923
 }

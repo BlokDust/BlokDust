@@ -3,6 +3,33 @@
 
 namespace blokdust::plugin::testhooks {
 
+namespace {
+
+void pollMeter(const juce::Component::SafePointer<juce::WebBrowserComponent>& web,
+               const juce::String& path, int triesLeft) {
+  juce::Timer::callAfterDelay(500, [web, path, triesLeft] {
+    if (web == nullptr)
+      return;
+    web->evaluateJavascript("window.__bd_loudest", [web, path, triesLeft](const auto& result) {
+      const auto* level = result.getResult();
+      const double loudest = level != nullptr ? static_cast<double>(*level) : -1000.0;
+      if (loudest > -100.0 || triesLeft <= 0)
+        juce::File(path).replaceWithText(juce::String(loudest));
+      else
+        pollMeter(web, path, triesLeft - 1);
+    });
+  });
+}
+
+void reportMeter(juce::WebBrowserComponent& web, const juce::String& path) {
+  web.evaluateJavascript(
+      "window.__bd_loudest = -Infinity; setInterval(() => { window.__bd_loudest = "
+      "Math.max(window.__bd_loudest, window.__bd_probe.v1App.Audio.Level); }, 16)");
+  pollMeter(&web, path, 16);
+}
+
+}  // namespace
+
 void onReady(juce::WebBrowserComponent& web, const juce::var& ready) {
   // Test hook: report the UI round-trip to a file when BLOKDUST_DIAG_FILE is set
   // (host tests only).
@@ -39,6 +66,11 @@ void onReady(juce::WebBrowserComponent& web, const juce::var& ready) {
              path.isNotEmpty()) {
     if (juce::SystemStats::getEnvironmentVariable("BLOKDUST_TEST_POWER_OFF", {}) == "1")
       web.evaluateJavascript("window.__bd_probe.scene.setWorldPower(false)");
+    if (juce::SystemStats::getEnvironmentVariable("BLOKDUST_TEST_TEMPO", {}) == "1")
+      web.evaluateJavascript("window.__bd_probe.scene.host.setTempo(90)");
+    if (auto meter = juce::SystemStats::getEnvironmentVariable("BLOKDUST_TEST_METER_FILE", {});
+        meter.isNotEmpty())
+      reportMeter(web, meter);
     juce::File(path).replaceWithText(juce::JSON::toString(ready, true));
   }
 }

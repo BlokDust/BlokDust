@@ -54,8 +54,9 @@ export const extensionLines = (log: string) => {
 export const statsFile = (on: boolean) =>
   `<?xml version="1.0" encoding="UTF-8"?>\n\n<PROPERTIES>\n  <VALUE name="usageStats" val="${on ? 1 : 0}"/>\n</PROPERTIES>\n`;
 
-// the app's first launch (PluginProcessor.cpp)
-export const FIRST_PATCH = 'web/src/patch/presets/04-rotating-sequencer.blokdust';
+/** The tests' patch: shared, and the app's first launch (BLOKDUST_TEST_FIRST_PATCH). */
+export const TEST_PATCH = 'web/src/patch/presets/04-rotating-sequencer.blokdust';
+export const SHARED_TEST = 'BlokDust/Patches/Shared Test.blokdust';
 
 export const sleep = (ms: number) =>
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);

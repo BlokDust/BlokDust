@@ -48,6 +48,7 @@ export interface V1AppGlobal {
   DragOffset: Point;
   ScaledDragOffset: Point;
   IsPlugin: boolean;
+  HostTempo: boolean;
   NoLinks: boolean;
   readonly SettingsPhone: boolean;
   SettingsCrossX: (width: number) => number;

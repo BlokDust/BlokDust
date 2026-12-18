@@ -1,6 +1,7 @@
 // ui-regressions: Settings: tempo, the tour, themes, Release 1 pages and downloads.
 import { OUT, blk, browser, comp, open, state, type RegressionTest, url } from './harness.ts';
 import type { SettingsFooter, SettingsOpenTab } from './v1Views.ts';
+import { openPlugin, plugPatch } from './pluginPage.ts';
 
 export const settingsTests: Record<string, RegressionTest> = {
   /** v1's Tour row is the patch Tempo (web), set once for every synced block, and the panel stays
@@ -58,6 +59,46 @@ export const settingsTests: Record<string, RegressionTest> = {
       !tour.settings &&
       tour.asked;
     return [ok, { names, settingsStillOpen: still, before, after, saved, tour }];
+  },
+  /** The plugins always have the tour; Tempo is the standalone app's (in a DAW the host's tempo
+   * rules). */
+  async 'plugin-settings-tour-and-tempo'(errors: string[]) {
+    const rows = async (standalone: boolean) => {
+      const { pg, close } = await openPlugin(plugPatch([]), errors, undefined, standalone);
+      for (
+        let i = 0;
+        i < 6 && !(await pg.evaluate(() => window.__bd_probe.scene.SettingsPanel.Open));
+        i++
+      ) {
+        await pg.mouse.click(1233, 45);
+        await pg.waitForTimeout(700);
+      }
+      await pg.waitForTimeout(1200);
+      const names = await pg.evaluate(() =>
+        window.__bd_probe.scene.SettingsPanel.Options.filter((row) => row.Type !== 'hidden').map(
+          (option) => option.Name,
+        ),
+      );
+      const tour = await pg.evaluate(() =>
+        (window.__bd_probe.scene.SettingsPanel as unknown as SettingsFooter).tourButton(),
+      );
+      await pg.screenshot({ path: `${OUT}/plugin-settings-${standalone ? 'app' : 'daw'}.png` });
+      if (tour) await pg.mouse.click(tour.x, tour.y);
+      await pg.waitForTimeout(1200);
+      const asked = await pg.evaluate(() => window.__bd_probe.scene.Tutorial.SplashOpen);
+      await close();
+      return { names, tour, asked };
+    };
+    const daw = await rows(false),
+      app = await rows(true);
+    const ok =
+      JSON.stringify(daw.names) ===
+        JSON.stringify(['Color Theme', 'Master Volume', 'DB Meter', 'Tour']) &&
+      daw.asked &&
+      JSON.stringify(app.names) ===
+        JSON.stringify(['Color Theme', 'Master Volume', 'DB Meter', 'Tempo', 'Tour']) &&
+      app.asked;
+    return [ok, { daw, app }];
   },
   /** The colour theme is the user's, kept in this browser across reloads and other patches (it went
    * back to the first one on every reload). */

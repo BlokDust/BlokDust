@@ -13,14 +13,16 @@ Check items off as they land. Each task should be independently verifiable.
       Left: a call or alarm interrupting, sign-in.
 - [ ] 6. Real iPhone hosts (owner): GarageBand instrument passes (always landscape there; several instances, no
       stutter). Left: BlokDust FX, AUM, Loopy Pro, Cubasis; memory and CPU on an older iPhone.
-- [ ] 7. The test host's first golden render now and then hashes wrong (iPad and iPhone; a rerun matches): find the
-      race and make the test deterministic.
+- [ ] 7. The test host's renders now and then hash wrong (the first golden render, the sample relink; iPad and
+      iPhone; a rerun matches): find the race and make the test deterministic.
 - [ ] 8. Fix what 4–6 find, each with a failing test first:
   - [x] Opening a patch while off played under POWER OFF: opening turns the power on (web and plugins).
   - [x] A new audio route (Bluetooth off) while off played under POWER OFF: a rebuilt engine keeps the switch.
   - [x] DB METER on a phone: hatching short of the taller row, bar off-centre.
-  - [ ] "0dB" is drawn in PT Sans, which v2 never loads: a serif on iOS (owner to decide: bundle it or use Dosis).
-  - [ ] The app has no TOUR (every plugin hides Tempo and Tour; owner to decide for the standalone apps).
+  - [x] "0dB" and the EQ's frequencies were PT Sans, never loaded (a serif on iOS): a subset is bundled.
+  - [x] DB METER never moved in any plugin: the processor sends its output level.
+  - [x] Plugins have the TOUR row; the standalone apps have Tempo, saved in their patch.
+  - [x] The standalone app's first launch offers the tour on an empty stage (the test patch is for tests only).
 - [ ] 9. Docs and site name the iOS app instead of the iPad app (accounts spec, guide downloads page, SHARING-0011,
       LICENSING-0003).
 - [ ] 10. App Store Connect: iPhone screenshots; owner's go, then `bd plugin ios archive --upload` with iPhone.

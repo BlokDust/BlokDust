@@ -210,7 +210,7 @@
     "readability-identifier-length": 1
   },
   "plugin/src/PluginProcessor.cpp": {
-    "readability-identifier-length": 52
+    "readability-identifier-length": 48
   },
   "plugin/src/PluginProcessor.h": {
     "readability-identifier-length": 6

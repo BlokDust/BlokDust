@@ -12,6 +12,7 @@ namespace blokdust::plugin {
 struct Snapshot {
   std::uint64_t seq = 0;
   std::uint32_t view = 0;  // the world it shows: a Stage block's inner world, or 0
+  float rms = 0;           // the output's left channel since the last snapshot (the meter)
   int particleCount = 0;
   std::array<float, kMaxParticles * 3> particles{};
   int pairCount = 0;

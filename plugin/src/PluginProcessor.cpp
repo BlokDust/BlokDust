@@ -51,16 +51,12 @@ BlokDustProcessor::BlokDustProcessor() : AudioProcessor(buses()) {
                : nlohmann::json::parse(
                      BinaryData::pluginstart_patch_json,
                      BinaryData::pluginstart_patch_json + BinaryData::pluginstart_patch_jsonSize);
-  // The standalone app's first launch (owner, 2026-11-13): the Rotating Sequencer, a
-  // simple patch to start from. JUCE's standalone wrapper restores the last session over it on
-  // every later launch (setStateInformation).
   if (!kFx && wrapperType == wrapperType_Standalone) {
-    int size = 0;
-    for (int i = 0; i < BinaryData::namedResourceListSize; ++i)
-      if (juce::String(BinaryData::originalFilenames[i]) == "04-rotating-sequencer.blokdust")
-        if (const char* d = BinaryData::getNamedResource(BinaryData::namedResourceList[i], size);
-            d && size > 0)
-          patch_ = nlohmann::json::parse(d, d + size);
+    firstLaunch_ = true;
+    if (const auto test =
+            juce::SystemStats::getEnvironmentVariable("BLOKDUST_TEST_FIRST_PATCH", {});
+        test.isNotEmpty())
+      patch_ = nlohmann::json::parse(juce::File(test).loadFileAsString().toStdString());
   }
   // Dust 1–8 (PLUGIN-0003): fixed generic host parameters, mapped onto block params by the patch's
   // "automation" list.
@@ -199,6 +195,7 @@ void BlokDustProcessor::render(juce::AudioBuffer<float>& buffer, int from, int t
                                  : inL)
                           : nullptr;
     engine_->process(inL, inR, left + done, right, static_cast<std::uint32_t>(chunk));
+    measureLevel(left + done, chunk);
     if (recording_.load(std::memory_order_relaxed))
       captureRecording(left + done, right, chunk);
     done += chunk;
@@ -331,72 +328,6 @@ void BlokDustProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mid
     samplesSinceSnapshot_ %= samplesPerSnapshot_;
     publishSnapshot();
   }
-}
-
-void BlokDustProcessor::publishSnapshot() noexcept {
-  auto& s = snapshots_.writeBuffer();
-  s.seq = ++snapshotSeq_;
-  // The world on show: a Stage block's inner world while the editor looks into it, else
-  // the outer one.
-  const Engine* engine = engine_.get();
-  s.view = 0;
-  if (const BlockId v = view_.load(); v != 0)
-    if (const Engine* in = engine->stage(v)) {
-      engine = in;
-      s.view = v;
-    }
-  const auto parts = engine->particles();
-  s.particleCount = static_cast<int>(std::min<std::size_t>(parts.size(), kMaxParticles));
-  for (std::size_t i = 0; i < static_cast<std::size_t>(s.particleCount); ++i) {
-    s.particles[i * 3] = static_cast<float>(parts[i].x);
-    s.particles[i * 3 + 1] = static_cast<float>(parts[i].y);
-    s.particles[i * 3 + 2] = parts[i].size;
-  }
-  const auto& blocks = engine->blocks();
-  s.poweredCount = 0;
-  for (int i = 0; i < kMaxBlocks; ++i) {
-    if (!blocks[static_cast<std::size_t>(i)].alive)
-      continue;
-    if (blocks[static_cast<std::size_t>(i)].power() > 0)
-      s.powered[static_cast<std::size_t>(s.poweredCount++)] =
-          blocks[static_cast<std::size_t>(i)].id;
-  }
-  s.toggleCount = 0;
-  for (const auto& b : blocks) {
-    if (!b.alive || b.type != BlockType::PowerToggle)
-      continue;
-    s.toggles[static_cast<std::size_t>(s.toggleCount)] = b.id;
-    s.toggleOn[static_cast<std::size_t>(s.toggleCount++)] =
-        b.params[gen::param::PowerToggle::logic] != 0.0 ? 1 : 0;
-  }
-  s.beamCount = 0;
-  for (const auto& beam : engine->beams()) {
-    const auto k = static_cast<std::size_t>(s.beamCount++) * 4;
-    s.beams[k] = static_cast<float>(beam.x0);
-    s.beams[k + 1] = static_cast<float>(beam.y0);
-    s.beams[k + 2] = static_cast<float>(beam.x1);
-    s.beams[k + 3] = static_cast<float>(beam.y1);
-  }
-  {
-    std::array<Engine::Playhead, 64> ph{};
-    s.playheadCount = engine->playheads(ph.data(), 64);
-    for (std::size_t i = 0; i < static_cast<std::size_t>(s.playheadCount); ++i) {
-      s.playheads[i * 2] = static_cast<float>(ph[i].block);
-      s.playheads[i * 2 + 1] = ph[i].seconds;
-    }
-  }
-  {
-    std::array<Engine::Monitor, 64> mon{};
-    s.monitorCount = engine->monitors(mon.data(), 64);
-    for (std::size_t i = 0; i < static_cast<std::size_t>(s.monitorCount); ++i) {
-      s.monitors[i * 5] = static_cast<float>(mon[i].block);
-      for (std::size_t k = 0; k < 4; ++k)
-        s.monitors[i * 5 + 1 + k] = mon[i].v[k];
-    }
-  }
-  s.pairCount = engine->connections(s.pairs.data(),
-                                    static_cast<int>(s.pairs.size() / 2));  // oldest first (R4a)
-  snapshots_.publish();
 }
 
 std::string BlokDustProcessor::patchJson() {
@@ -538,8 +469,10 @@ void BlokDustProcessor::applyUiCommands(const nlohmann::json& commands) {
       case Command::Type::SafetyLimit:
       case Command::Type::Relink:
       case Command::Type::SetMaster:
-      case Command::Type::Tempo:
       case Command::Type::WorldPower:
+        break;
+      case Command::Type::Tempo:
+        patch_["tempo"] = command.value;
         break;
       case Command::Type::SetParam:
         if (auto* b = find(command.id)) {
@@ -619,6 +552,7 @@ void BlokDustProcessor::setStateInformation(const void* data, int sizeInBytes) {
         "plugin");  // the patch itself stays a plain v2 patch (what the editor and web see)
   }
   worldOn_.store(true);
+  firstLaunch_ = false;
   samples_.clear();
   missing_.clear();
   rebuildEngine();

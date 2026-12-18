@@ -55,7 +55,7 @@ export class OptionMeter  extends Option {
 
         // MARKER //
         var bodyType = units*5;
-        ctx.font = "400 " + bodyType + "px PT Sans"; //TODO: convert to newer font system
+        ctx.font = "400 " + bodyType + "px BlokDust Numerals"; //TODO: convert to newer font system
         ctx.textAlign = "right";
         ctx.fillText("0dB", x + this._Zero - (5*units), y + (height * 0.5) + (2.5 * units));
 
