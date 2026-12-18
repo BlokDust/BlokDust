@@ -231,12 +231,6 @@
   "tools/plugin/ios-build.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
-    },
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unsafe-member-access": {
-      "count": 1
     }
   },
   "tools/plugin/ios-device.ts": {
@@ -267,12 +261,6 @@
   "tools/plugin/ios-test.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 3
-    },
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 11
-    },
-    "@typescript-eslint/no-unsafe-member-access": {
-      "count": 12
     }
   },
   "tools/plugin/package.ts": {

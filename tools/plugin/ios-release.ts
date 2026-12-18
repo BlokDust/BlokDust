@@ -1,4 +1,4 @@
-// bd plugin ios archive — the iPad app for the App Store.
+// bd plugin ios archive — the iOS app (iPhone and iPad) for the App Store.
 //   pnpm bd plugin ios archive [--build N] [--upload]
 //   Builds against the live site (as installers do, tools/plugin/web.ts) in its own folder (build/plugin-ios-release),
 //   archives with automatic signing (team BLOKDUST_APPLE_TEAM_ID, the team's Apple account in Xcode), checks the
@@ -111,7 +111,9 @@ function checkArchive(archive: string, version: string, build: string) {
     ),
     privacyManifests: Object.values(bundles).every((b) => existsSync(`${b}/PrivacyInfo.xcprivacy`)),
     encryptionDeclared: plists.app?.ITSAppUsesNonExemptEncryption === false,
-    ipadOnly: JSON.stringify(plists.app?.UIDeviceFamily) === '[2]',
+    iphoneAndIpad: Object.values(plists).every(
+      (entry) => JSON.stringify(entry?.UIDeviceFamily) === '[1,2]',
+    ),
     bundleId: plists.app?.CFBundleIdentifier === 'com.funputs.blokdust',
     // Symbols for crash reports (App Store Connect warned "Upload Symbols Failed": preset plugin-ios-release makes them).
     // …and each one's UUIDs those of the binary it describes (this build's).
@@ -130,7 +132,7 @@ function checkArchive(archive: string, version: string, build: string) {
 }
 
 export function iosArchive(args: string[]): void {
-  if (process.platform !== 'darwin') throw new Error('the iPadOS build needs macOS with Xcode');
+  if (process.platform !== 'darwin') throw new Error('the iOS build needs macOS with Xcode');
   const team = requiredSetting('BLOKDUST_APPLE_TEAM_ID');
   const upload = args.includes('--upload');
   const build = args.includes('--build')

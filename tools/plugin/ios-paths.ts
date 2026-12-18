@@ -1,4 +1,4 @@
-// Where the iPadOS builds, test fixtures and the App Group's files are.
+// Where the iOS builds, test fixtures and the App Group's files are.
 export const ART = 'build/plugin-ios-sim/plugin/BlokDust_artefacts/Release';
 
 export const APP = `${ART}/Standalone/BlokDust.app`;
@@ -25,7 +25,8 @@ export const FIXTURES = ['tests/golden/emitter-tone.json', 'tests/golden/toggle-
 // folder: the extension relinks it by name and must render like the native engine with the same WAV.
 export const SAMPLE_FIXTURE = 'tests/golden/samples/sample-file.json';
 
-export const SMALL_VIEW = [480, 320]; // an AUM-sized plugin window (task 8): screenshot only, for review
+// A host's plugin window, for a screenshot to review: AUM-sized on iPad, a host's lower pane on an iPhone held upright.
+export const SMALL_VIEW = { ipad: [480, 320], iphone: [320, 280] };
 
 export const APP_GROUP = 'group.com.funputs.blokdust'; // plugin/CMakeLists.txt BLOKDUST_APP_GROUP
 

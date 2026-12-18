@@ -76,6 +76,12 @@ export function appCheck(udid: string, group: string) {
           patch.CFBundleIdentifier,
         ),
     );
+  const families = [plist, appexPlist, fxPlist] as { UIDeviceFamily?: number[] }[];
+  const appOrientations = (plist as { UISupportedInterfaceOrientations?: string[] })
+    .UISupportedInterfaceOrientations;
+  const iphoneAndIpad =
+    families.every((info) => JSON.stringify(info.UIDeviceFamily) === '[1,2]') &&
+    !!appOrientations?.includes('UIInterfaceOrientationPortrait');
   const privacyManifest = [APP, APPEX, FX_APPEX].every((b) => {
     const result = run(
       'plutil',
@@ -136,6 +142,7 @@ export function appCheck(udid: string, group: string) {
     usageStatsFollows &&
     privacyManifest &&
     appStorePlist &&
+    iphoneAndIpad &&
     noMicrophone &&
     session?.[1] === 'AVAudioSessionCategoryPlayback' &&
     peak > 0 &&
@@ -150,6 +157,7 @@ export function appCheck(udid: string, group: string) {
     usageStatsFollows,
     privacyManifest,
     appStorePlist,
+    iphoneAndIpad,
     noMicrophone,
     session: session?.[1] ?? null,
     sampleRate: Number(session?.[2] ?? 0),

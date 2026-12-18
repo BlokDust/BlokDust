@@ -31,3 +31,4 @@
 |---|---|---|---|
 | [CHG-0040](changes/0040-note-bars-for-random-note-and-chord/proposal.md) | Note bars for Random Note and Chord | **in-progress** |  |
 | [CHG-0045](changes/0045-linting-formatting-and-code-structure/proposal.md) | Empty the lint and size baselines | **in-progress** |  |
+| [CHG-0053](changes/0053-iphone-app/proposal.md) | iPhone app | **in-progress** | SPEC-SHARING-ACCOUNTS, SPEC-SHARING-BLOKDUST-GLOSSARY |

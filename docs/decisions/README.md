@@ -123,7 +123,6 @@ Replaced (in git history): SHARING-0005 by SHARING-0006
 | [UI-0001](ui/UI-0001-render-the-stage-with-pixijs-v8.md) | Render the stage with PixiJS v8 | **accepted** | 2026-11-05 | ui, rendering, pixi |
 | [UI-0002](ui/UI-0002-enforce-visual-parity-with-v1-through-screenshot.md) | Enforce visual parity with v1 through screenshot comparison | **accepted** | 2026-11-05 | ui, testing, parity |
 | [UI-0003](ui/UI-0003-a-generated-block-design-system-library-page.md) | A generated block design-system library page | **accepted** | 2026-11-05 | ui, design-system, blocks |
-| [UI-0004](ui/UI-0004-desktop-and-tablet-first-no-mobile-redesign.md) | Desktop and tablet first; no mobile redesign | **accepted** | 2026-11-05 | ui, scope |
 | [UI-0005](ui/UI-0005-draw-the-static-stage-in-one-canvas2d-layer.md) | Draw the static stage in one Canvas2D layer composited by Pixi | **accepted** | 2026-11-05 | rendering, parity, pixi, canvas2d |
 | [UI-0006](ui/UI-0006-multi-touch-the-first-finger-is-v1-s-pointer-more.md) | Multi-touch: the first finger is v1's pointer; more fingers take blocks, sliders or a pinch | **accepted** | 2026-11-11 | touch, input, release-1 |
 | [UI-0007](ui/UI-0007-multi-select-a-set-beside-v1-s-one-selected-block.md) | Multi-select: a set beside v1's one selected block, ringed by its outline | **accepted** | 2026-11-11 | selection, input, release-1 |
@@ -136,3 +135,6 @@ Replaced (in git history): SHARING-0005 by SHARING-0006
 | [UI-0014](ui/UI-0014-the-envelope-graph-uses-a-curved-time-axis.md) | The Envelope graph uses a curved time axis | **accepted** | 2026-11-17 | ui, options-panel, envelope, post-2-0 |
 | [UI-0015](ui/UI-0015-host-the-power-switch-s-third-cell-hands-power-to.md) | HOST: the power switch's third cell hands power to the DAW transport | **accepted** | 2026-11-16 | power, plugin, ipad |
 | [UI-0016](ui/UI-0016-note-bars-and-a-range-slider-in-the-options-panel.md) | Note bars and a range slider in the options panel | **accepted** | 2026-11-19 | ui, options-panel, note-effects, post-2-0 |
+| [UI-0017](ui/UI-0017-iphone-and-ipad-app-no-mobile-redesign.md) | iPhone and iPad app; no mobile redesign | **accepted** | 2026-12-18 | ui, scope, ios, app-store |
+
+Replaced (in git history): UI-0004 by UI-0017

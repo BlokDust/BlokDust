@@ -1,12 +1,12 @@
 // bd plugin ios build: the app with its AUv3 (`plugin-ios-sim` preset) and the test host app,
-// and the iPad Simulator they run in.
+// and the iPad and iPhone Simulators they run in.
 import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { setting } from '../lib/local-config.ts';
 import { must, run } from './ios-shared.ts';
 import { APP, APPEX, HOST_APP } from './ios-paths.ts';
 
 export function iosBuild(): void {
-  if (process.platform !== 'darwin') throw new Error('the iPadOS build needs macOS with Xcode');
+  if (process.platform !== 'darwin') throw new Error('the iOS build needs macOS with Xcode');
   if (!existsSync('web/dist/index.html')) must(run('pnpm', ['web:build']), 'web build');
   must(run('cmake', ['--preset', 'plugin-ios-sim']), 'configure (plugin-ios-sim)');
   // stderr kept quiet: Xcode prints every compile line; failures still show their errors.
@@ -19,7 +19,7 @@ export function iosBuild(): void {
     const errors = `${b.stdout}\n${b.stderr}`
       .split('\n')
       .filter((line) => /error:|BUILD FAILED/.test(line));
-    throw new Error(`iPadOS build failed:\n${[...new Set(errors)].slice(0, 30).join('\n')}`);
+    throw new Error(`iOS build failed:\n${[...new Set(errors)].slice(0, 30).join('\n')}`);
   }
   if (!existsSync(APPEX)) throw new Error(`no AUv3 inside the app: ${APPEX}`);
   // The test host: a plain UIKit app, compiled directly (no Xcode project), signed ad hoc for the Simulator.
@@ -59,21 +59,47 @@ export function iosBuild(): void {
   console.error(`built ${APP} (AUv3 inside) and ${HOST_APP}`);
 }
 
-/** An available iPad Simulator's UDID. */
-export function simulator(): { udid: string; name: string } {
-  const want = setting('BLOKDUST_IOS_SIMULATOR', 'iPad Pro 11-inch');
+export type Family = 'ipad' | 'iphone';
+export const FAMILIES: Family[] = ['ipad', 'iphone'];
+
+const SIMULATORS: Record<Family, { setting: string; fallback: string; prefix: string }> = {
+  ipad: { setting: 'BLOKDUST_IOS_SIMULATOR', fallback: 'iPad Pro 11-inch', prefix: 'iPad' },
+  iphone: { setting: 'BLOKDUST_IPHONE_SIMULATOR', fallback: 'iPhone 17', prefix: 'iPhone' },
+};
+
+interface SimDevice {
+  udid: string;
+  name: string;
+}
+
+function availableDevices(prefix: string): SimDevice[] {
   const list = JSON.parse(
     must(run('xcrun', ['simctl', 'list', 'devices', 'available', '-j'], true), 'simctl list')
       .stdout,
-  );
-  const all = Object.entries(list.devices as Record<string, { udid: string; name: string }[]>)
+  ) as { devices: Record<string, SimDevice[]> };
+  return Object.entries(list.devices)
     .filter(([rt]) => rt.includes('iOS'))
     .flatMap(([, ds]) => ds)
-    .filter((device) => device.name.startsWith('iPad'));
+    .filter((device) => device.name.startsWith(prefix));
+}
+
+/** An available Simulator of the family, made from its device type when none exists yet. */
+export function simulator(family: Family = 'ipad'): SimDevice {
+  const { setting: key, fallback, prefix } = SIMULATORS[family];
+  const want = setting(key, fallback);
+  const all = availableDevices(prefix);
   const chosen = all.find((x) => x.name.startsWith(want)) ?? all[0];
-  if (!chosen)
+  if (chosen) return chosen;
+  const { devicetypes } = JSON.parse(
+    must(run('xcrun', ['simctl', 'list', 'devicetypes', '-j'], true), 'simctl devicetypes').stdout,
+  ) as { devicetypes: { name: string; identifier: string }[] };
+  const type =
+    devicetypes.find((candidate) => candidate.name === want) ??
+    devicetypes.find((candidate) => candidate.name.startsWith(prefix));
+  const made = type && run('xcrun', ['simctl', 'create', type.name, type.identifier], true);
+  if (made?.status !== 0 || !type)
     throw new Error(
-      'no iPad Simulator available (Xcode → Settings → Components: install an iOS runtime)',
+      `no ${prefix} Simulator available (Xcode → Settings → Components: install an iOS runtime)`,
     );
-  return chosen;
+  return { udid: made.stdout.trim(), name: type.name };
 }

@@ -1,7 +1,15 @@
 // bd plugin ios test: the test host loads the AUv3 out of process as AUM does; golden fixtures
 // must hash as native, state round-trip, and the editor report bd_ready.
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { basename, resolve } from 'node:path';
 import { APP_ID, OUT, must, run } from './ios-shared.ts';
 import {
   APP,
@@ -22,15 +30,56 @@ import {
   sleep,
   statsFile,
 } from './ios-paths.ts';
-import { iosBuild, simulator } from './ios-build.ts';
+import { type Family, FAMILIES, iosBuild, simulator } from './ios-build.ts';
 import { logTime, waitForLog } from './ios-log.ts';
 import { appCheck, sampleRelinkFixture } from './ios-app-check.ts';
 
-export function iosTest(noBuild: boolean): void {
+export function iosTest(noBuild: boolean, families: Family[] = FAMILIES): void {
   if (!noBuild) iosBuild();
   for (const bundle of [APPEX, FX_APPEX, HOST_APP])
     if (!existsSync(bundle)) throw new Error(`missing ${bundle}: run pnpm bd plugin ios build`);
-  const sim = simulator();
+  const results = families.map((family) => ({ family, ...testOn(family) }));
+  const ok = results.every((result) => result.ok);
+  console.log(JSON.stringify({ ok, results }));
+  if (!ok) process.exit(1);
+}
+
+/** Screenshots into the family's own folder, so one run doesn't overwrite the other's. */
+function keepShot(family: Family, shot: string | null): string | null {
+  if (!shot || !existsSync(shot)) return null;
+  const dir = resolve(OUT, family);
+  mkdirSync(dir, { recursive: true });
+  const kept = resolve(dir, basename(shot));
+  renameSync(shot, kept);
+  return kept;
+}
+
+interface Render {
+  fixture: string;
+  audioHash?: string;
+  error?: string;
+  stateRoundTrips?: boolean;
+}
+
+interface HostResult {
+  name?: string;
+  params?: unknown[];
+  error?: string;
+  view?: boolean;
+  renders: Render[];
+  fxName?: string;
+  fxRenders?: Omit<Render, 'fixture'>[];
+}
+
+const expectedHash = (fixture: string) =>
+  (
+    JSON.parse(
+      readFileSync(fixture.replace('tests/golden/', 'tests/golden/expected/'), 'utf8'),
+    ) as { audioHash: string }
+  ).audioHash;
+
+function testOn(family: Family) {
+  const sim = simulator(family);
   run('xcrun', ['simctl', 'boot', sim.udid], true); // already booted is fine
   must(run('xcrun', ['simctl', 'bootstatus', sim.udid, '-b'], true), 'Simulator boot');
   run('xcrun', ['simctl', 'uninstall', sim.udid, APP_ID], true); // a first launch: no saved patch
@@ -63,7 +112,7 @@ export function iosTest(noBuild: boolean): void {
       ],
       out,
       editorSeconds: 15,
-      smallView: SMALL_VIEW,
+      smallView: SMALL_VIEW[family],
       fx: { component: FX_COMPONENT, fixtures: FX_FIXTURES.map((fixture) => resolve(fixture)) },
     }),
   );
@@ -81,7 +130,7 @@ export function iosTest(noBuild: boolean): void {
     throw new Error(
       `the test host wrote no result in 120 s (log: xcrun simctl spawn ${sim.udid} log show --last 5m --predicate 'subsystem BEGINSWITH "com.funputs.blokdust"')`,
     );
-  const result = JSON.parse(readFileSync(out, 'utf8'));
+  const result = JSON.parse(readFileSync(out, 'utf8')) as HostResult;
   const shot = resolve(OUT, 'editor.png');
   run('xcrun', ['simctl', 'io', sim.udid, 'screenshot', shot], true);
   const small = resolve(OUT, 'editor-small.png');
@@ -117,16 +166,9 @@ export function iosTest(noBuild: boolean): void {
   const wrapper = /processor created \((AUv3)/.exec(log)?.[1] ?? null;
   const extensionSharedFolder = log.includes('storage: app group, 1 patches');
 
-  const all = result.renders as {
-    fixture: string;
-    audioHash?: string;
-    error?: string;
-    stateRoundTrips?: boolean;
-  }[];
+  const all = result.renders;
   const renders = all.slice(0, FIXTURES.length).map((render, i) => {
-    const expected = JSON.parse(
-      readFileSync(FIXTURES[i].replace('tests/golden/', 'tests/golden/expected/'), 'utf8'),
-    ).audioHash;
+    const expected = expectedHash(FIXTURES[i]);
     return {
       fixture: FIXTURES[i],
       audioHash: render.audioHash ?? null,
@@ -136,12 +178,8 @@ export function iosTest(noBuild: boolean): void {
       error: render.error,
     };
   });
-  const fxRenders = (
-    (result.fxRenders ?? []) as { audioHash?: string; error?: string; stateRoundTrips?: boolean }[]
-  ).map((render, i) => {
-    const expected = JSON.parse(
-      readFileSync(FX_FIXTURES[i].replace('tests/golden/', 'tests/golden/expected/'), 'utf8'),
-    ).audioHash;
+  const fxRenders = (result.fxRenders ?? []).map((render, i) => {
+    const expected = expectedHash(FX_FIXTURES[i]);
     return {
       fixture: FX_FIXTURES[i],
       audioHash: render.audioHash ?? null,
@@ -162,16 +200,19 @@ export function iosTest(noBuild: boolean): void {
     error: sampleRender?.error,
   };
   // the editor shows the last state set
-  const lastBlocks = JSON.parse(readFileSync(SAMPLE_FIXTURE, 'utf8')).patch.blocks.length;
+  const lastBlocks = (
+    JSON.parse(readFileSync(SAMPLE_FIXTURE, 'utf8')) as { patch: { blocks: unknown[] } }
+  ).patch.blocks.length;
   const editor = {
     sharedFolder: extensionSharedFolder,
     usageStatsShared: extensionLines(log).includes('usage stats: app group, off'),
     view: !!result.view,
     ready: ready.at(-1) ?? null,
     expectedBlocks: lastBlocks,
-    screenshot: shot,
-    smallScreenshot: existsSync(small) ? small : null,
+    screenshot: keepShot(family, shot),
+    smallScreenshot: keepShot(family, small),
   };
+  app.screenshot = keepShot(family, app.screenshot) ?? app.screenshot;
   const ok =
     app.ok &&
     !result.error &&
@@ -187,21 +228,18 @@ export function iosTest(noBuild: boolean): void {
     editor.usageStatsShared &&
     editor.view &&
     editor.ready === lastBlocks;
-  console.log(
-    JSON.stringify({
-      ok,
-      simulator: sim.name,
-      component: COMPONENT,
-      name: result.name,
-      wrapper,
-      params: result.params?.length ?? 0,
-      error: result.error,
-      app,
-      renders,
-      sample,
-      fx: { name: result.fxName ?? null, renders: fxRenders },
-      editor,
-    }),
-  );
-  if (!ok) process.exit(1);
+  return {
+    ok,
+    simulator: sim.name,
+    component: COMPONENT,
+    name: result.name,
+    wrapper,
+    params: result.params?.length ?? 0,
+    error: result.error,
+    app,
+    renders,
+    sample,
+    fx: { name: result.fxName ?? null, renders: fxRenders },
+    editor,
+  };
 }

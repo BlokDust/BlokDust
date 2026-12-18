@@ -1,5 +1,5 @@
 # BlokDust plugin shell (PLUGIN-0001): JUCE 8 → VST3 / AU / Standalone on macOS and Windows, AUv3 + its container app
-# on iPadOS, WebView editor hosting web/dist.
+# on iOS (iPhone and iPad), WebView editor hosting web/dist.
 # Build via `pnpm bd plugin build` (needs `pnpm web:build` first: the web bundle is embedded as BinaryData).
 include(FetchContent)
 FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 8.0.15 GIT_SHALLOW TRUE
@@ -7,7 +7,7 @@ FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.
 FetchContent_MakeAvailable(JUCE)
 
 set(BLOKDUST_WEB_DIST "${CMAKE_SOURCE_DIR}/web/dist")
-# iPad: the App Group the app and its AUv3 extension share. Registered in the owner's Apple Developer
+# iOS: the App Group the app and its AUv3 extension share. Registered in the owner's Apple Developer
 # team for device builds; the Simulator does not check it.
 set(BLOKDUST_APP_GROUP "group.com.funputs.blokdust")
 if(NOT EXISTS "${BLOKDUST_WEB_DIST}/index.html")
@@ -51,7 +51,7 @@ function(blokdust_plugin target)
     set(icon "${CMAKE_SOURCE_DIR}/assets/app-icon.png")
   endif()
   if(IOS AND ARG_FX)
-    # On iPad FX is a second extension inside the BlokDust app, so its ID must sit under the app's:
+    # On iOS FX is a second extension inside the BlokDust app, so its ID must sit under the app's:
     # the extension is com.funputs.blokdust.fx (set below; JUCE would name it com.funputs.blokdust.fx.fxAUv3).
     set(bundle_id "com.funputs.blokdust.fx")
   endif()
@@ -91,13 +91,15 @@ function(blokdust_plugin target)
     # Audio In (FX) in the Standalone uses the microphone/line input: hardened runtime needs the entitlement and
     # macOS needs a usage string, or input is silently denied.
     HARDENED_RUNTIME_OPTIONS com.apple.security.device.audio-input
-    # Not on iPad: the app plays output only, and an AUv3 hears its host's audio without the mic.
+    # Not on iOS: the app plays output only, and an AUv3 hears its host's audio without the mic.
     MICROPHONE_PERMISSION_ENABLED ${mic}
     MICROPHONE_PERMISSION_TEXT "BlokDust FX uses audio input for its Audio In block."
     VST3_CATEGORIES ${vst3_cat}
-    # iPadOS: iPad only (UI-0004); the AUv3 extension lives in the Standalone app. Hosts (AUM, GarageBand,
+    # iOS: iPhone and iPad; the AUv3 extension lives in the Standalone app. Hosts (AUM, GarageBand,
     # Logic for iPad, Cubasis) list it under the manufacturer name.
-    TARGETED_DEVICE_FAMILY 2
+    TARGETED_DEVICE_FAMILY "1,2"
+    IPHONE_SCREEN_ORIENTATIONS UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft
+      UIInterfaceOrientationLandscapeRight
     IPAD_SCREEN_ORIENTATIONS UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
       UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown
     REQUIRES_FULL_SCREEN FALSE
@@ -141,7 +143,7 @@ file(GLOB BLOKDUST_PLUGIN_OWN_SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.mm src/i
 blokdust_strict_warnings_for_sources(${BLOKDUST_PLUGIN_OWN_SOURCES})
 
 if(IOS)
-  # iPadOS: the instrument as an AUv3 inside the BlokDust app (JUCE needs the Standalone as its container),
+  # iOS: the instrument as an AUv3 inside the BlokDust app (JUCE needs the Standalone as its container),
   # and BlokDust FX as a second AUv3 in the same app (task 9): one App Store product holds both.
   blokdust_plugin(BlokDust PRODUCT "BlokDust" CODE Bdst FORMATS AUv3 Standalone)
   blokdust_plugin(BlokDustFX PRODUCT "BlokDust FX" CODE Bdfx FX TRUE FORMATS AUv3)
