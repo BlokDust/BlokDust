@@ -42,6 +42,7 @@ export interface DrawnText {
   t: string;
   x: number;
   y: number;
+  font?: string;
 }
 
 /** What the Support page drew, recorded while it drew (support-connect-spacing). */

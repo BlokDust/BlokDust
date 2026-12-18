@@ -79,6 +79,8 @@ export interface AppSettingsPanel {
   usageStatsSwitch?: () => { x: number; y: number; label: string } | null;
   /** Tests: each footer link's centre in CSS px. */
   footerLinks?: () => { label: string; x: number; y: number }[];
+  /** Tests: ABOUT's guide links' centres and widths in CSS px (null: not shown). */
+  guideLinks?: () => { label: string; url: string; x: number; y: number; w: number }[] | null;
   /** Tests: ABOUT's people on a phone (CSS px). */
   peoplePhone?: () => { icon: number[]; text: number[]; url: string }[] | null;
   /** Tests: the TOUR button's centre in CSS px (null: no row). */
