@@ -98,6 +98,17 @@ export const REWRITES: Record<
       '        var height = App.SettingsRow*units;',
       'phone rows taller (Settings only)',
     ],
+    [
+      'this.DiagonalFill(ctx,x + this._Zero,y + units,panel.Range - this._Zero,46*units,9);',
+      'this.DiagonalFill(ctx,x + this._Zero,y + units,panel.Range - this._Zero,height - (2*units),9);',
+      'hatching fills a taller phone row',
+    ],
+    [
+      'y + (9*units),',
+      'y + ((height - (30*units)) * 0.5),',
+      "bar and peak in a taller row's middle",
+      'all',
+    ],
   ],
   // v1 sized everything from the width alone, so a short wide view (a plugin above GarageBand's keyboard on an iPad)
   // got panels taller than the view: past App.MaxAspect (shim.ts) the unit follows the height (owner, 2026-11-16).

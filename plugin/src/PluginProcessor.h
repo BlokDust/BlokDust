@@ -277,6 +277,7 @@ class BlokDustProcessor : public juce::AudioProcessor, private juce::AsyncUpdate
   double lastBpm_ = 0.0;          // host tempo last sent to the engine
   bool hostPlaying_ = false;      // the host transport was playing at the last block (audio thread)
   std::atomic<int> powerMode_{1};           // setPowerMode
+  std::atomic<bool> worldOn_{true};         // the page's power switch, kept by a rebuilt engine
   std::atomic<bool> hostPlayingUi_{false};  // hostPlaying_, for the editor
   std::atomic<bool> powerResync_{
       false};           // host mode was chosen: apply the transport's power at the next block

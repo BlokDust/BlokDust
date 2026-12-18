@@ -23,6 +23,12 @@ export abstract class V1ScenePower extends V1SceneSplash {
     if (mode < 2) this.setWorldPower(mode === 1);
     else this.worldPower = this.hostPlaying;
   }
+  /** An opened patch plays: OFF goes back on; HOST keeps the DAW's transport in charge. */
+  powerOnForOpenedPatch(): void {
+    if (this.hostPower) {
+      if (this.powerMode === 0) this.setPowerMode(1);
+    } else if (!this.worldPower) this.setWorldPower(true);
+  }
   /** The processor's mode and the DAW's play state (bd_patch, bd_hostState). */
   setHostState(mode: number, playing: boolean): void {
     this.powerMode = mode === 2 ? 2 : mode === 0 ? 0 : 1;

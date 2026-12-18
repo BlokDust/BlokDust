@@ -20,4 +20,4 @@
 | [UI-0014](UI-0014-the-envelope-graph-uses-a-curved-time-axis.md) | The Envelope graph uses a curved time axis | **accepted** | 2026-11-17 | ui, options-panel, envelope, post-2-0 |
 | [UI-0015](UI-0015-host-the-power-switch-s-third-cell-hands-power-to.md) | HOST: the power switch's third cell hands power to the DAW transport | **accepted** | 2026-11-16 | power, plugin, ipad |
 | [UI-0016](UI-0016-note-bars-and-a-range-slider-in-the-options-panel.md) | Note bars and a range slider in the options panel | **accepted** | 2026-11-19 | ui, options-panel, note-effects, post-2-0 |
-| [UI-0017](UI-0017-iphone-and-ipad-app-no-mobile-redesign.md) | iPhone and iPad app; no mobile redesign | **accepted** | 2026-12-18 | ui, scope, ios, app-store |
+| [UI-0017](UI-0017-iphone-and-ipad-app-no-mobile-redesign.md) | iPhone and iPad app; no mobile redesign | **accepted** | 2026-12-18 | ui, scope, ios |

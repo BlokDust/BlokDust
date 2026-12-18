@@ -23,6 +23,7 @@ Owner: ship the app (and its AUv3s) on iPhone too, as an update after the iPad r
 ## Out of scope
 - Any phone redesign of the stage or blocks (UI-0017).
 - The iPad release: it ships without waiting for this.
+- Visuals delayed to match Bluetooth output latency (owner: worth doing later).
 
 ## Acceptance
 - `pnpm bd plugin ios test` passes on both Simulators: golden hashes ≡ native, state round-trips, editor ready,

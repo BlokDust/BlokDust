@@ -115,6 +115,10 @@ void BlokDustProcessor::rebuildEngine() {
                                                     loaded.seed, true, /*hostInput=*/true});
   for (const auto& c : loaded.commands)
     next->push(c);
+  if (!worldOn_.load())
+    next->push(Command::worldPower(false));
+  if (powerMode_.load() == 2)
+    powerResync_.store(true);
   next->prime();  // blocks exist now, so samples attach before the first audio block
   // Stage blocks' inner worlds: made here, off the audio thread, and kept for as long as
   // the engine.
@@ -139,115 +143,6 @@ void BlokDustProcessor::rebuildEngine() {
   suspendProcessing(false);
   rebuildDust();
   attachSamples();
-}
-
-void BlokDustProcessor::rebuildDust() {
-  std::map<std::string, BlockId> keyToId;
-  for (const auto& [id, key] : idToKey_)
-    keyToId[key] = id;
-  // "automation": [{ "slot": 1..8, "block": "<patch id>", "param": "<key>" }] (SPEC-PATCH-FORMAT-V2
-  // R5a)
-  std::array<DustSlot, kDustSlots> dust{};
-  if (patch_.contains("automation") && patch_["automation"].is_array()) {
-    for (const auto& a : patch_["automation"]) {
-      const int slot = a.value("slot", 0) - 1;
-      const auto it = keyToId.find(a.value("block", std::string{}));
-      if (slot < 0 || slot >= kDustSlots || it == keyToId.end())
-        continue;
-      BlockType t{};
-      for (const auto& b : patch_["blocks"])
-        if (b.value("id", std::string{}) == it->first)
-          gen::findBlockType(b.value("type", std::string{}), t);
-      const auto& inf = gen::info(t);
-      for (std::uint8_t p = 0; p < inf.paramCount; ++p)
-        if (inf.params[p].key == a.value("param", std::string{}) &&
-            inf.params[p].transform != gen::UiTransform::None)
-          dust[static_cast<std::size_t>(slot)] = DustSlot{
-              true,
-              it->second,
-              t,
-              p,
-              -1.0f,
-              a.contains("cc") && a["cc"].is_number() ? a["cc"].get<int>()
-                                                      : -1};  // last = −1: apply on first block
-    }
-  }
-  suspendProcessing(true);
-  dust_ = dust;
-  suspendProcessing(false);
-  // Lane names follow the assignments where the host shows them ("Dust 1 · Filter · Gain").
-  for (int i = 0; i < kDustSlots; ++i) {
-    const auto& d = dust[static_cast<std::size_t>(i)];
-    juce::String target;
-    if (d.active) {
-      const auto& inf = gen::info(d.type);
-      auto block = juce::String(
-          std::string(inf.v1Type.empty() ? inf.id.substr(inf.id.find('.') + 1) : inf.v1Type));
-      auto key = juce::String(std::string(inf.params[d.param].key)), words = juce::String();
-      for (int c = 0; c < key.length(); ++c) {
-        const auto ch = key[c];
-        if (c > 0 && juce::CharacterFunctions::isUpperCase(ch))
-          words << ' ';
-        words << (c == 0 ? juce::CharacterFunctions::toUpperCase(ch) : ch);
-      }
-      target = block + " " + juce::String(juce::CharPointer_UTF8("\xc2\xb7")) + " " + words;
-    }
-    dustParams_[static_cast<std::size_t>(i)]->setTarget(target);
-  }
-  updateHostDisplay(ChangeDetails().withParameterInfoChanged(true));
-}
-
-void BlokDustProcessor::setAutomation(int slot, BlockId id, const std::string& param) {
-  const auto key = idToKey_.find(id);
-  if (key == idToKey_.end())
-    return;
-  auto list = patch_.contains("automation") && patch_["automation"].is_array()
-                  ? patch_["automation"]
-                  : nlohmann::json::array();
-  auto kept = nlohmann::json::array();
-  for (const auto& a : list)
-    if (a.value("slot", 0) != slot && !(a.value("block", std::string{}) == key->second &&
-                                        a.value("param", std::string{}) == param))
-      kept.push_back(a);
-  if (slot >= 1 && slot <= kDustSlots)
-    kept.push_back({{"slot", slot}, {"block", key->second}, {"param", param}});
-  patch_["automation"] = kept;
-  rebuildDust();
-}
-
-void BlokDustProcessor::applyDust(std::size_t i, float v) noexcept {
-  auto& s = dust_[i];
-  if (!s.active || juce::exactlyEqual(v, s.last))
-    return;
-  s.last = v;
-  double mapped = 0.0;
-  if (Engine::mapAutomation(s.type, s.param, v, mapped)) {
-    engine_->applyNow(Command::setParam(s.block, s.param, mapped));
-    dustValue_[i].store(mapped, std::memory_order_relaxed);
-    dustMoved_[i].store(true, std::memory_order_release);
-  }
-}
-
-void BlokDustProcessor::flushDust() {
-  for (std::size_t i = 0; i < dust_.size(); ++i) {
-    if (!dustMoved_[i].exchange(false, std::memory_order_acquire))
-      continue;
-    const auto& s = dust_[i];
-    if (!s.active)
-      continue;
-    const double v = dustValue_[i].load(std::memory_order_relaxed);
-    const auto key = std::string(gen::info(s.type).params[s.param].key);
-    if (const auto k = idToKey_.find(s.block); k != idToKey_.end())
-      if (auto* json = blockJson(k->second))
-        (*json)["params"][key] = v;
-    // One entry per block param: the newest value wins.
-    auto it = std::find_if(paramUpdates_.begin(), paramUpdates_.end(),
-                           [&](const ParamUpdate& u) { return u.id == s.block && u.param == key; });
-    if (it != paramUpdates_.end())
-      it->value = v;
-    else
-      paramUpdates_.push_back({s.block, key, v});
-  }
 }
 
 void BlokDustProcessor::syncToggles(const Snapshot& s) {
@@ -288,11 +183,6 @@ void BlokDustProcessor::handleAsyncUpdate() {
   rebuildDust();
   if (onCcLearned)
     onCcLearned(slot, cc);
-}
-
-void BlokDustProcessor::applyAutomation() noexcept {
-  for (std::size_t i = 0; i < dust_.size(); ++i)
-    applyDust(i, dustParams_[i]->get());
 }
 
 void BlokDustProcessor::render(juce::AudioBuffer<float>& buffer, int from, int to) noexcept {
@@ -586,6 +476,8 @@ void BlokDustProcessor::applyUiCommands(const nlohmann::json& commands) {
     }
     if (command.type == Command::Type::WorldPower && powerMode_.load() == 2)
       continue;  // the transport has the power
+    if (command.type == Command::Type::WorldPower)
+      worldOn_.store(command.value != 0.0);
     if (engine_)
       engine_->push(command);
     // keep the patch model (host state) in step with the engine
@@ -726,6 +618,7 @@ void BlokDustProcessor::setStateInformation(const void* data, int sizeInBytes) {
     patch_.erase(
         "plugin");  // the patch itself stays a plain v2 patch (what the editor and web see)
   }
+  worldOn_.store(true);
   samples_.clear();
   missing_.clear();
   rebuildEngine();

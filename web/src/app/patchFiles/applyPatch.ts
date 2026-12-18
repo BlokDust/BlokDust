@@ -59,6 +59,7 @@ export function applyPatch(
           at,
         );
   endPlacing(false);
+  if (mode === 'open') scene.powerOnForOpenedPatch();
   if (juce) {
     // the processor owns the patch and the samples: it merges and the editor reloads (bd_patch)
     if (mode === 'open') {

@@ -12,6 +12,8 @@ export interface HostRender {
   tailHash?: string;
   peak?: number;
   windowPeak?: number;
+  offPeak?: number;
+  reroutedPeak?: number;
   stateRoundTrips?: boolean;
   /** Automation lanes' names, by index. */
   params?: Record<number, string>;

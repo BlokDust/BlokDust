@@ -152,7 +152,7 @@
   },
   "plugin/CMakeLists.txt": {
     "comment-block-lines": 4,
-    "comment-line-length": 25
+    "comment-line-length": 23
   },
   "plugin/src/AccountStore.h": {
     "comment-block-lines": 1
@@ -167,8 +167,7 @@
     "comment-block-lines": 3
   },
   "plugin/src/PluginEditor.cpp": {
-    "comment-block-lines": 4,
-    "comment-line-length": 1
+    "comment-block-lines": 4
   },
   "plugin/src/PluginEditor.h": {
     "comment-block-lines": 2
@@ -210,7 +209,7 @@
     "comment-block-lines": 1
   },
   "plugin/tests/host_render.cpp": {
-    "comment-block-lines": 3
+    "comment-block-lines": 2
   },
   "plugin/tests/ios-host/main.mm": {
     "comment-block-lines": 3
@@ -326,7 +325,7 @@
   },
   "tools/plugin/ios.ts": {
     "comment-block-lines": 1,
-    "comment-line-length": 11
+    "comment-line-length": 10
   },
   "tools/plugin/package.ts": {
     "comment-block-lines": 1,

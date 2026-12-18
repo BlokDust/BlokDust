@@ -118,7 +118,7 @@ function(blokdust_plugin target)
     set_source_files_properties(src/ios/NativeSignIn.mm PROPERTIES COMPILE_OPTIONS -fobjc-arc)
     target_link_libraries(${target} PRIVATE "-framework AuthenticationServices")
   endif()
-  target_sources(${target} PRIVATE src/PluginProcessor.cpp src/PluginEditor.cpp src/Samples.cpp src/PatchFiles.cpp src/StageWorlds.cpp src/PluginStages.cpp src/AccountStore.cpp src/Telemetry.cpp src/EditorResources.cpp src/EditorSend.cpp)
+  target_sources(${target} PRIVATE src/PluginProcessor.cpp src/PluginDust.cpp src/PluginEditor.cpp src/EditorTestHooks.cpp src/Samples.cpp src/PatchFiles.cpp src/StageWorlds.cpp src/PluginStages.cpp src/AccountStore.cpp src/Telemetry.cpp src/EditorResources.cpp src/EditorSend.cpp)
   if(APPLE)
     target_sources(${target} PRIVATE src/WebViewDrops.mm)
   else()
@@ -199,7 +199,7 @@ blokdust_plugin(BlokDustFX PRODUCT "BlokDust FX" CODE Bdfx FX TRUE FORMATS VST3 
 
 # Headless host test: loads the built plugin binary like a DAW.
 juce_add_console_app(blokdust_host_test PRODUCT_NAME "blokdust_host_test")
-target_sources(blokdust_host_test PRIVATE tests/host_render.cpp tests/selftest_patches.cpp src/PatchFiles.cpp src/StageWorlds.cpp)
+target_sources(blokdust_host_test PRIVATE tests/host_render.cpp tests/selftest_patches.cpp tests/selftest_stages.cpp src/PatchFiles.cpp src/StageWorlds.cpp)
 target_include_directories(blokdust_host_test PRIVATE src)
 target_compile_definitions(blokdust_host_test PRIVATE JUCE_PLUGINHOST_VST3=1 JUCE_PLUGINHOST_AU=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
   JUCE_MODAL_LOOPS_PERMITTED=1)
