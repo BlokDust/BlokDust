@@ -19,13 +19,20 @@ async function run([command, ...args]: string[]) {
   }
   if (
     command === 'import'
-      ? args.length !== 1 || !args[0]
+      ? !args[0] ||
+        args[0] === '--check' ||
+        (args.length !== 1 && !(args.length === 2 && args[1] === '--check'))
       : command === 'upload'
         ? args.length !== 2 || args[0] !== '--confirm'
         : !['validate', 'diff'].includes(command) || args.length
   )
-    throw Error('Expected import <directory>, validate, status, diff or upload --confirm <digest>');
-  const { assets, digest } = loadPackage(command === 'import' ? args[0] : undefined);
+    throw Error(
+      'Expected import <directory> [--check], validate, status, diff or upload --confirm <digest>',
+    );
+  const { assets, digest } = loadPackage(
+    command === 'import' ? args[0] : undefined,
+    args[1] === '--check',
+  );
   if (command === 'import' || command === 'validate')
     return { digest, files: assets.map((a) => a.file) };
   const draft = await readDraft();

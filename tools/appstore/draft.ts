@@ -86,7 +86,13 @@ export function plan(draft: Draft, assets: Asset[]) {
       if (
         matches.length > 1 ||
         (media &&
-          (!['COMPLETE', 'PREPARE_FOR_SUBMISSION', 'APPROVED', 'ACCEPTED'].includes(state ?? '') ||
+          (![
+            'AWAITING_UPLOAD',
+            'COMPLETE',
+            'PREPARE_FOR_SUBMISSION',
+            'APPROVED',
+            'ACCEPTED',
+          ].includes(state ?? '') ||
             Number(media.attributes.fileSize) !== asset.bytes.length))
       )
         blockers.push(asset.file + ' library state ' + state);
@@ -97,11 +103,12 @@ export function plan(draft: Draft, assets: Asset[]) {
         sha256: asset.sha256,
         media: media?.id,
         placement: placement?.id,
-        action: placement ? 'keep' : media ? 'place' : 'upload',
+        action:
+          state === 'AWAITING_UPLOAD' ? 'resume' : placement ? 'keep' : media ? 'place' : 'upload',
       };
     });
     const existing = rows.map((row) => ({ id: row.id, state: row.attributes.state }));
-    if (wanted.length && rows.some((row) => !items.some((item) => item.placement === row.id)))
+    if (rows.some((row) => !items.some((item) => item.placement === row.id)))
       blockers.push('Unmanaged ' + kind + ' placement');
     return { kind, existing, items };
   });

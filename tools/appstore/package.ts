@@ -70,7 +70,7 @@ export function parseManifest(input: unknown) {
   if (counts.screenshot === limits.screenshot) throw Error('Missing screenshots');
   return input.assets;
 }
-export function loadPackage(source?: string) {
+export function loadPackage(source?: string, checkOnly = false) {
   checkListing();
   const current = source ? undefined : read(root, 'current', 64).toString();
   if (current !== undefined && !/^[a-f0-9]{64}$/.test(current))
@@ -91,13 +91,16 @@ export function loadPackage(source?: string) {
       throw Error('Invalid media: ' + file);
     return { ...entry, bytes };
   });
-  if (source) {
+  if (source && !checkOnly) {
     const target = join(root, digest);
     mkdirSync(target, { recursive: true });
-    for (const asset of assets) writeFileSync(join(target, asset.file), asset.bytes);
-    writeFileSync(join(target, 'manifest.json'), manifest);
     const temp = mkdtempSync(join(root, 'import-'));
     try {
+      for (const asset of assets) writeFileSync(join(temp, asset.file), asset.bytes);
+      writeFileSync(join(temp, 'manifest.json'), manifest);
+      for (const file of [...assets.map((asset) => asset.file), 'manifest.json']) {
+        renameSync(join(temp, file), join(target, file));
+      }
       writeFileSync(join(temp, 'current'), digest);
       renameSync(join(temp, 'current'), join(root, 'current'));
     } finally {

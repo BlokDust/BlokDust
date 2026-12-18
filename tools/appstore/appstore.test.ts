@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { type Resource, type api } from './api.ts';
 import { plan, reference, type Draft } from './draft.ts';
 import { checkListing, hash, listing, parseManifest, type Asset } from './package.ts';
-import { upload, transfer } from './upload.ts';
+import { transfer } from './reservation.ts';
+import { upload } from './upload.ts';
 
 function asset(file: string): Asset {
   const bytes = Buffer.from(file);
@@ -93,9 +94,11 @@ await test('reserve, send exact chunks, commit, place, order and update only dra
   };
   await upload(target, assets, plan(target, assets).digest, mock);
   assert.equal(Buffer.concat(bytes).toString(), 'a.pngb.png');
-  assert.deepEqual(paths.slice(-3), [
+  assert.deepEqual(paths.slice(-5), [
     'POST appAssetLibraryPlacementOrderingRequests',
+    'GET appInfoLocalizations/appInfoLocalizations',
     'PATCH appInfoLocalizations/appInfoLocalizations',
+    'GET appStoreVersionLocalizations/appStoreVersionLocalizations',
     'PATCH appStoreVersionLocalizations/appStoreVersionLocalizations',
   ]);
 });
