@@ -156,7 +156,10 @@ export function iosDevice(noBuild: boolean, family: Family): void {
         )
           ? '\nXcode could not sign: add the Apple account of the team in Xcode → Settings → Accounts, then run this again.'
           : '';
-      throw new Error(`iOS device build failed:\n${errors}${account}`);
+      const locked = /developer disk image could not be mounted|device is locked/i.test(out)
+        ? '\nThe device was locked: unlock it, keep it awake, then run this again.'
+        : '';
+      throw new Error(`iOS device build failed:\n${errors}${account}${locked}`);
     }
   }
   if (!existsSync(DEVICE_APP))
