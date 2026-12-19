@@ -11,6 +11,7 @@
 #include <memory>
 #include <set>
 #include <tuple>
+#include <utility>
 
 #include "Samples.h"
 #include "SnapshotBuffer.h"
@@ -69,6 +70,8 @@ class BlokDustProcessor : public juce::AudioProcessor, private juce::AsyncUpdate
   /// and connects. No-op while audio runs.
   void idleTick() noexcept;
   std::uint64_t snapshotSeq() const noexcept { return snapshotSeq_; }
+  /// The standalone app with no session restored, asked once: the page offers the tour.
+  bool takeFirstLaunch() noexcept { return std::exchange(firstLaunch_, false); }
 
   juce::AudioProcessorEditor* createEditor() override;
   bool hasEditor() const override { return true; }
@@ -244,6 +247,8 @@ class BlokDustProcessor : public juce::AudioProcessor, private juce::AsyncUpdate
   nlohmann::json* blockJson(const std::string& key);
   void rebuildDust();
   void publishSnapshot() noexcept;
+  void measureLevel(const float* left,
+                    int count) noexcept;  // the meter: RMS since the last snapshot
   void applyAutomation() noexcept;
   void render(juce::AudioBuffer<float>& buffer, int from, int to) noexcept;
 
@@ -277,6 +282,7 @@ class BlokDustProcessor : public juce::AudioProcessor, private juce::AsyncUpdate
   double lastBpm_ = 0.0;          // host tempo last sent to the engine
   bool hostPlaying_ = false;      // the host transport was playing at the last block (audio thread)
   std::atomic<int> powerMode_{1};           // setPowerMode
+  std::atomic<bool> worldOn_{true};         // the page's power switch, kept by a rebuilt engine
   std::atomic<bool> hostPlayingUi_{false};  // hostPlaying_, for the editor
   std::atomic<bool> powerResync_{
       false};           // host mode was chosen: apply the transport's power at the next block
@@ -291,6 +297,9 @@ class BlokDustProcessor : public juce::AudioProcessor, private juce::AsyncUpdate
   double sampleRate_ = 0.0;
   int samplesSinceSnapshot_ = 0, samplesPerSnapshot_ = 735;  // a UI snapshot each 1/60 s of audio
   std::uint64_t snapshotSeq_ = 0;
+  double levelSumSq_ = 0;
+  bool firstLaunch_ = false;
+  int levelCount_ = 0;
   std::bitset<128> pageKeys_;  // Computer Keyboard notes held from the editor page (message thread)
   std::atomic<double> lastProcessMs_{0.0};  // when processBlock last ran (ms counter); 0 = never
   double lastIdleMs_ = 0.0;

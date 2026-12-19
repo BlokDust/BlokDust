@@ -27,6 +27,7 @@ export interface PatchMessage {
   /** The engine ids inside each Stage, by the Stage's patch id. */
   innerIds?: Record<string, Record<string, number>>;
   standalone?: boolean;
+  firstLaunch?: boolean;
   ios?: boolean;
   powerMode?: number;
   hostPlaying?: boolean;
@@ -45,6 +46,11 @@ function adaptToHost(message: PatchMessage): void {
   setIos(!!message.ios);
   // DAW plugins have the power switch's HOST cell; a standalone app has no transport.
   scene.hostPower = !standalone;
+  App.HostTempo = !standalone;
+  if (message.firstLaunch) {
+    scene.launchTour();
+    stage.redraw();
+  }
   scene.setHostState(message.powerMode ?? 1, !!message.hostPlaying);
   if (ios && !standalone && !App.NoLinks) hideLinks(); // an iPad extension can't open Safari
   if (ios)

@@ -34,6 +34,7 @@ interface AccountMessage {
 }
 interface SnapshotMessage {
   view?: number;
+  rms?: number;
   particles: number[];
   connections: number[];
   powered: number[];
@@ -109,7 +110,7 @@ function onSnapshotMessage(message: SnapshotMessage): void {
   onSnapshot({
     type: 'snapshot',
     frame: 0,
-    rms: 0,
+    rms: message.rms ?? 0,
     events: [],
     particles: new Float32Array(message.particles),
     connections: new Uint32Array(message.connections),

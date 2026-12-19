@@ -46,6 +46,7 @@ void BlokDustEditor::reloadPatch() {
   // The standalone app has no DAW to pass keys on to: the page keeps every plain key, or macOS
   // sounds its alert for each one nobody takes (owner, 2026-11-13).
   obj->setProperty("standalone", proc_.wrapperType == juce::AudioProcessor::wrapperType_Standalone);
+  obj->setProperty("firstLaunch", proc_.takeFirstLaunch());
 #if JUCE_IOS
   obj->setProperty("ios", true);  // no Trash, no Finder
 #endif

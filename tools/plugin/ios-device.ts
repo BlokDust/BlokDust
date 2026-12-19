@@ -1,56 +1,63 @@
-// bd plugin ios device|log — the iPadOS app on the owner's real iPad.
-//   pnpm bd plugin ios device   (task 10) build for an iPad with automatic signing (team BLOKDUST_APPLE_TEAM_ID; Xcode
-//                              creates the app IDs, the App Group and profiles: needs an Apple account in Xcode →
+// bd plugin ios device|log — the iOS app on the owner's real iPad or iPhone.
+//   pnpm bd plugin ios device [--iphone]   build for the device with automatic signing (team BLOKDUST_APPLE_TEAM_ID;
+//                              Xcode creates the app IDs, the App Group and profiles: needs an Apple account in Xcode →
 //                              Settings → Accounts), then install on the connected iPad (BLOKDUST_IOS_DEVICE: a name or
-//                              identifier, else the first paired iPad).
-//   pnpm bd plugin ios log      the plugin's log from the iPad.
+//                              identifier, else the first paired iPad) or, with --iphone, iPhone (BLOKDUST_IPHONE_DEVICE,
+//                              else the first paired iPhone).
+//   pnpm bd plugin ios log [--iphone]   the plugin's log from that device.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { configEnvironment, requiredSetting, setting } from '../lib/local-config.ts';
 import { APP_ID, OUT, must, run } from './ios-shared.ts';
+import type { Family } from './ios-build.ts';
 import { webBuildFor } from './web.ts';
 
 const DEVICE_APP = 'build/plugin-ios/plugin/BlokDust_artefacts/Release/Standalone/BlokDust.app';
 
-interface Ipad {
+interface Device {
   identifier: string;
   deviceProperties: { name: string };
   hardwareProperties: { deviceType?: string; productType?: string; udid?: string };
   connectionProperties: { pairingState?: string };
 }
 
-/** The paired iPad: BLOKDUST_IOS_DEVICE (name or identifier), or the first one. */
-function findIpad(): Ipad {
+const KINDS: Record<Family, { setting: string; type: string }> = {
+  ipad: { setting: 'BLOKDUST_IOS_DEVICE', type: 'iPad' },
+  iphone: { setting: 'BLOKDUST_IPHONE_DEVICE', type: 'iPhone' },
+};
+
+/** The paired device of the family: its setting (name or identifier), or the first one. */
+function findDevice(family: Family): Device {
+  const kind = KINDS[family];
   const tmp = resolve(OUT, 'devices.json');
   mkdirSync(OUT, { recursive: true });
   must(
     run('xcrun', ['devicectl', 'list', 'devices', '--json-output', tmp], true),
     'devicectl list',
   );
-  const devices = (JSON.parse(readFileSync(tmp, 'utf8')).result.devices as Ipad[]).filter(
-    (ipad) => ipad.connectionProperties.pairingState === 'paired',
+  const devices = (JSON.parse(readFileSync(tmp, 'utf8')).result.devices as Device[]).filter(
+    (device) =>
+      device.connectionProperties.pairingState === 'paired' &&
+      (device.hardwareProperties.deviceType === kind.type ||
+        (device.hardwareProperties.productType ?? '').startsWith(kind.type)),
   );
-  const want = setting('BLOKDUST_IOS_DEVICE');
-  const ipad = want
+  const want = setting(kind.setting);
+  const found = want
     ? devices.find((device) => device.identifier === want || device.deviceProperties.name === want)
-    : devices.find(
-        (device) =>
-          device.hardwareProperties.deviceType === 'iPad' ||
-          (device.hardwareProperties.productType ?? '').startsWith('iPad'),
-      );
-  if (!ipad)
+    : devices[0];
+  if (!found)
     throw new Error(
-      'no paired iPad: connect it (USB or the same network), trust this Mac, and enable Developer Mode on it',
+      `no paired ${kind.type}: connect it (USB or the same network), trust this Mac, and enable Developer Mode on it`,
     );
-  return ipad;
+  return found;
 }
 
-/** The plugin's log from the iPad, to stdout as JSON lines. The app and its extensions write it to the App Group
+/** The plugin's log from the device, to stdout as JSON lines. The app and its extensions write it to the App Group
  * (WebViewDrops.mm), which devicectl cannot read; the app copies it into its own container each time it opens. */
-export function iosLog(): void {
-  const ipad = findIpad();
-  const dest = resolve(OUT, 'ipad-log');
+export function iosLog(family: Family): void {
+  const device = findDevice(family);
+  const dest = resolve(OUT, `${family}-log`);
   mkdirSync(dest, { recursive: true });
   const lines: string[] = [];
   for (const name of ['blokdust.old.log', 'blokdust.log']) {
@@ -64,7 +71,7 @@ export function iosLog(): void {
         'copy',
         'from',
         '--device',
-        ipad.identifier,
+        device.identifier,
         '--domain-type',
         'appDataContainer',
         '--domain-identifier',
@@ -80,18 +87,18 @@ export function iosLog(): void {
   }
   if (!lines.length)
     throw new Error(
-      "no log yet: open the BlokDust app on the iPad (it copies the plugin's log where this can read it)",
+      "no log yet: open the BlokDust app on the device (it copies the plugin's log where this can read it)",
     );
   console.log(
-    JSON.stringify({ ok: true, device: ipad.deviceProperties.name, lines: lines.slice(-300) }),
+    JSON.stringify({ ok: true, device: device.deviceProperties.name, lines: lines.slice(-300) }),
   );
 }
 
-/** Build for an iPad (signed by Xcode for the team in local config) and install it on the connected iPad. */
-export function iosDevice(noBuild: boolean): void {
-  if (process.platform !== 'darwin') throw new Error('the iPadOS build needs macOS with Xcode');
-  // Find the iPad first: Xcode adds a device to the team's profile only when it builds for that device.
-  const ipad = findIpad();
+/** Build for the device (signed by Xcode for the team in local config) and install it there. */
+export function iosDevice(noBuild: boolean, family: Family): void {
+  if (process.platform !== 'darwin') throw new Error('the iOS build needs macOS with Xcode');
+  // Find the device first: Xcode adds a device to the team's profile only when it builds for that device.
+  const device = findDevice(family);
   if (!noBuild) {
     requiredSetting('BLOKDUST_APPLE_TEAM_ID');
     const env = configEnvironment();
@@ -112,10 +119,10 @@ export function iosDevice(noBuild: boolean): void {
       }),
       'configure (plugin-ios)',
     );
-    // xcodebuild with the CMake-generated scheme and this iPad as the destination, so automatic signing registers the iPad
+    // xcodebuild with the CMake-generated scheme and this device as the destination, so automatic signing registers it
     // in the team's profile (a plain target build signs for whatever devices the profile already lists).
-    const destination = ipad.hardwareProperties.udid
-      ? `id=${ipad.hardwareProperties.udid}`
+    const destination = device.hardwareProperties.udid
+      ? `id=${device.hardwareProperties.udid}`
       : 'generic/platform=iOS';
     const b = spawnSync(
       'xcodebuild',
@@ -148,7 +155,10 @@ export function iosDevice(noBuild: boolean): void {
         )
           ? '\nXcode could not sign: add the Apple account of the team in Xcode → Settings → Accounts, then run this again.'
           : '';
-      throw new Error(`iPadOS device build failed:\n${errors}${account}`);
+      const locked = /developer disk image could not be mounted|device is locked/i.test(out)
+        ? '\nThe device was locked: unlock it, keep it awake, then run this again.'
+        : '';
+      throw new Error(`iOS device build failed:\n${errors}${account}${locked}`);
     }
   }
   if (!existsSync(DEVICE_APP))
@@ -160,12 +170,12 @@ export function iosDevice(noBuild: boolean): void {
       'install',
       'app',
       '--device',
-      ipad.identifier,
+      device.identifier,
       DEVICE_APP,
     ]),
-    'install on the iPad',
+    `install on the ${KINDS[family].type}`,
   );
   console.log(
-    JSON.stringify({ ok: true, installed: DEVICE_APP, device: ipad.deviceProperties.name }),
+    JSON.stringify({ ok: true, installed: DEVICE_APP, device: device.deviceProperties.name }),
   );
 }

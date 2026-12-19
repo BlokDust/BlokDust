@@ -1,6 +1,7 @@
 // ui-regressions: a first visit and v1's tour (SPEC-VISUAL-V1-PARITY R12).
 import { OUT, browser, maxOver, toCss, url, type RegressionTest } from './harness.ts';
 import type { TutorialText } from './v1Views.ts';
+import { openPlugin, plugPatch } from './pluginPage.ts';
 
 export const tourTests: Record<string, RegressionTest> = {
   async 'first-visit-empty'(errors: string[]) {
@@ -23,6 +24,28 @@ export const tourTests: Record<string, RegressionTest> = {
     await page.screenshot({ path: `${OUT}/first-visit-empty.png` });
     await context.close();
     return [result.blocks === 0 && result.asked, result];
+  },
+  /** The standalone app's first launch is asked like a first visit; later launches and plugins in a
+   * DAW are not. */
+  async 'app-first-launch-tour'(errors: string[]) {
+    const asked = async (standalone: boolean, firstLaunch: boolean) => {
+      const { pg, close } = await openPlugin(plugPatch([]), errors, undefined, standalone, {
+        firstLaunch,
+      });
+      await pg.waitForTimeout(1500);
+      const result = await pg.evaluate(() => {
+        const tutorial = window.__bd_probe.scene.Tutorial;
+        return tutorial.SplashOpen || tutorial.Open;
+      });
+      if (firstLaunch && standalone) await pg.screenshot({ path: `${OUT}/app-first-launch.png` });
+      await close();
+      return result;
+    };
+    const result = {
+      firstLaunch: await asked(true, true),
+      later: await asked(true, false),
+    };
+    return [result.firstLaunch && !result.later, result];
   },
   async tour(errors: string[]) {
     const context = await browser.newContext({

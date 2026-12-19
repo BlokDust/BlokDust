@@ -7,7 +7,7 @@
 //                             `blokdust`), staple, Gatekeeper-check → build/plugin/dist/BlokDust-macOS.zip
 //   pnpm bd plugin package   macOS installer: universal, macOS 11+, signed, BlokDust-<version>-Mac.pkg notarised + stapled
 //                             (build/plugin-release/dist), with its .sha256
-//   pnpm bd plugin ios build|test|device [--no-build]|log|archive   iPadOS AUv3: Simulator build/test, an iPad, its log, the App Store build (ios.ts)
+//   pnpm bd plugin ios build|test|device [--no-build]|log|archive   iOS AUv3: Simulator build/test (iPad + iPhone), a device, its log, the App Store build (ios.ts)
 //   pnpm bd plugin test       build + validate + load the BUILT VST3 like a DAW: golden fixtures must hash exactly
 //                             like the native engine, and the WebView editor must build the stage from the patch
 import { requiredSetting, setting } from '../lib/local-config.ts';

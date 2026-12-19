@@ -6,7 +6,8 @@ import { APP_ID, OUT, must, run } from './ios-shared.ts';
 import {
   APP,
   APPEX,
-  FIRST_PATCH,
+  SHARED_TEST,
+  TEST_PATCH,
   FX_APPEX,
   SAMPLE_FIXTURE,
   STATS_ASKED,
@@ -76,6 +77,12 @@ export function appCheck(udid: string, group: string) {
           patch.CFBundleIdentifier,
         ),
     );
+  const families = [plist, appexPlist, fxPlist] as { UIDeviceFamily?: number[] }[];
+  const appOrientations = (plist as { UISupportedInterfaceOrientations?: string[] })
+    .UISupportedInterfaceOrientations;
+  const iphoneAndIpad =
+    families.every((info) => JSON.stringify(info.UIDeviceFamily) === '[1,2]') &&
+    !!appOrientations?.includes('UIInterfaceOrientationPortrait');
   const privacyManifest = [APP, APPEX, FX_APPEX].every((b) => {
     const result = run(
       'plutil',
@@ -88,11 +95,17 @@ export function appCheck(udid: string, group: string) {
       return false;
     }
   });
-  const firstBlocks = JSON.parse(readFileSync(FIRST_PATCH, 'utf8')).blocks.length;
+  const firstBlocks = JSON.parse(readFileSync(TEST_PATCH, 'utf8')).blocks.length;
 
   const t1 = new Date(Date.now() - 1000);
+  // A first launch opens an empty stage: the test's patch instead, so the restore below has blocks.
+  const testPatch = `SIMCTL_CHILD_BLOKDUST_TEST_FIRST_PATCH=${resolve(group, SHARED_TEST)}`;
   must(
-    run('xcrun', ['simctl', 'launch', '--terminate-running-process', udid, APP_ID], true),
+    run(
+      'env',
+      [testPatch, 'xcrun', 'simctl', 'launch', '--terminate-running-process', udid, APP_ID],
+      true,
+    ),
     'launch BlokDust.app',
   );
   const log1 = waitForLog(udid, t1, [/container: audio running/, /page: ready, \d+ blocks/], 60);
@@ -136,6 +149,7 @@ export function appCheck(udid: string, group: string) {
     usageStatsFollows &&
     privacyManifest &&
     appStorePlist &&
+    iphoneAndIpad &&
     noMicrophone &&
     session?.[1] === 'AVAudioSessionCategoryPlayback' &&
     peak > 0 &&
@@ -150,6 +164,7 @@ export function appCheck(udid: string, group: string) {
     usageStatsFollows,
     privacyManifest,
     appStorePlist,
+    iphoneAndIpad,
     noMicrophone,
     session: session?.[1] ?? null,
     sampleRate: Number(session?.[2] ?? 0),

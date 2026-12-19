@@ -186,6 +186,48 @@ export function test() {
       ...(got.editor ? { editor: got.editor } : {}),
     };
   });
+  // Owner (iPhone): powered off, Bluetooth headphones switched off (a new audio route, so
+  // prepareToPlay again): the world stayed off on screen but played.
+  {
+    const rerouted = hostRender(
+      VST3,
+      'tests/golden/emitter-tone.json',
+      ['--editor', diag, '--reroute'],
+      { BLOKDUST_DIAG_FILE: diag, BLOKDUST_TEST_POWER_OFF: '1' },
+    );
+    renders.push({
+      case: 'power stays off across an audio route change',
+      ok: rerouted.offPeak === 0 && rerouted.reroutedPeak === 0,
+      audioHash: rerouted.error ?? `off ${rerouted.offPeak}, rerouted ${rerouted.reroutedPeak}`,
+      expected: 'off 0, rerouted 0',
+    });
+  }
+  {
+    const meter = `${diag}.meter`;
+    const playing = hostRender(
+      VST3,
+      'tests/golden/emitter-tone.json',
+      ['--editor', diag, '--meter', meter],
+      {
+        BLOKDUST_DIAG_FILE: diag,
+        BLOKDUST_TEST_METER_FILE: meter,
+        BLOKDUST_TEST_TEMPO: '1',
+      },
+    );
+    const level = playing.meterLevel;
+    renders.push({
+      case: 'the meter shows the plugin playing',
+      ok: typeof level === 'number' && level > -60,
+      audioHash: playing.error ?? `${String(level)} dB`,
+      expected: 'over -60 dB',
+    });
+    renders.push({
+      case: "the page's tempo is saved",
+      ok: playing.patchTempo === 90,
+      audioHash: playing.error ?? String(playing.patchTempo),
+      expected: '90',
+    });
+  }
   // found by REAPER's save and reopen: Dust values are saved state.
   {
     const rendered = hostRender(VST3, 'tests/golden/dust-filter.json', [

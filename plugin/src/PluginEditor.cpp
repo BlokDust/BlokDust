@@ -3,6 +3,7 @@
 #if JUCE_IOS
 #include "ios/NativeSignIn.h"
 #endif
+#include "EditorTestHooks.h"
 #include "PatchFiles.h"
 #include "Telemetry.h"
 
@@ -114,41 +115,7 @@ BlokDustEditor::BlokDustEditor(BlokDustProcessor& p)
                           resource("blokdust.wasm")
                               .has_value());  // host tests: the Wavetable's picture needs it
                     }
-                    // Test hook: report the UI round-trip to a file when BLOKDUST_DIAG_FILE is set
-                    // (host tests only).
-                    if (juce::SystemStats::getEnvironmentVariable("BLOKDUST_SUPPORT_SMOKE", {}) ==
-                        "1") {
-                      // Explicit test-host mode: exercise the actual WebView form and its
-                      // cross-origin HTTP submission.
-                      web_.evaluateJavascript(R"JS((() => {
-                     let reportId = '';
-                     const originalFetch = window.fetch.bind(window);
-                     window.fetch = async (...args) => {
-                       const response = await originalFetch(...args);
-                       if (String(args[0]).includes('/api/support') && response.ok) reportId = (await response.clone().json()).id;
-                       return response;
-                     };
-                     const initialise = () => {
-                     const settings = window.__bd_probe.scene.SettingsPanel;
-                     if (!settings.MenuItems[1]) { setTimeout(initialise, 50); return; }
-                     settings._OpenTab = 1; settings.OpenPanel();
-                     document.getElementById('feedback-message').value = 'Native plugin support smoke test';
-                     document.getElementById('feedback-panel').requestSubmit();
-                     let tries = 0;
-                     const timer = setInterval(() => {
-                       const status = document.getElementById('feedback-status').textContent;
-                       const success = status === 'Message sent';  // the form's status line (owner, 2026-11-18: no thanks line)
-                       if (success || ++tries >= 120) {
-                         clearInterval(timer);
-                         window.__JUCE__.backend.emitEvent('bd_supportSmoke', { success, status, id: reportId });
-                       }
-                     }, 100);
-                     }; initialise();
-                   })())JS");
-                    } else if (auto path = juce::SystemStats::getEnvironmentVariable(
-                                   "BLOKDUST_DIAG_FILE", {});
-                               path.isNotEmpty())
-                      juce::File(path).replaceWithText(juce::JSON::toString(v, true));
+                    testhooks::onReady(web_, v);
                   })
               .withEventListener(
                   "bd_supportSmoke",
@@ -525,9 +492,8 @@ void BlokDustEditor::tick() {
   for (int i = 0; i < s->poweredCount; ++i)
     powered.add(static_cast<int>(s->powered[static_cast<std::size_t>(i)]));
   auto* obj = new juce::DynamicObject();
-  obj->setProperty(
-      "view",
-      static_cast<int>(s->view));  // the world it shows: the page drops another world's
+  obj->setProperty("view", static_cast<int>(s->view));
+  obj->setProperty("rms", s->rms);
   obj->setProperty("particles", particles);
   obj->setProperty("connections", pairs);
   obj->setProperty("powered", powered);

@@ -19,7 +19,7 @@ Portions of BlokDust 2 are derived from BlokDust v1 (https://github.com/BlokDust
 > THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## Fonts
-Dosis and Merriweather Sans are licensed under the SIL Open Font License 1.1.
+Dosis, Merriweather Sans and BlokDust Numerals (a subset of PT Sans, Copyright (c) 2010 ParaType Ltd., Reserved Font Name "PT Sans") are licensed under the SIL Open Font License 1.1.
 
 ## Chromium Web Audio algorithms
 v1's sound comes from Web Audio nodes as implemented in Chromium, so the engine ports two of them to sound the same.

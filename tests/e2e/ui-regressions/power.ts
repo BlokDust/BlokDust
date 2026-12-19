@@ -3,6 +3,7 @@ import { OUT, blk, browser, comp, open, type RegressionTest, url } from './harne
 import { openPlugin, plugPatch } from './pluginPage.ts';
 import type { CommandsMessage } from '../pageGlobals.ts';
 import type { PatchesPanelInternals } from './v1Views.ts';
+import { keepPresets, openList, rowButton } from './patchesPanel.ts';
 
 export const powerTests: Record<string, RegressionTest> = {
   /** The power switch (v1's off/on): off, nothing in the world powers anything and it reads POWER
@@ -54,6 +55,26 @@ export const powerTests: Record<string, RegressionTest> = {
     const ok =
       before > 0.01 && off < 0.001 && particles === 0 && label && held > 0.01 && back > 0.01 && on;
     return [ok, { before, off, particles, label, held, back, on }];
+  },
+  /** UI-0008: opening a patch turns the power back on, so the switch matches the world that plays
+   * (owner, iPhone: a patch opened while off played under POWER OFF). */
+  async 'open-turns-power-on'(errors: string[]) {
+    const page = await open(browser, [blk(1, 'ToneSource', 0, 0)], errors);
+    await keepPresets(page);
+    await page.evaluate(() => {
+      window.__bd_probe.scene.setWorldPower(false);
+    });
+    await openList(page);
+    await rowButton(page, 'open', 'Rotating Sequencer', 1500);
+    const on = await page.evaluate(() => window.__bd_probe.scene.worldPower);
+    let level = 0;
+    for (let i = 0; i < 20; i++) {
+      level = Math.max(level, await page.evaluate(() => window.__bd_probe.state.rms));
+      await page.waitForTimeout(100);
+    }
+    await page.screenshot({ path: `${OUT}/open-turns-power-on.png` });
+    await page.close();
+    return [on && level > 0.01, { on, level }];
   },
   /** POWER OFF is centred in its red box: the red above and below the letters differs by
    * at most one device pixel (at 1× and 2×). */

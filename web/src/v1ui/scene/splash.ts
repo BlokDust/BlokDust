@@ -60,7 +60,7 @@ export abstract class V1SceneSplash extends V1ScenePanels {
   /** v1 MainScene: a first visit (no link) asks about the tour, welcoming with v1's
    * "Welcome to BlokDust." even over the demo; taking it clears the stage as v1's did. */
   launchTour(): void {
-    if (App.IsPlugin || tourSkipped()) return;
+    if (tourSkipped()) return;
     // the Tutorial's Text is this object (v1 Tutorial reads App.L10n.UI.Tutorial)
     const text = App.L10n.UI.Tutorial,
       secondSplash = text.Splash2;

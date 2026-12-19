@@ -352,6 +352,8 @@ const appAtStart: V1AppAtStart = {
   ScaledDragOffset: new Point(),
   /** Running inside the plugin's WebView (labels and options differ). */
   IsPlugin: false,
+  /** A plugin in a DAW: the host's tempo rules. */
+  HostTempo: false,
   /** Settings on a phone: cross at the header's settings icon, centred page, taller rows. */
   get SettingsPhone(): boolean {
     return Number((this as Partial<V1AppGlobal>).Metrics?.Device) === MOBILE;

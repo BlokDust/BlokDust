@@ -1,4 +1,4 @@
-// Where the iPadOS builds, test fixtures and the App Group's files are.
+// Where the iOS builds, test fixtures and the App Group's files are.
 export const ART = 'build/plugin-ios-sim/plugin/BlokDust_artefacts/Release';
 
 export const APP = `${ART}/Standalone/BlokDust.app`;
@@ -25,7 +25,8 @@ export const FIXTURES = ['tests/golden/emitter-tone.json', 'tests/golden/toggle-
 // folder: the extension relinks it by name and must render like the native engine with the same WAV.
 export const SAMPLE_FIXTURE = 'tests/golden/samples/sample-file.json';
 
-export const SMALL_VIEW = [480, 320]; // an AUM-sized plugin window (task 8): screenshot only, for review
+// A host's plugin window, for a screenshot to review: AUM-sized on iPad, a host's lower pane on an iPhone held upright.
+export const SMALL_VIEW = { ipad: [480, 320], iphone: [320, 280] };
 
 export const APP_GROUP = 'group.com.funputs.blokdust'; // plugin/CMakeLists.txt BLOKDUST_APP_GROUP
 
@@ -53,8 +54,9 @@ export const extensionLines = (log: string) => {
 export const statsFile = (on: boolean) =>
   `<?xml version="1.0" encoding="UTF-8"?>\n\n<PROPERTIES>\n  <VALUE name="usageStats" val="${on ? 1 : 0}"/>\n</PROPERTIES>\n`;
 
-// the app's first launch (PluginProcessor.cpp)
-export const FIRST_PATCH = 'web/src/patch/presets/04-rotating-sequencer.blokdust';
+/** The tests' patch: shared, and the app's first launch (BLOKDUST_TEST_FIRST_PATCH). */
+export const TEST_PATCH = 'web/src/patch/presets/04-rotating-sequencer.blokdust';
+export const SHARED_TEST = 'BlokDust/Patches/Shared Test.blokdust';
 
 export const sleep = (ms: number) =>
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);

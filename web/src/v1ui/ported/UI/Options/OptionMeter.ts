@@ -44,7 +44,7 @@ export class OptionMeter  extends Option {
             ctx.stroke();
         }
         //ctx.fillRect(x + this._Zero,y + (6*units),units,36*units);
-        this.DiagonalFill(ctx,x + this._Zero,y + units,panel.Range - this._Zero,46*units,9);
+        this.DiagonalFill(ctx,x + this._Zero,y + units,panel.Range - this._Zero,height - (2*units),9);
 
 
         // TITLE //
@@ -55,18 +55,18 @@ export class OptionMeter  extends Option {
 
         // MARKER //
         var bodyType = units*5;
-        ctx.font = "400 " + bodyType + "px PT Sans"; //TODO: convert to newer font system
+        ctx.font = "400 " + bodyType + "px BlokDust Numerals"; //TODO: convert to newer font system
         ctx.textAlign = "right";
         ctx.fillText("0dB", x + this._Zero - (5*units), y + (height * 0.5) + (2.5 * units));
 
         // BAR //
         var col = panel.SliderColours[i - (Math.floor(i/panel.SliderColours.length)*(panel.SliderColours.length))];
         App.FillColor(ctx,col);
-        ctx.fillRect(x - units,y + (9*units),units + this.Level,30*units);
+        ctx.fillRect(x - units,y + ((height - (30*units)) * 0.5),units + this.Level,30*units);
 
         // PEAK //
         App.FillColor(ctx,App.Palette[App.ThemeManager.Txt]);
-        ctx.fillRect(x + this.Peak - (0.5*units),y + (9*units),units,30*units);
+        ctx.fillRect(x + this.Peak - (0.5*units),y + ((height - (30*units)) * 0.5),units,30*units);
         ctx.beginPath();
         ctx.moveTo(x + this.Peak - (2 * units), y + (height * 0.5));
         ctx.lineTo(x + this.Peak, y + (height * 0.5) - (2 * units));
@@ -75,7 +75,7 @@ export class OptionMeter  extends Option {
         ctx.closePath();
         ctx.fill();
 
-        //ctx.fillRect(x + this._Zero,y + (9*units),units,30*units);
+        //ctx.fillRect(x + this._Zero,y + ((height - (30*units)) * 0.5),units,30*units);
     }
 
     Monitor(panel) {

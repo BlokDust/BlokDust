@@ -236,6 +236,10 @@ export async function loadV1Fonts(base = document.baseURI): Promise<void> {
       `url(${new URL('fonts/Merriweather-Sans-300italic.woff2', base)}) format('woff2')`,
       { weight: '300', style: 'italic' },
     ),
+    new FontFace(
+      'BlokDust Numerals',
+      `url(${new URL('fonts/BlokDust-Numerals.woff2', base)}) format('woff2')`,
+    ),
   ];
   // A missing font must never stop the app starting: chrome text then falls back to the default
   // font (and visual diffs will show it), but the stage, audio and host bridge keep working.
