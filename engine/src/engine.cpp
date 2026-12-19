@@ -23,7 +23,9 @@ Engine::Engine(const EngineConfig& cfg)
                              : std::make_shared<const dsp::WavetableBank>(cfg.sampleRate)),
       child_(cfg.child),
       useCompressor_(cfg.masterCompressor && !cfg.child),
-      hostInput_(cfg.hostInput) {
+      hostInput_(cfg.hostInput),
+      polyVoices_(cfg.parent ? cfg.parent->polyVoices_
+                             : 1 + std::clamp(cfg.polyphony, 1, kMaxPolyphony)) {
   compressor_.configure(cfg.sampleRate);
   safetyLimit_.configure(cfg.sampleRate);
   seed_ = cfg.seed;
