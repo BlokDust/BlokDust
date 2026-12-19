@@ -30,6 +30,18 @@ interface PluginTestCase {
   native?: boolean;
 }
 
+/** A fixture's one MIDI stream as host_render's `--midi-raw` "at:status,d1,d2;…". */
+function rawMidi(fixture: string): string[] {
+  const { midi } = JSON.parse(readFileSync(fixture, 'utf8')) as {
+    midi: Record<string, number[][]>;
+  };
+  const [stream] = Object.values(midi);
+  return [
+    '--midi-raw',
+    stream.map(([at, status, d1, d2]) => `${at}:${status},${d1},${d2}`).join(';'),
+  ];
+}
+
 /** A host self-test (`--selftest-…`): its answer, or none. */
 function selfTest(flag: string) {
   const result = spawnSync(HOST, [flag], { encoding: 'utf8' });
@@ -148,19 +160,18 @@ export function test() {
       fixture: 'tests/golden/tempo-host.json',
       extra: ['--tempo', '120'],
     },
-    // PLUGIN-0004: a raw MPE stream through the plugin's parser ≡ the web parser's, natively.
+    // PLUGIN-0004: raw MPE through the plugin's parser ≡ bd render's, on and off the tick grid.
     {
       name: 'host MPE MIDI',
       plugin: VST3,
       fixture: 'tests/golden/mpe-midi.json',
-      extra: [
-        '--midi-raw',
-        (
-          JSON.parse(readFileSync('tests/golden/mpe-midi.json', 'utf8')) as { midi: number[][] }
-        ).midi
-          .map((message) => `${message[0]}:${message[1]},${message[2]},${message[3]}`)
-          .join(';'),
-      ],
+      extra: rawMidi('tests/golden/mpe-midi.json'),
+    },
+    {
+      name: 'host MPE MIDI off the tick grid',
+      plugin: VST3,
+      fixture: 'tests/golden/mpe-expression.json',
+      extra: rawMidi('tests/golden/mpe-expression.json'),
     },
   ];
   const renders = cases.map((cas) => {

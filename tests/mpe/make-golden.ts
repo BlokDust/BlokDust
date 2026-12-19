@@ -1,7 +1,6 @@
-// node tests/mpe/make-golden.ts: regenerates tests/golden/mpe-midi.json, a raw MPE stream and the
-// web parser's commands for it.
+// node tests/mpe/make-golden.ts: regenerates tests/golden/mpe-midi.json, a raw MPE stream for its
+// MIDI Input block.
 import { writeFileSync } from 'node:fs';
-import { MpeParser } from '../../web/src/input/mpe.ts';
 // A raw MPE performance at tick-aligned samples (multiples of 4800): MCM, two fingers, bends,
 // pressure, slide.
 
@@ -27,35 +26,12 @@ const midi: number[][] = [
   [124800, 0x82, 67, 0],
   [144000, 0x83, 64, 0],
 ];
-const mpeParser = new MpeParser(0, 0);
-mpeParser.setSettings({ mpe: true });
-const DIM = ['bend', 'pressure', 'slide'];
-const script = midi
-  .flatMap((message) => mpeParser.message(message[1], message[2], message[3], message[0]))
-  .map((command) =>
-    command.type === 8
-      ? {
-          atSample: command.atSample,
-          op: 'expression',
-          note: command.param,
-          channel: command.x,
-          dim: DIM[command.y ?? 0],
-          value: command.value,
-        }
-      : {
-          atSample: command.atSample,
-          op: command.type === 4 ? 'noteOn' : 'noteOff',
-          note: command.param,
-          channel: command.x,
-          ...(command.type === 4 ? { velocity: command.value } : {}),
-        },
-  );
 writeFileSync(
   'tests/golden/mpe-midi.json',
   JSON.stringify(
     {
       description:
-        "A raw MPE stream (zone config, two fingers with bend/pressure/slide, master bend). `midi` is what a host sends; `script` is the web parser's output for it (tests/mpe). The plugin must render the raw stream identically (bd plugin test).",
+        'A raw MPE stream (zone config, two fingers with bend/pressure/slide, master bend), as a host sends it, on tick-aligned samples so the web (queued, tick-aligned) and the plugin (applied at the sample) render it identically.',
       render: { seconds: 3.2, sampleRate: 48000 },
       patch: {
         format: 'blokdust.patch',
@@ -72,11 +48,9 @@ writeFileSync(
           { id: 'lead', type: 'source.tone', x: 3, y: 0, params: { waveform: 3 } },
         ],
       },
-      midi,
-      script,
+      midi: { midi },
     },
     null,
     1,
   ) + '\n',
 );
-console.log(script.length, 'ops');

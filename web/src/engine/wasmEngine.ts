@@ -80,6 +80,16 @@ interface Exports {
     value: number,
     at: number,
   ): number;
+  bd_apply_now(
+    h: number,
+    type: number,
+    id: number,
+    blockType: number,
+    x: number,
+    y: number,
+    param: number,
+    value: number,
+  ): void;
   bd_process(h: number, frames: number): void;
   bd_left(h: number): number;
   bd_alloc(floats: number): number;
@@ -285,6 +295,20 @@ export class WasmEngine {
         command.value ?? 0,
         command.atSample ?? -1,
       ) === 1
+    );
+  }
+
+  /** Apply a command between process calls, as the plugin applies host MIDI. */
+  applyNow(command: Command): void {
+    this.x.bd_apply_now(
+      this.handle,
+      command.type,
+      command.id,
+      command.blockType ?? 0,
+      command.x ?? 0,
+      command.y ?? 0,
+      command.param ?? 0,
+      command.value ?? 0,
     );
   }
 

@@ -36,7 +36,6 @@ layers are built would mean reworking voices, the command protocol and golden fi
   Standalone app's devices.
 
 ## Consequences
-- Golden fixtures can carry recorded MPE performances, and must hash the same across native, WASM, the AudioWorklet
-  and the plugin.
+- Golden fixtures can carry recorded MPE performances; native, WASM and the plugin must hash them alike.
 - Safari has no Web MIDI, so MPE on Safari works only through the plugin.
 - MIDI 2.0 per-note controllers can later map onto the same voice expression without changing patches.
