@@ -18,7 +18,14 @@ import listing from './en-US.json' with { type: 'json' };
 export { listing };
 export const bundleId = schema.properties.bundleId.const;
 export const locale = schema.properties.locale.const;
-const limits = { screenshot: 10, preview: 3, search: 1, header: 1 };
+const limits = {
+  screenshot: 10,
+  iphoneLargeScreenshot: 10,
+  iphoneMediumScreenshot: 10,
+  preview: 3,
+  search: 1,
+  header: 1,
+};
 export type Kind = keyof typeof limits;
 interface Entry {
   kind: Kind;
@@ -67,7 +74,8 @@ export function parseManifest(input: unknown) {
     throw Error('Duplicate media');
   const counts = { ...limits };
   for (const { kind } of input.assets) if (--counts[kind] < 0) throw Error('Too many ' + kind);
-  if (counts.screenshot === limits.screenshot) throw Error('Missing screenshots');
+  for (const kind of ['screenshot', 'iphoneLargeScreenshot'] as const)
+    if (counts[kind] === limits[kind]) throw Error('Missing ' + kind);
   return input.assets;
 }
 export function loadPackage(source?: string, checkOnly = false) {

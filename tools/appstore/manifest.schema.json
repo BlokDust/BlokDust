@@ -9,13 +9,20 @@
     "assets": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 15,
+      "maxItems": 35,
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": ["file", "kind", "sha256"],
         "properties": {
-          "kind": { "enum": ["screenshot", "preview", "header", "search"] },
+          "kind": { "enum": [
+            "screenshot",
+            "iphoneLargeScreenshot",
+            "iphoneMediumScreenshot",
+            "preview",
+            "header",
+            "search"
+          ] },
           "file": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}[.](png|mp4)$" },
           "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
         }
