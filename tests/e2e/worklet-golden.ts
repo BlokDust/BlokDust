@@ -1,14 +1,16 @@
-// pnpm test:worklet (after `pnpm bd wasm build && pnpm -C web build`): every golden fixture through
-// the real AudioWorklet + WASM (128-frame quanta) has the native engine's audio hash, bit for bit.
+// pnpm test:worklet (after wasm + web builds): golden fixtures through the real AudioWorklet match
+// native bit for bit; the web plays MIDI on ticks, so MIDI off the tick grid is skipped.
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { chromium } from 'playwright';
+import { midiOnTicks, type FixtureMidi } from '../../web/src/input/fixtureMidi.ts';
 import { serveDist } from './serve.ts';
 
 const { url, server } = await serveDist();
 const browser = await chromium.launch();
 const results: { name: string; ok: boolean; browser?: string; native: string; error?: string }[] =
   [];
+const skipped: string[] = [];
 try {
   const page = await browser.newPage();
   const errors: string[] = [];
@@ -18,7 +20,14 @@ try {
   for (const file of readdirSync('tests/golden')
     .filter((name) => name.endsWith('.json'))
     .sort()) {
-    const fixture: unknown = JSON.parse(readFileSync(join('tests/golden', file), 'utf8'));
+    const fixture = JSON.parse(readFileSync(join('tests/golden', file), 'utf8')) as {
+      render?: { sampleRate?: number };
+      midi?: FixtureMidi;
+    };
+    if (fixture.midi && !midiOnTicks(fixture.midi, fixture.render?.sampleRate ?? 48000)) {
+      skipped.push(basename(file, '.json'));
+      continue;
+    }
     const expected = JSON.parse(readFileSync(join('tests/golden/expected', file), 'utf8')) as {
       audioHash: string;
     };
@@ -50,6 +59,7 @@ console.log(
   JSON.stringify({
     fixtures: results.length,
     identical: results.filter((result) => result.ok).length,
+    skipped,
   }),
 );
 if (results.some((result) => !result.ok)) process.exit(1);

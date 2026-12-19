@@ -34,6 +34,10 @@ class MpeParser {
     reset();
   }
 
+  static Settings settingsOf(const Block& block) noexcept {
+    return {block.params[gen::param::InputMidiController::mpe] != 0.0,
+            block.params[gen::param::InputMidiController::bendRange], 2.0};
+  }
   void setSettings(const Settings& s) noexcept { s_ = s; }
   void setTarget(BlockId id) noexcept { target_ = id; }
 
@@ -240,8 +244,7 @@ class MidiRouter {
         s.id = block.id;
         s.parser = MpeParser(block.id);
       }
-      s.parser.setSettings({block.params[gen::param::InputMidiController::mpe] != 0.0,
-                            block.params[gen::param::InputMidiController::bendRange], 2.0});
+      s.parser.setSettings(MpeParser::settingsOf(block));
       next[static_cast<std::size_t>(n++)] = s;
     }
     slots_ = next;

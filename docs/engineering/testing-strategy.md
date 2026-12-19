@@ -30,12 +30,12 @@ pre-commit hook (`pnpm bd lint install`) checks staged files; C++ warnings fail 
 Table-driven tests per spec requirement (`// SPEC-CONNECTIONS-PROXIMITY R1`). Run natively; a subset also runs under WASM in Node.
 
 ## 2. Golden event streams and audio
-Fixtures live in `tests/golden/*.json` (patch v2 + optional timeline `script`); expected results in `tests/golden/expected/`. `pnpm bd render --check --configs release,dev` must pass. Engine maths uses `blokdust/dmath.hpp` instead of libm so hashes do not depend on the platform's maths library.
+Fixtures live in `tests/golden/*.json` (patch v2 + optional timeline `script` and MIDI Input `midi`); expected results in `tests/golden/expected/`. `pnpm bd render --check --configs release,dev` must pass. Engine maths uses `blokdust/dmath.hpp`, not libm, so hashes do not depend on the platform.
 
 `bd render` plays fixture patches for N seconds offline and outputs:
 - an **event log** (tick, sample offset, block, event): compared **exactly** (hash);
 - a **WAV**: compared by hash for determinism (same build) and by tolerance (spectral/RMS) across DSP changes;
-- **descriptors** (loudness, spectral centroid, onset density): used by MCP `validate_patch` and as sanity checks.
+- **descriptors** (loudness, clipping, silence, voices, expression): for MCP `validate_patch`, sanity checks and auditioning.
 
 Reference updates require an explicit `--update` and a commit line `golden-update: <reason>`.
 
