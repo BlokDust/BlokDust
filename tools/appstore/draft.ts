@@ -2,12 +2,22 @@ import { api, only, type Resource } from './api.ts';
 import { bundleId, locale, hash, listing, type Asset, type Kind } from './package.ts';
 export const placements = {
   screenshot: 'APP_SCREENSHOT',
+  iphoneLargeScreenshot: 'APP_SCREENSHOT',
+  iphoneMediumScreenshot: 'APP_SCREENSHOT',
   preview: 'APP_PREVIEW',
   header: 'PRODUCT_PAGE_HEADER_ASSET',
   search: 'APP_STORE_SEARCH_RESULTS_ASSET',
 };
+const profiles = {
+  screenshot: 'IPAD_13_PROFILE',
+  preview: 'IPAD_13_PROFILE',
+  iphoneLargeScreenshot: 'IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE',
+  iphoneMediumScreenshot: 'IPHONE_DYNAMIC_ISLAND_MEDIUM_PROFILE',
+  header: 'DEFAULT_PROFILE',
+  search: 'DEFAULT_PROFILE',
+};
 export function group(kind: Kind) {
-  return kind === 'screenshot' || kind === 'preview' ? 'IPAD_13_PROFILE' : 'DEFAULT_PROFILE';
+  return profiles[kind];
 }
 export function reference(asset: Asset) {
   return asset.kind + '-' + asset.sha256;

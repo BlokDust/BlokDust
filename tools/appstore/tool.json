@@ -1,6 +1,6 @@
 {
   "name": "appstore",
-  "summary": "Manage the English iPad draft. Import a folder matching tools/appstore/manifest.schema.json in display order. Validate locally with ffprobe. Review the diff before uploading. Never submits for review or removes placements.",
+  "summary": "Manage the English iPhone and iPad draft. Import a folder matching tools/appstore/manifest.schema.json in display order. Validate locally with ffprobe. Review the diff before uploading. Never submits for review or removes placements.",
   "usage": [
     "pnpm bd appstore import <folder> [--check]",
     "pnpm bd appstore validate",

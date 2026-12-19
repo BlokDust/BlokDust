@@ -42,6 +42,8 @@ export function checkVideo(bytes: Buffer) {
 export function checkImage(kind: Exclude<Kind, 'preview'>, bytes: Buffer) {
   const sizes = {
     screenshot: ['2752x2064', '2732x2048'],
+    iphoneLargeScreenshot: ['1320x2868', '2868x1320', '1290x2796', '2796x1290'],
+    iphoneMediumScreenshot: ['1206x2622', '2622x1206', '1179x2556', '2556x1179'],
     header: ['3840x1646', '5244x2950'],
     search: ['3840x2560', '5244x2950'],
   };

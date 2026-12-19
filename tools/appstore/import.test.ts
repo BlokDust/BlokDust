@@ -15,13 +15,18 @@ await test('check mode leaves no cache and reimport never truncates a selected f
   mkdirSync(join(cwd, 'source'));
   const file = 'shot.png';
   const bytes = PNG.sync.write(new PNG({ width: 2732, height: 2048 }), { colorType: 2 });
+  const phone = PNG.sync.write(new PNG({ width: 1320, height: 2868 }), { colorType: 2 });
   const manifest = JSON.stringify({
     schemaVersion: 1,
     bundleId,
     locale,
-    assets: [{ kind: 'screenshot', file, sha256: hash(bytes) }],
+    assets: [
+      { kind: 'screenshot', file, sha256: hash(bytes) },
+      { kind: 'iphoneLargeScreenshot', file: 'phone.png', sha256: hash(phone) },
+    ],
   });
   writeFileSync(join(cwd, 'source', file), bytes);
+  writeFileSync(join(cwd, 'source', 'phone.png'), phone);
   writeFileSync(join(cwd, 'source', 'manifest.json'), manifest);
   const run = (...args: string[]) =>
     execFileSync(

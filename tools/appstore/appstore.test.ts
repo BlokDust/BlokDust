@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { type Resource, type api } from './api.ts';
-import { plan, reference, type Draft } from './draft.ts';
+import { group, plan, reference, type Draft } from './draft.ts';
 import { checkListing, hash, listing, parseManifest, type Asset } from './package.ts';
 import { transfer } from './reservation.ts';
 import { upload } from './upload.ts';
 
-function asset(file: string): Asset {
+function asset(file: string, kind: Asset['kind'] = 'screenshot'): Asset {
   const bytes = Buffer.from(file);
-  return { file, kind: 'screenshot', bytes, sha256: hash(bytes) };
+  return { file, kind, bytes, sha256: hash(bytes) };
 }
 const first = asset('a.png'),
   second = asset('b.png');
@@ -29,17 +29,21 @@ function draft(): Draft {
 await test('validate listing and reject path traversal, wrong app, duplicate assets and unlisted fields', () => {
   checkListing();
   const entry = { kind: first.kind, file: first.file, sha256: first.sha256 };
+  const phone = asset('phone.png', 'iphoneLargeScreenshot');
+  const phoneEntry = { kind: phone.kind, file: phone.file, sha256: phone.sha256 };
   const pack = {
     schemaVersion: 1,
     locale: 'en-US',
     bundleId: 'com.funputs.blokdust',
-    assets: [entry],
+    assets: [entry, phoneEntry],
   };
-  assert.deepEqual(parseManifest(pack), [entry]);
+  assert.deepEqual(parseManifest(pack), [entry, phoneEntry]);
   for (const change of [
-    { assets: [{ ...entry, file: '../a.png' }] },
+    { assets: [{ ...entry, file: '../a.png' }, phoneEntry] },
     { bundleId: 'other' },
-    { assets: [entry, entry] },
+    { assets: [entry, entry, phoneEntry] },
+    { assets: [entry] },
+    { assets: [phoneEntry] },
     { listing },
     { assets: [] },
   ]) {
@@ -120,4 +124,11 @@ await test('a matching draft needs no remote mutations', async () => {
   await upload(target, [first], plan(target, [first]).digest, () =>
     assert.fail('unexpected write'),
   );
+});
+await test('iPhone screenshots go to the iPhone profiles, iPad media to the iPad profile', () => {
+  assert.equal(group('screenshot'), 'IPAD_13_PROFILE');
+  assert.equal(group('preview'), 'IPAD_13_PROFILE');
+  assert.equal(group('iphoneLargeScreenshot'), 'IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE');
+  assert.equal(group('iphoneMediumScreenshot'), 'IPHONE_DYNAMIC_ISLAND_MEDIUM_PROFILE');
+  assert.equal(group('header'), 'DEFAULT_PROFILE');
 });
