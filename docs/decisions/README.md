@@ -4,7 +4,7 @@
 Domain-organised ADRs: one current decision per file. A decision replaced after release is deleted; the new ADR lists it in `supersedes:`.
 Create one with `pnpm bd new adr <domain> "Title"`. Statuses: `proposed`, `accepted`, `deferred`, `rejected`, `deprecated`.
 
-**70 decisions** · proposed: 0 · accepted: 68 · deferred: 1 · rejected: 1 · deprecated: 0
+**71 decisions** · proposed: 0 · accepted: 69 · deferred: 1 · rejected: 1 · deprecated: 0
 
 ## [architecture](architecture/README.md)
 
@@ -14,6 +14,7 @@ Create one with `pnpm bd new adr <domain> "Title"`. Statuses: `proposed`, `accep
 | [ARCHITECTURE-0002](architecture/ARCHITECTURE-0002-the-engine-owns-the-patch-model-the-ui-is-a-view.md) | The engine owns the patch model; the UI is a view that sends commands | **accepted** | 2026-11-05 | engine, ui, plugin |
 | [ARCHITECTURE-0003](architecture/ARCHITECTURE-0003-one-typescript-ui-bundle-for-web-embed-plugin-and.md) | One TypeScript UI bundle for web, embed and plugin | **accepted** | 2026-11-05 | ui, webview, mcp |
 | [ARCHITECTURE-0004](architecture/ARCHITECTURE-0004-web-audio-wasm-engine-inside-an-audioworklet.md) | Web audio: WASM engine inside an AudioWorklet, MessagePort protocol, SharedArrayBuffer optional | **accepted** | 2026-11-05 | web, wasm, embed |
+| [ARCHITECTURE-0005](architecture/ARCHITECTURE-0005-a-versioned-c-abi-over-the-engine-for-other.md) | A versioned C ABI over the engine for other products | **accepted** | 2026-12-19 | engine, sdk, plugin |
 
 ## [audio](audio/README.md)
 

@@ -9,3 +9,4 @@
 | [ARCHITECTURE-0002](ARCHITECTURE-0002-the-engine-owns-the-patch-model-the-ui-is-a-view.md) | The engine owns the patch model; the UI is a view that sends commands | **accepted** | 2026-11-05 | engine, ui, plugin |
 | [ARCHITECTURE-0003](ARCHITECTURE-0003-one-typescript-ui-bundle-for-web-embed-plugin-and.md) | One TypeScript UI bundle for web, embed and plugin | **accepted** | 2026-11-05 | ui, webview, mcp |
 | [ARCHITECTURE-0004](ARCHITECTURE-0004-web-audio-wasm-engine-inside-an-audioworklet.md) | Web audio: WASM engine inside an AudioWorklet, MessagePort protocol, SharedArrayBuffer optional | **accepted** | 2026-11-05 | web, wasm, embed |
+| [ARCHITECTURE-0005](ARCHITECTURE-0005-a-versioned-c-abi-over-the-engine-for-other.md) | A versioned C ABI over the engine for other products | **accepted** | 2026-12-19 | engine, sdk, plugin |
