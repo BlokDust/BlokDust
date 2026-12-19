@@ -316,7 +316,7 @@ void Engine::refreshVoices(int slot) noexcept BLOKDUST_NONBLOCKING {
     block.arranged = arr;
   }
   if (block.arranged) {
-    block.voiceCount = block.type == BlockType::SourceGranular ? 1 : kVoices;
+    block.voiceCount = block.type == BlockType::SourceGranular ? 1 : polyVoices_;
     int n = 0;
     for (int i = 0; i < block.arrKeyCount;
          ++i) {  // keys of controllers no longer connected are gone;
@@ -337,7 +337,7 @@ void Engine::refreshVoices(int slot) noexcept BLOKDUST_NONBLOCKING {
     updateNotePower(block);
     return;
   }
-  const int want = poly && block.type != BlockType::SourceGranular ? kVoices : 1;
+  const int want = poly && block.type != BlockType::SourceGranular ? polyVoices_ : 1;
   if (want != block.voiceCount) {
     if (want <
         block.voiceCount) {  // RemoveExtraVoices: everything released, back to one free voice

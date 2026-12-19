@@ -77,6 +77,9 @@ struct EngineConfig {
   /// impulse response it shares (so making one is cheap).
   bool child = false;
   const Engine* parent = nullptr;
+  /// Host setting, never in a patch: the voices a polyphonic controller adds to a source (1 to
+  /// kMaxPolyphony). An engine with a `parent` takes the parent's.
+  int polyphony = kDefaultPolyphony;
 };
 
 class Engine {
@@ -394,6 +397,7 @@ class Engine {
   bool child_ = false;
   bool useCompressor_ = true;
   bool hostInput_ = false;
+  int polyVoices_ = 1 + kDefaultPolyphony;
   double masterGain_ = kMasterGain;
   std::array<Beam, kMaxBeams> beams_{};
   int beamCount_ = 0;
