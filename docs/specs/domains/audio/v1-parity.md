@@ -4,18 +4,16 @@ title: Audio parity with v1
 status: active
 domain: audio
 adrs: [SCOPE-0004, PROCESS-0004, SIMULATION-0001, AUDIO-0001]
-updated: 2026-12-03
+updated: 2026-12-18
 ---
 # Audio parity with v1
 
 ## Purpose
-v2 must sound like v1. This spec defines how "sounds the same" is measured, so agents can calibrate DSP unattended,
-the way SPEC-VISUAL-V1-PARITY does for pixels.
+v2 must sound like v1, except where marked (owner). This spec defines how "sounds the same" is measured.
 
 ## Requirements
 - **R1.** Audio references come only from `pnpm bd v1 audio` at the pinned v1 commit: v1 runs in Chromium on an
-  `OfflineAudioContext` with seeded randomness and a virtual clock, so the reference is v1's own Tone.js graph on
-  Chromium's Web Audio nodes. Fixtures live in `tests/audio/fixtures/v1/`, references (float WAV, mono when the
+  `OfflineAudioContext` with seeded randomness and a virtual clock. Fixtures live in `tests/audio/fixtures/v1/`, references (float WAV, mono when the
   channels are identical) and a manifest with hashes and descriptors in `tests/audio/reference/v1/`.
 - **R2.** Every fixture is rendered at least twice. When v1 itself is not deterministic (e.g. Tone.Freeverb's feedback
   loops of native nodes), the manifest records it with the run-to-run spread, and that spread widens the limits (R3).
@@ -26,7 +24,8 @@ the way SPEC-VISUAL-V1-PARITY does for pixels.
   low-pass and a small level change.
 - **R5.** Updating references needs an explicit tool run and an `audio-reference: <reason>` commit line.
 - **R6.** Exact v2 behaviour stays guarded by golden hashes (`bd render --check`); parity limits never replace them.
+- **R7.** *(owner)* Sample, Recorder, SampleGen and Granular play a file's left and right on their own sides; a mono
+  file sounds as in v1. Other sources and the Sound Laser stay mono.
 
 ## Verification
-`pnpm bd audio selftest` (R4) and `pnpm bd audio compare` (R3) run in `bd ci`. What measuring v1 found:
-`docs/reference/v1-audio.md`.
+What measuring v1 found: `docs/reference/v1-audio.md`.
