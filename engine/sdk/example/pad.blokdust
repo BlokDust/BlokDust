@@ -1,0 +1,10 @@
+{
+  "format": "blokdust.patch",
+  "version": 2,
+  "seed": 1,
+  "blocks": [
+    { "id": "midi", "type": "input.midi-controller", "x": 0, "y": 0, "params": { "isPolyphonic": true } },
+    { "id": "tone", "type": "source.tone", "x": 3, "y": 0, "params": { "waveform": 3 } },
+    { "id": "reverb", "type": "fx.reverb", "x": 6, "y": 0 }
+  ]
+}
