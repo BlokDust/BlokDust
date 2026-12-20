@@ -13,6 +13,7 @@ import { engine } from '../model/engineLink.ts';
 import { model } from '../model/patchModel.ts';
 import { samples } from '../samples/userSamples.ts';
 import { scene } from '../scene/scene.ts';
+import { currentUpdate } from '../updates.ts';
 import {
   blockPoint,
   cornersView,
@@ -119,6 +120,9 @@ function createProbe() {
     },
     get samples() {
       return samplerStates();
+    },
+    get update() {
+      return currentUpdate();
     },
   };
 }

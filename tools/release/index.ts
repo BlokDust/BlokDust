@@ -13,19 +13,20 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { releaseTag } from './tag.ts';
+import { DOWNLOADS_BASE, installerFile, releaseFolder } from '../../shared/releases.ts';
 
 const BUCKET = 'funputs-releases';
-const BASE_URL = 'https://downloads.funputs.com';
+const BASE_URL = DOWNLOADS_BASE;
 const DIST = 'build/plugin-release/dist';
 const WRANGLER = 'server/node_modules/.bin/wrangler';
 const VERSION = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version;
 const FILES = [
-  { os: 'macos' as const, file: `BlokDust-${VERSION}-Mac.pkg`, type: 'application/octet-stream' },
+  { os: 'macos' as const, file: installerFile('macos', VERSION), type: 'application/octet-stream' },
   // Windows: the installer and README.txt in a zip. Funputs' download-analytics Worker counts .exe/.msi and
   // BUNDLE zips only, so these downloads are not counted until it learns <PRODUCT>-<version>-Windows.zip.
-  { os: 'windows' as const, file: `BlokDust-${VERSION}-Windows.zip`, type: 'application/zip' },
+  { os: 'windows' as const, file: installerFile('windows', VERSION), type: 'application/zip' },
 ];
-const key = (file: string) => `releases/blokdust/${VERSION}/${file}`;
+const key = (file: string) => `${releaseFolder(VERSION)}/${file}`;
 const sha256 = (buf: Buffer | Uint8Array) => createHash('sha256').update(buf).digest('hex');
 
 function check() {

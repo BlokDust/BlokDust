@@ -155,4 +155,5 @@ export const ORDER = [
   'panels-draw-without-sync-wasm',
   'wavetable-drag-survives-wasm-load',
   'about-guide-links',
+  'plugin-update-notice',
 ];

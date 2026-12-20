@@ -14,6 +14,7 @@
 | [SPEC-AUDIO-WAVETABLE](domains/audio/wavetable.md) | The Wavetable block | audio | **active** | AUDIO-0004, AUDIO-0001, SIMULATION-0001, DATA-0005, SCOPE-0005 |
 | [SPEC-CONNECTIONS-PROXIMITY](domains/connections/proximity.md) | Proximity connections | connections | **active** | SIMULATION-0002, ARCHITECTURE-0002 |
 | [SPEC-PATCH-FORMAT-V2](domains/patch-format/patch-v2.md) | Patch format v2 | patch-format | **active** | DATA-0001, DATA-0005, DATA-0004, SCOPE-0006, PLUGIN-0003 |
+| [SPEC-PLUGIN-UPDATE-NOTICE](domains/plugin/update-notice.md) | Update notice | plugin | **draft** | PLUGIN-0005, SHARING-0010 |
 | [SPEC-PROCESS-PRIVATE-OPERATIONAL-CONFIGURATION](domains/process/private-operational-configuration.md) | Private operational configuration | process | **active** | PROCESS-0005 |
 | [SPEC-SHARING-ACCOUNTS](domains/sharing/accounts.md) | Accounts | sharing | **active** | SHARING-0008, SHARING-0011, SHARING-0001, DATA-0005 |
 | [SPEC-SHARING-BACKEND](domains/sharing/backend.md) | Sharing backend, embeds and sample references | sharing | **active** | SHARING-0001, SHARING-0002, SHARING-0004, DATA-0005, SHARING-0008 |
@@ -33,3 +34,4 @@
 | [CHG-0040](changes/0040-note-bars-for-random-note-and-chord/proposal.md) | Note bars for Random Note and Chord | **in-progress** |  |
 | [CHG-0045](changes/0045-linting-formatting-and-code-structure/proposal.md) | Empty the lint and size baselines | **in-progress** |  |
 | [CHG-0053](changes/0053-iphone-app/proposal.md) | iPhone app | **in-progress** | SPEC-SHARING-ACCOUNTS, SPEC-SHARING-BLOKDUST-GLOSSARY |
+| [CHG-0054](changes/0054-plugin-update-notice/proposal.md) | Plugin update notice | **in-progress** | SPEC-PLUGIN-UPDATE-NOTICE |
