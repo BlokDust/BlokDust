@@ -1,0 +1,14 @@
+{
+  "audioHash": "57cf5395ab39d4a6",
+  "eventHash": "ec51efbc304abd33",
+  "eventCount": 21,
+  "events": {
+    "connect": 1,
+    "gateOff": 10,
+    "gateOn": 10
+  },
+  "frames": 105600,
+  "sampleRate": 48000,
+  "rms": 0.0325,
+  "peak": 0.231571
+}

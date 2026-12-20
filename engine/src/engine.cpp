@@ -95,7 +95,8 @@ bool Engine::attachStage(BlockId id, Engine* inner) noexcept {
   if (slot < 0 || child_ || inner == this)
     return false;
   Block& block = blocks_[static_cast<std::size_t>(slot)];
-  if (block.type != BlockType::SourceStage || block.poolIndex < 0 || (inner && !inner->child_))
+  if (block.type != BlockType::SourceStage || block.poolIndex < 0 ||
+      (inner && (!inner->child_ || inner->polyVoices_ != polyVoices_)))
     return false;
   stages_[static_cast<std::size_t>(block.poolIndex)] = inner;
   stageNoteCount_[static_cast<std::size_t>(block.poolIndex)] = 0;

@@ -33,10 +33,11 @@ inline nlohmann::json fixture(const std::string& name) {
 /// A golden fixture's raw host MIDI, in time order (events at one sample keep their order).
 inline std::vector<Midi> midiOf(const nlohmann::json& golden) {
   std::vector<Midi> out;
-  for (const auto& message : golden["midi"])
-    out.push_back({message[0].get<std::uint32_t>(),
-                   {message[1].get<std::uint8_t>(), message[2].get<std::uint8_t>(),
-                    message[3].get<std::uint8_t>()}});
+  for (const auto& [input, stream] : golden["midi"].items())
+    for (const auto& message : stream)
+      out.push_back({message[0].get<std::uint32_t>(),
+                     {message[1].get<std::uint8_t>(), message[2].get<std::uint8_t>(),
+                      message[3].get<std::uint8_t>()}});
   std::stable_sort(out.begin(), out.end(),
                    [](const Midi& left, const Midi& right) { return left.sample < right.sample; });
   return out;

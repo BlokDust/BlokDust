@@ -130,6 +130,8 @@ struct Block {
   std::array<HeldKey, 16> monoHeld{};
   int monoHeldCount = 0;
   std::uint64_t voiceClock = 0;
+  int peakVoices = 0;
+  std::uint32_t voiceSteals = 0;
   // ---- arranged sources (AUDIO-0002): a source with a note effect in its chain, or a
   // keyboard with Keys set pitch connected, takes its notes from here instead of v1's voice rules.
   // Keys held by its controllers, oldest first; the note Random Note picked for the current
