@@ -74,15 +74,21 @@ TEST_CASE(
   CHECK(eventsOf(*engine, Event::Type::GateOn, 2).size() == 16);
 }
 
-TEST_CASE("R10d: the default polyphony is v1's: 15 held MPE notes leave 9 sounding") {
+TEST_CASE("R10d: the default polyphony is v1's: 15 held MPE notes leave the newest 9 sounding") {
   auto engine = makeEngine(48000, 1, false);
   addMpeTone(*engine);
   holdMpeNotes(*engine, 15);
   render(*engine, 4800);
-  const auto keys = soundingKeys(*engine);
-  CHECK(keys.size() == 9);
-  CHECK(std::ranges::count(keys, 64) == 1);
+  CHECK(soundingKeys(*engine) == keyRange(56, 64));
   CHECK(eventsOf(*engine, Event::Type::GateOn, 2).size() == 9);
+}
+
+TEST_CASE("R10d: each steal takes the oldest note, so the newest notes keep sounding") {
+  auto engine = makeWithPolyphony(1);
+  addMpeTone(*engine);
+  holdMpeNotes(*engine, 4);
+  render(*engine, 4800);
+  CHECK(soundingKeys(*engine) == keyRange(52, 53));
 }
 
 TEST_CASE("R10d: polyphony is clamped to 1–15") {
@@ -110,4 +116,17 @@ TEST_CASE("R10d: a Stage's inner world takes its outer world's polyphony") {
   REQUIRE(outer->attachStage(1, inner.get()));
   render(*outer, 4800);
   CHECK(soundingKeys(*inner) == keyRange(50, 64));
+}
+
+TEST_CASE("R10d: a Stage's inner world with another polyphony is not attached") {
+  auto outer = makeWithPolyphony(15);
+  outer->push(Command::add(1, BlockType::SourceStage, 0, 0));
+  outer->prime();
+  EngineConfig cfg;
+  cfg.child = true;
+  auto inner = std::make_unique<Engine>(cfg);
+  CHECK_FALSE(outer->attachStage(1, inner.get()));
+  cfg.polyphony = 15;
+  auto matching = std::make_unique<Engine>(cfg);
+  CHECK(outer->attachStage(1, matching.get()));
 }
