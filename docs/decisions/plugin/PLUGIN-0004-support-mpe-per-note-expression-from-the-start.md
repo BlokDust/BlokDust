@@ -18,7 +18,7 @@ layers are built would mean reworking voices, the command protocol and golden fi
 ## Decision
 - **The engine owns per-note expression** (ARCHITECTURE-0002). Each voice keeps bend in semitones (MPE's default
   range, per-zone overrides allowed), pressure and slide (CC74). New engine commands carry note expression. The
-  engine reads them at a fixed tick, so renders stay deterministic and identical on every target.
+  plugin applies MIDI at its sample, the web on the next tick; both are deterministic.
 - **One MPE parser** (TypeScript for the web, C++ for the plugin, tested on the same recorded streams). It handles the
   MPE Configuration Message (RPN 6), lower and upper zones, master-channel messages applying to every note in the zone,
   and plain MIDI as a fallback (channel pitch bend and aftertouch apply to all notes).

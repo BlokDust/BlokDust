@@ -30,12 +30,15 @@ interface PluginTestCase {
   native?: boolean;
 }
 
-/** A fixture's one MIDI stream as host_render's `--midi-raw` "at:status,d1,d2;…". */
+/** A fixture's only MIDI stream as host_render's `--midi-raw` "at:status,d1,d2;…". */
 function rawMidi(fixture: string): string[] {
   const { midi } = JSON.parse(readFileSync(fixture, 'utf8')) as {
     midi: Record<string, number[][]>;
   };
-  const [stream] = Object.values(midi);
+  const streams = Object.values(midi);
+  if (streams.length !== 1)
+    throw new Error(`${fixture}: the host test plays exactly one MIDI stream`);
+  const [stream] = streams;
   return [
     '--midi-raw',
     stream.map(([at, status, d1, d2]) => `${at}:${status},${d1},${d2}`).join(';'),

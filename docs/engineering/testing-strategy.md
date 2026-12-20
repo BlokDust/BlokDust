@@ -35,7 +35,7 @@ Fixtures live in `tests/golden/*.json` (patch v2 + optional timeline `script` an
 `bd render` plays fixture patches for N seconds offline and outputs:
 - an **event log** (tick, sample offset, block, event): compared **exactly** (hash);
 - a **WAV**: compared by hash for determinism (same build) and by tolerance (spectral/RMS) across DSP changes;
-- **descriptors** (loudness, clipping, silence, voices, expression): for MCP `validate_patch`, sanity checks and auditioning.
+- **descriptors** (loudness, clipping, silence, voices, expression): for sanity checks and auditioning.
 
 Reference updates require an explicit `--update` and a commit line `golden-update: <reason>`.
 

@@ -274,6 +274,25 @@ nlohmann::json analyse(const Engine& engine, const patch::Loaded& loaded,
   }
   return out;
 }
+bool isMidiMessage(const nlohmann::json& message, std::int64_t frames) {
+  if (!message.is_array() || message.size() != 4 ||
+      !std::all_of(message.begin(), message.end(),
+                   [](const auto& part) { return part.is_number_integer(); }))
+    return false;
+  const auto at = message[0].get<std::int64_t>();
+  const auto status = message[1].get<std::int64_t>(), first = message[2].get<std::int64_t>(),
+             second = message[3].get<std::int64_t>();
+  return at >= 0 && at < frames && status >= 0 && status <= 0xFF && first >= 0 && first <= 0x7F &&
+         second >= 0 && second <= 0x7F;
+}
+
+bool changesParserLater(const nlohmann::json& script, const std::string& block) {
+  return std::any_of(script.begin(), script.end(), [&](const nlohmann::json& op) {
+    const auto param = op.value("param", std::string{});
+    return op.value("op", std::string{}) == "set" && op.value("block", std::string{}) == block &&
+           (param == "mpe" || param == "bendRange") && op.value("atSample", 0.0) > 0;
+  });
+}
 }  // namespace
 
 // NOLINTNEXTLINE(bugprone-exception-escape): a command-line tool; an exception ends the run
@@ -340,21 +359,23 @@ int main(int argc, char** argv) {
         std::cerr << "error: midi." << name << " needs a MIDI Input block and a message array\n";
         return 1;
       }
+      if (changesParserLater(fx.value("script", nlohmann::json::array()), name)) {
+        std::cerr << "error: midi." << name
+                  << ": the script may set mpe or bendRange only at the start\n";
+        return 1;
+      }
       parsers.emplace_back(block->id);
       parsers.back().setSettings(MpeParser::settingsOf(*block));
       for (const auto& message : stream) {
-        if (!message.is_array() || message.size() != 4 ||
-            !std::all_of(message.begin(), message.end(),
-                         [](const auto& part) { return part.is_number_integer(); }) ||
-            message[0].get<std::int64_t>() < 0 || message[0].get<std::int64_t>() > frames) {
+        if (!isMidiMessage(message, frames)) {
           std::cerr << "error: midi." << name << ": " << message.dump()
-                    << " is not [sample within the render, status, d1, d2]\n";
+                    << " is not [sample within the render, status 0-255, d1 0-127, d2 0-127]\n";
           return 1;
         }
         midi.push_back({message[0].get<std::int64_t>(), parsers.size() - 1,
-                        static_cast<std::uint8_t>(message[1].get<int>() & 0xFF),
-                        static_cast<std::uint8_t>(message[2].get<int>() & 0x7F),
-                        static_cast<std::uint8_t>(message[3].get<int>() & 0x7F)});
+                        static_cast<std::uint8_t>(message[1].get<int>()),
+                        static_cast<std::uint8_t>(message[2].get<int>()),
+                        static_cast<std::uint8_t>(message[3].get<int>())});
       }
     }
     std::stable_sort(midi.begin(), midi.end(), [](const MidiEvent& first, const MidiEvent& second) {

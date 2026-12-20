@@ -28,6 +28,17 @@ TEST_CASE("Loudness: a full-scale 997 Hz sine in one channel reads -3.01 LUFS (B
   CHECK_FALSE(analysis::integratedLufs(right, right, 48000));
 }
 
+TEST_CASE("Loudness: blocks under -70 LUFS stay gated out when the relative gate is lower") {
+  const double quiet = std::pow(10.0, (-65.0 + 3.01) / 20.0),
+               quieter = std::pow(10.0, (-72.0 + 3.01) / 20.0);
+  auto left = sine(997, quiet, 48000 * 2);
+  const auto tail = sine(997, quieter, 48000 * 2);
+  left.insert(left.end(), tail.begin(), tail.end());
+  const std::vector<float> right(left.size(), 0.0f);
+  CHECK(analysis::integratedLufs(left, right, 48000).value_or(0.0) ==
+        Catch::Approx(-65.0).margin(0.3));
+}
+
 TEST_CASE("Silence: only quiet stretches longer than the minimum are reported") {
   std::vector<float> x(48000, 0.0f);
   for (std::size_t i = 12000; i < 24000; ++i)

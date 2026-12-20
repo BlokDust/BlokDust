@@ -77,7 +77,7 @@ inline std::optional<double> integratedLufs(const std::vector<float>& left,
   const auto absolute = gatedMean(-70.0);
   if (!absolute)
     return std::nullopt;
-  const auto relative = gatedMean(loudness(*absolute) - 10.0);
+  const auto relative = gatedMean(std::max(-70.0, loudness(*absolute) - 10.0));
   return relative ? std::optional<double>(loudness(*relative)) : std::nullopt;
 }
 

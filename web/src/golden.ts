@@ -18,7 +18,7 @@ async function renderGolden(fx: Fixture): Promise<{ audioHash: string; frames: n
   const frames = Math.round((fx.render?.seconds ?? 5) * sr);
   const loaded = loadPatch(fx.patch, fx.script ?? []);
   const queued = fx.midi
-    ? fixtureMidi(fx.midi, fx.patch, loaded.ids).flatMap(({ at, commands }) =>
+    ? fixtureMidi(fx.midi, { ...fx, frames }, loaded.ids).flatMap(({ at, commands }) =>
         commands.map((command) => ({ ...command, atSample: at })),
       )
     : [];
