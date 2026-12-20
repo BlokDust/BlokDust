@@ -105,7 +105,9 @@ if(BLOKDUST_BUILD_TESTS)
   blokdust_strict_warnings(blokdust_engine_tests)
   # Shared MIDI/MPE streams (tests/mpe/*.json), also run by the web parser (PLUGIN-0004).
   if(BLOKDUST_BUILD_TOOLS)
-    target_sources(blokdust_engine_tests PRIVATE tests/test_mpe_parser.cpp tests/test_patch_loader.cpp)
+    target_sources(blokdust_engine_tests PRIVATE tests/test_mpe_parser.cpp tests/test_patch_loader.cpp
+      tests/test_render_analysis.cpp)
+    target_include_directories(blokdust_engine_tests PRIVATE tools/render)
     target_link_libraries(blokdust_engine_tests PRIVATE nlohmann_json::nlohmann_json blokdust_patch)
     target_compile_definitions(blokdust_engine_tests PRIVATE BD_MPE_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/../tests/mpe")
   endif()

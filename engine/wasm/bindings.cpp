@@ -84,10 +84,9 @@ BD_EXPORT(bd_destroy) void bd_destroy(Host* h) {
   delete h;
 }
 
-/// Push a command. Returns 1 on success, 0 if the queue is full.
-BD_EXPORT(bd_push)
-int bd_push(Host* h, int type, std::uint32_t id, int blockType, double x, double y, int param,
-            double value, double atSample) {
+namespace {
+Command command(int type, std::uint32_t id, int blockType, double x, double y, int param,
+                double value, double atSample) {
   Command c;
   c.type = static_cast<Command::Type>(type);
   c.id = id;
@@ -97,7 +96,22 @@ int bd_push(Host* h, int type, std::uint32_t id, int blockType, double x, double
   c.param = static_cast<std::uint8_t>(param);
   c.value = value;
   c.atSample = static_cast<std::int64_t>(atSample);
-  return h->engine.push(c) ? 1 : 0;
+  return c;
+}
+}  // namespace
+
+/// Push a command. Returns 1 on success, 0 if the queue is full.
+BD_EXPORT(bd_push)
+int bd_push(Host* h, int type, std::uint32_t id, int blockType, double x, double y, int param,
+            double value, double atSample) {
+  return h->engine.push(command(type, id, blockType, x, y, param, value, atSample)) ? 1 : 0;
+}
+
+/// Apply a command now, between process calls, as the plugin applies host MIDI.
+BD_EXPORT(bd_apply_now)
+void bd_apply_now(Host* h, int type, std::uint32_t id, int blockType, double x, double y, int param,
+                  double value) {
+  h->engine.applyNow(command(type, id, blockType, x, y, param, value, -1));
 }
 
 /// Push a command into the inner world of Stage block `stage`. Returns 0 if there is no
@@ -108,16 +122,7 @@ int bd_push_stage(Host* h, std::uint32_t stage, int type, std::uint32_t id, int 
   Engine* e = child(h, stage);
   if (!e)
     return 0;
-  Command c;
-  c.type = static_cast<Command::Type>(type);
-  c.id = id;
-  c.blockType = static_cast<BlockType>(blockType);
-  c.x = x;
-  c.y = y;
-  c.param = static_cast<std::uint8_t>(param);
-  c.value = value;
-  c.atSample = static_cast<std::int64_t>(atSample);
-  return e->push(c) ? 1 : 0;
+  return e->push(command(type, id, blockType, x, y, param, value, atSample)) ? 1 : 0;
 }
 /// Which world the snapshot functions below read: Stage block `stage`'s inner world, or 0 for the
 /// outer one.
