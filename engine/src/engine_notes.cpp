@@ -345,8 +345,10 @@ void Engine::voiceOn(int slot, BlockId controller, int key, bool poly, double gl
     if (v < 0) {
       v = oldestActive();
       trigger = false;
-      if (v >= 0)
+      if (v >= 0) {
         b.voices[static_cast<std::size_t>(v)].activeAt = ++b.voiceClock;
+        ++b.voiceSteals;
+      }
     }
     if (v < 0)
       return;
@@ -374,6 +376,7 @@ void Engine::voiceOn(int slot, BlockId controller, int key, bool poly, double gl
   int active = 0;
   for (int i = 0; i < b.voiceCount; ++i)
     active += b.voices[static_cast<std::size_t>(i)].active ? 1 : 0;
+  b.peakVoices = std::max(b.peakVoices, active);
   if ((trigger && !fromRelease) || active > 1)
     glide = 0.0;
   setPitch(slot, v, glide);

@@ -31,6 +31,11 @@ void Engine::addHostInput(const Block& block, int n) noexcept {
 void Engine::renderChain(int c, int n) noexcept BLOKDUST_NONBLOCKING {
   const auto r = audioChains_.chains[static_cast<std::size_t>(c)];
   std::fill_n(chainL_.begin(), n, 0.0f);
+  std::fill_n(chainR_.begin(), n, 0.0f);
+  const auto addMono = [this](int i, float x) {
+    chainL_[i] += x;
+    chainR_[i] += x;
+  };
   chainDirect_ = false;
   chainStage_ = false;
   // Pre-effects (v1 LFObase): Vibrato/Scuzz LFOs drive every source's oscillator detune in this
@@ -47,8 +52,7 @@ void Engine::renderChain(int c, int n) noexcept BLOKDUST_NONBLOCKING {
     for (int i = 0; i < n; ++i)
       detune_[i] += block.lfo.next(*wavetables_);
   }
-  for (int m = 0; m < r.count;
-       ++m) {  // sources sum (mono, through Tone.Mono's −10 dB) into the chain
+  for (int m = 0; m < r.count; ++m) {  // sources sum (through Tone.Mono's −10 dB) into the chain
     Block& b = blocks_[audioChains_.members[r.start + m]];
     if (!b.alive)
       continue;
@@ -78,7 +82,7 @@ void Engine::renderChain(int c, int n) noexcept BLOKDUST_NONBLOCKING {
             continue;
           const double l = inLeft_ ? inLeft_[inOffset_ + i] : 0.0,
                        rr = inRight_ ? inRight_[inOffset_ + i] : l;
-          chainL_[i] += static_cast<float>((l + rr) * 0.5 * g * b.micGate);
+          addMono(i, static_cast<float>((l + rr) * 0.5 * g * b.micGate));
         }
         break;
       }
@@ -102,7 +106,7 @@ void Engine::renderChain(int c, int n) noexcept BLOKDUST_NONBLOCKING {
             double x = detuned ? vo.osc.next(detune_[i]) : vo.osc.next();
             if (vo.lpA < 1.0)
               x = vo.lpY += vo.lpA * (x - vo.lpY);  // MPE slide → brightness
-            chainL_[i] += static_cast<float>(x * vo.env.next() * kSourceGain * glideGain(vo));
+            addMono(i, static_cast<float>(x * vo.env.next() * kSourceGain * glideGain(vo)));
           }
         }
         break;
@@ -124,7 +128,7 @@ void Engine::renderChain(int c, int n) noexcept BLOKDUST_NONBLOCKING {
             double x = detuned ? vo.tosc.next(detune_[i]) : vo.tosc.next();
             if (vo.lpA < 1.0)
               x = vo.lpY += vo.lpA * (x - vo.lpY);
-            chainL_[i] += static_cast<float>(x * vo.env.next() * kSourceGain * glideGain(vo));
+            addMono(i, static_cast<float>(x * vo.env.next() * kSourceGain * glideGain(vo)));
           }
         }
         break;
@@ -133,7 +137,7 @@ void Engine::renderChain(int c, int n) noexcept BLOKDUST_NONBLOCKING {
       case BlockType::SourceSampleGen: {
         // Tone.Simpler: plays from startPosition to endPosition; with loop, wraps loopEnd →
         // loopStart once reached. Reverse reads the region mirrored (v1 plays a reversed copy of
-        // the buffer). Linear interpolation, (L+R)/2.
+        // the buffer). Linear interpolation, each channel to its side.
         const auto& pp = b.params;
         const double len = b.sampleFrames, sr0 = b.sampleRate;
         const double end = std::clamp(
@@ -170,8 +174,9 @@ void Engine::renderChain(int c, int n) noexcept BLOKDUST_NONBLOCKING {
             const std::uint32_t k1 = std::min<std::uint32_t>(k + 1, b.sampleFrames - 1);
             const double sl = b.sampleL[k] + f * (b.sampleL[k1] - b.sampleL[k]),
                          sr2 = b.sampleR[k] + f * (b.sampleR[k1] - b.sampleR[k]);
-            const double e = vo.env.active() ? vo.env.next() : 0.0;
-            chainL_[i] += static_cast<float>(0.5 * (sl + sr2) * e * gain * glideGain(vo));
+            const double e = vo.env.active() ? vo.env.next() : 0.0, gg = glideGain(vo);
+            chainL_[i] += static_cast<float>(sl * e * gain * gg);
+            chainR_[i] += static_cast<float>(sr2 * e * gain * gg);
             vo.playhead += vo.pitch;
             if (loop && vo.playhead >= le)
               vo.playhead = ls + std::fmod(vo.playhead - ls, std::max(1.0, le - ls));
@@ -208,7 +213,7 @@ void Engine::renderChain(int c, int n) noexcept BLOKDUST_NONBLOCKING {
               break;  // voice 0 free-runs (golden renders); poly voices only while sounding
             const double x = vo.noise.next();
             if (vo.env.active())
-              chainL_[i] += static_cast<float>(x * vo.env.next() * kSourceGain * glideGain(vo));
+              addMono(i, static_cast<float>(x * vo.env.next() * kSourceGain * glideGain(vo)));
           }
         }
         break;
@@ -216,7 +221,6 @@ void Engine::renderChain(int c, int n) noexcept BLOKDUST_NONBLOCKING {
         break;
     }
   }
-  std::copy_n(chainL_.begin(), n, chainR_.begin());
   if (chainStage_)
     for (int i = 0; i < n; ++i) {
       chainL_[i] += stageL_[i];

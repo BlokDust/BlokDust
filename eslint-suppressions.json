@@ -515,23 +515,6 @@
       "count": 14
     }
   },
-  "tools/wasm/index.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unsafe-argument": {
-      "count": 6
-    },
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 7
-    },
-    "@typescript-eslint/no-unsafe-member-access": {
-      "count": 13
-    },
-    "id-length": {
-      "count": 6
-    }
-  },
   "tools/win/index.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 5
