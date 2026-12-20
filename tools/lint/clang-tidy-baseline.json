@@ -104,7 +104,7 @@
     "readability-identifier-length": 6
   },
   "engine/tests/test_audio_graph.cpp": {
-    "readability-identifier-length": 8
+    "readability-identifier-length": 7
   },
   "engine/tests/test_catalogue.cpp": {
     "readability-identifier-length": 3

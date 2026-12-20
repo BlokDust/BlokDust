@@ -10,19 +10,6 @@
 using namespace bdtest;
 
 namespace {
-struct Stereo {
-  std::vector<float> l, r;
-};
-Stereo renderStereo(Engine& engine, std::int64_t frames, std::uint32_t block = 128) {
-  Stereo s{std::vector<float>(static_cast<std::size_t>(frames)),
-           std::vector<float>(static_cast<std::size_t>(frames))};
-  for (std::int64_t done = 0; done < frames;) {
-    const auto n = static_cast<std::uint32_t>(std::min<std::int64_t>(block, frames - done));
-    engine.process(s.l.data() + done, s.r.data() + done, n);
-    done += n;
-  }
-  return s;
-}
 void sine(Engine& engine, BlockId id, double x, double y, double transpose = 0) {
   engine.push(Command::add(id, BlockType::SourceTone, x, y));
   engine.push(Command::setParam(id, P::SourceTone::waveform, 0));
