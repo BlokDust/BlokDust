@@ -23,7 +23,9 @@ Engine::Engine(const EngineConfig& cfg)
                              : std::make_shared<const dsp::WavetableBank>(cfg.sampleRate)),
       child_(cfg.child),
       useCompressor_(cfg.masterCompressor && !cfg.child),
-      hostInput_(cfg.hostInput) {
+      hostInput_(cfg.hostInput),
+      polyVoices_(cfg.parent ? cfg.parent->polyVoices_
+                             : 1 + std::clamp(cfg.polyphony, 1, kMaxPolyphony)) {
   compressor_.configure(cfg.sampleRate);
   safetyLimit_.configure(cfg.sampleRate);
   seed_ = cfg.seed;
@@ -93,7 +95,8 @@ bool Engine::attachStage(BlockId id, Engine* inner) noexcept {
   if (slot < 0 || child_ || inner == this)
     return false;
   Block& block = blocks_[static_cast<std::size_t>(slot)];
-  if (block.type != BlockType::SourceStage || block.poolIndex < 0 || (inner && !inner->child_))
+  if (block.type != BlockType::SourceStage || block.poolIndex < 0 ||
+      (inner && (!inner->child_ || inner->polyVoices_ != polyVoices_)))
     return false;
   stages_[static_cast<std::size_t>(block.poolIndex)] = inner;
   stageNoteCount_[static_cast<std::size_t>(block.poolIndex)] = 0;

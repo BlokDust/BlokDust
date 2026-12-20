@@ -18,9 +18,11 @@ using gen::BlockKind;
 using gen::BlockType;
 
 /// v1 Source voices (Source.GetVoice/RemoveVoice): voice 0 is created for every source; a
-/// polyphonic controller adds v1 Config.PolyphonicVoices (8) more. Power and mono controllers share
-/// the source's mono voice.
-inline constexpr int kVoices = 9;
+/// polyphonic controller adds EngineConfig::polyphony more (v1 Config.PolyphonicVoices by default).
+/// Power and mono controllers share the source's mono voice.
+inline constexpr int kDefaultPolyphony = 8;
+inline constexpr int kMaxPolyphony = 15;
+inline constexpr int kVoices = 1 + kMaxPolyphony;
 struct Voice {
   bool active = false;         // in v1 ActiveVoices
   BlockId controller = 0;      // controller block id; 0 = power (v1 controller "power")
@@ -113,7 +115,7 @@ struct Block {
 
   // ---- audio sources: voices (v1 Source voices; see Voice) ----
   std::array<Voice, kVoices> voices{};
-  int voiceCount = 1;  // 1, or kVoices while a polyphonic controller is connected (v1 CreateVoices)
+  int voiceCount = 1;  // 1, or 1 + polyphony with a polyphonic controller (v1 CreateVoices)
   int monoVoice = -1;  // v1 MonoVoice
   int lastMonoVoice =
       -1;  // the mono voice last used: a key pressed soon after it ended glides from it

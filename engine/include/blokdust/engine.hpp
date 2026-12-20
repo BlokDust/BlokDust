@@ -77,6 +77,9 @@ struct EngineConfig {
   /// impulse response it shares (so making one is cheap).
   bool child = false;
   const Engine* parent = nullptr;
+  /// Host setting, never in a patch: the voices a polyphonic controller adds to a source (1 to
+  /// kMaxPolyphony). An engine with a `parent` takes the parent's.
+  int polyphony = kDefaultPolyphony;
 };
 
 class Engine {
@@ -118,9 +121,9 @@ class Engine {
   /// unless the patch has a region already (endPosition > 0).
   bool attachSample(BlockId id, const SampleBuffer& sample) noexcept;
   /// Audio thread (between process calls): give a source.stage block its inner world, an Engine
-  /// made with EngineConfig::child. Host-owned: it must outlive the attachment (nullptr detaches;
-  /// removing the block detaches). The inner world then runs in step with this one: same ticks,
-  /// same tempo, its world power following the block's.
+  /// made with EngineConfig::child and this engine's polyphony. Host-owned: it must outlive the
+  /// attachment (nullptr detaches; removing the block detaches). The inner world then runs in step
+  /// with this one: same ticks, same tempo, its world power following the block's.
   bool attachStage(BlockId id, Engine* inner) noexcept;
   /// The inner world attached to a source.stage block, or nullptr.
   Engine* stage(BlockId id) const noexcept;
@@ -394,6 +397,7 @@ class Engine {
   bool child_ = false;
   bool useCompressor_ = true;
   bool hostInput_ = false;
+  int polyVoices_ = 1 + kDefaultPolyphony;
   double masterGain_ = kMasterGain;
   std::array<Beam, kMaxBeams> beams_{};
   int beamCount_ = 0;

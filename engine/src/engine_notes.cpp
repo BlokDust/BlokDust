@@ -345,8 +345,10 @@ void Engine::voiceOn(int slot, BlockId controller, int key, bool poly, double gl
     if (v < 0) {
       v = oldestActive();
       trigger = false;
-      if (v >= 0)
+      if (v >= 0) {
+        b.voices[static_cast<std::size_t>(v)].activeAt = ++b.voiceClock;
         ++b.voiceSteals;
+      }
     }
     if (v < 0)
       return;

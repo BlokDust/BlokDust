@@ -83,6 +83,7 @@ if(BLOKDUST_BUILD_TESTS)
     tests/test_determinism.cpp
     tests/test_review_fixes.cpp
     tests/test_mpe.cpp
+    tests/test_polyphony.cpp
     tests/test_tempo.cpp
     tests/test_world_power.cpp
     tests/test_emitter_hit.cpp

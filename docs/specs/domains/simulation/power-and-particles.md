@@ -4,7 +4,7 @@ title: Power, particles, lasers and logic
 status: active
 domain: simulation
 adrs: [SIMULATION-0001, SIMULATION-0003, SIMULATION-0010]
-updated: 2026-12-03
+updated: 2026-12-18
 ---
 # Power, particles, lasers and logic
 
@@ -102,6 +102,8 @@ its per-frame values converted as SIMULATION-0003 says.
   Granular's next grains take the new note at once and sounding grains keep theirs (v1 `Granular.SetPitch`).
   Releasing the sounding key releases the voice (an older held key does not take over); if the source is powered,
   power takes the voice back at the default note. Disconnecting a controller releases its voices.
+  *(v2)* Poly's voice count is a host setting, v1's by default, up to one per MPE member channel; never in a patch or
+  the UI, and a Stage's inner world uses its outer world's.
 - **R10e.** *(v2, AUDIO-0002)* A source is **arranged** while a note effect (Chord, Arpeggiator, Random Note) is in its
   chain or a connected keyboard has `keysSetPitch`; otherwise R10d applies. Changing over starts clean (voices
   released, held keys forgotten). *Notes in:* the keys held on its keyboards, else its own note; a sounding mono
