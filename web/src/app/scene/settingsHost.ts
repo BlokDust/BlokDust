@@ -21,6 +21,7 @@ import { setCredit } from '../stage/corners.ts';
 import { setUiSync } from '../stage/overlays.ts';
 import { leaveStage } from '../stageBlock/lookInside.ts';
 import { feedbackPanel } from '../support/feedback.ts';
+import { currentUpdate } from '../updates.ts';
 import type { SceneHostPart } from './hostParts.ts';
 
 const DEFAULT_TEMPO = 120;
@@ -69,6 +70,7 @@ function resetScene(): void {
 export function settingsHost(): SceneHostPart<
   | 'feedback'
   | 'usageStats'
+  | 'update'
   | 'setTheme'
   | 'themes'
   | 'setZoom'
@@ -89,6 +91,7 @@ export function settingsHost(): SceneHostPart<
         setAnalyticsAllowed(on);
       },
     },
+    update: currentUpdate,
     setTheme: chooseTheme,
     themes: () => THEMES,
     setZoom: (zoom) => {

@@ -1,7 +1,8 @@
 // ui-regressions: the desktop plugins' update notice.
 import { readFileSync } from 'node:fs';
-import { type BrowserContext } from 'playwright';
-import { type RegressionTest } from './harness.ts';
+import { type BrowserContext, type Page } from 'playwright';
+import type { AppSettingsPanel } from '../pageGlobals.ts';
+import { OUT, type RegressionTest } from './harness.ts';
 import { openPlugin, plugPatch } from './pluginPage.ts';
 
 const VERSION = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version;
@@ -12,19 +13,19 @@ const MAC =
 const WINDOWS =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Edg/120.0';
 
-/** The plugin page with the Worker's release list answering `latest`; how often it asked. */
-async function offered(
+/** The plugin page with the Worker's release list answering `latest`, and how often it asked. */
+async function openWith(
   latest: Record<string, unknown>,
   errors: string[],
   { agent = MAC, extra = {} }: { agent?: string; extra?: Record<string, unknown> } = {},
 ) {
-  let asked = 0;
+  const count = { asked: 0 };
   const setup = async (context: BrowserContext) => {
     await context.addInitScript((ua) => {
       Object.defineProperty(navigator, 'userAgent', { get: () => ua });
     }, agent);
     await context.route('**/api/releases/latest', async (request) => {
-      asked++;
+      count.asked++;
       await request.fulfill({
         contentType: 'application/json',
         headers: { 'access-control-allow-origin': '*' },
@@ -32,12 +33,40 @@ async function offered(
       });
     });
   };
-  const { pg, close } = await openPlugin(PATCH, errors, undefined, false, extra, setup);
-  const first = await pg.evaluate(() => window.__bd_probe.update);
+  const opened = await openPlugin(PATCH, errors, undefined, false, extra, setup);
+  return { ...opened, count };
+}
+
+/** What the page offers, and how often it asked after a focus return. */
+async function offered(
+  latest: Record<string, unknown>,
+  errors: string[],
+  options: { agent?: string; extra?: Record<string, unknown> } = {},
+) {
+  const { pg, close, count } = await openWith(latest, errors, options);
+  const update = await pg.evaluate(() => window.__bd_probe.update);
   await pg.evaluate(() => window.dispatchEvent(new Event('focus')));
   await pg.waitForTimeout(300);
   await close();
-  return { update: first, asked };
+  return { update, asked: count.asked };
+}
+
+/** Settings open on ABOUT, tweens settled. */
+async function openAbout(pg: Page): Promise<void> {
+  await pg.evaluate(() => {
+    window.__bd_probe.scene.SettingsPanel.OpenPanel();
+  });
+  await pg.waitForTimeout(1200);
+  const about = await pg.evaluate(() => {
+    const panel = window.__bd_probe.scene.SettingsPanel,
+      app = window.__bd_probe.v1App;
+    return [
+      panel.MenuItems[2].Position.x / app.Metrics.PixelRatio,
+      (panel.OffsetY + 30 * app.Unit) / app.Metrics.PixelRatio,
+    ];
+  });
+  await pg.mouse.click(about[0], about[1]);
+  await pg.waitForTimeout(1200);
 }
 
 const installer = (version: string, file: string) =>
@@ -64,5 +93,62 @@ export const pluginUpdatesTests: Record<string, RegressionTest> = {
       notAVersion.update === null &&
       ios.asked === 0;
     return [pass, { mac, windows, same, older, notAVersion, ios }];
+  },
+  /** SPEC-PLUGIN-UPDATE-NOTICE R3: Settings › About shows "Update available: <version> ·
+   * Download" above the build line at the owner's sizes; Download opens this OS's installer. */
+  async 'plugin-update-about'(errors: string[]) {
+    const newer = `${major}.${minor}.${patch + 1}`;
+    const sizes = [
+      { width: 1000, height: 528 },
+      { width: 1280, height: 800 },
+      { width: 1000, height: 290 },
+    ];
+    const seen: Record<string, unknown>[] = [];
+    let ok = true;
+    for (const agent of [MAC, WINDOWS])
+      for (const size of sizes) {
+        const { pg, close } = await openWith({ version: newer }, errors, { agent });
+        await pg.setViewportSize(size);
+        await pg.waitForTimeout(600);
+        await openAbout(pg);
+        const link = await pg.evaluate(() =>
+          (window.__bd_probe.scene.SettingsPanel as unknown as AppSettingsPanel).updateLink(),
+        );
+        const build = await pg.evaluate(() =>
+          (window.__bd_probe.scene.SettingsPanel as unknown as AppSettingsPanel).usageStatsSwitch(),
+        );
+        if (agent === MAC)
+          await pg.screenshot({
+            path: `${OUT}/plugin-update-about-${size.width}x${size.height}.png`,
+          });
+        let opened: unknown[] = [];
+        if (link) {
+          await pg.mouse.click(link.x, link.y);
+          await pg.waitForTimeout(200);
+          opened = await pg.evaluate(() =>
+            (window.__sent ?? []).filter((sent) => sent.id === 'bd_openUrl').map((sent) => sent.v),
+          );
+        }
+        await close();
+        const file = agent === MAC ? 'Mac.pkg' : 'Windows.zip';
+        const pass =
+          link?.label === `Update available: ${newer} · Download` &&
+          link.x > 0 &&
+          link.x < size.width &&
+          link.y > 0 &&
+          link.y < size.height &&
+          !!build &&
+          link.y < build.y &&
+          JSON.stringify(opened) === JSON.stringify([{ url: installer(newer, file) }]);
+        ok &&= pass;
+        seen.push({ size, file, link, build, opened, pass });
+      }
+    const { pg, close } = await openWith({ version: VERSION }, errors);
+    await openAbout(pg);
+    const none = await pg.evaluate(() =>
+      (window.__bd_probe.scene.SettingsPanel as unknown as AppSettingsPanel).updateLink(),
+    );
+    await close();
+    return [ok && none === null, { seen, none }];
   },
 };

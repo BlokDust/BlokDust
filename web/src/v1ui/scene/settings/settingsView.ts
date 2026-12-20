@@ -77,6 +77,8 @@ export interface AppSettingsPanel {
   downloadButtons?: () => { key: string; x: number; y: number; url: string | null }[];
   /** Tests: the usage stats switch's centre in CSS px, and its words (null: not shown). */
   usageStatsSwitch?: () => { x: number; y: number; label: string } | null;
+  /** Tests: the update line's Download link in CSS px, and the line's words. */
+  updateLink?: () => { x: number; y: number; label: string } | null;
   /** Tests: each footer link's centre in CSS px. */
   footerLinks?: () => { label: string; x: number; y: number }[];
   /** Tests: ABOUT's guide links' centres and widths in CSS px (null: not shown). */

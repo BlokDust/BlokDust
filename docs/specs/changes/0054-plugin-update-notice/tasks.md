@@ -6,5 +6,5 @@ Check items off as they land. Each task should be independently verifiable.
 - [x] 2. Page: ask on editor open and on a focus return at most daily, desktop only, with this OS's installer (R2,
       R3); ui-regressions plugin-update-notice.
 - [x] 3. Mock-ups; owner picked A (the About line) only.
-- [ ] 4. Draw the About line; Download opens the installer (R3); fit checks at the owner's sizes.
+- [x] 4. Draw the About line; Download opens the installer (R3); fit checks at the owner's sizes.
 - [ ] 5. Plugin deploy to the MBP; owner checks in a DAW and the standalone app.

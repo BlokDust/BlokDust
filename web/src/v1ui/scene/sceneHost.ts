@@ -11,6 +11,8 @@ export interface SceneHost extends PatchesHost {
   deleteBlock(id: number): void;
   /** Settings › About's usage stats switch (SPEC-SHARING-USAGE-ANALYTICS R7); absent: not shown. */
   usageStats?: { get(): boolean; set(on: boolean): void };
+  /** A newer desktop release and this computer's installer for it; absent or null: none. */
+  update?: () => { version: string; url: string } | null;
   setParam(id: number, key: string, value: number): void;
   setTheme(index: number): void;
   setZoom(zoom: number): void;

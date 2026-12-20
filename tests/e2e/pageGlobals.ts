@@ -123,6 +123,8 @@ export type AppSettingsPanel = SettingsPanel & {
   openAccount(): void;
   /** The usage statistics switch's centre in CSS px and its words; null: not shown. */
   usageStatsSwitch(): { x: number; y: number; label: string } | null;
+  /** The update line's Download link in CSS px and the line's words; null: not shown. */
+  updateLink(): { x: number; y: number; label: string } | null;
 };
 
 /** What a live options row last drew, kept for tests (web/src/v1ui/newBlocks/liveRows.ts,
