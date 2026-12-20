@@ -42,7 +42,13 @@ endif()
 
 # ---- patch loader (JSON → commands) + offline renderer: tooling and plugin, never the audio thread ----
 option(BLOKDUST_BUILD_TOOLS "Build patch loader and render CLI" ON)
-if(BLOKDUST_BUILD_TOOLS)
+if(BLOKDUST_BUILD_PLUGIN)
+  set(BLOKDUST_SDK_DEFAULT OFF)
+else()
+  set(BLOKDUST_SDK_DEFAULT ON)
+endif()
+option(BLOKDUST_BUILD_SDK "Build the engine SDK (blokdust.h), its tests and example" ${BLOKDUST_SDK_DEFAULT})
+if(BLOKDUST_BUILD_TOOLS OR BLOKDUST_BUILD_SDK)
   include(FetchContent)
   FetchContent_Declare(nlohmann_json
     URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
@@ -54,7 +60,9 @@ if(BLOKDUST_BUILD_TOOLS)
   target_include_directories(blokdust_patch PUBLIC patch/include)
   target_link_libraries(blokdust_patch PUBLIC blokdust_engine nlohmann_json::nlohmann_json)
   blokdust_strict_warnings(blokdust_patch)
+endif()
 
+if(BLOKDUST_BUILD_TOOLS)
   add_executable(blokdust_render tools/render/main.cpp)
   target_link_libraries(blokdust_render PRIVATE blokdust_patch)
   blokdust_strict_warnings(blokdust_render)
@@ -119,4 +127,8 @@ if(BLOKDUST_BUILD_TESTS)
   list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
   include(Catch)
   catch_discover_tests(blokdust_engine_tests)
+endif()
+
+if(BLOKDUST_BUILD_SDK)
+  add_subdirectory(sdk)
 endif()
