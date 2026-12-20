@@ -17,6 +17,7 @@ export interface FreesoundSound {
 }
 
 const FIELDS = 'id,name,username,license,duration,previews,url';
+const MAX_PAGE = 20;
 
 function licenseOf(url: string): FreesoundSound['license'] | null {
   if (url.includes('publicdomain/zero')) return 'CC0';
@@ -75,8 +76,8 @@ async function upstream(
   return JSON.parse(body) as Record<string, unknown>;
 }
 
-/** GET /api/freesound/search?q=…[&max=s]: up to 150 sounds of at most `max` seconds (v1's per-block
- * limits: Sample 510, Granular 240, Convolver 12; never above 510), CC0/BY/BY-NC only. */
+/** GET /api/freesound/search?q=…[&max=s][&page=n]: page n of sounds within `max` seconds (never
+ * above v1's 510) under CC0/BY/BY-NC; `more` when a next page exists. */
 export async function search(env: Env, url: URL, ctx: ExecutionContext): Promise<Response> {
   const searchText = (url.searchParams.get('q') ?? '').trim().slice(0, 100);
   if (!searchText) throw new HttpError(400, 'q required');
@@ -84,11 +85,16 @@ export async function search(env: Env, url: URL, ctx: ExecutionContext): Promise
     LIMITS.maxSampleSeconds,
     Math.max(1, Math.round(Number(url.searchParams.get('max')) || LIMITS.maxSampleSeconds)),
   );
+  const page = Math.min(
+    MAX_PAGE,
+    Math.max(1, Math.floor(Number(url.searchParams.get('page')) || 1)),
+  );
   const data = await upstream(
     env,
     '/search/text/',
     {
       query: searchText,
+      page: String(page),
       page_size: '150',
       fields: FIELDS,
       sort: 'score',
@@ -100,7 +106,7 @@ export async function search(env: Env, url: URL, ctx: ExecutionContext): Promise
     .map(normalise)
     .filter((freesoundSound): freesoundSound is FreesoundSound => !!freesoundSound);
   // Any origin may read it: the plugin's WebView page is not served by this Worker.
-  return json({ query: searchText, count: results.length, results }, 200, {
+  return json({ query: searchText, page, more: !!data.next, count: results.length, results }, 200, {
     'cache-control': 'public, max-age=3600',
     'access-control-allow-origin': '*',
   });

@@ -155,4 +155,7 @@ export const ORDER = [
   'panels-draw-without-sync-wasm',
   'wavetable-drag-survives-wasm-load',
   'about-guide-links',
+  'sample-search-previews',
+  'sample-preview-not-recorded',
+  'sample-search-phone',
 ];

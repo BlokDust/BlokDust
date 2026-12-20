@@ -7,7 +7,7 @@
 //   native → JS: bd_patch ({patch: "<json>"}), bd_snapshot ({particles, connections, powered}),
 //                bd_sampleInfo ({id, track, duration, preview, params, ref, missing, loading})
 //   JS → native (samples): bd_pickFile ({id}), bd_loadUrl ({id, ref, display,
-//   maxSeconds}), bd_samplesHello
+//   maxSeconds}), bd_samplesHello, bd_preview ({url, ticket}), bd_previewStop
 #include <juce_gui_extra/juce_gui_extra.h>
 
 #include "PluginProcessor.h"
@@ -50,6 +50,8 @@ class BlokDustEditor : public juce::AudioProcessorEditor,
   void openLink(const juce::var& message);
   /// The page's bd_share: the iPad share menu at the button; elsewhere the link opens.
   void share(const juce::var& message);
+  /// The page's bd_preview: play the start of a Freesound sound ({url, ticket}).
+  void startPreview(const juce::var& message);
   void tick();  // snapshot, params, keys: on the display's refresh at up to 60 a second, like the
                 // web app's worklet
   static std::optional<juce::WebBrowserComponent::Resource> resource(const juce::String& url);

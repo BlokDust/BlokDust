@@ -157,6 +157,18 @@ interface Exports {
   bd_view(h: number, stage: number): void;
   bd_pack_monitors(h: number): number;
   bd_monitors(h: number): number;
+  bd_preview_play(
+    h: number,
+    left: number,
+    right: number,
+    capacity: number,
+    sampleRate: number,
+  ): void;
+  bd_preview_ready(h: number, frames: number, complete: number): void;
+  bd_preview_stop(h: number): void;
+  bd_preview_mix(h: number, frames: number): void;
+  bd_preview_state(h: number): number;
+  bd_preview_seconds(h: number): number;
 }
 
 // Memory can grow (sample buffers): the standalone module only asks to be told; views are
@@ -216,6 +228,8 @@ export class WasmEngine {
     return new Float32Array(this.x.memory.buffer, this.x.bd_right(this.handle), this.maxFrames);
   }
   private samples = new Map<string, number[]>(); // "<stage>:<block id>" → WASM pointers to free
+  private previewBuffers: number[] = [];
+  private previewCapacity = 0;
 
   private constructor(x: Exports, sampleRate: number, seed: number) {
     this.x = x;
@@ -263,6 +277,62 @@ export class WasmEngine {
       if (pr) this.x.bd_free(pr);
     }
     return ok;
+  }
+
+  /** The sample search's preview: room for `capacity` frames, filled by previewWrite as they
+   * decode. Replaces the one playing. */
+  previewStart(capacity: number, sampleRate: number, stereo: boolean): boolean {
+    this.previewStop();
+    const pl = this.x.bd_alloc(capacity),
+      pr = stereo ? this.x.bd_alloc(capacity) : 0;
+    if (!pl || (stereo && !pr)) {
+      if (pl) this.x.bd_free(pl);
+      return false;
+    }
+    this.previewBuffers = stereo ? [pl, pr] : [pl];
+    this.previewCapacity = capacity;
+    this.x.bd_preview_play(this.handle, pl, pr, capacity, sampleRate);
+    return true;
+  }
+
+  /** Decoded frames from `offset`; frames before `offset + left.length` are then ready to play. */
+  previewWrite(
+    offset: number,
+    left: Float32Array,
+    right: Float32Array | undefined,
+    complete: boolean,
+  ) {
+    const [pl, pr] = this.previewBuffers;
+    if (!pl) return;
+    const frames = Math.max(0, Math.min(left.length, this.previewCapacity - offset));
+    new Float32Array(this.x.memory.buffer, pl, this.previewCapacity).set(
+      left.subarray(0, frames),
+      offset,
+    );
+    if (pr)
+      new Float32Array(this.x.memory.buffer, pr, this.previewCapacity).set(
+        (right ?? left).subarray(0, frames),
+        offset,
+      );
+    this.x.bd_preview_ready(this.handle, offset + frames, complete ? 1 : 0);
+  }
+
+  previewStop(): void {
+    this.x.bd_preview_stop(this.handle);
+    for (const pointer of this.previewBuffers) this.x.bd_free(pointer);
+    this.previewBuffers = [];
+    this.previewCapacity = 0;
+  }
+
+  /** Adds the preview to the output the last process call returned (after the Recorder took it). */
+  mixPreview(frames: number): { left: Float32Array; right: Float32Array } {
+    this.x.bd_preview_mix(this.handle, frames);
+    return { left: this.left.subarray(0, frames), right: this.right.subarray(0, frames) };
+  }
+
+  /** [state (0 idle, 1 waiting for audio, 2 playing), seconds played]. */
+  preview(): [number, number] {
+    return [this.x.bd_preview_state(this.handle), this.x.bd_preview_seconds(this.handle)];
   }
 
   push(command: Command): boolean {

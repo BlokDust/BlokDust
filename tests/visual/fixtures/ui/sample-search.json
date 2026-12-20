@@ -1,5 +1,6 @@
 {
-  "description": "Sample options \u2192 sample row \u2192 v1's search panel (SoundcloudPanel), typed search 'rain', 7 results (mocked on both sides)",
+  "retired": "Owner, 2026-12-20: v1's paged search results are replaced by one scrolling list that loads more near its end; each row plays a preview and its ∨ loads the sound. Its look is reviewed by the owner from screenshots; ui-regressions sample-search-previews and sample-search-phone check its behaviour.",
+  "description": "Sample options → sample row → v1's search panel (SoundcloudPanel), typed search 'rain', 7 results (mocked on both sides)",
   "composition": {
     "Composition": [
       {

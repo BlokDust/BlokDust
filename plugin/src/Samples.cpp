@@ -1,5 +1,7 @@
 #include "Samples.h"
 
+#include <array>
+
 namespace blokdust::plugin {
 
 namespace {
@@ -88,6 +90,77 @@ void SampleLoader::loadUrl(const std::string& url, nlohmann::json ref, std::int6
         }
         onMessageThread(std::move(onDone), sample, err);
       });
+}
+
+namespace {
+// An MP3 reader counts the frames its header promises and reads silence past the bytes it has:
+// read until those run out.
+juce::int64 arrivedFrames(juce::AudioFormatReader& reader, juce::MemoryInputStream& bytes) {
+  constexpr int kStep = 4096;
+  juce::AudioBuffer<float> scratch(static_cast<int>(std::max(1u, reader.numChannels)), kStep);
+  juce::int64 at = 0;
+  while (at < reader.lengthInSamples) {
+    reader.read(&scratch, 0, kStep, at, true, reader.numChannels > 1);
+    if (bytes.isExhausted())
+      break;
+    at += kStep;
+  }
+  return std::min(at, reader.lengthInSamples);
+}
+}  // namespace
+
+void SampleLoader::streamUrl(const std::string& url, std::int64_t maxBytes,
+                             StreamProgress progress) {
+  // NOLINTNEXTLINE(bugprone-exception-escape): copying its strings throws only out of memory
+  streams_.addJob([this, url, maxBytes, onProgress = std::move(progress)]() {
+    constexpr std::size_t kFirstBytes = 16 * 1024, kMoreBytes = 48 * 1024;
+    const auto opts = juce::URL::InputStreamOptions(juce::URL::ParameterHandling::inAddress)
+                          .withConnectionTimeoutMs(20000)
+                          .withExtraHeaders("Range: bytes=0-" + juce::String(maxBytes));
+    auto in = juce::URL(juce::String(url)).createInputStream(opts);
+    if (!in) {
+      onProgress(nullptr, 0, true);
+      return;
+    }
+    juce::AudioFormat* mp3 = nullptr;
+    for (int i = 0; i < formats_.getNumKnownFormats(); ++i)
+      if (formats_.getKnownFormat(i)->getFormatName() == "MP3 file")
+        mp3 = formats_.getKnownFormat(i);
+    juce::MemoryBlock bytes;
+    std::array<char, 8192> chunk{};
+    std::size_t decodeAt = kFirstBytes;
+    for (;;) {
+      const int got = in->read(chunk.data(), static_cast<int>(chunk.size()));
+      if (got > 0)
+        bytes.append(chunk.data(), static_cast<std::size_t>(got));
+      const bool complete = got <= 0 || in->isExhausted();
+      if (!complete && bytes.getSize() < decodeAt)
+        continue;
+      decodeAt = bytes.getSize() + kMoreBytes;
+      auto* memory = new juce::MemoryInputStream(bytes, false);
+      std::unique_ptr<juce::AudioFormatReader> reader(mp3 ? mp3->createReaderFor(memory, true)
+                                                          : nullptr);
+      const bool whole = complete && static_cast<std::int64_t>(bytes.getSize()) != maxBytes + 1;
+      juce::int64 frames = !reader ? 0
+                           : whole ? reader->lengthInSamples
+                                   : arrivedFrames(*reader, *memory);
+      if (!reader) {
+        delete memory;
+        if (!complete)
+          continue;
+        reader.reset(
+            formats_.createReaderFor(std::make_unique<juce::MemoryInputStream>(bytes, false)));
+        frames = reader ? reader->lengthInSamples : 0;
+      }
+      if (frames > 0) {
+        if (!onProgress(reader.get(), frames, complete) || complete)
+          return;
+      } else if (complete) {
+        onProgress(nullptr, 0, true);
+        return;
+      }
+    }
+  });
 }
 
 nlohmann::json SampleLoader::fingerprint(const juce::File& file) {

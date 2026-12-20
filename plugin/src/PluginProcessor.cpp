@@ -198,6 +198,8 @@ void BlokDustProcessor::render(juce::AudioBuffer<float>& buffer, int from, int t
     measureLevel(left + done, chunk);
     if (recording_.load(std::memory_order_relaxed))
       captureRecording(left + done, right, chunk);
+    preview_.mix(left + done, right, static_cast<std::uint32_t>(chunk), sampleRate_,
+                 engine_->masterGain());
     done += chunk;
   }
 }
@@ -236,6 +238,8 @@ void BlokDustProcessor::idleTick() noexcept {
     const int n = std::min(frames, idleBuf_.getNumSamples());
     engine_->process(nullptr, nullptr, idleBuf_.getWritePointer(0), idleBuf_.getWritePointer(1),
                      static_cast<std::uint32_t>(n));
+    preview_.mix(idleBuf_.getWritePointer(0), idleBuf_.getWritePointer(1),
+                 static_cast<std::uint32_t>(n), sampleRate_, engine_->masterGain());
     frames -= n;
   }
   engine_->clearEvents();
@@ -982,80 +986,7 @@ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() {
   return new blokdust::plugin::BlokDustProcessor();
 }
 
-// ---- Recorder and SampleGen in the plugin (owner, Logic): their audio becomes a file the DAW
-// project references ----
 namespace blokdust::plugin {
-namespace {
-juce::File blokdustFolder(const char* sub) {
-  auto dir = patchfiles::root().getChildFile(sub);  // ~/Music/BlokDust, or the App Group on iPad
-  dir.createDirectory();
-  return dir;
-}
-juce::File writeWav(const juce::File& dir, const juce::String& stem,
-                    const std::vector<std::vector<float>>& ch, double sr) {
-  if (ch.empty() || ch[0].empty())
-    return {};
-  auto file = dir.getNonexistentChildFile(
-      stem + " " + juce::Time::getCurrentTime().formatted("%Y-%m-%d %H-%M-%S"), ".wav", false);
-  juce::AudioBuffer<float> buf(static_cast<int>(ch.size()), static_cast<int>(ch[0].size()));
-  for (std::size_t c = 0; c < ch.size(); ++c)
-    buf.copyFrom(static_cast<int>(c), 0, ch[c].data(), static_cast<int>(ch[c].size()));
-  juce::WavAudioFormat wav;
-  std::unique_ptr<juce::OutputStream> out(new juce::FileOutputStream(file));
-  std::unique_ptr<juce::AudioFormatWriter> w(
-      wav.createWriterFor(out, juce::AudioFormatWriterOptions{}
-                                   .withSampleRate(sr)
-                                   .withNumChannels(buf.getNumChannels())
-                                   .withBitsPerSample(24)));
-  if (!w || !w->writeFromAudioSampleBuffer(buf, 0, buf.getNumSamples()))
-    return {};
-  return file;
-}
-}  // namespace
-
-void BlokDustProcessor::drainRecording() {
-  int s1 = 0, n1 = 0, s2 = 0, n2 = 0;
-  recFifo_.prepareToRead(recFifo_.getNumReady(), s1, n1, s2, n2);
-  for (int c = 0; c < 2; ++c) {
-    auto& v = recorded_[static_cast<std::size_t>(c)];
-    const float* d = recFifoBuf_.getReadPointer(c);
-    v.insert(v.end(), d + s1, d + s1 + n1);
-    v.insert(v.end(), d + s2, d + s2 + n2);
-  }
-  recFifo_.finishedRead(n1 + n2);
-}
-
-void BlokDustProcessor::setRecording(BlockId id, bool on, BlockId stage) {
-  if (on) {
-    if (recording_.load() || sampleRate_ <= 0.0)
-      return;
-    recorded_[0].clear();
-    recorded_[1].clear();
-    recFifo_.reset();
-    recordingBlock_ = id;
-    recordingStage_ = stage;
-    recording_.store(true);
-    recDrain_.startTimerHz(20);
-    return;
-  }
-  if (!recording_.exchange(false))
-    return;
-  recDrain_.stopTimer();
-  drainRecording();
-  const auto file = writeWav(blokdustFolder("Recordings"), "BlokDust Recording",
-                             {recorded_[0], recorded_[1]}, sampleRate_);
-  recorded_[0].clear();
-  recorded_[1].clear();
-  if (file.existsAsFile())
-    loadFile(recordingBlock_, file, recordingStage_);
-}
-
-void BlokDustProcessor::useGenerated(BlockId id, const std::vector<float>& mono, double sampleRate,
-                                     BlockId stage) {
-  const auto file = writeWav(blokdustFolder("SampleGen"), "BlokDust SampleGen", {mono}, sampleRate);
-  if (file.existsAsFile())
-    loadFile(id, file, stage);
-}
 
 void BlokDustProcessor::revealSample(BlockId id, BlockId stage) {
   const auto key = keyOf(stage, id);

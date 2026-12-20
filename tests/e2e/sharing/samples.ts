@@ -111,6 +111,25 @@ export const sampleTests: SharingTests = {
       );
       await new Promise((resolve) => setTimeout(resolve, wait));
     }
+    if (!remote) {
+      const page = async (pageNo: number) =>
+        (await (await fetch(`${base}/api/freesound/search?q=pages&page=${pageNo}`)).json()) as {
+          page: number;
+          more: boolean;
+          results: { id: number }[];
+        };
+      const [first, second, last, beyond] = await Promise.all([1, 2, 3, 99].map(page));
+      check(
+        'search pages: each page its own sounds, `more` until the last (SPEC-SHARING-BACKEND R15)',
+        first.more &&
+          second.more &&
+          !last.more &&
+          second.page === 2 &&
+          first.results[0]?.id !== second.results[0]?.id &&
+          beyond.page === 20,
+        { pages: [first, second, last, beyond].map((one) => [one.page, one.more]) },
+      );
+    }
     // A Sample next to a Power block (v1 composition import, DATA-0004).
     const comp = {
       Composition: [
@@ -211,10 +230,10 @@ export const sampleTests: SharingTests = {
       );
     }
 
-    // Pick the first result (v1 row 1: 40 units tall from centerY − 98).
+    // Load the first result with its ∨.
     const [rx, ry] = await v1Css(
       a,
-      `(s, A, u) => [A.Width / 2, s.scene.SoundcloudPanel.OffsetY + A.Height / 2 - 78 * u]`,
+      `(s) => { const r = s.scene.SoundcloudPanel.rowPoints(0); return [r.load, r.y]; }`,
     );
     await a.mouse.move(rx, ry);
     await a.waitForTimeout(100);

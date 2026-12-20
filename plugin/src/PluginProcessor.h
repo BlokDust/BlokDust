@@ -19,6 +19,7 @@
 #include "WebViewDrops.h"
 #include "blokdust/engine.hpp"
 #include "blokdust/mpe.hpp"
+#include "blokdust/preview.hpp"
 
 namespace blokdust::plugin {
 
@@ -185,6 +186,10 @@ class BlokDustProcessor : public juce::AudioProcessor, private juce::AsyncUpdate
   /// user, permalink}.
   void loadFreesound(BlockId id, const nlohmann::json& ref, const nlohmann::json& display,
                      double maxSeconds, BlockId stage = 0);
+  /// Stream a Freesound preview into the output after the Recorder's tap, replacing any playing.
+  /// Snapshots carry `ticket` once it plays, and again with the idle state when it ends or fails.
+  void previewUrl(const std::string& url, int ticket);
+  void stopPreview();
   /// What the UI shows for every sampler: [{id, track, duration, preview, missing, loading}].
   nlohmann::json sampleInfos() const;
   std::function<void(const nlohmann::json&)> onSampleInfo;  // set by the editor (message thread)
@@ -288,6 +293,18 @@ class BlokDustProcessor : public juce::AudioProcessor, private juce::AsyncUpdate
       false};           // host mode was chosen: apply the transport's power at the next block
   int hostPower_ = -1;  // the power host mode last applied (audio thread); -1: not in host mode
   SampleLoader loader_;
+  struct PreviewAudio {
+    juce::AudioBuffer<float> audio;
+    PreviewSource source;
+    std::uint32_t written = 0;
+  };
+  Preview preview_;                             // audio thread; play() under the callback lock
+  std::shared_ptr<PreviewAudio> previewAudio_;  // message thread: what preview_ plays
+  std::atomic<int> previewGen_{0};
+  std::atomic<int> previewTicket_{0};
+  bool streamPreview(const std::shared_ptr<PreviewAudio>& audio, int gen, int ticket,
+                     juce::AudioFormatReader* decoded, juce::int64 frames, bool complete);
+  void endPreview(int ticket);
   std::map<std::string, std::shared_ptr<LoadedSample>>
       samples_;  // by patch block id; kept alive while attached
   std::set<std::string> missing_, loading_;

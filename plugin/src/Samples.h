@@ -28,17 +28,28 @@ struct LoadedSample {
 };
 
 using SampleResult = std::function<void(std::shared_ptr<LoadedSample> ok, std::string error)>;
+/// The audio decoded so far and how many of its frames have arrived (nullptr: the download or
+/// decoding failed), and whether all of it has. Returning false stops the download.
+using StreamProgress =
+    std::function<bool(juce::AudioFormatReader* decoded, juce::int64 frames, bool complete)>;
 
 class SampleLoader {
  public:
   SampleLoader() { formats_.registerBasicFormats(); }
-  ~SampleLoader() { pool_.removeAllJobs(true, 5000); }
+  ~SampleLoader() {
+    streams_.removeAllJobs(true, 5000);
+    pool_.removeAllJobs(true, 5000);
+  }
 
   /// Decode an audio file (any format JUCE reads: WAV, AIFF, FLAC, Ogg, MP3, CAF/M4A on macOS).
   void loadFile(const juce::File& file, SampleResult done);
   /// Download (first `maxBytes` when > 0: the Convolver uses 2.5 s) and decode a Freesound preview.
   void loadUrl(const std::string& url, nlohmann::json ref, std::int64_t maxBytes,
                SampleResult done);
+
+  /// Download the first `maxBytes` of `url` on a pool of its own, where `progress` runs. An MP3 is
+  /// decoded again each time more arrives; other formats once they have all arrived.
+  void streamUrl(const std::string& url, std::int64_t maxBytes, StreamProgress progress);
 
   /// DATA-0005 fingerprint, identical to the web's: size + SHA-256 of the first and last 64 KB.
   static nlohmann::json fingerprint(const juce::File& file);
@@ -57,6 +68,7 @@ class SampleLoader {
   std::shared_ptr<LoadedSample> decode(std::unique_ptr<juce::InputStream> in, std::string& error);
   juce::AudioFormatManager formats_;
   juce::ThreadPool pool_{2};
+  juce::ThreadPool streams_{2};
 };
 
 /// v2's default sounds (web/src/patch/samples.ts DEFAULT_SOUNDS): CC0 Freesound previews for new

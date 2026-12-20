@@ -423,6 +423,16 @@ export function test() {
       expected: 'all checks true',
     });
   }
+  // The sample search's preview: a Freesound MP3 decoded as it streams in, its start unchanged.
+  {
+    const { answer, stderr } = selfTest('--selftest-preview');
+    renders.push({
+      case: 'preview: a Freesound MP3 decodes as it streams',
+      ok: answer.ok === true,
+      audioHash: JSON.stringify(answer.checks ?? stderr),
+      expected: 'all checks true',
+    });
+  }
   // Patch files (save, list) and the Open / Insert merge the processor applies.
   {
     const { answer, stderr } = selfTest('--selftest-patches');
