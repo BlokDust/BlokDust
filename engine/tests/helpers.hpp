@@ -30,6 +30,22 @@ inline std::vector<float> render(Engine& engine, std::int64_t frames, std::uint3
   return out;
 }
 
+struct Stereo {
+  std::vector<float> l, r;
+};
+
+inline Stereo renderStereo(Engine& engine, std::int64_t frames, std::uint32_t block = 128) {
+  Stereo out{std::vector<float>(static_cast<std::size_t>(frames)),
+             std::vector<float>(static_cast<std::size_t>(frames))};
+  std::int64_t done = 0;
+  while (done < frames) {
+    const auto n = static_cast<std::uint32_t>(std::min<std::int64_t>(block, frames - done));
+    engine.process(out.l.data() + done, out.r.data() + done, n);
+    done += n;
+  }
+  return out;
+}
+
 inline std::uint64_t hashAudio(const std::vector<float>& v) {
   return hash::audio(v);
 }

@@ -59,7 +59,7 @@ void Engine::renderGranular(Block& block, int n) noexcept BLOKDUST_NONBLOCKING {
     for (auto& vo : block.voices)
       if (vo.glideLeft > 0)
         vo.pitch = --vo.glideLeft ? vo.pitch + vo.glideStep : vo.glideTo;
-    double sum = 0.0;
+    double sumL = 0.0, sumR = 0.0;
     for (auto& g : block.grains) {
       if (!g.on)
         continue;
@@ -73,13 +73,15 @@ void Engine::renderGranular(Block& block, int n) noexcept BLOKDUST_NONBLOCKING {
       const std::uint32_t k1 = std::min<std::uint32_t>(k + 1, block.sampleFrames - 1);
       const double sl = block.sampleL[k] + f * (block.sampleL[k1] - block.sampleL[k]),
                    sr = block.sampleR[k] + f * (block.sampleR[k1] - block.sampleR[k]);
-      sum += 0.5 * (sl + sr) * e;
+      sumL += sl * e;
+      sumR += sr * e;
       g.pos += g.rate;
       if (++g.age >= g.len || g.pos >= block.sampleFrames - 1)
         g.on = false;
     }
-    const double env = lead->env.next();
-    chainL_[i] += static_cast<float>(sum * env * kSourceGain * glideGain(*lead));
+    const double env = lead->env.next(), gg = glideGain(*lead);
+    chainL_[i] += static_cast<float>(sumL * env * kSourceGain * gg);
+    chainR_[i] += static_cast<float>(sumR * env * kSourceGain * gg);
   }
 }
 int Engine::monitors(Monitor* out, int max) const noexcept BLOKDUST_NONBLOCKING {
