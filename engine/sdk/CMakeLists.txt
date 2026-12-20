@@ -4,6 +4,7 @@ add_library(blokdust_sdk STATIC src/blokdust.cpp src/instrument.cpp)
 add_library(BlokDust::sdk ALIAS blokdust_sdk)
 target_include_directories(blokdust_sdk PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
 target_link_libraries(blokdust_sdk PRIVATE blokdust_patch)
+target_compile_features(blokdust_sdk INTERFACE cxx_std_17)
 target_compile_definitions(blokdust_sdk PRIVATE BD_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
   BD_VERSION_MINOR=${PROJECT_VERSION_MINOR} BD_VERSION_PATCH=${PROJECT_VERSION_PATCH})
 blokdust_strict_warnings(blokdust_sdk)

@@ -33,6 +33,59 @@ std::string tonePatch(int waveform, bool reverb) {
   return patch.dump();
 }
 
+using Message = std::array<std::uint8_t, 3>;
+
+/// Replays what is held at every point of `messages` into a fresh parser, which must then turn
+/// the rest of the stream into the same commands as the parser that heard it all.
+void checkReplay(const std::vector<Message>& messages, bool mpe) {
+  for (std::size_t split = 0; split <= messages.size(); ++split) {
+    INFO("split at " << split);
+    blokdust::MpeParser played(7), replayed(7);
+    played.setSettings({mpe, 48.0, 2.0});
+    replayed.setSettings({mpe, 48.0, 2.0});
+    blokdust::sdk::HeldMidi held;
+    std::vector<blokdust::Command> want, got;
+    const auto ignore = [](const blokdust::Command&) {
+    };
+    for (std::size_t i = 0; i < messages.size(); ++i) {
+      const auto [status, d1, d2] = messages[i];
+      if (i < split) {
+        played.message(status, d1, d2, 0, ignore);
+        held.message(status, d1, d2);
+        continue;
+      }
+      if (i == split)
+        held.replay([&](std::uint8_t replayStatus, std::uint8_t replay1, std::uint8_t replay2) {
+          replayed.message(replayStatus, replay1, replay2, 0, ignore);
+        });
+      played.message(status, d1, d2, 0,
+                     [&](const blokdust::Command& command) { want.push_back(command); });
+      replayed.message(status, d1, d2, 0,
+                       [&](const blokdust::Command& command) { got.push_back(command); });
+    }
+    REQUIRE(want.size() == got.size());
+    for (std::size_t i = 0; i < want.size(); ++i) {
+      CHECK(want[i].type == got[i].type);
+      CHECK(want[i].param == got[i].param);
+      CHECK(want[i].x == got[i].x);
+      CHECK(want[i].y == got[i].y);
+      CHECK(want[i].value == got[i].value);
+    }
+  }
+}
+
+std::vector<Message> rpn(std::uint8_t ch, std::uint8_t number, std::uint8_t value) {
+  const auto cc = static_cast<std::uint8_t>(0xB0 | ch);
+  return {{cc, 101, 0}, {cc, 100, number}, {cc, 6, value}};
+}
+
+std::vector<Message> join(std::initializer_list<std::vector<Message>> parts) {
+  std::vector<Message> out;
+  for (const auto& part : parts)
+    out.insert(out.end(), part.begin(), part.end());
+  return out;
+}
+
 struct SwapRun {
   Stereo out{kRate * 5};
   std::uint32_t swapAt = kRate / 2;
@@ -114,46 +167,87 @@ TEST_CASE(
     if (file.path().extension() != ".json")
       continue;
     ++streams;
+    INFO(file.path().filename().string());
     std::ifstream in(file.path());
     const auto stream = nlohmann::json::parse(in);
-    const auto& messages = stream["messages"];
-    const bool mpe = stream["settings"].value("mpe", false);
-    for (std::size_t split = 0; split <= messages.size(); ++split) {
-      INFO(file.path().filename().string() << " split at " << split);
-      blokdust::MpeParser played(7), replayed(7);
-      played.setSettings({mpe, 48.0, 2.0});
-      replayed.setSettings({mpe, 48.0, 2.0});
-      blokdust::sdk::HeldMidi held;
-      std::vector<blokdust::Command> want, got;
-      const auto ignore = [](const blokdust::Command&) {
-      };
-      for (std::size_t i = 0; i < messages.size(); ++i) {
-        const auto& message = messages[i];
-        const auto status = message[1].get<std::uint8_t>(), d1 = message[2].get<std::uint8_t>(),
-                   d2 = message[3].get<std::uint8_t>();
-        if (i < split) {
-          played.message(status, d1, d2, 0, ignore);
-          held.message(status, d1, d2);
-          continue;
-        }
-        if (i == split)
-          held.replay([&](std::uint8_t replayStatus, std::uint8_t replay1, std::uint8_t replay2) {
-            replayed.message(replayStatus, replay1, replay2, 0, ignore);
-          });
-        played.message(status, d1, d2, 0,
-                       [&](const blokdust::Command& command) { want.push_back(command); });
-        replayed.message(status, d1, d2, 0,
-                         [&](const blokdust::Command& command) { got.push_back(command); });
-      }
-      REQUIRE(want.size() == got.size());
-      for (std::size_t i = 0; i < want.size(); ++i) {
-        CHECK(want[i].type == got[i].type);
-        CHECK(want[i].param == got[i].param);
-        CHECK(want[i].x == got[i].x);
-        CHECK(want[i].y == got[i].y);
-        CHECK(want[i].value == got[i].value);
-      }
-    }
+    std::vector<Message> messages;
+    for (const auto& message : stream["messages"])
+      messages.push_back({message[1].get<std::uint8_t>(), message[2].get<std::uint8_t>(),
+                          message[3].get<std::uint8_t>()});
+    checkReplay(messages, stream["settings"].value("mpe", false));
   }
   CHECK(streams >= 3);
+}
+
+TEST_CASE(
+    "SPEC-ARCHITECTURE-ENGINE-SDK R6: replay leaves each channel's RPN selection as the "
+    "player left it") {
+  checkReplay(join({rpn(1, 0, 12),
+                    {{0xB1, 101, 127}, {0xB1, 100, 127}, {0xB1, 6, 40}},
+                    {{0x91, 60, 100}, {0xE1, 0, 80}}}),
+              true);
+}
+
+TEST_CASE(
+    "SPEC-ARCHITECTURE-ENGINE-SDK R6: replay keeps the zones and bend ranges the parser "
+    "keeps") {
+  const std::vector<Message> play{{0x9E, 60, 100}, {0x96, 64, 100}, {0xEF, 0, 100}, {0xE0, 0, 100}};
+  SECTION("configuring one zone keeps the other master's range") {
+    checkReplay(join({rpn(15, 6, 5), rpn(15, 0, 12), rpn(0, 6, 8), play}), true);
+  }
+  SECTION("a zone shrunk to fit the other stays shrunk") {
+    checkReplay(join({rpn(0, 6, 10), rpn(15, 6, 10), rpn(15, 6, 0), play}), true);
+  }
+  SECTION("a master range goes with its zone") {
+    checkReplay(join({rpn(0, 0, 7), rpn(15, 6, 15), rpn(15, 6, 0), play}), true);
+  }
+}
+
+TEST_CASE(
+    "SPEC-ARCHITECTURE-ENGINE-SDK R6: replay presses held notes in the order pressed, each "
+    "with its key pressure") {
+  blokdust::sdk::HeldMidi held;
+  for (const Message& message : std::vector<Message>{{0x92, 67, 90},
+                                                     {0x91, 60, 100},
+                                                     {0xA2, 67, 30},
+                                                     {0xA1, 60, 50},
+                                                     {0xD1, 70, 0},
+                                                     {0x93, 64, 80}})
+    held.message(message[0], message[1], message[2]);
+  std::array<Message, 8> notes{};
+  std::size_t count = 0;
+  held.replay([&](std::uint8_t status, std::uint8_t d1, std::uint8_t d2) {
+    if (((status & 0xF0) == 0x90 || (status & 0xF0) == 0xA0) && count < notes.size())
+      notes[count++] = {status, d1, d2};
+  });
+  CHECK(std::vector<Message>(notes.begin(), notes.begin() + static_cast<std::ptrdiff_t>(count)) ==
+        std::vector<Message>{{0x92, 67, 90}, {0xA2, 67, 30}, {0x91, 60, 100}, {0x93, 64, 80}});
+}
+
+TEST_CASE("SPEC-ARCHITECTURE-ENGINE-SDK R5: a load made during a crossfade plays") {
+  bd::Instrument instrument({kRate, kBlock, 0});
+  REQUIRE(instrument.load(tonePatch(0, false)).empty());
+  const std::vector<Midi> chord{{0, {0x91, 60, 100}}, {0, {0x92, 67, 100}}};
+  Stereo out(kRate * 2);
+  play(instrument, chord, out, 0, kRate / 2, kBlock);
+  REQUIRE(instrument.load(tonePatch(2, false)).empty());
+  play(instrument, {}, out, kRate / 2, kRate / 2 + kBlock, kBlock);
+  const nlohmann::json silent = {
+      {"format", "blokdust.patch"},
+      {"version", 2},
+      {"blocks", {{{"id", "midi"}, {"type", "input.midi-controller"}, {"x", 0}, {"y", 0}}}}};
+  REQUIRE(instrument.load(silent.dump()).empty());
+  play(instrument, {}, out, kRate / 2 + kBlock, kRate * 2, kBlock);
+  CHECK(peak(out.left, kRate, kRate * 2) < 1e-6f);
+}
+
+TEST_CASE("SPEC-ARCHITECTURE-ENGINE-SDK R5: a successful load lists what it dropped") {
+  bd::Instrument instrument({kRate, kBlock, 0});
+  nlohmann::json patch = nlohmann::json::parse(tonePatch(0, false));
+  std::string dropped = "not set";
+  REQUIRE(instrument.load(patch.dump(), &dropped).empty());
+  CHECK(dropped.empty());
+  patch["blocks"][1]["params"]["fromTheFuture"] = 1;
+  REQUIRE(instrument.load(patch.dump(), &dropped).empty());
+  CHECK(dropped.find("fromTheFuture") != std::string::npos);
 }

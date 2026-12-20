@@ -46,11 +46,16 @@ class Instrument {
   explicit operator bool() const noexcept { return handle_ != nullptr; }
   bd_instrument* get() const noexcept { return handle_; }
 
-  /// Off the audio thread. Returns the reason the patch did not load, or an empty string.
-  std::string load(std::string_view json) {
-    std::array<char, 256> error{};
-    if (bd_instrument_load(handle_, json.data(), json.size(), error.data(), error.size()) == BD_OK)
+  /// Off the audio thread. Returns the reason the patch did not load, or an empty string; on
+  /// success `dropped` gets what this version left out of the patch, one per line.
+  std::string load(std::string_view json, std::string* dropped = nullptr) {
+    std::array<char, 1024> error{};
+    if (bd_instrument_load(handle_, json.data(), json.size(), error.data(), error.size()) ==
+        BD_OK) {
+      if (dropped != nullptr)
+        *dropped = error.data();
       return {};
+    }
     return error[0] != '\0' ? std::string(error.data()) : std::string("not loaded");
   }
 

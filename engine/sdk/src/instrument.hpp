@@ -20,6 +20,7 @@ struct World {
   std::vector<std::unique_ptr<Engine>> stages;
   std::unique_ptr<Engine> engine;
   MidiRouter router;
+  World* nextRetired = nullptr;
 };
 
 class Instrument {
@@ -38,6 +39,7 @@ class Instrument {
 
  private:
   std::unique_ptr<World> build(const char* json, std::size_t size, std::string& error) const;
+  void freeRetired() noexcept;
   void takePending() noexcept BLOKDUST_NONBLOCKING;
   void allNotesOff() noexcept BLOKDUST_NONBLOCKING;
   void renderPiece(const bd_midi_event* events, std::uint32_t count, std::uint32_t start,
@@ -54,7 +56,7 @@ class Instrument {
 
   std::mutex loading_;
   std::atomic<World*> pending_{nullptr};
-  std::atomic<World*> retired_{nullptr};
+  std::atomic<World*> retired_{nullptr};  // faded out, freed by the next load or destroy
   std::atomic<bool> notesOff_{false};
 
   World* current_ = nullptr;

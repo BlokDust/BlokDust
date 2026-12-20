@@ -13,11 +13,11 @@ Other products play BlokDust patches through `blokdust.h` without seeing the eng
 
 ## Requirements
 - **R1.** Consumers MUST see only `blokdust.h` (a C ABI, valid C and C++) and its header-only C++ wrapper. Building against the SDK target MUST NOT make the engine's headers or nlohmann_json includable. The library MUST be static.
-- **R2.** `bd_version()` MUST return the BlokDust release. Within one version, the same patch, MIDI and config MUST give bit-identical audio, identical to driving the engine directly with the same host loop.
+- **R2.** `bd_version()` MUST return the BlokDust release. Within one version, the same patch, MIDI and config MUST give audio bit-identical to driving the engine directly.
 - **R3.** The instrument's config MUST carry sample rate, largest block and polyphony. Polyphony MUST reach the engine's polyphony setting; leaving it unset keeps the engine's default.
-- **R4.** Every MIDI Input block in the patch MUST hear every MIDI event through its own MIDI/MPE parser, with the render split at each event's offset. A process call longer than the largest block MUST be rendered in pieces with the same result.
-- **R5.** A load MUST build the patch off the audio thread, and process MUST never allocate, lock or block (checked by `-Wfunction-effects` and RealtimeSanitizer). A load while playing MUST crossfade from the old patch without a click, and the old patch MUST be freed off the audio thread. A failed load MUST leave the playing patch and say why. Of loads made before the audio thread runs, the last MUST play.
-- **R6.** Notes held across a load MUST play on in the new patch with their MPE state (zones, bend ranges, bend, slide, pressure), and letting them go later MUST release them. No note may be left sounding.
+- **R4.** Each MIDI Input block the BlokDust plugin drives MUST hear every MIDI event through its own parser, with the render split at each event's offset. A process call longer than the largest block MUST be rendered in pieces with the same result.
+- **R5.** A load MUST build the patch off the audio thread, and process MUST never allocate, lock or block (checked by `-Wfunction-effects` and RealtimeSanitizer). A load while playing MUST crossfade from the old patch without a click, and the old patch MUST be freed off the audio thread. A failed load MUST keep the playing patch and say why; a successful one MUST list what it dropped. The last load MUST play, even mid-crossfade.
+- **R6.** Notes held across a load MUST play on in the new patch in the order pressed, with their MPE state (zones, bend ranges, bend, slide, pressure), and releasing them later MUST stop them. No note may be left sounding.
 - **R7.** Instances MUST share no mutable state: two in one process render as each would alone.
 - **R8.** All notes off MUST release every held note, and MAY be called from any thread.
 

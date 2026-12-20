@@ -17,7 +17,7 @@ namespace {
 constexpr std::uint32_t kSampleRate = 48000;
 constexpr std::uint32_t kBlock = 256;
 
-void writeWav(const std::string& path, const std::vector<float>& left,
+bool writeWav(const std::string& path, const std::vector<float>& left,
               const std::vector<float>& right) {
   std::ofstream out(path, std::ios::binary);
   const auto put = [&out](std::uint32_t value, int bytes) {
@@ -43,6 +43,8 @@ void writeWav(const std::string& path, const std::vector<float>& left,
           static_cast<std::int16_t>(std::lround(std::fmax(-1.0, std::fmin(1.0, sample)) * 32767.0));
       put(static_cast<std::uint16_t>(pcm), 2);
     }
+  out.close();
+  return !out.fail();
 }
 
 }  // namespace
@@ -84,8 +86,10 @@ int run(int argc, char** argv) {
   const std::uint32_t version = bd::version();
   std::printf("{\"version\":\"%u.%u.%u\",\"peak\":%.4f}\n", version >> 16, (version >> 8) & 0xFF,
               version & 0xFF, static_cast<double>(peak));
-  if (argc > 2)
-    writeWav(argv[2], left, right);
+  if (argc > 2 && !writeWav(argv[2], left, right)) {
+    std::fprintf(stderr, "could not write %s\n", argv[2]);
+    return 1;
+  }
   return peak > 0.0f ? 0 : 1;
 }
 

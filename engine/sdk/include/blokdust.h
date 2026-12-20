@@ -54,13 +54,13 @@ typedef struct bd_midi_event {
 /* Off the audio thread. Returns NULL when the config is invalid or memory runs out. */
 bd_instrument* bd_instrument_create(const bd_instrument_config* config);
 
-/* Off the audio thread, even while it plays: builds a patch (v2 JSON) to crossfade to, keeping
- * held notes. On failure the playing patch stays and `error` says why. */
+/* Off the audio thread, even while playing: builds a patch (v2 JSON) to crossfade to. `error`
+ * gets why it failed (the old patch plays on), or on success what was dropped, one per line. */
 bd_status bd_instrument_load(bd_instrument* instrument, const char* json, size_t json_size,
                              char* error, size_t error_size);
 
-/* Audio thread (one at a time); never allocates, locks or blocks. Every MIDI Input block in the
- * patch hears `events` at their offsets. Silence until a patch is loaded. */
+/* Audio thread (one at a time); never allocates, locks or blocks. The patch's top-level MIDI
+ * Input blocks hear `events` at their offsets, as in the BlokDust plugin. Silence until loaded. */
 void bd_instrument_process(bd_instrument* instrument, const bd_midi_event* events,
                            uint32_t event_count, float* left, float* right,
                            uint32_t frames) BD_NONBLOCKING;

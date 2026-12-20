@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <new>
+#include <utility>
 
 #include <nlohmann/json.hpp>
 
@@ -23,9 +24,15 @@ Instrument::Instrument(int sampleRate, std::uint32_t maxBlock, int polyphony)
 
 Instrument::~Instrument() {
   delete pending_.exchange(nullptr);
-  delete retired_.exchange(nullptr);
+  freeRetired();
   delete fading_;
   delete current_;
+}
+
+void Instrument::freeRetired() noexcept {
+  World* world = retired_.exchange(nullptr, std::memory_order_acquire);
+  while (world != nullptr)
+    delete std::exchange(world, world->nextRetired);
 }
 
 std::unique_ptr<World> Instrument::build(const char* json, std::size_t size,
@@ -38,6 +45,8 @@ std::unique_ptr<World> Instrument::build(const char* json, std::size_t size,
   patch::Loaded loaded;
   if (!patch::load(parsed, loaded, error))
     return nullptr;
+  for (const std::string& warning : loaded.warnings)
+    error += (error.empty() ? "" : "\n") + warning;
   auto world = std::make_unique<World>();
   EngineConfig config;
   config.sampleRate = sampleRate_;
@@ -69,7 +78,7 @@ bd_status Instrument::load(const char* json, std::size_t size, std::string& erro
   if (!world)
     return BD_ERROR_PATCH;
   const std::lock_guard lock(loading_);
-  delete retired_.exchange(nullptr, std::memory_order_acquire);
+  freeRetired();
   delete pending_.exchange(world.release(), std::memory_order_acq_rel);
   return BD_OK;
 }
@@ -91,7 +100,7 @@ void Instrument::send(std::uint8_t status, std::uint8_t d1,
 }
 
 void Instrument::takePending() noexcept BLOKDUST_NONBLOCKING {
-  if (fading_ != nullptr || retired_.load(std::memory_order_acquire) != nullptr)
+  if (fading_ != nullptr)
     return;
   World* next = pending_.exchange(nullptr, std::memory_order_acq_rel);
   if (next == nullptr)
@@ -107,7 +116,6 @@ void Instrument::takePending() noexcept BLOKDUST_NONBLOCKING {
 void Instrument::allNotesOff() noexcept BLOKDUST_NONBLOCKING {
   for (std::uint8_t ch = 0; ch < 16; ++ch)
     send(static_cast<std::uint8_t>(0xB0 | ch), 123, 0);
-  held_.releaseAll();
 }
 
 void Instrument::renderSpan(float* left, float* right, int frames) noexcept BLOKDUST_NONBLOCKING {
@@ -129,7 +137,11 @@ void Instrument::renderSpan(float* left, float* right, int frames) noexcept BLOK
     right[i] = right[i] * in + fadeRight_[i] * (1.0f - in);
   }
   if (fadePosition_ >= fadeLength_) {
-    retired_.store(fading_, std::memory_order_release);
+    World* head = retired_.load(std::memory_order_relaxed);
+    do
+      fading_->nextRetired = head;
+    while (!retired_.compare_exchange_weak(head, fading_, std::memory_order_release,
+                                           std::memory_order_relaxed));
     fading_ = nullptr;
   }
 }
