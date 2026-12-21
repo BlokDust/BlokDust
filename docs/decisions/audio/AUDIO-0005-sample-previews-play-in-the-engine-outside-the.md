@@ -15,7 +15,7 @@ page cannot play audio of its own into the host), start fast, and stay off the F
 Freesound's CDN take no API key, so playing them costs no quota; a search does.
 
 ## Decision
-We will play previews with one engine voice that is not part of the patch. The host streams the first 10 seconds of
+We will play previews with one engine voice that is not part of the patch. The host streams a capped start of
 the sound's preview file (an HTTP Range request), decodes what has arrived so far and hands the engine the frames as
 they come; the voice waits when it runs out and fades back in. Hosts mix the voice into their output at master volume
 after the Recorder takes its copy. Offline renders and videos use their own engine, which never previews.

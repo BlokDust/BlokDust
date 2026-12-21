@@ -132,11 +132,12 @@ export class SamplePanel extends SoundcloudPanel {
   }
 
   // ---- preview ----
-  /** The engine's preview, from each snapshot. */
-  hear(heard: PreviewHeard): void {
+  /** The engine's preview, from each snapshot; true when a preview just ended (redraw its row). */
+  hear(heard: PreviewHeard): boolean {
     this.heard = heard;
-    const previewing = this.previewing;
-    if (previewing?.ticket === heard[2] && heard[0] === IDLE) this.previewing = null;
+    if (this.previewing?.ticket !== heard[2] || heard[0] !== IDLE) return false;
+    this.previewing = null;
+    return true;
   }
   private rowPreview(track: FoundTrack): { loading: boolean; fraction: number } | null {
     const previewing = this.previewing;

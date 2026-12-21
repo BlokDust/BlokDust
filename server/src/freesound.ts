@@ -106,10 +106,20 @@ export async function search(env: Env, url: URL, ctx: ExecutionContext): Promise
     .map(normalise)
     .filter((freesoundSound): freesoundSound is FreesoundSound => !!freesoundSound);
   // Any origin may read it: the plugin's WebView page is not served by this Worker.
-  return json({ query: searchText, page, more: !!data.next, count: results.length, results }, 200, {
-    'cache-control': 'public, max-age=3600',
-    'access-control-allow-origin': '*',
-  });
+  return json(
+    {
+      query: searchText,
+      page,
+      more: page < MAX_PAGE && !!data.next,
+      count: results.length,
+      results,
+    },
+    200,
+    {
+      'cache-control': 'public, max-age=3600',
+      'access-control-allow-origin': '*',
+    },
+  );
 }
 
 /** GET /api/freesound/sounds/:id: one sound (a shared patch resolves its preview URL here). */

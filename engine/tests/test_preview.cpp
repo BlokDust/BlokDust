@@ -180,3 +180,17 @@ TEST_CASE("SPEC-SHARING-BACKEND R15a: the master volume an engine plays at is re
   render(*engine, 128);
   CHECK(engine->masterGain() == 0.5);
 }
+
+TEST_CASE("SPEC-SHARING-BACKEND R15a: a stop and a new preview before any output still fade out") {
+  auto audio = std::vector<float>(48000, 0.5f);
+  PreviewSource source{audio.data(), nullptr, static_cast<std::uint32_t>(audio.size()), kRate};
+  source.ready.store(48000);
+  PreviewSource next{audio.data(), nullptr, static_cast<std::uint32_t>(audio.size()), kRate};
+  Preview preview;
+  preview.play(&source);
+  mix(preview, 1200);
+  preview.play(nullptr);
+  preview.play(&next);
+  const auto after = mix(preview, 128);
+  CHECK(std::abs(after.l[0] - 0.5f) < 0.01f);
+}

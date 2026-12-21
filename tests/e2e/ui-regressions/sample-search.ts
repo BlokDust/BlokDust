@@ -90,6 +90,22 @@ const waitHeard = (page: Page, state: number) =>
     .then(() => true)
     .catch(() => false);
 
+/** Whether the list as drawn already matches a fresh redraw (nothing left stale on screen). */
+async function listUpToDate(page: Page) {
+  const clip = await page.evaluate(() => {
+    const pr = window.__bd_probe.v1App.Metrics.PixelRatio || 1,
+      first = window.__bd_probe.scene.SoundcloudPanel.rowPoints(0);
+    return { x: 300, y: first.y / pr - 30, width: 680, height: 200 };
+  });
+  const drawn = await page.screenshot({ clip });
+  await page.evaluate(() => {
+    window.__bd_probe.redraw();
+  });
+  await page.waitForTimeout(100);
+  const fresh = await page.screenshot({ clip });
+  return drawn.equals(fresh);
+}
+
 export const sampleSearchTests: Record<string, RegressionTest> = {
   /** A row previews its sound (a Range request), again stops it; close stops it; its ∨ loads it;
    * scrolling to the end loads more (SPEC-SHARING-BACKEND R15, R15a). */
@@ -302,5 +318,61 @@ export const sampleSearchTests: Record<string, RegressionTest> = {
     } finally {
       await context.close();
     }
+  },
+  /** A wheel scroll draws the moved list, with nothing else moving (SPEC-SHARING-BACKEND R15). */
+  async 'sample-search-wheel-redraws'(errors) {
+    const page = await open(browser, [blk(1, 'Sample', 0, 0)], errors);
+    await searchPads(page, 30, 1);
+    await page.waitForTimeout(1500);
+    const scroll = () =>
+      page.evaluate(
+        () =>
+          (
+            window.__bd_probe.scene.OptionsPanel.SelectedBlock as unknown as {
+              ResultsScroll: number;
+            }
+          ).ResultsScroll,
+      );
+    const before = await scroll();
+    const draws = await page.evaluate(async () => {
+      const scene = window.__bd_probe.scene,
+        draw = scene.draw.bind(scene);
+      let count = 0;
+      scene.draw = () => {
+        count++;
+        draw();
+      };
+      document.querySelector('#stage canvas:last-of-type')?.dispatchEvent(
+        new WheelEvent('wheel', {
+          deltaY: 200,
+          clientX: 640,
+          clientY: 400,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      scene.draw = draw;
+      return count;
+    });
+    const moved = (await scroll()) > before;
+    await page.close();
+    return [moved && draws > 0, { moved, draws }];
+  },
+  /** A preview that ends clears its row's progress (SPEC-SHARING-BACKEND R15a). */
+  async 'sample-preview-end-clears-row'(errors) {
+    cdn.seconds = 1;
+    const page = await open(browser, [blk(1, 'Sample', 0, 0)], errors);
+    await searchPads(page, 30, 1);
+    const row0 = await css(page, 0);
+    await page.mouse.click(row0.preview, row0.y);
+    const played = await waitHeard(page, 2);
+    await page.mouse.move(1260, 40);
+    const ended = await waitHeard(page, 0);
+    await page.waitForTimeout(600);
+    const upToDate = await listUpToDate(page);
+    await page.close();
+    cdn.seconds = 3;
+    return [played && ended && upToDate, { played, ended, upToDate }];
   },
 };

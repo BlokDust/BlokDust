@@ -112,22 +112,26 @@ export const sampleTests: SharingTests = {
       await new Promise((resolve) => setTimeout(resolve, wait));
     }
     if (!remote) {
-      const page = async (pageNo: number) =>
-        (await (await fetch(`${base}/api/freesound/search?q=pages&page=${pageNo}`)).json()) as {
+      const page = async (pageNo: number, query = 'pages') =>
+        (await (await fetch(`${base}/api/freesound/search?q=${query}&page=${pageNo}`)).json()) as {
           page: number;
           more: boolean;
           results: { id: number }[];
         };
-      const [first, second, last, beyond] = await Promise.all([1, 2, 3, 99].map(page));
+      const [first, second, last, beyond] = await Promise.all(
+        [1, 2, 3, 99].map(async (pageNo) => page(pageNo)),
+      );
+      const capped = await page(20, 'endless pages');
       check(
-        'search pages: each page its own sounds, `more` until the last (SPEC-SHARING-BACKEND R15)',
+        'search pages: each page its own sounds, `more` until the last or the cap (SPEC-SHARING-BACKEND R15)',
         first.more &&
           second.more &&
           !last.more &&
           second.page === 2 &&
           first.results[0]?.id !== second.results[0]?.id &&
-          beyond.page === 20,
-        { pages: [first, second, last, beyond].map((one) => [one.page, one.more]) },
+          beyond.page === 20 &&
+          !capped.more,
+        { pages: [first, second, last, beyond, capped].map((one) => [one.page, one.more]) },
       );
     }
     // A Sample next to a Power block (v1 composition import, DATA-0004).

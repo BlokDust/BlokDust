@@ -1,8 +1,9 @@
 // bd plugin test: build, validate, and load the built VST3 as a DAW does (golden hashes must match
 // native) and check the WebView editor builds the stage from the patch.
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { FX_VST3, HOST, VST3 } from './paths.ts';
 import { build } from './build.ts';
 import { validate } from './validate.ts';
@@ -46,8 +47,8 @@ function rawMidi(fixture: string): string[] {
 }
 
 /** A host self-test (`--selftest-…`): its answer, or none. */
-function selfTest(flag: string) {
-  const result = spawnSync(HOST, [flag], { encoding: 'utf8' });
+function selfTest(flag: string, ...args: string[]) {
+  const result = spawnSync(HOST, [flag, ...args], { encoding: 'utf8' });
   let answer: SelfTest = {};
   try {
     answer = lastJsonLine(result.stdout) as SelfTest;
@@ -55,6 +56,20 @@ function selfTest(flag: string) {
     // reported by the caller
   }
   return { answer, stderr: result.stderr };
+}
+
+/** A VBR MP3 like a Freesound preview, made with ffmpeg so the check needs no network. */
+function previewMp3(): string[] {
+  const file = resolve('.cache/plugin-preview.mp3');
+  mkdirSync(resolve('.cache'), { recursive: true });
+  const made = spawnSync('ffmpeg', [
+    ...['-loglevel', 'error', '-y', '-f', 'lavfi'],
+    ...['-i', 'sine=frequency=440:duration=20:sample_rate=44100'],
+    ...['-ac', '2', '-codec:a', 'libmp3lame', '-q:a', '5', file],
+  ]);
+  if (made.status === 0) return [pathToFileURL(file).href];
+  console.error('ffmpeg not found: the preview check streams the default Sample from Freesound');
+  return [];
 }
 
 export function test() {
@@ -423,11 +438,11 @@ export function test() {
       expected: 'all checks true',
     });
   }
-  // The sample search's preview: a Freesound MP3 decoded as it streams in, its start unchanged.
+  // The sample search's preview: an MP3 decoded as it streams in, its start unchanged.
   {
-    const { answer, stderr } = selfTest('--selftest-preview');
+    const { answer, stderr } = selfTest('--selftest-preview', ...previewMp3());
     renders.push({
-      case: 'preview: a Freesound MP3 decodes as it streams',
+      case: 'preview: an MP3 decodes as it streams',
       ok: answer.ok === true,
       audioHash: JSON.stringify(answer.checks ?? stderr),
       expected: 'all checks true',

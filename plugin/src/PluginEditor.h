@@ -22,6 +22,7 @@ class BlokDustEditor : public juce::AudioProcessorEditor,
   explicit BlokDustEditor(BlokDustProcessor&);
   ~BlokDustEditor() override {
     stopTimer();
+    proc_.stopPreview();
     proc_.releasePageKeys();
     proc_.onSampleInfo = nullptr;
     proc_.onCcLearned = nullptr;

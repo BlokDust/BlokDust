@@ -95,6 +95,14 @@ void SampleLoader::loadUrl(const std::string& url, nlohmann::json ref, std::int6
 namespace {
 // An MP3 reader counts the frames its header promises and reads silence past the bytes it has:
 // read until those run out.
+bool looksLikeMp3(const juce::MemoryBlock& bytes) {
+  if (bytes.getSize() < 3)
+    return false;
+  const auto* head = static_cast<const unsigned char*>(bytes.getData());
+  return (head[0] == 'I' && head[1] == 'D' && head[2] == '3') ||
+         (head[0] == 0xFF && (head[1] & 0xE0) == 0xE0);
+}
+
 juce::int64 arrivedFrames(juce::AudioFormatReader& reader, juce::MemoryInputStream& bytes) {
   constexpr int kStep = 4096;
   juce::AudioBuffer<float> scratch(static_cast<int>(std::max(1u, reader.numChannels)), kStep);
@@ -138,8 +146,8 @@ void SampleLoader::streamUrl(const std::string& url, std::int64_t maxBytes,
         continue;
       decodeAt = bytes.getSize() + kMoreBytes;
       auto* memory = new juce::MemoryInputStream(bytes, false);
-      std::unique_ptr<juce::AudioFormatReader> reader(mp3 ? mp3->createReaderFor(memory, true)
-                                                          : nullptr);
+      std::unique_ptr<juce::AudioFormatReader> reader(
+          mp3 && looksLikeMp3(bytes) ? mp3->createReaderFor(memory, false) : nullptr);
       const bool whole = complete && static_cast<std::int64_t>(bytes.getSize()) != maxBytes + 1;
       juce::int64 frames = !reader ? 0
                            : whole ? reader->lengthInSamples

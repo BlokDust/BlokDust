@@ -54,7 +54,7 @@ class DustParameter : public juce::AudioParameterFloat {
 class BlokDustProcessor : public juce::AudioProcessor, private juce::AsyncUpdater {
  public:
   BlokDustProcessor();
-  ~BlokDustProcessor() override = default;
+  ~BlokDustProcessor() override;
 
   void prepareToPlay(double sampleRate, int samplesPerBlock) override;
   void releaseResources() override {}
@@ -298,12 +298,16 @@ class BlokDustProcessor : public juce::AudioProcessor, private juce::AsyncUpdate
     PreviewSource source;
     std::uint32_t written = 0;
   };
+  /// Shared with a preview's download and its queued callbacks, which may outlive the processor.
+  struct PreviewLink {
+    std::atomic<int> gen{0};
+    std::atomic<bool> alive{true};
+  };
   Preview preview_;                             // audio thread; play() under the callback lock
   std::shared_ptr<PreviewAudio> previewAudio_;  // message thread: what preview_ plays
-  std::atomic<int> previewGen_{0};
+  std::shared_ptr<PreviewLink> previewLink_ = std::make_shared<PreviewLink>();
   std::atomic<int> previewTicket_{0};
-  bool streamPreview(const std::shared_ptr<PreviewAudio>& audio, int gen, int ticket,
-                     juce::AudioFormatReader* decoded, juce::int64 frames, bool complete);
+  void startPlaying(const std::shared_ptr<PreviewAudio>& audio, int ticket);
   void endPreview(int ticket);
   std::map<std::string, std::shared_ptr<LoadedSample>>
       samples_;  // by patch block id; kept alive while attached

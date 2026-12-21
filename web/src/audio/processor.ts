@@ -49,13 +49,8 @@ class BlokdustProcessor extends AudioWorkletProcessor {
           message.stage ?? 0,
         );
       else if (message.type === 'preview') {
-        this.previewTicket = this.engine.previewStart(
-          message.capacity,
-          message.sampleRate,
-          message.stereo,
-        )
-          ? message.ticket
-          : 0;
+        this.engine.previewStart(message.capacity, message.sampleRate, message.stereo);
+        this.previewTicket = message.ticket;
       } else if (message.type === 'previewData')
         this.engine.previewWrite(message.offset, message.left, message.right, message.complete);
       else if (message.type === 'previewStop') {

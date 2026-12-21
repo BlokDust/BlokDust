@@ -212,7 +212,10 @@ export async function startMockServices(): Promise<MockServices> {
       return send(200, {
         count: all.length * 3,
         results,
-        next: page < 3 ? `${base}/apiv2/search/text/?page=${page + 1}` : null,
+        next:
+          page < 3 || query.includes('endless')
+            ? `${base}/apiv2/search/text/?page=${page + 1}`
+            : null,
       });
     }
     const one = /^\/apiv2\/sounds\/(\d+)\/$/.exec(requestUrl.pathname);

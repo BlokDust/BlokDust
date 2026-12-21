@@ -6,8 +6,8 @@
 namespace blokdust {
 
 void Preview::release() noexcept BLOKDUST_NONBLOCKING {
-  tailLeft_ = lastLeft_;
-  tailRight_ = lastRight_;
+  tailLeft_ = static_cast<float>(lastLeft_ + tailLeft_ * tail_);
+  tailRight_ = static_cast<float>(lastRight_ + tailRight_ * tail_);
   tail_ = 1.0;
   lastLeft_ = lastRight_ = 0.0f;
 }
@@ -33,8 +33,9 @@ void Preview::mix(float* left, float* right, std::uint32_t frames, double output
   if (source_) {
     const auto cap = static_cast<std::uint32_t>(std::min(
         static_cast<double>(source_->capacity), std::floor(kMaxSeconds * source_->sampleRate)));
+    const bool allArrived = source_->complete.load(std::memory_order_acquire);
     usable = std::min(source_->ready.load(std::memory_order_acquire), cap);
-    complete = usable >= cap || source_->complete.load(std::memory_order_acquire);
+    complete = usable >= cap || allArrived;
     step = source_->sampleRate / outputRate;
   }
   for (std::uint32_t i = 0; i < frames; ++i) {
