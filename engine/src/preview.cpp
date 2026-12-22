@@ -33,9 +33,9 @@ void Preview::mix(float* left, float* right, std::uint32_t frames, double output
   if (source_) {
     const auto cap = static_cast<std::uint32_t>(std::min(
         static_cast<double>(source_->capacity), std::floor(kMaxSeconds * source_->sampleRate)));
-    const bool allArrived = source_->complete.load(std::memory_order_acquire);
-    usable = std::min(source_->ready.load(std::memory_order_acquire), cap);
-    complete = usable >= cap || allArrived;
+    const auto arrived = previewArrived(*source_);
+    usable = std::min(arrived.frames, cap);
+    complete = usable >= cap || arrived.complete;
     step = source_->sampleRate / outputRate;
   }
   for (std::uint32_t i = 0; i < frames; ++i) {

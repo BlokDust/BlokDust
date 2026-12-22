@@ -19,6 +19,19 @@ struct PreviewSource {
   std::atomic<bool> complete{false};
 };
 
+struct PreviewArrived {
+  bool complete;
+  std::uint32_t frames;
+};
+
+/// Reads `complete` before `ready`: a host publishing the last frames in between is seen as
+/// unfinished, never as complete with those frames missing.
+template <class Source>
+PreviewArrived previewArrived(const Source& source) noexcept {
+  const bool complete = source.complete.load(std::memory_order_acquire);
+  return {complete, source.ready.load(std::memory_order_acquire)};
+}
+
 class Preview {
  public:
   enum class State : std::uint8_t { Idle, Waiting, Playing };

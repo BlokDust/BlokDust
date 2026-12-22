@@ -160,4 +160,6 @@ export const ORDER = [
   'sample-search-phone',
   'sample-search-wheel-redraws',
   'sample-preview-end-clears-row',
+  'sample-preview-no-memory-clears-row',
+  'sample-preview-download-capped',
 ];

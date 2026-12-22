@@ -1,7 +1,7 @@
 // bd plugin test: build, validate, and load the built VST3 as a DAW does (golden hashes must match
 // native) and check the WebView editor builds the stage from the patch.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { FX_VST3, HOST, VST3 } from './paths.ts';
@@ -58,19 +58,8 @@ function selfTest(flag: string, ...args: string[]) {
   return { answer, stderr: result.stderr };
 }
 
-/** A VBR MP3 like a Freesound preview, made with ffmpeg so the check needs no network. */
-function previewMp3(): string[] {
-  const file = resolve('.cache/plugin-preview.mp3');
-  mkdirSync(resolve('.cache'), { recursive: true });
-  const made = spawnSync('ffmpeg', [
-    ...['-loglevel', 'error', '-y', '-f', 'lavfi'],
-    ...['-i', 'sine=frequency=440:duration=20:sample_rate=44100'],
-    ...['-ac', '2', '-codec:a', 'libmp3lame', '-q:a', '5', file],
-  ]);
-  if (made.status === 0) return [pathToFileURL(file).href];
-  console.error('ffmpeg not found: the preview check streams the default Sample from Freesound');
-  return [];
-}
+/** 20 s of a sine as a VBR MP3, like a Freesound preview. */
+const PREVIEW_MP3 = 'tests/audio/fixtures/files/preview-vbr.mp3';
 
 export function test() {
   build();
@@ -440,7 +429,10 @@ export function test() {
   }
   // The sample search's preview: an MP3 decoded as it streams in, its start unchanged.
   {
-    const { answer, stderr } = selfTest('--selftest-preview', ...previewMp3());
+    const { answer, stderr } = selfTest(
+      '--selftest-preview',
+      pathToFileURL(resolve(PREVIEW_MP3)).href,
+    );
     renders.push({
       case: 'preview: an MP3 decodes as it streams',
       ok: answer.ok === true,

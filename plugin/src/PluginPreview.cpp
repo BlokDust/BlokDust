@@ -30,33 +30,30 @@ bool fill(PreviewSource& source, juce::AudioBuffer<float>& audio, std::uint32_t&
 }  // namespace
 
 BlokDustProcessor::~BlokDustProcessor() {
-  previewLink_->alive.store(false);
-  ++previewLink_->gen;
+  previewLink_->close();
 }
 
 void BlokDustProcessor::previewUrl(const std::string& url, int ticket) {
-  stopPreview();
+  endPreview(onFreesoundCdn(url) ? 0 : ticket);
+  if (!onFreesoundCdn(url))
+    return;
   const auto link = previewLink_;
-  const int gen = link->gen.load();
+  const int generation = link->current();
   const auto maxBytes =
       static_cast<std::int64_t>(std::ceil(Preview::kMaxSeconds + 0.5)) * kBytesPerSecond;
-  const auto current = [link, gen] {
-    return link->alive.load() && link->gen.load() == gen;
-  };
   loader_.streamUrl(
-      url, maxBytes,
-      [this, current, ticket, audio = std::shared_ptr<PreviewAudio>()](
+      url, maxBytes, [link, generation] { return link->isCurrent(generation); },
+      [this, link, generation, ticket, audio = std::shared_ptr<PreviewAudio>()](
           juce::AudioFormatReader* decoded, juce::int64 frames, bool complete) mutable {
-        if (!current())
+        if (!link->isCurrent(generation))
           return false;
         if (!decoded) {
           if (audio) {
             audio->source.complete.store(true, std::memory_order_release);
             return false;
           }
-          juce::MessageManager::callAsync([this, current, ticket] {
-            if (current())
-              endPreview(ticket);
+          juce::MessageManager::callAsync([this, link, generation, ticket] {
+            link->run(generation, [this, ticket] { endPreview(ticket); });
           });
           return false;
         }
@@ -71,9 +68,8 @@ void BlokDustProcessor::previewUrl(const std::string& url, int ticket) {
           source.right = channels > 1 ? audio->audio.getReadPointer(1) : nullptr;
           source.sampleRate = decoded->sampleRate;
           source.capacity = static_cast<std::uint32_t>(capacity);
-          juce::MessageManager::callAsync([this, current, ticket, audio] {
-            if (current())
-              startPlaying(audio, ticket);
+          juce::MessageManager::callAsync([this, link, generation, ticket, audio] {
+            link->run(generation, [this, ticket, audio] { startPlaying(audio, ticket); });
           });
         }
         return fill(audio->source, audio->audio, audio->written, *decoded, frames, complete);
@@ -89,12 +85,18 @@ void BlokDustProcessor::startPlaying(const std::shared_ptr<PreviewAudio>& audio,
   previewAudio_ = audio;
 }
 
+void BlokDustProcessor::mixPreview(float* left, float* right, int frames) noexcept {
+  if (!isNonRealtime())
+    preview_.mix(left, right, static_cast<std::uint32_t>(frames), sampleRate_,
+                 engine_->masterGain());
+}
+
 void BlokDustProcessor::stopPreview() {
   endPreview(0);
 }
 
 void BlokDustProcessor::endPreview(int ticket) {
-  ++previewLink_->gen;
+  previewLink_->supersede();
   {
     const juce::ScopedLock lock(getCallbackLock());
     preview_.play(nullptr);

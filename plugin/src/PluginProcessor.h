@@ -13,6 +13,7 @@
 #include <tuple>
 #include <utility>
 
+#include "PreviewLink.h"
 #include "Samples.h"
 #include "SnapshotBuffer.h"
 #include "StageWorlds.h"
@@ -298,17 +299,14 @@ class BlokDustProcessor : public juce::AudioProcessor, private juce::AsyncUpdate
     PreviewSource source;
     std::uint32_t written = 0;
   };
-  /// Shared with a preview's download and its queued callbacks, which may outlive the processor.
-  struct PreviewLink {
-    std::atomic<int> gen{0};
-    std::atomic<bool> alive{true};
-  };
   Preview preview_;                             // audio thread; play() under the callback lock
   std::shared_ptr<PreviewAudio> previewAudio_;  // message thread: what preview_ plays
   std::shared_ptr<PreviewLink> previewLink_ = std::make_shared<PreviewLink>();
   std::atomic<int> previewTicket_{0};
   void startPlaying(const std::shared_ptr<PreviewAudio>& audio, int ticket);
   void endPreview(int ticket);
+  /// Adds the preview to the output, except in an offline bounce.
+  void mixPreview(float* left, float* right, int frames) noexcept;
   std::map<std::string, std::shared_ptr<LoadedSample>>
       samples_;  // by patch block id; kept alive while attached
   std::set<std::string> missing_, loading_;

@@ -5,7 +5,7 @@ import { juce } from '../boot/page.ts';
 import { engine } from '../model/engineLink.ts';
 
 const MAX_SECONDS = 10;
-const BYTES_PER_SECOND = 40_000;
+const MAX_BYTES = (MAX_SECONDS + 0.5) * 40_000;
 const FIRST_DECODE_BYTES = 16 * 1024;
 const MORE_DECODE_BYTES = 48 * 1024;
 const UNSETTLED_FRAMES = 4096;
@@ -53,7 +53,7 @@ async function stream(url: string, ticket: number, signal: AbortSignal): Promise
   if (!node) return;
   try {
     const response = await fetch(url, {
-      headers: { range: `bytes=0-${Math.ceil((MAX_SECONDS + 0.5) * BYTES_PER_SECOND)}` },
+      headers: { range: `bytes=0-${MAX_BYTES - 1}` },
       signal,
     });
     if (!response.ok || !response.body) throw new Error(`preview ${response.status}`);
@@ -64,11 +64,14 @@ async function stream(url: string, ticket: number, signal: AbortSignal): Promise
       capacity = 0,
       sent = 0;
     for (;;) {
-      const { done, value } = await reader.read();
+      const { done: ended, value } = await reader.read();
       if (value) {
-        chunks.push(value);
-        bytes += value.length;
+        const kept = value.subarray(0, MAX_BYTES - bytes);
+        chunks.push(kept);
+        bytes += kept.length;
       }
+      const done = ended || bytes >= MAX_BYTES;
+      if (done) void reader.cancel().catch(() => {});
       if (!done && bytes < decodeAt) continue;
       decodeAt = bytes + MORE_DECODE_BYTES;
       const audio = await decodeStart(chunks, bytes);

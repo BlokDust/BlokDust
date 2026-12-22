@@ -33,6 +33,9 @@ using SampleResult = std::function<void(std::shared_ptr<LoadedSample> ok, std::s
 using StreamProgress =
     std::function<bool(juce::AudioFormatReader* decoded, juce::int64 frames, bool complete)>;
 
+/// Whether `url` is an HTTPS address on Freesound's CDN, the only place previews come from.
+bool onFreesoundCdn(const std::string& url);
+
 class SampleLoader {
  public:
   SampleLoader() { formats_.registerBasicFormats(); }
@@ -47,9 +50,10 @@ class SampleLoader {
   void loadUrl(const std::string& url, nlohmann::json ref, std::int64_t maxBytes,
                SampleResult done);
 
-  /// Download the first `maxBytes` of `url` on a pool of its own, where `progress` runs. An MP3 is
-  /// decoded again each time more arrives; other formats once they have all arrived.
-  void streamUrl(const std::string& url, std::int64_t maxBytes, StreamProgress progress);
+  /// Decodes at most `maxBytes` of `url` as they arrive (an MP3; other formats once whole), until
+  /// `wanted` is false. Both callbacks run on a pool of its own.
+  void streamUrl(const std::string& url, std::int64_t maxBytes, std::function<bool()> wanted,
+                 StreamProgress progress);
 
   /// DATA-0005 fingerprint, identical to the web's: size + SHA-256 of the first and last 64 KB.
   static nlohmann::json fingerprint(const juce::File& file);

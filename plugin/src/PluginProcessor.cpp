@@ -198,8 +198,7 @@ void BlokDustProcessor::render(juce::AudioBuffer<float>& buffer, int from, int t
     measureLevel(left + done, chunk);
     if (recording_.load(std::memory_order_relaxed))
       captureRecording(left + done, right, chunk);
-    preview_.mix(left + done, right, static_cast<std::uint32_t>(chunk), sampleRate_,
-                 engine_->masterGain());
+    mixPreview(left + done, right, chunk);
     done += chunk;
   }
 }
@@ -238,8 +237,7 @@ void BlokDustProcessor::idleTick() noexcept {
     const int n = std::min(frames, idleBuf_.getNumSamples());
     engine_->process(nullptr, nullptr, idleBuf_.getWritePointer(0), idleBuf_.getWritePointer(1),
                      static_cast<std::uint32_t>(n));
-    preview_.mix(idleBuf_.getWritePointer(0), idleBuf_.getWritePointer(1),
-                 static_cast<std::uint32_t>(n), sampleRate_, engine_->masterGain());
+    mixPreview(idleBuf_.getWritePointer(0), idleBuf_.getWritePointer(1), n);
     frames -= n;
   }
   engine_->clearEvents();

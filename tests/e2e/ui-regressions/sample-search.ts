@@ -375,4 +375,79 @@ export const sampleSearchTests: Record<string, RegressionTest> = {
     cdn.seconds = 3;
     return [played && ended && upToDate, { played, ended, upToDate }];
   },
+  /** A preview the engine has no memory for clears its row (SPEC-SHARING-BACKEND R15a). */
+  async 'sample-preview-no-memory-clears-row'(errors) {
+    const page = await open(browser, [blk(1, 'Sample', 0, 0)], errors);
+    await page.evaluate(() => {
+      const port = MessagePort.prototype;
+      // eslint-disable-next-line @typescript-eslint/unbound-method -- called with its port below
+      const post = port.postMessage as (this: MessagePort, ...args: unknown[]) => void;
+      port.postMessage = function (this: MessagePort, message: unknown, ...rest: unknown[]) {
+        const command = message as { type?: string };
+        post.call(
+          this,
+          command.type === 'preview' ? { ...command, capacity: 1_000_000_000 } : message,
+          ...rest,
+        );
+      };
+    });
+    await searchPads(page, 30, 1);
+    const row0 = await css(page, 0);
+    await page.mouse.click(row0.preview, row0.y);
+    const result = await page
+      .waitForFunction(
+        () => {
+          const panel = window.__bd_probe.scene.SoundcloudPanel as unknown as PanelProbe;
+          return panel.heard[2] > 0 && !panel.previewing ? panel.heard : null;
+        },
+        null,
+        { timeout: 5000 },
+      )
+      .then((handle) => handle.jsonValue())
+      .catch(() => null);
+    await page.close();
+    return [result?.[0] === 0, result];
+  },
+  /** A server that ignores Range and sends no audio is cut off at the bytes asked for, and the row
+   * clears (AUDIO-0005). */
+  async 'sample-preview-download-capped'(errors) {
+    cdn.body = Buffer.alloc(3_000_000, 1);
+    cdn.requests = [];
+    const page = await open(browser, [blk(1, 'Sample', 0, 0)], errors);
+    await searchPads(page, 30, 1);
+    await page.evaluate(() => {
+      const sizes: number[] = ((window as unknown as { __decoded: number[] }).__decoded = []);
+      const context = OfflineAudioContext.prototype;
+      // eslint-disable-next-line @typescript-eslint/unbound-method -- called with its context below
+      const decode = context.decodeAudioData;
+      context.decodeAudioData = function (this: OfflineAudioContext, data: ArrayBuffer) {
+        sizes.push(data.byteLength);
+        return decode.call(this, data);
+      };
+    });
+    const row0 = await css(page, 0);
+    await page.mouse.click(row0.preview, row0.y);
+    const cleared = await page
+      .waitForFunction(
+        () => {
+          const panel = window.__bd_probe.scene.SoundcloudPanel as unknown as PanelProbe;
+          return (
+            (window as unknown as { __decoded: number[] }).__decoded.length > 0 && !panel.previewing
+          );
+        },
+        null,
+        { timeout: 8000 },
+      )
+      .then(() => true)
+      .catch(() => false);
+    const largest = await page.evaluate(() =>
+      Math.max(...(window as unknown as { __decoded: number[] }).__decoded),
+    );
+    await page.close();
+    cdn.body = null;
+    const range =
+      cdn.requests.find((request) => request.url.includes('/previews/1000.mp3'))?.range ?? '';
+    const asked = Number(range.split('-')[1]) + 1;
+    return [cleared && largest === asked, { cleared, largest, asked }];
+  },
 };

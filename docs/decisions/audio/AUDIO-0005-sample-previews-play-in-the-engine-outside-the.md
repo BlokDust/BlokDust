@@ -23,8 +23,8 @@ after the Recorder takes its copy. Offline renders and videos use their own engi
 ## Consequences
 - The same preview works on the web, in the plugins and on iPad; in a DAW it reaches the track like any output.
 - First sound comes after a few tens of kilobytes rather than the whole file.
-- The Recorder, renders and videos never contain a preview.
-- A fixed cap bounds the memory a preview holds (it matters on iPad).
+- The Recorder, renders, offline bounces and videos never contain a preview.
+- A fixed cap bounds the memory a preview holds (for iPad).
 
 ## Alternatives considered
 - **An HTML audio element in the page:** not heard in the plugins (owner: a deal breaker).

@@ -117,14 +117,22 @@ juce::int64 arrivedFrames(juce::AudioFormatReader& reader, juce::MemoryInputStre
 }
 }  // namespace
 
+bool onFreesoundCdn(const std::string& url) {
+  return url.starts_with("https://cdn.freesound.org/");
+}
+
 void SampleLoader::streamUrl(const std::string& url, std::int64_t maxBytes,
-                             StreamProgress progress) {
+                             std::function<bool()> wanted, StreamProgress progress) {
   // NOLINTNEXTLINE(bugprone-exception-escape): copying its strings throws only out of memory
-  streams_.addJob([this, url, maxBytes, onProgress = std::move(progress)]() {
+  streams_.addJob([this, url, maxBytes, isWanted = std::move(wanted),
+                   onProgress = std::move(progress)]() {
+    if (!isWanted())
+      return;
     constexpr std::size_t kFirstBytes = 16 * 1024, kMoreBytes = 48 * 1024;
     const auto opts = juce::URL::InputStreamOptions(juce::URL::ParameterHandling::inAddress)
                           .withConnectionTimeoutMs(20000)
-                          .withExtraHeaders("Range: bytes=0-" + juce::String(maxBytes));
+                          .withNumRedirectsToFollow(0)
+                          .withExtraHeaders("Range: bytes=0-" + juce::String(maxBytes - 1));
     auto in = juce::URL(juce::String(url)).createInputStream(opts);
     if (!in) {
       onProgress(nullptr, 0, true);
@@ -138,17 +146,22 @@ void SampleLoader::streamUrl(const std::string& url, std::int64_t maxBytes,
     std::array<char, 8192> chunk{};
     std::size_t decodeAt = kFirstBytes;
     for (;;) {
-      const int got = in->read(chunk.data(), static_cast<int>(chunk.size()));
+      if (!isWanted())
+        return;
+      const auto room = maxBytes - static_cast<std::int64_t>(bytes.getSize());
+      const int got =
+          in->read(chunk.data(), static_cast<int>(std::min<std::int64_t>(room, std::ssize(chunk))));
       if (got > 0)
         bytes.append(chunk.data(), static_cast<std::size_t>(got));
-      const bool complete = got <= 0 || in->isExhausted();
+      const bool full = static_cast<std::int64_t>(bytes.getSize()) >= maxBytes;
+      const bool complete = got <= 0 || full || in->isExhausted();
       if (!complete && bytes.getSize() < decodeAt)
         continue;
       decodeAt = bytes.getSize() + kMoreBytes;
       auto* memory = new juce::MemoryInputStream(bytes, false);
       std::unique_ptr<juce::AudioFormatReader> reader(
           mp3 && looksLikeMp3(bytes) ? mp3->createReaderFor(memory, false) : nullptr);
-      const bool whole = complete && static_cast<std::int64_t>(bytes.getSize()) != maxBytes + 1;
+      const bool whole = complete && !full;
       juce::int64 frames = !reader ? 0
                            : whole ? reader->lengthInSamples
                                    : arrivedFrames(*reader, *memory);
