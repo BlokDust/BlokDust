@@ -94,18 +94,20 @@ export async function publishAndLike(): Promise<Pick<Cast, 'alice' | 'aliceId' |
   await tab(anon, GALLERY);
   await idle(anon);
   const rowControls = await anon.page.evaluate(() =>
-    ['greport0', 'gunpub0', 'glike0', 'gopen0', 'gins0'].map((control) =>
+    ['greport0', 'gunpub0', 'glike0', 'gmenu0', 'gopen0', 'gins0'].map((control) =>
       window.__bd_probe.scene.PatchesPanel.centreOf(control),
     ),
   );
-  const [like0, open0, insert0] = rowControls.slice(2);
+  const [like0, menu0, open0, insert0] = rowControls.slice(2);
   check(
-    'R13: a row has the like column, OPEN and INSERT, and nothing else',
+    'R13: a row has a menu before OPEN and INSERT, with no standalone report button',
     rowControls.slice(0, 2).every((control) => control === null) &&
       !!like0 &&
       !!open0 &&
       !!insert0 &&
-      like0[0] < open0[0] &&
+      !!menu0 &&
+      like0[0] < menu0[0] &&
+      menu0[0] < open0[0] &&
       open0[0] < insert0[0],
     rowControls,
   );

@@ -1,4 +1,8 @@
 // Accounts, the public gallery and video export for v1's panels.
+import { appSettings, selectSettingsTab } from '../../v1ui/scene/settings/settingsView.ts';
+import { FEEDBACK_TAB } from '../../v1ui/scene/settings/context.ts';
+import { patchLink } from '../share/ownLink.ts';
+import { feedbackPanel } from '../support/feedback.ts';
 import { forgetLink } from '../boot/linkApproval.ts';
 import * as account from '../../account/client.ts';
 import * as gallery from '../../gallery/client.ts';
@@ -91,6 +95,14 @@ const galleryHost = (): NonNullable<AccountHost['gallery']> => ({
     }
   },
   open: (row, mode) => openShared(row.id, mode),
+  link: (row) => patchLink(row.id, row.title),
+  report: (row) => {
+    if (!feedbackPanel || row.mine) return;
+    const panel = appSettings(scene.SettingsPanel);
+    selectSettingsTab(panel, FEEDBACK_TAB);
+    panel.OpenPanel();
+    feedbackPanel.reportGalleryPatch(row);
+  },
   like: (row) => {
     wantLike(row.id, row.liked, row.likes);
   },

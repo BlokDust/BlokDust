@@ -60,7 +60,7 @@ sharing work without one.
 - **R9.** A patch saved while signed in is the account's. Signing in claims the patches this browser holds edit tokens
   for. The account can save over its patches from any device, without the edit token.
 - **R10.** DELETE ACCOUNT (asked first: "This will permanently delete your account and all patches. Shared links to
-  your patches will stop working."; closing Settings cancels) deletes the account, its sign-in methods, sessions and
+  your patches will stop working."; closing Settings or leaving the tab cancels) deletes the account, its sign-in methods, sessions and
   patches. Their ids stay taken, so an old link never opens someone else's patch. Its likes come off the patches it
   liked. Rate limited per IP, like sign-in.
 - **R11.** A patch says `mine` when the signed-in account owns it, and `by` (the owner's handle) when it has one.
@@ -75,9 +75,10 @@ sharing work without one.
   - iPad app: SIGN IN WITH APPLE and SIGN IN WITH PASSKEY natively (the site's passkey through Associated Domains;
     Apple's code is exchanged with the app's id and a one-use nonce), answered with a key.
   - A key expires after long disuse; only its hash is kept. It reads the account and its patches, saves (no bot
-    check), likes, reports, names the account and signs itself out. It can't delete the account, change sign-in
-    methods, approve a device, or list or remove keys.
-  - Signed in, the plugin shows the stats, ON THE WEBSITE · SIGN OUT; OPEN and SAVE use the account as on the website.
+    check), likes, reports, names the account and signs itself out. Only native Apple or passkey sign-in grants deletion.
+    Keys cannot change sign-in methods, approve devices or manage keys.
+  - Plugins show stats and SIGN OUT. iPad offers DELETE ACCOUNT (R10), opening web account settings
+    for keys without deletion rights.
     The website's SIGN-IN METHODS lists APPS SIGNED IN, each with REMOVE.
 
 **Panel**

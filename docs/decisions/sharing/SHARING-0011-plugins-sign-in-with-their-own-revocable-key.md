@@ -23,14 +23,14 @@ Ableton), not to BlokDust; in the iPad app they are BlokDust's own.
   made and last used; it expires after long disuse. It is never a cookie, so no CSRF: the API allows the
   plugins' origins only and never with credentials.
 - **What a key can do** (endpoints opt in): read the account (its patches, stats), save and open patches,
-  like and report, set the name, send activity, sign itself out. Never: delete the account, add or remove sign-in
-  methods, approve another device, list or revoke other keys. Those need the website's own session.
+  like, report, name the account, send activity and sign out. Only native authentication grants deletion:
+  approving a device must not grant it that power. Managing sign-ins and devices needs a web session.
 - **Desktop plugins and standalone apps: a device code** (RFC 8628's shape). The plugin asks for a code, shows it
   (short, with no vowels or easily misread characters), opens the website at it (the AUv3 can't open Safari: a QR code), and asks
   at a rate the server sets (faster is refused). Signed in on the website, the person sees which device asks and presses APPROVE
   (or CANCEL); the next poll takes the key, once. Codes expire after a few minutes; only hashes of both codes are kept; starting
   is rate limited.
-- **The iPad app: Sign in with Apple and passkeys natively**, then the same kind of key. Apple's answer is checked by
+- **The iPad app: Sign in with Apple and passkeys natively**, with deletion rights. Apple's answer is checked by
   exchanging its code at Apple with the app's id as client (as the website does with its Services ID, which is grouped
   with the app's App ID so both give the same Apple user), with a one-time nonce the server issued. Passkeys use the
   site's domain through Associated Domains (`webcredentials`) and the site's `apple-app-site-association`. Google on

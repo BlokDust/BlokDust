@@ -9,6 +9,7 @@ const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? '
 export abstract class PatchesGalleryTab extends PatchesOpenTab {
   /** Scroll the list by `dy` device px; near its end, the next page loads. */
   scrollGallery(dy: number): void {
+    this.galleryMenu = null;
     this.GalleryScroll = Math.max(0, Math.min(this.galleryMaxScroll(), this.GalleryScroll + dy));
     if (
       this.GalleryMore &&
@@ -103,6 +104,14 @@ export abstract class PatchesGalleryTab extends PatchesOpenTab {
       ctx.fillText(String(it.likes), margin + 12 * unit, y);
       ctx.textAlign = 'left';
       fit(`${COPY.by} @${it.by} \u00b7 ${views}${remixes}`, y);
+      App.FillColor(ctx, txt);
+      const cx = b.menu.x + b.menu.w / 2,
+        cy = b.menu.y + b.menu.h / 2;
+      for (const dx of [-4, 0, 4]) {
+        ctx.beginPath();
+        ctx.arc(cx + dx * unit, cy, unit, 0, 2 * Math.PI);
+        ctx.fill();
+      }
       this.drawBordered(b.open, txt);
       this.drawBordered(b.insert, App.Palette[1]);
     }
@@ -140,6 +149,58 @@ export abstract class PatchesGalleryTab extends PatchesOpenTab {
         this.pageW,
       );
     }
+    this.drawGalleryActions();
+  }
+  private drawGalleryActions(): void {
+    const actions = this.galleryActions();
+    if (!actions) return;
+    const { copy, report, above, cx } = actions;
+    const ctx = this.Ctx,
+      unit = App.Unit;
+    const bg = App.Palette[1],
+      ink = App.TextColourOn(bg);
+    const height = copy.h + (report?.h ?? 0),
+      edge = above ? copy.y + height : copy.y;
+    ctx.save();
+    App.FillColor(ctx, bg);
+    ctx.fillRect(copy.x, copy.y, copy.w, height);
+    ctx.beginPath();
+    ctx.moveTo(cx - 6 * unit, edge);
+    ctx.lineTo(cx, edge + (above ? 6 : -6) * unit);
+    ctx.lineTo(cx + 6 * unit, edge);
+    ctx.fill();
+    App.FillColor(ctx, ink);
+    App.StrokeColor(ctx, ink);
+    ctx.font = App.Metrics.TxtMid;
+    ctx.textAlign = 'left';
+    const item = (box: typeof copy, label: string, path: string, hover: boolean) => {
+      ctx.save();
+      ctx.translate(box.x, box.y);
+      if (hover) {
+        ctx.globalAlpha = 0.09;
+        ctx.fillRect(0, 0, box.w, box.h);
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillText(label.toUpperCase(), 33 * unit, 20 * unit);
+      ctx.translate(10 * unit, 9 * unit);
+      ctx.scale(unit * 0.6, unit * 0.6);
+      ctx.lineWidth = 1.8;
+      ctx.stroke(new Path2D(path));
+      ctx.restore();
+    };
+    item(
+      copy,
+      COPY.copyLink,
+      'M9 15L15 9M8 11L5 14A4 4 0 0 0 11 20L14 17M10 7L13 4A4 4 0 0 1 19 10L16 13',
+      !!this.roll.galleryCopy,
+    );
+    if (report) {
+      ctx.globalAlpha = 0.16;
+      ctx.fillRect(copy.x + 10 * unit, report.y, copy.w - 20 * unit, unit);
+      ctx.globalAlpha = 1;
+      item(report, COPY.reportPatch, 'M5 22V3L19 7L5 13', !!this.roll.galleryReport);
+    }
+    ctx.restore();
   }
   /** Fetch the list from the top, or (`more`) the next page onto its end; stale answers drop. */
   async browse(more = false): Promise<void> {
@@ -149,6 +210,7 @@ export abstract class PatchesGalleryTab extends PatchesOpenTab {
     const ask = ++this.galleryAsk,
       page = more ? this.GalleryPage + 1 : 1;
     if (!more) {
+      this.galleryMenu = null;
       this.GalleryItems = [];
       this.GalleryScroll = 0;
       this.GalleryMore = false;

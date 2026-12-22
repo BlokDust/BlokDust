@@ -4,7 +4,7 @@ import { ACCOUNT_TOP } from '../../accountPage/metrics.ts';
 import type { AccountPage } from '../../accountPage/accountPage.ts';
 import { App } from '../../shim.ts';
 import type { SettingsContext } from './context.ts';
-import type { PanelPoint } from './settingsView.ts';
+import { selectSettingsTab, type PanelPoint } from './settingsView.ts';
 
 /** The account page's top: 35 units higher than the other pages (the stats left too much room). */
 export function accountTop(context: SettingsContext): number {
@@ -47,11 +47,7 @@ export function installAccountTab(context: SettingsContext, account: AccountPage
     closeSettings();
   };
   panel.openAccount = () => {
-    panel._OpenTab = context.accountTab;
-    panel.MenuItems.forEach((item, i) => {
-      item.Selected = i === context.accountTab ? 1 : 0;
-      item.YOffset = i === context.accountTab ? 0 : -panel.DrawTo.Height;
-    });
+    selectSettingsTab(panel, context.accountTab);
     void account.refresh();
     panel.OpenPanel();
   };
@@ -65,13 +61,12 @@ export function hitAccountTab(context: SettingsContext, point: PanelPoint): void
   else account.hit({ x: -1e9, y: -1e9 }, accountTop(context));
 }
 
-/** Opening the tab refreshes the account and leaves DELETE or METHODS. */
+/** Leaving cancels confirmation immediately, including before a programmatic reopen. */
 export function enterAccountTab(context: SettingsContext, tabBefore: number): void {
   const account = context.account;
-  if (!account || context.panel._OpenTab !== context.accountTab || tabBefore === context.accountTab)
-    return;
-  backToMain(account);
-  void account.refresh();
+  if (!account || context.panel._OpenTab === tabBefore) return;
+  if (tabBefore === context.accountTab) backToMain(account);
+  if (context.panel._OpenTab === context.accountTab) void account.refresh();
 }
 
 export function pressAccountTab(context: SettingsContext, point: PanelPoint): void {

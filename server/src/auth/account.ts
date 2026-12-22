@@ -1,4 +1,5 @@
 // The signed-in account (SPEC-SHARING-ACCOUNTS R4, R6, R8–R11).
+import { nativeKey } from '../../../shared/nativeKey.ts';
 import { appleConfigured } from './apple.ts';
 import type { Env } from '../env.ts';
 import { HttpError, json, sameDigest, sha256Hex } from '../http.ts';
@@ -152,7 +153,8 @@ export async function logout(env: Env, req: Request): Promise<Response> {
 
 /** DELETE /api/me — the account, its sign-ins and sessions, and its patches (R10). */
 export async function deleteAccount(env: Env, req: Request): Promise<Response> {
-  const user = await requireUser(env, req);
+  const key = appKeyOf(req);
+  const user = await requireUser(env, req, { app: nativeKey(key) });
   await env.DB.batch([
     env.DB.prepare(
       'DELETE FROM gallery WHERE user_id = ? OR patch_id IN (SELECT id FROM patches WHERE owner_id = ?)',
@@ -179,6 +181,7 @@ export async function deleteAccount(env: Env, req: Request): Promise<Response> {
     env.DB.prepare('DELETE FROM identities WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id),
   ]);
+  if (key) return json({ ok: true });
   const headers = new Headers({ 'cache-control': 'no-store' });
   headers.append('set-cookie', await endSession(env, req, false));
   return withCookies({ ok: true }, headers);

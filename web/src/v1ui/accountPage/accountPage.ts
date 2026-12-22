@@ -43,7 +43,11 @@ export class AccountPage extends AccountPageFlows {
       });
       return out;
     }
-    if (this.Account && this.host.plugin) return { signOut: Lo.signedIn.outFull };
+    if (this.Account && this.host.plugin)
+      return {
+        signOut: Lo.signedIn.outFull,
+        ...(this.host.plugin.deletion ? { deleteAccount: pad(Lo.signedIn.del) } : {}),
+      };
     if (this.Account)
       return {
         methods: Lo.signedIn.add,
@@ -181,6 +185,7 @@ export class AccountPage extends AccountPageFlows {
       return;
     }
     if (rolled.deleteCancel) {
+      this.Message = '';
       this.View = 'main';
       return;
     }

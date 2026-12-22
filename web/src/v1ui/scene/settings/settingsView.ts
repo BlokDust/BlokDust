@@ -7,6 +7,14 @@ import type { Option } from '../../ported/UI/Options/Option';
 import type { SettingsPanel } from '../../ported/UI/SettingsPanel';
 import type { RELEASE } from '../about.ts';
 
+export function selectSettingsTab(panel: AppSettingsPanel, tab: number): void {
+  panel._OpenTab = tab;
+  panel.MenuItems.forEach((item, index) => {
+    item.Selected = index === tab ? 1 : 0;
+    item.YOffset = index === tab ? 0 : -panel.DrawTo.Height;
+  });
+}
+
 export interface PanelPoint {
   x: number;
   y: number;

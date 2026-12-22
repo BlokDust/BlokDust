@@ -30,47 +30,66 @@ export async function reportAndReview({
     await tab(device, GALLERY);
     await search(device, '');
     const i = (await panelState(device)).items.findIndex((item) => item.id === aliceId);
-    await press(device, `gopen${i}`, 2500);
-    if (device === bob) {
-      // Blocks on screen, not just in the patch (a right-click's press used to begin a pan that
-      // never ended).
-      const onScreen = () =>
-        device.page.evaluate(() => {
-          const probe = window.__bd_probe;
-          return probe.state.blocks.filter((block) => {
-            const at = probe.blockPoint(block.id);
-            return at && at[0] > 0 && at[0] < innerWidth && at[1] > 90 && at[1] < innerHeight - 90;
-          }).length;
-        });
-      const creditAt = located(
-        await device.page.evaluate(() => window.__bd_probe.corners.creditAt),
-        'the credit',
-      );
-      const before = await onScreen();
-      await device.page.mouse.click(creditAt[0], creditAt[1], { button: 'right' });
-      await device.page.waitForTimeout(900);
-      await device.page.mouse.move(400, 500, { steps: 6 });
-      await device.page.waitForTimeout(300);
-      const after = await onScreen(),
-        opened = await device.page.evaluate(() => window.__bd_probe.scene.PatchesPanel.Open);
+    if (device === carol) {
+      const current = () => device.page.evaluate(() => window.__bd_probe.v1App.CompositionId);
+      const before = await current();
+      await press(device, `gmenu${i}`);
+      await device.page.screenshot({ path: `${OUT}/gallery-menu.png` });
+      await press(device, 'galleryReport', 1000);
+      const intro = await device.page.locator('#feedback-intro').textContent();
       check(
-        'A right-click on the credit does nothing (no report; the stage stays put)',
-        before > 0 && after === before && !opened,
-        { before, after, opened },
+        'R9: the menu targets the selected patch without opening it',
+        before === (await current()) &&
+          /GLASS RAIN/i.test(intro ?? '') &&
+          !!intro?.includes('@alice_g'),
+        intro,
       );
-    }
-    await device.page.evaluate(() => {
-      const settingsPanel = window.__bd_probe.scene.SettingsPanel;
-      (settingsPanel as unknown as SettingsTabState)._OpenTab = 1;
-      settingsPanel.MenuItems.forEach((item, index) => {
-        item.Selected = index === 1 ? 1 : 0;
-        item.YOffset = index === 1 ? 0 : -(settingsPanel.DrawTo as { Height: number }).Height;
+      await device.page.screenshot({ path: `${OUT}/gallery-report.png` });
+    } else {
+      await press(device, `gopen${i}`, 2500);
+      if (device === bob) {
+        // Blocks on screen, not just in the patch (a right-click's press used to begin a pan that
+        // never ended).
+        const onScreen = () =>
+          device.page.evaluate(() => {
+            const probe = window.__bd_probe;
+            return probe.state.blocks.filter((block) => {
+              const at = probe.blockPoint(block.id);
+              return (
+                at && at[0] > 0 && at[0] < innerWidth && at[1] > 90 && at[1] < innerHeight - 90
+              );
+            }).length;
+          });
+        const creditAt = located(
+          await device.page.evaluate(() => window.__bd_probe.corners.creditAt),
+          'the credit',
+        );
+        const before = await onScreen();
+        await device.page.mouse.click(creditAt[0], creditAt[1], { button: 'right' });
+        await device.page.waitForTimeout(900);
+        await device.page.mouse.move(400, 500, { steps: 6 });
+        await device.page.waitForTimeout(300);
+        const after = await onScreen(),
+          opened = await device.page.evaluate(() => window.__bd_probe.scene.PatchesPanel.Open);
+        check(
+          'A right-click on the credit does nothing (no report; the stage stays put)',
+          before > 0 && after === before && !opened,
+          { before, after, opened },
+        );
+      }
+      await device.page.evaluate(() => {
+        const settingsPanel = window.__bd_probe.scene.SettingsPanel;
+        (settingsPanel as unknown as SettingsTabState)._OpenTab = 1;
+        settingsPanel.MenuItems.forEach((item, index) => {
+          item.Selected = index === 1 ? 1 : 0;
+          item.YOffset = index === 1 ? 0 : -(settingsPanel.DrawTo as { Height: number }).Height;
+        });
+        settingsPanel.OpenPanel();
       });
-      settingsPanel.OpenPanel();
-    });
-    await device.page.waitForTimeout(900);
-    await device.page.getByRole('radio', { name: 'Report a patch' }).click();
-    await device.page.waitForTimeout(300);
+      await device.page.waitForTimeout(900);
+      await device.page.getByRole('radio', { name: 'Report a patch' }).click();
+      await device.page.waitForTimeout(300);
+    }
     if (device === bob) {
       const intro = await device.page.evaluate(
         () => document.getElementById('feedback-intro')?.textContent,

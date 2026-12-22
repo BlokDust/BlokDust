@@ -7,6 +7,7 @@ import { ALL_TABS, rememberedTab, type Tab } from './state.ts';
 export class PatchesPanel extends PatchesInput {
   /** v1 SettingsPanel category select: the new tab's fill drops in, the others lift. */
   selectTab(i: Tab): void {
+    this.galleryMenu = null;
     if (this.Tab !== i) {
       this.View = 'list';
       this.Picked = null;
@@ -78,6 +79,7 @@ export class PatchesPanel extends PatchesInput {
     this.settled();
   }
   ClosePanel(): void {
+    this.galleryMenu = null;
     this.Open = false;
     this.tween('OffsetY', -App.Height, 500);
   }

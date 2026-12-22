@@ -56,6 +56,12 @@ export abstract class PatchesInput extends PatchesSaving {
       return;
     const row = this.GalleryItems.at(drag.row);
     if (!row) return;
+    if (drag.mode === 'menu') {
+      this.galleryMenu = drag.row;
+      this.SearchInput.blur();
+      this.settled();
+      return;
+    }
     // Likes from the list too (owner review 3); signed out, the host asks to sign in.
     if (drag.mode === 'like') {
       galleryApi.like(row);
@@ -92,6 +98,31 @@ export abstract class PatchesInput extends PatchesSaving {
     if (this.Tab === 2 && this.View !== 'confirm') {
       const galleryApi = this.host.gallery;
       if (!galleryApi) return;
+      const actions = this.galleryActions();
+      if (actions) {
+        this.galleryMenu = null;
+        this.settled();
+        if (rolled.galleryReport && actions.report) {
+          this.ClosePanel();
+          galleryApi.report(actions.row);
+          return;
+        }
+        if (rolled.galleryCopy) {
+          void this.copyGalleryLink(galleryApi.link(actions.row));
+          return;
+        }
+        if (rolled.list) {
+          this.galleryDrag = {
+            tab: 2,
+            y: pt.y,
+            scroll: this.GalleryScroll,
+            moved: false,
+            row: -1,
+            mode: 'menu',
+          };
+          return;
+        }
+      }
       if (rolled.search) {
         this.GalleryQuery = this.SearchInput.value.trim();
         void this.browse();
@@ -115,8 +146,13 @@ export abstract class PatchesInput extends PatchesSaving {
       // The list: a press may become a drag (scrolling); a row opens on release, if it didn't move.
       if (rolled.list) {
         let row = -1,
-          mode: 'open' | 'insert' | 'like' = 'open';
+          mode: 'open' | 'insert' | 'like' | 'menu' = 'open';
         for (let index = 0; index < this.GalleryItems.length; index++) {
+          if (rolled[`gmenu${index}`]) {
+            row = index;
+            mode = 'menu';
+            break;
+          }
           if (rolled[`gopen${index}`]) {
             row = index;
             break;

@@ -418,7 +418,26 @@ export abstract class PatchesLayout extends PatchesState {
       y = this.galleryRowY(row),
       insert = this.bordered(COPY.insert, this.margin + this.pageW, y - 19 * unit);
     const open = this.bordered(COPY.open, insert.x - 10 * unit, y - 19 * unit);
-    return { open, insert, textRight: open.x - 6 * unit };
+    const menu = { x: open.x - 37 * unit, y: open.y - 10 * unit, w: 32 * unit, h: 40 * unit };
+    return { open, insert, menu, textRight: menu.x - 2 * unit };
+  }
+  protected galleryActions() {
+    if (this.galleryMenu === null) return null;
+    const row = this.GalleryItems.at(this.galleryMenu);
+    if (!row) return null;
+    const { menu } = this.galleryRow(this.galleryMenu);
+    const unit = App.Unit,
+      win = this.galleryWindow();
+    const cx = menu.x + menu.w / 2,
+      cy = menu.y + menu.h / 2;
+    const itemHeight = 33 * unit,
+      width = 125 * unit,
+      height = row.mine ? itemHeight : 2 * itemHeight;
+    const above = cy + 22 * unit + height > win.bottom && cy - 22 * unit - height >= win.clip;
+    const y = above ? cy - 22 * unit - height : Math.min(cy + 22 * unit, win.bottom - height);
+    const x = cx - width + 17 * unit;
+    const copy = { x, y, w: width, h: itemHeight };
+    return { row, cx, above, copy, report: row.mine ? null : { ...copy, y: y + itemHeight } };
   }
   /** POPULAR · NEW · EXAMPLES · TUTORIALS along the bottom (where v1 SoundcloudPanel had its count
    * and RANDOMISE), spread across the page; the chosen one underlined. */

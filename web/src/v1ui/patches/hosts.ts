@@ -44,6 +44,7 @@ export interface AccountHost {
   plugin?: {
     /** It can open the browser (an AUv3 on iPad can't: the QR code and the address do). */
     canOpenBrowser: boolean;
+    readonly deletion: 'app' | 'website' | null;
     start(): Promise<DeviceCode>;
     poll(deviceCode: string): Promise<DevicePoll>;
     open(url: string): void;
@@ -90,6 +91,8 @@ export interface GalleryHost {
   open(row: GalleryRow, mode: 'open' | 'insert'): Promise<boolean | string>;
   /** Like or unlike: shown at once on the row and stage; fast presses settle on the last. */
   like(row: GalleryRow): void;
+  report(row: GalleryRow): void;
+  link(row: GalleryRow): string;
   unpublish(id: string): Promise<void>;
 }
 /** Video export: what the VIDEO tab asks for. */

@@ -109,6 +109,7 @@ export async function appleApp(env: Env, req: Request): Promise<Response> {
     env,
     userId,
     typeof b.name === 'string' ? b.name : 'BlokDust on iPad',
+    'native',
   );
   const named = await env.DB.prepare('SELECT handle FROM users WHERE id = ?')
     .bind(userId)
@@ -138,6 +139,7 @@ export async function passkeyApp(env: Env, req: Request): Promise<Response> {
     env,
     cred.user_id,
     typeof b.name === 'string' ? b.name : 'BlokDust on iPad',
+    'native',
   );
   return json({ key, user: { handle: cred.handle } }, 200, noStore);
 }

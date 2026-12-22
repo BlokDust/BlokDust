@@ -36,12 +36,16 @@ export async function makeLink(
   return lastGallery;
 }
 
+export function patchLink(id: string, title: string): string {
+  return `${juce ? PLUGIN_SITE : `${location.origin}${location.pathname}`}?c=${id}&t=${encodeURIComponent(title)}`;
+}
+
 /** Saved to the link `id` (`at`: the content saved): the address bar shows it and the patch counts
  * as saved. */
 export function linkSaved(id: string, title: string, at = contentOf(toPatch())): void {
   // The plugins' page isn't on the site: the link is the site's, and there is no address bar to
   // update.
-  const url = `${juce ? PLUGIN_SITE : `${location.origin}${location.pathname}`}?c=${id}&t=${encodeURIComponent(title)}`;
+  const url = patchLink(id, title);
   if (!juce) history.replaceState(null, '', url); // v1 AddressBarManager.UpdateURL
   setShareLink({ url, owned: isServerId(id) && !!App.SessionId, at, title });
   setGuarded(false); // saved: it is yours now

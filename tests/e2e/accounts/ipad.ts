@@ -114,6 +114,20 @@ export const ipadTests: AccountTests = {
       (await corners(web.page)).me === 'ivy_a',
       await corners(web.page),
     );
+    // SPEC-SHARING-ACCOUNTS R10, R12: a paired app links to the web account controls.
+    await openApp(web, '?account=manage');
+    const manage = await web.page.evaluate(() => {
+      const panel = window.__bd_probe.scene.SettingsPanel as AppSettingsPanel;
+      return (
+        panel.Open && panel.accountPage.View === 'main' && !!panel.accountCentre('deleteAccount')
+      );
+    });
+    check('R12: the web link offers deletion without starting it', manage);
+    check(
+      'R12: a reload does not open account settings again',
+      !new URL(web.page.url()).searchParams.has('account'),
+      web.page.url(),
+    );
     await web.ctx.close();
     // Passkeys: a website account's passkey answers the app's challenge.
     const kit = await device();
@@ -207,7 +221,7 @@ export const ipadTests: AccountTests = {
   /** SHARING-0011: the iPad app's SIGN IN offers Apple, a passkey and the code; Apple's answer
    * becomes the app's key, and a new account names itself in the app. */
   async 'ipad-app-sign-in'() {
-    const pctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const pctx = await browser.newContext({ viewport: { width: 1180, height: 820 } });
     await pctx.addInitScript(
       ([site]) => {
         const listeners: Partial<Record<string, ((payload: unknown) => void)[]>> = {},
@@ -318,6 +332,70 @@ export const ipadTests: AccountTests = {
         (kept?.key ?? '').startsWith('bdk_') &&
         after === 'zed_a',
       { ways, kept: kept?.key?.slice(0, 4), after },
+    );
+    // SPEC-SHARING-ACCOUNTS R10, R12
+    await openAccount(pg);
+    await pg.mouse.move(5, 5);
+    await pg.screenshot({ path: `${OUT}/ipad-account.png` });
+    await press(pg, 'deleteAccount');
+    await pg.mouse.move(5, 5);
+    await pg.screenshot({ path: `${OUT}/ipad-delete.png` });
+    await press(pg, 'deleteCancel');
+    const view = () =>
+      pg.evaluate(() => {
+        const page = (window.__bd_probe.scene.SettingsPanel as AppSettingsPanel).accountPage;
+        return [page.View, page.Account?.handle ?? null];
+      });
+    check('R10: cancelling keeps the account', JSON.stringify(await view()) === '["main","zed_a"]');
+    for (const tab of [0, 1, 2, -1]) {
+      await press(pg, 'deleteAccount');
+      const x = await pg.evaluate(
+        (index) =>
+          index < 0
+            ? 954
+            : window.__bd_probe.scene.SettingsPanel.MenuItems[index].Position.x / devicePixelRatio,
+        tab,
+      );
+      await pg.mouse.click(x, 42);
+      await pg.waitForTimeout(900);
+      check(
+        `R10: leaving confirmation via ${tab < 0 ? 'X' : 'tab ' + tab} cancels immediately`,
+        JSON.stringify(await view()) === '["main","zed_a"]',
+      );
+      await openAccount(pg);
+    }
+    await press(pg, 'deleteAccount');
+    await pg.route(
+      '**/api/me',
+      async (route) => {
+        await route.fulfill({ status: 503, json: { error: 'Try again later' } });
+      },
+      { times: 1 },
+    );
+    await press(pg, 'deleteOk');
+    await settled(pg);
+    check(
+      'R10: a failed deletion keeps the account and allows retry',
+      JSON.stringify(await view()) === '["delete","zed_a"]' &&
+        (await pg.evaluate(
+          () =>
+            (window.__bd_probe.scene.SettingsPanel as AppSettingsPanel).accountPage.Message ===
+            'Try again later',
+        )),
+    );
+    await press(pg, 'deleteOk');
+    await settled(pg);
+    const me = await fetch(`${base}/api/me`, {
+      headers: { authorization: `Bearer ${kept?.key ?? ''}` },
+    });
+    const result = (await me.json()) as ApiAnswer;
+    check(
+      'R10: confirming deletes the account, revokes the native key and clears the app',
+      result.user === null &&
+        JSON.stringify(await view()) === '["main",null]' &&
+        (await pg.evaluate(
+          () => window.__sent?.some((message) => message.id === 'bd_accountClear') ?? false,
+        )),
     );
     await pctx.close();
   },

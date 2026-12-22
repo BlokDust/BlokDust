@@ -204,6 +204,7 @@ export async function googleAccount(device: Device, user: string, handle: string
     await device.page
       .waitForFunction(
         () =>
+          '__bd_probe' in window &&
           (window.__bd_probe.scene.SettingsPanel as AppSettingsPanel).accountPage.View === 'name',
         null,
         { timeout: 20000 },
