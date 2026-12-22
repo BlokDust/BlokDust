@@ -1,7 +1,6 @@
 // ui-regressions: the desktop plugins' update notice.
 import { readFileSync } from 'node:fs';
 import { type BrowserContext, type Page } from 'playwright';
-import type { AppSettingsPanel } from '../pageGlobals.ts';
 import { OUT, type RegressionTest } from './harness.ts';
 import { openPlugin, plugPatch } from './pluginPage.ts';
 
@@ -53,9 +52,20 @@ async function offered(
 
 /** Settings open on ABOUT, tweens settled. */
 async function openAbout(pg: Page): Promise<void> {
-  await pg.evaluate(() => {
-    window.__bd_probe.scene.SettingsPanel.OpenPanel();
+  const icon = await pg.evaluate(() => {
+    const header = window.__bd_probe.scene.Header as unknown as {
+        Height: number;
+        DropDownHeight: number;
+      },
+      app = window.__bd_probe.v1App,
+      unit = app.Unit / app.Metrics.PixelRatio;
+    return {
+      x: window.innerWidth - (header.DropDownHeight / 4) * unit,
+      y: (header.Height / 2) * unit,
+    };
   });
+  await pg.mouse.move(icon.x, icon.y);
+  await pg.mouse.click(icon.x, icon.y);
   await pg.waitForTimeout(1200);
   const about = await pg.evaluate(() => {
     const panel = window.__bd_probe.scene.SettingsPanel,
@@ -68,6 +78,39 @@ async function openAbout(pg: Page): Promise<void> {
   await pg.mouse.click(about[0], about[1]);
   await pg.waitForTimeout(1200);
 }
+
+interface DrawnText {
+  text: string;
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+/** The texts one redraw puts on the canvas, in CSS px. */
+const drawnTexts = (pg: Page): Promise<DrawnText[]> =>
+  pg.evaluate(() => {
+    const drawn: DrawnText[] = [],
+      pixelRatio = window.__bd_probe.v1App.Metrics.PixelRatio,
+      proto = CanvasRenderingContext2D.prototype,
+      original = Object.getOwnPropertyDescriptor(proto, 'fillText');
+    if (!original) return drawn;
+    const fill = original.value as typeof proto.fillText;
+    proto.fillText = function (text: string, x: number, y: number, max?: number) {
+      const box = this.measureText(text);
+      drawn.push({
+        text,
+        left: (x - box.actualBoundingBoxLeft) / pixelRatio,
+        right: (x + box.actualBoundingBoxRight) / pixelRatio,
+        top: (y - box.actualBoundingBoxAscent) / pixelRatio,
+        bottom: (y + box.actualBoundingBoxDescent) / pixelRatio,
+      });
+      fill.call(this, text, x, y, ...((max === undefined ? [] : [max]) as [number?]));
+    };
+    window.__bd_probe.scene.draw();
+    Object.defineProperty(proto, 'fillText', original);
+    return drawn;
+  });
 
 const installer = (version: string, file: string) =>
   `https://downloads.funputs.com/releases/blokdust/${version}/BlokDust-${version}-${file}`;
@@ -111,19 +154,16 @@ export const pluginUpdatesTests: Record<string, RegressionTest> = {
         await pg.setViewportSize(size);
         await pg.waitForTimeout(600);
         await openAbout(pg);
-        const link = await pg.evaluate(() =>
-          (window.__bd_probe.scene.SettingsPanel as unknown as AppSettingsPanel).updateLink(),
-        );
-        const build = await pg.evaluate(() =>
-          (window.__bd_probe.scene.SettingsPanel as unknown as AppSettingsPanel).usageStatsSwitch(),
-        );
+        const drawn = await drawnTexts(pg);
+        const notice = drawn.find((text) => text.text.startsWith('Update available'));
+        const build = drawn.find((text) => text.text.startsWith('Current Build'));
         if (agent === MAC)
           await pg.screenshot({
             path: `${OUT}/plugin-update-about-${size.width}x${size.height}.png`,
           });
         let opened: unknown[] = [];
-        if (link) {
-          await pg.mouse.click(link.x, link.y);
+        if (notice) {
+          await pg.mouse.click(notice.right - 10, (notice.top + notice.bottom) / 2);
           await pg.waitForTimeout(200);
           opened = await pg.evaluate(() =>
             (window.__sent ?? []).filter((sent) => sent.id === 'bd_openUrl').map((sent) => sent.v),
@@ -132,23 +172,24 @@ export const pluginUpdatesTests: Record<string, RegressionTest> = {
         await close();
         const file = agent === MAC ? 'Mac.pkg' : 'Windows.zip';
         const pass =
-          link?.label === `Update available: ${newer} · Download` &&
-          link.x > 0 &&
-          link.x < size.width &&
-          link.y > 0 &&
-          link.y < size.height &&
+          notice?.text === `Update available: ${newer} · Download` &&
+          notice.left > 0 &&
+          notice.right < size.width &&
+          notice.top > 0 &&
           !!build &&
-          link.y < build.y &&
+          notice.bottom <= build.top &&
+          build.bottom < size.height &&
           JSON.stringify(opened) === JSON.stringify([{ url: installer(newer, file) }]);
         ok &&= pass;
-        seen.push({ size, file, link, build, opened, pass });
+        seen.push({ size, file, notice, build, opened, pass });
       }
     const { pg, close } = await openWith({ version: VERSION }, errors);
     await openAbout(pg);
-    const none = await pg.evaluate(() =>
-      (window.__bd_probe.scene.SettingsPanel as unknown as AppSettingsPanel).updateLink(),
-    );
+    const upToDate = await drawnTexts(pg);
     await close();
-    return [ok && none === null, { seen, none }];
+    const none =
+      upToDate.some((text) => text.text.startsWith('Current Build')) &&
+      !upToDate.some((text) => text.text.startsWith('Update available'));
+    return [ok && none, { seen, none }];
   },
 };

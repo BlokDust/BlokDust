@@ -76,17 +76,6 @@ export function installAboutFooter(context: SettingsContext): void {
         }
       : null;
   };
-  panel.updateLink = () => {
-    const line = updateLine(context),
-      pixelRatio = App.Metrics.PixelRatio;
-    return line
-      ? {
-          x: (line.linkX + line.linkWidth / 2) / pixelRatio,
-          y: (line.y - 4 * line.u) / pixelRatio,
-          label: line.words + UPDATE_DOWNLOAD,
-        }
-      : null;
-  };
   panel.footerLinks = () => {
     const foot = footer(context),
       pixelRatio = App.Metrics.PixelRatio;
