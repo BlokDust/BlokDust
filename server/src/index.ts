@@ -179,7 +179,10 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
       { 'cache-control': 'no-cache' },
     );
   if (path === '/api/releases/latest' && (httpMethod === 'GET' || httpMethod === 'HEAD'))
-    return json(latestRelease(RELEASES), 200, { 'cache-control': 'public, max-age=3600' });
+    return json(latestRelease(RELEASES), 200, {
+      'cache-control': 'public, max-age=3600',
+      vary: 'Origin',
+    });
   // Usage analytics (SHARING-0010): events in, and the dashboard (behind Cloudflare Access).
   if (path === '/api/events') {
     if (httpMethod !== 'POST') throw new HttpError(405, 'method not allowed');
