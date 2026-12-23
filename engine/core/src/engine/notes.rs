@@ -54,8 +54,8 @@ impl Block {
         self.on(midi_input::MPE) || wanted <= 0 || wanted == channel + 1
     }
 
-    /// A key on a connected Emitter or Laser: held keys power it and never aim it. Every key pressed
-    /// fires an Emitter; keys pressed together fire it once.
+    /// A key on a connected Emitter or Laser: held keys power it and never aim it. Every key
+    /// pressed fires an Emitter; keys pressed together fire it once.
     fn press_key(&mut self, key: u8, down: bool) {
         if key >= 128 {
             return;

@@ -1,7 +1,8 @@
 //! Holds the engine to a reference build, bit for bit: both get the same random patches, edits,
 //! notes, samples and MIDI, and must give the same audio, events and state.
 //!
-//! `blokdust-parity check|bench <reference libraries> <candidate libraries> [seeds] [first seed]`
+//! `blokdust-parity check <reference libraries> <candidate libraries> [seeds] [first seed]`
+//! `blokdust-parity bench <reference libraries> <candidate libraries> [scene]`
 mod bench;
 mod dice;
 mod engines;
@@ -79,7 +80,9 @@ fn check(apis: [Api; 2], seeds: std::ops::Range<u64>) -> Result<(), String> {
 fn run() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let [mode, reference, candidate, rest @ ..] = args.as_slice() else {
-        return Err("usage: check|bench <reference> <candidate> [seeds] [first seed]".into());
+        return Err(
+            "usage: check <reference> <candidate> [seeds] [first seed] | bench … [scene]".into()
+        );
     };
     let apis = [Api::load(reference)?, Api::load(candidate)?];
     let number = |at: usize, default: u64| {
@@ -87,7 +90,7 @@ fn run() -> Result<(), String> {
             .map_or(Ok(default), |text| text.parse().map_err(|_| format!("not a number: {text}")))
     };
     if mode == "bench" {
-        return bench::run(apis);
+        return bench::run(apis, rest.first().map_or("", String::as_str));
     }
     let (count, first) = (number(0, 200)?, number(1, 1)?);
     check(apis, first..first + count)?;

@@ -151,7 +151,7 @@ impl Engine {
         if !pitched && block_type != BlockType::SourceNoise {
             return;
         }
-        // Position only moves the read point: no re-pitch, so an LFO on it never cuts a glide short.
+        // Position only moves the read point; a new pitch would let an LFO cut a glide short.
         let moves_position = block_type == BlockType::SourceWavetable
             && block.last_param == Some(source_wavetable::POSITION);
         for index in 0..VOICES {
@@ -254,9 +254,8 @@ impl Engine {
         }
     }
 
-    /// Between `process` calls: gives a sampler its audio, or a Convolver its impulse response,
-    /// whose spectra take a few milliseconds to build here. Empty audio detaches. A new file gets
-    /// v1's region defaults unless the patch has a region already.
+    /// Between `process` calls: a sampler's audio, or a Convolver's impulse response; empty audio
+    /// detaches. A new file gets v1's region defaults unless the patch has a region already.
     pub fn attach_sample(&mut self, id: BlockId, buffer: &SampleBuffer) -> bool {
         let engine_rate = self.rate();
         let Some(slot) = self.slot_of(id) else { return false };

@@ -19,8 +19,7 @@ unsafe fn attach(
 
 /// A null `right` is mono; no frames detaches.
 /// # Safety
-/// The channels hold `frames` frames, unchanged until the block's sample is replaced or detached, or
-/// the block is gone.
+/// The channels hold `frames` frames, unchanged while the block holds them.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bd_attach_sample(
     host: &mut Host,
@@ -34,7 +33,7 @@ pub unsafe extern "C" fn bd_attach_sample(
     unsafe { attach(host.tree.root(), id, [left, right], frames, sample_rate) }
 }
 
-/// The same for a block inside Stage block `stage`.
+/// For a block inside Stage block `stage`.
 /// # Safety
 /// As `bd_attach_sample`.
 #[unsafe(no_mangle)]
@@ -53,7 +52,7 @@ pub unsafe extern "C" fn bd_attach_sample_stage(
     unsafe { attach(inner, id, [left, right], frames, sample_rate) }
 }
 
-/// The Convolver's built-in impulse response, for its panel's waveform.
+/// The Convolver's built-in impulse response.
 /// # Safety
 /// Both channels hold `frames` frames.
 #[unsafe(no_mangle)]
@@ -69,7 +68,7 @@ pub unsafe extern "C" fn bd_default_impulse(
     dsp::make_default_impulse(left, right, sample_rate.into());
 }
 
-/// `points` of a Wavetable's frame at `position`, over `cycles` table cycles, for its panel.
+/// `points` of a Wavetable's frame at `position`, over `cycles` table cycles.
 /// # Safety
 /// `out` holds `points` floats.
 #[unsafe(no_mangle)]

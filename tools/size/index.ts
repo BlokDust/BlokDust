@@ -12,7 +12,7 @@ const BYTES_PER_TOKEN = 4; // an estimate: code tokenises a little denser, prose
 const BASELINE = 'tools/size/baseline.json';
 /** Agent-written text. Data (JSON, goldens), lockfiles, images and generated or ported files are not counted. */
 const COUNTED =
-  /\.(ts|tsx|js|mjs|cjs|cpp|cc|c|h|hpp|mm|m|swift|py|sh|css|html|md|cmake|in)$|(^|\/)CMakeLists\.txt$/;
+  /\.(ts|tsx|js|mjs|cjs|rs|cpp|cc|c|h|hpp|mm|m|swift|py|sh|css|html|md|cmake|in)$|(^|\/)CMakeLists\.txt$/;
 const SKIPPED =
   /(^|\/)(node_modules|\.cache|build|dist|output)\/|^web\/src\/v1ui\/ported\/|(^|\/)generated\/|^tests\/(golden|visual\/reference|visual\/fixtures)\/|(^|\/)(LICENSE|NOTICE)[^/]*$|^web\/public\//;
 

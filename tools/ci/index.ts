@@ -53,13 +53,11 @@ const steps: Step[] = [
     job: 'web',
     name: 'wasm + web + glossary build',
     cmd: 'pnpm site:build',
-    when: () => existsSync('.cache/emsdk/emsdk_env.sh'),
-    skipReason: 'emsdk not installed (pnpm bd wasm setup)',
   },
   // After the web build: the plugin's compile database (for clang-tidy) needs web/dist.
   {
     job: 'checks',
-    name: 'lint: tsc, Prettier, ESLint, clang-format, clang-tidy, comments (CHG-0045)',
+    name: 'lint: tsc, Prettier, ESLint, rustfmt, clippy, clang-format, clang-tidy, comments (CHG-0045)',
     cmd: 'node tools/bd.ts lint setup && node tools/bd.ts lint',
   },
   {
@@ -155,9 +153,14 @@ const steps: Step[] = [
     when: () => existsSync('web/dist/golden.html'),
     skipReason: 'no web build',
   },
+  {
+    job: 'engine',
+    name: 'engine (cargo test)',
+    cmd: 'cd engine && cargo test --locked --workspace',
+  },
   ...['dev', 'release', 'asan'].map((p) => ({
     job: 'engine',
-    name: `engine ${p}`,
+    name: `engine through its C++ headers, ${p}`,
     cmd: `cmake --preset ${p} >/dev/null && cmake --build --preset ${p} -j 8 && ctest --preset ${p}`,
   })),
   {
@@ -183,15 +186,11 @@ const steps: Step[] = [
     job: 'audio',
     name: 'v2 engine sounds like v1 (bd audio compare)',
     cmd: 'node tools/bd.ts wasm build && node tools/bd.ts audio compare',
-    when: () => existsSync('.cache/emsdk/emsdk_env.sh'),
-    skipReason: 'emsdk not installed (pnpm bd wasm setup)',
   },
   {
     job: 'wasm',
     name: 'engine WASM ≡ native (Node)',
     cmd: 'node tools/bd.ts wasm test',
-    when: () => existsSync('.cache/emsdk/emsdk_env.sh'),
-    skipReason: 'emsdk not installed (pnpm bd wasm setup)',
   },
   {
     job: 'plugin',
@@ -232,10 +231,10 @@ if (args.includes('--windows')) {
 if (args.includes('--linux'))
   steps.push({
     job: 'linux',
-    name: 'engine on Linux (Docker, gcc)',
+    name: 'engine on Linux (Docker, gcc + Rust)',
     when: dockerUp,
     skipReason: 'Docker daemon not running',
-    cmd: 'docker run --rm -v "$PWD":/src -w /src gcc:14 bash -c "apt-get update -qq && apt-get install -y -qq cmake >/dev/null && cmake -S . -B /tmp/b -DCMAKE_BUILD_TYPE=Release && cmake --build /tmp/b -j 8 && ctest --test-dir /tmp/b --output-on-failure"',
+    cmd: 'docker run --rm -v "$PWD":/src -w /src -e CARGO_HOME=/tmp/cargo rust:1.97 bash -c "apt-get update -qq && apt-get install -y -qq cmake >/dev/null && cmake -S . -B /tmp/b -DCMAKE_BUILD_TYPE=Release && cmake --build /tmp/b -j 8 && ctest --test-dir /tmp/b --output-on-failure"',
   });
 
 const results: {

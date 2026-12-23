@@ -11,10 +11,8 @@ fn linear_to_db(x: f64) -> f64 {
     if x > 0.0 { 20.0 * dmath::log10(x) } else { -1000.0 }
 }
 
-/// v1's master bus compressor, a Web Audio DynamicsCompressorNode: a port of Chromium's
-/// blink::DynamicsCompressor (BSD licence, © 2011 Google Inc.; see NOTICE.md) with stereo-linked
-/// detection. It differs in using doubles, and in keeping the phase of its 32-frame division across
-/// calls, so output does not depend on buffer segmentation.
+/// Chromium's blink::DynamicsCompressor (BSD licence, © 2011 Google Inc.; see NOTICE.md) in
+/// doubles, keeping the phase of its 32-frame division across calls.
 #[derive(Clone, Debug)]
 pub struct Compressor {
     sample_rate: f64,

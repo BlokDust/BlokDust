@@ -20,8 +20,8 @@ type Coefficients = [f64; 5];
 const PASS: Coefficients = [1.0, 0.0, 0.0, 0.0, 0.0];
 const SILENCE: Coefficients = [0.0; 5];
 
-/// Chromium's blink::Biquad: the Web Audio BiquadFilterNode formulas, with lowpass and highpass Q in
-/// dB, and shelves that ignore Q. Direct form I.
+/// Chromium's blink::Biquad, Web Audio's BiquadFilterNode: lowpass and highpass Q are in dB, and
+/// shelves ignore Q. Direct form I.
 #[derive(Clone, Copy, Debug)]
 pub struct Biquad {
     coefficients: Coefficients,
@@ -46,34 +46,56 @@ fn gain(value: f64) -> Coefficients {
     normalised(value, 0.0, 0.0, 1.0, 0.0, 0.0)
 }
 
-fn pass_filter(low: bool, f: f64, q: f64) -> Coefficients {
-    let cutoff = clamp(f, 0.0, 1.0);
+/// A frequency on the unit circle; Nyquist is 1.
+#[derive(Clone, Copy, Debug)]
+pub struct Angle {
+    /// Unclamped.
+    frequency: f64,
+    sin: f64,
+    cos: f64,
+}
+
+impl Angle {
+    #[inline]
+    pub fn new(hz: f64, sample_rate: f64) -> Self {
+        let frequency = hz / (sample_rate * 0.5);
+        let angle = dmath::PI * clamp(frequency, 0.0, 1.0);
+        Self { frequency, sin: dmath::sin(angle), cos: dmath::cos(angle) }
+    }
+}
+
+pub fn resonance(q_db: f64) -> f64 {
+    dmath::exp10(q_db / 20.0)
+}
+
+pub fn amplitude(gain_db: f64) -> f64 {
+    dmath::exp10(gain_db / 40.0)
+}
+
+fn pass_filter(low: bool, angle: Angle, resonance: f64) -> Coefficients {
+    let cutoff = clamp(angle.frequency, 0.0, 1.0);
     if cutoff == 1.0 {
         return if low { PASS } else { SILENCE };
     }
     if cutoff <= 0.0 {
         return if low { SILENCE } else { PASS };
     }
-    let resonance = dmath::exp10(q / 20.0);
-    let theta = dmath::PI * cutoff;
-    let alpha = dmath::sin(theta) / (2.0 * resonance);
-    let cw = dmath::cos(theta);
+    let alpha = angle.sin / (2.0 * resonance);
+    let cw = angle.cos;
     let (beta, sign) = if low { ((1.0 - cw) / 2.0, 2.0) } else { ((1.0 + cw) / 2.0, -2.0) };
     normalised(beta, sign * beta, beta, 1.0 + alpha, -2.0 * cw, 1.0 - alpha)
 }
 
-fn shelf(low: bool, f: f64, gain_db: f64) -> Coefficients {
-    let cutoff = clamp(f, 0.0, 1.0);
-    let a = dmath::exp10(gain_db / 40.0);
+fn shelf(low: bool, angle: Angle, a: f64) -> Coefficients {
+    let cutoff = clamp(angle.frequency, 0.0, 1.0);
     if cutoff == 1.0 {
         return if low { gain(a * a) } else { PASS };
     }
     if cutoff <= 0.0 {
         return if low { PASS } else { gain(a * a) };
     }
-    let w0 = dmath::PI * cutoff;
-    let alpha = 0.5 * dmath::sin(w0) * ((a + 1.0 / a) * 0.0 + 2.0).sqrt();
-    let k = dmath::cos(w0);
+    let alpha = 0.5 * angle.sin * ((a + 1.0 / a) * 0.0 + 2.0).sqrt();
+    let k = angle.cos;
     let k2 = 2.0 * a.sqrt() * alpha;
     let (ap, am) = (a + 1.0, a - 1.0);
     if low {
@@ -98,13 +120,13 @@ fn shelf(low: bool, f: f64, gain_db: f64) -> Coefficients {
 }
 
 /// Bandpass, notch, allpass and peaking.
-fn resonant(filter: Filter, f: f64, q: f64, gain_db: f64) -> Coefficients {
+fn resonant(filter: Filter, angle: Angle, q: f64, a: f64) -> Coefficients {
+    let f = angle.frequency;
     let centre = if filter == Filter::Bandpass { max(0.0, f) } else { clamp(f, 0.0, 1.0) };
     let q = max(0.0, q);
     if !(centre > 0.0 && centre < 1.0) {
         return if filter == Filter::Bandpass { SILENCE } else { PASS };
     }
-    let a = if filter == Filter::Peaking { dmath::exp10(gain_db / 40.0) } else { 1.0 };
     if q <= 0.0 {
         return match filter {
             Filter::Peaking => gain(a * a),
@@ -113,9 +135,8 @@ fn resonant(filter: Filter, f: f64, q: f64, gain_db: f64) -> Coefficients {
             _ => PASS,
         };
     }
-    let w0 = dmath::PI * centre;
-    let alpha = dmath::sin(w0) / (2.0 * q);
-    let k = -2.0 * dmath::cos(w0);
+    let alpha = angle.sin / (2.0 * q);
+    let k = -2.0 * angle.cos;
     match filter {
         Filter::Peaking => {
             normalised(1.0 + alpha * a, k, 1.0 - alpha * a, 1.0 + alpha / a, k, 1.0 - alpha / a)
@@ -129,12 +150,28 @@ fn resonant(filter: Filter, f: f64, q: f64, gain_db: f64) -> Coefficients {
 impl Biquad {
     #[inline]
     pub fn set(&mut self, filter: Filter, hz: f64, q: f64, gain_db: f64, sample_rate: f64) {
-        let f = hz / (sample_rate * 0.5);
+        let angle = Angle::new(hz, sample_rate);
         self.coefficients = match filter {
-            Filter::Lowpass | Filter::Highpass => pass_filter(filter == Filter::Lowpass, f, q),
-            Filter::Lowshelf | Filter::Highshelf => shelf(filter == Filter::Lowshelf, f, gain_db),
-            _ => resonant(filter, f, q, gain_db),
+            Filter::Lowpass | Filter::Highpass => {
+                pass_filter(filter == Filter::Lowpass, angle, resonance(q))
+            }
+            Filter::Lowshelf | Filter::Highshelf => {
+                shelf(filter == Filter::Lowshelf, angle, amplitude(gain_db))
+            }
+            Filter::Peaking => resonant(filter, angle, q, amplitude(gain_db)),
+            _ => resonant(filter, angle, q, 1.0),
         };
+    }
+
+    /// `set` for a filter swept every sample: the caller keeps what does not move.
+    #[inline(always)]
+    pub fn set_lowpass(&mut self, angle: Angle, resonance: f64) {
+        self.coefficients = pass_filter(true, angle, resonance);
+    }
+
+    #[inline(always)]
+    pub fn set_peaking(&mut self, angle: Angle, q: f64, amplitude: f64) {
+        self.coefficients = resonant(Filter::Peaking, angle, q, amplitude);
     }
 
     #[inline(always)]

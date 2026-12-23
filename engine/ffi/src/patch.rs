@@ -34,8 +34,6 @@ impl NativePatch {
     }
 }
 
-/// Writes `value` when there is one.
-///
 /// # Safety
 /// `out` holds a value.
 unsafe fn give<T>(value: Option<T>, out: *mut T) -> bool {

@@ -15,9 +15,8 @@ impl HostAudio {
     pub const EMPTY: Self = Self(None);
 
     /// # Safety
-    /// `samples` must stay valid, and any part of it that is read must not change, until nothing
-    /// holds this value: for a block, until its sample is detached or replaced, or the block or the
-    /// engine is gone.
+    /// `samples` must stay valid, and what is read of it unchanged, while anything holds this:
+    /// a block does until its sample is replaced or detached, or it or its engine is gone.
     pub unsafe fn new(samples: *const f32, len: usize) -> Self {
         Self(std::ptr::NonNull::new(samples.cast_mut()).map(|start| (start, len)))
     }

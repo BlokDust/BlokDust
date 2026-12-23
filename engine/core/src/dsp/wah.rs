@@ -1,4 +1,4 @@
-use super::biquad::{Biquad, Filter};
+use super::biquad::{Angle, Biquad, Filter, amplitude, resonance};
 use super::delay::{QUANTUM, QuantumDelay};
 use super::effects::EqualPower;
 use super::{tone_db_to_gain, wave_shape};
@@ -16,10 +16,8 @@ struct WahSide {
     peak: Biquad,
 }
 
-/// Tone.AutoWah as v1 builds it: a follower sweeping a three-stage lowpass and a +30 dB peak. The
-/// follower's lowpass runs at the attack frequency while the input is at or under its output one
-/// render quantum ago, else at the release frequency. AudioParams sum their input to mono, so both
-/// sides share one sweep.
+/// Tone.AutoWah as v1 builds it: a follower sweeping a three-stage lowpass and a peak. AudioParams
+/// sum their input to mono, so both sides share one sweep.
 #[derive(Clone, Copy, Debug)]
 pub struct AutoWah {
     sides: [WahSide; 2],
@@ -75,15 +73,17 @@ impl AutoWah {
         };
         let square_root = |k: i32| (f64::from(k) * 2.0 / 8191.0 - 1.0).abs().sqrt();
         let rate = self.sample_rate;
+        let (unresonant, resonant, boost) = (resonance(-100.0), resonance(2.0), amplitude(30.0));
         for (l, r) in left.iter_mut().zip(right) {
             let level = |x: f32| clamp(f64::from(x) * self.boost, -1.0, 1.0).abs();
             let levels = [level(*l), level(*r)];
+            // At the attack speed up to the follower's own output one render quantum ago.
             let follow = |side: usize| {
                 let held = f64::from(self.sides[side].held.peek());
                 wave_shape((levels[side] - held) * 10000.0, 1024, speed)
             };
             let mut follower = Biquad::default();
-            follower.set(Filter::Lowpass, (follow(0) + follow(1)) * 0.5, -100.0, 0.0, rate);
+            follower.set_lowpass(Angle::new((follow(0) + follow(1)) * 0.5, rate), unresonant);
             let mut target = |side: usize| {
                 let state = &mut self.sides[side];
                 state.follower.copy_response(&follower);
@@ -94,8 +94,9 @@ impl AutoWah {
             };
             let sweep = (target(0) + target(1)) * 0.5;
             let (mut lowpass, mut peak) = (Biquad::default(), Biquad::default());
-            lowpass.set(Filter::Lowpass, sweep, 2.0, 0.0, rate);
-            peak.set(Filter::Peaking, sweep, 1.0, 30.0, rate);
+            let angle = Angle::new(sweep, rate);
+            lowpass.set_lowpass(angle, resonant);
+            peak.set_peaking(angle, 1.0, boost);
             for (state, sample) in self.sides.iter_mut().zip([l, r]) {
                 let filtered = state.lowpasses.iter_mut().fold(*sample, |x, stage| {
                     stage.copy_response(&lowpass);
@@ -109,9 +110,8 @@ impl AutoWah {
     }
 }
 
-/// v1's Chomp: a peaking filter whose frequency a timer chain redraws every `rate` ms. Chrome clamps
-/// nested timers to 4 ms, and a main-thread change lands on a render quantum. It starts where v1's
-/// constructor puts it.
+/// v1's Chomp: a timer redraws a peaking filter's frequency. Chrome clamps nested timers to 4 ms,
+/// and a main-thread change lands on a render quantum.
 #[derive(Clone, Copy, Debug)]
 pub struct Chomp {
     left: Biquad,

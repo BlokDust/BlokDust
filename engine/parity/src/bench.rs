@@ -9,7 +9,9 @@ use std::time::Instant;
 const RATE: i32 = 48000;
 const SECONDS: i32 = 4;
 const BLOCK: i32 = 128;
-const RUNS: usize = 7;
+/// Blocks timed at a stretch.
+const SLICE: i32 = 75;
+const RUNS: usize = 9;
 
 /// Blocks far enough apart that groups never meet.
 struct Scene {
@@ -93,35 +95,44 @@ fn scenes() -> Vec<Scene> {
     scenes
 }
 
-/// Microseconds a block of audio takes.
-fn time(api: &Api, host: *mut Host) -> f64 {
-    let blocks = SECONDS * RATE / BLOCK;
+fn seconds(api: &Api, host: *mut Host) -> f64 {
     let start = Instant::now();
-    for _ in 0..blocks {
+    for _ in 0..SLICE {
         // SAFETY: a live host.
         unsafe {
             (api.process)(host, BLOCK);
             (api.clear_events)(host);
         }
     }
-    start.elapsed().as_secs_f64() * 1e6 / f64::from(blocks)
+    start.elapsed().as_secs_f64()
 }
 
-pub fn run(apis: [Api; 2]) -> Result<(), String> {
-    let mut rows = Vec::new();
-    let mut total = [0.0; 2];
-    for scene in scenes() {
-        let mut best = [f64::INFINITY; 2];
-        for _ in 0..RUNS {
-            let pair = Pair::new(apis, RATE, 1);
-            for &order in &scene.orders {
-                pair.take(Step::Push(order))?;
-            }
-            for (best, (api, host)) in best.iter_mut().zip(pair.sides) {
-                *best = best.min(time(&api, host));
+/// Microseconds a block of audio takes each engine: the best time of every slice of the render, so
+/// one interruption spoils one slice.
+fn time(apis: [Api; 2], scene: &Scene) -> Result<[f64; 2], String> {
+    let slices = (SECONDS * RATE / BLOCK / SLICE) as usize;
+    let mut best = vec![[f64::INFINITY; 2]; slices];
+    for _ in 0..RUNS {
+        let pair = Pair::new(apis, RATE, 1);
+        for &order in &scene.orders {
+            pair.take(Step::Push(order))?;
+        }
+        for slice in &mut best {
+            for (best, (api, host)) in slice.iter_mut().zip(pair.sides) {
+                *best = best.min(seconds(&api, host));
             }
         }
-        let [reference, candidate] = best;
+    }
+    let blocks = f64::from(SLICE) * slices as f64;
+    Ok([0, 1].map(|side| best.iter().map(|slice| slice[side]).sum::<f64>() * 1e6 / blocks))
+}
+
+/// `only`: the scenes whose names contain it.
+pub fn run(apis: [Api; 2], only: &str) -> Result<(), String> {
+    let mut rows = Vec::new();
+    let mut total = [0.0; 2];
+    for scene in scenes().iter().filter(|scene| scene.name.contains(only)) {
+        let [reference, candidate] = time(apis, scene)?;
         total[0] += reference;
         total[1] += candidate;
         let round = |x: f64| (x * 100.0).round() / 100.0;

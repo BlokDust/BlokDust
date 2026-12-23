@@ -1,9 +1,8 @@
 use super::wavetable::{Bands, Waveform, WavetableBank};
 use crate::dmath;
 
-/// v1's Tone.Oscillator, a Web Audio OscillatorNode: Chromium's band-limited tables, interpolated
-/// inside a table and blended between the two bands around the pitch. Sine is computed directly.
-/// Every call takes the bank the pitch was set with.
+/// Chromium's OscillatorNode: band-limited tables, blended between the two bands around the pitch.
+/// Sine is computed directly. Every call takes the bank the pitch was set with.
 #[derive(Clone, Copy, Debug)]
 pub struct Oscillator {
     bands: Bands,
@@ -62,7 +61,7 @@ impl Oscillator {
         value
     }
 
-    #[inline]
+    #[inline(always)]
     pub fn next(&mut self, bank: &WavetableBank) -> f64 {
         let value = self.sample(self.bands, bank);
         self.advance(self.increment);
@@ -81,6 +80,7 @@ impl Oscillator {
 
     /// Advances without output, with exactly the arithmetic of `next`, so phase never depends on
     /// when the oscillator is heard.
+    #[inline(always)]
     pub fn skip(&mut self, samples: usize) {
         for _ in 0..samples {
             self.advance(self.increment);
@@ -94,6 +94,15 @@ impl Oscillator {
     #[inline(always)]
     fn advance(&mut self, increment: f64) {
         self.index += increment;
-        self.index -= (self.index / self.size).floor() * self.size;
+        if !(self.index >= 0.0 && self.index < self.size) {
+            self.index = wrap(self.index, self.size);
+        }
     }
+}
+
+/// Its own function so it stays a branch: dividing every sample is what an oscillator waits for.
+#[cold]
+#[inline(never)]
+fn wrap(index: f64, size: f64) -> f64 {
+    index - (index / size).floor() * size
 }

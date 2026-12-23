@@ -24,7 +24,8 @@ trait Pitched: Copy {
     type Bank;
     fn next(&mut self, bank: &Self::Bank) -> f64;
     fn next_detuned(&mut self, cents: f64, bank: &Self::Bank) -> f64;
-    fn set_frequency(&mut self, hz: f64, bank: &Self::Bank, rate: f64);
+    /// By value, so the oscillator stays in registers while it renders.
+    fn tuned(self, hz: f64, bank: &Self::Bank, rate: f64) -> Self;
     fn skip(&mut self, samples: usize);
 }
 
@@ -38,8 +39,9 @@ impl Pitched for Oscillator {
     fn next_detuned(&mut self, cents: f64, bank: &WavetableBank) -> f64 {
         self.next_detuned(cents, bank)
     }
-    fn set_frequency(&mut self, hz: f64, bank: &WavetableBank, _: f64) {
+    fn tuned(mut self, hz: f64, bank: &WavetableBank, _: f64) -> Self {
         self.set_frequency(hz, bank);
+        self
     }
     fn skip(&mut self, samples: usize) {
         self.skip(samples);
@@ -56,8 +58,9 @@ impl Pitched for TableOscillator {
     fn next_detuned(&mut self, cents: f64, bank: &TableBank) -> f64 {
         self.next_detuned(cents, bank)
     }
-    fn set_frequency(&mut self, hz: f64, bank: &TableBank, rate: f64) {
+    fn tuned(mut self, hz: f64, bank: &TableBank, rate: f64) -> Self {
         self.set_frequency(hz, bank, rate);
+        self
     }
     fn skip(&mut self, samples: usize) {
         self.skip(samples);
@@ -83,50 +86,81 @@ impl Voice {
         }
     }
 
+    /// Adds the next sample of the voice's tone to the bus.
+    #[inline(always)]
+    fn sound(&mut self, x: f64, gain_glide: f64, left: &mut f32, right: &mut f32) {
+        let mut x = x;
+        if self.brightness < 1.0 {
+            self.brightness_state += self.brightness * (x - self.brightness_state);
+            x = self.brightness_state;
+        }
+        let gain = self.expression(gain_glide);
+        let x = (x * self.envelope.tick() * SOURCE_GAIN * gain) as f32;
+        *left += x;
+        *right += x;
+    }
+
     /// `free_running`: v1's oscillators never stop, so the phase of a source's first voice does not
     /// depend on when it is played.
-    #[inline(always)]
     fn play<O: Pitched>(
         &mut self,
-        oscillator: &mut O,
+        mut oscillator: O,
         bank: &O::Bank,
         playing: &Playing,
         free_running: bool,
         bus: &mut Bus,
-    ) {
-        if !self.envelope.active() && self.glide_left <= 0 {
-            if free_running {
-                oscillator.skip(bus.left.len());
-            }
-            return;
-        }
+    ) -> O {
         let samples = bus.left.len();
-        for (i, (left, right)) in bus.mono().enumerate() {
-            if self.glide() {
-                oscillator.set_frequency(self.pitch, bank, playing.rate);
+        let mut from = 0;
+        while from < samples && self.glide() {
+            oscillator = oscillator.tuned(self.pitch, bank, playing.rate);
+            if self.envelope.active() {
+                let detune = playing.detune.map_or(0.0, |cents| cents[from]);
+                let x = oscillator.next_detuned(detune, bank);
+                self.sound(x, playing.gain_glide, &mut bus.left[from], &mut bus.right[from]);
+            } else if self.glide_left <= 0 {
+                break;
             }
-            if !self.envelope.active() {
-                if self.glide_left > 0 {
-                    continue;
-                }
-                if free_running {
-                    oscillator.skip(samples - i);
-                }
-                return;
-            }
-            let mut x = match playing.detune {
-                Some(detune) => oscillator.next_detuned(detune[i], bank),
-                None => oscillator.next(bank),
-            };
-            if self.brightness < 1.0 {
-                self.brightness_state += self.brightness * (x - self.brightness_state);
-                x = self.brightness_state;
-            }
-            let gain = self.expression(playing.gain_glide);
-            let x = (x * self.envelope.tick() * SOURCE_GAIN * gain) as f32;
-            *left += x;
-            *right += x;
+            from += 1;
         }
+        self.play_steady(oscillator, bank, playing, free_running, from, bus)
+    }
+
+    /// The rest of the segment, at one pitch: apart from `play` so the oscillator stays in
+    /// registers.
+    #[inline(always)]
+    fn play_steady<O: Pitched>(
+        &mut self,
+        mut oscillator: O,
+        bank: &O::Bank,
+        playing: &Playing,
+        free_running: bool,
+        from: usize,
+        bus: &mut Bus,
+    ) -> O {
+        let gain_glide = playing.gain_glide;
+        let mut played = from;
+        if let Some(detune) = playing.detune {
+            for ((left, right), &cents) in bus.mono().zip(detune).skip(from) {
+                if !self.envelope.active() {
+                    break;
+                }
+                self.sound(oscillator.next_detuned(cents, bank), gain_glide, left, right);
+                played += 1;
+            }
+        } else {
+            for (left, right) in bus.mono().skip(from) {
+                if !self.envelope.active() {
+                    break;
+                }
+                self.sound(oscillator.next(bank), gain_glide, left, right);
+                played += 1;
+            }
+        }
+        if free_running {
+            oscillator.skip(bus.left.len() - played);
+        }
+        oscillator
     }
 
     fn play_noise(&mut self, gain_glide: f64, free_running: bool, bus: &mut Bus) {
@@ -143,6 +177,12 @@ impl Voice {
             }
         }
     }
+}
+
+/// The voices with something to do, each with whether it is the first, which always runs.
+fn rendering(voices: &mut [Voice]) -> impl Iterator<Item = (&mut Voice, bool)> {
+    let voices = voices.iter_mut().enumerate().map(|(index, voice)| (voice, index == 0));
+    voices.filter(|(voice, first)| *first || voice.envelope.active() || voice.glide_left > 0)
 }
 
 /// Tone.Simpler's region, in frames.
@@ -252,24 +292,21 @@ impl Block {
     pub(super) fn play_source(&mut self, playing: &Playing, bus: &mut Bus) {
         match self.block_type {
             BlockType::SourceTone => {
-                for (index, voice) in self.voices.iter_mut().enumerate() {
-                    let mut oscillator = voice.oscillator;
-                    let bank = &*playing.shared.wavetables;
-                    voice.play(&mut oscillator, bank, playing, index == 0, bus);
-                    voice.oscillator = oscillator;
+                let bank = &*playing.shared.wavetables;
+                for (voice, first) in rendering(&mut self.voices) {
+                    voice.oscillator = voice.play(voice.oscillator, bank, playing, first, bus);
                 }
             }
             BlockType::SourceWavetable => {
-                for (index, voice) in self.voices.iter_mut().enumerate() {
-                    let mut oscillator = voice.table_oscillator;
-                    let bank = &*playing.shared.tables;
-                    voice.play(&mut oscillator, bank, playing, index == 0, bus);
-                    voice.table_oscillator = oscillator;
+                let bank = &*playing.shared.tables;
+                for (voice, first) in rendering(&mut self.voices) {
+                    voice.table_oscillator =
+                        voice.play(voice.table_oscillator, bank, playing, first, bus);
                 }
             }
             BlockType::SourceNoise => {
-                for (index, voice) in self.voices.iter_mut().enumerate() {
-                    voice.play_noise(playing.gain_glide, index == 0, bus);
+                for (voice, first) in rendering(&mut self.voices) {
+                    voice.play_noise(playing.gain_glide, first, bus);
                 }
             }
             BlockType::SourceGranular => self.play_grains(bus, playing.rate, playing.gain_glide),

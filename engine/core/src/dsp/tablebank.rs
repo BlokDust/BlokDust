@@ -6,6 +6,13 @@ use super::tables::{self, TWIDDLE_SIZE};
 use crate::dmath;
 use crate::num::{clamp, max};
 
+#[derive(Clone, Copy, Debug, Default)]
+struct Band {
+    offset: usize,
+    /// A power of two.
+    len: usize,
+}
+
 /// Which band to read, and how far to fade to the next one up.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct BandMix {
@@ -13,14 +20,29 @@ pub struct BandMix {
     mix: f64,
 }
 
+/// One band of a frame; the next frame's is a stride further on.
+#[derive(Clone, Copy, Debug, Default)]
+struct Cycle {
+    start: usize,
+    mask: usize,
+    len: f64,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Cycles {
+    low: Cycle,
+    high: Cycle,
+    frame_mix: f64,
+    band_mix: f64,
+}
+
 /// Built once per engine tree. Band b keeps harmonics 1 to `PARTIALS >> b`.
 #[derive(Debug)]
 pub struct TableBank {
     nyquist: f64,
-    band_lengths: [usize; TableBank::BANDS],
-    band_offsets: [usize; TableBank::BANDS],
+    bands: [Band; TableBank::BANDS],
     frame_stride: usize,
-    /// [table][frame][band samples …]
+    /// [table][frame][band samples …], each band's first sample again after its last.
     data: Vec<f32>,
 }
 
@@ -75,17 +97,21 @@ impl Synth {
     /// Every band that fits in `out`, scaled so the first peaks at 1.
     fn frame(&mut self, table: usize, position: f64, out: &mut [f32]) {
         tables::spectrum(table, position, &mut self.spectrum, &self.twiddles);
-        let (first, mut rest) = out.split_at_mut(band_length(0));
+        let (first, mut rest) = out.split_at_mut(band_length(0) + 1);
+        let (first, wrapped) = first.split_at_mut(band_length(0));
         self.band(TableBank::PARTIALS, first, 1.0);
         let peak = first.iter().fold(0.0, |peak, x| max(peak, f64::from(x.abs())));
         let scale = if peak > 0.0 { 1.0 / peak } else { 1.0 };
-        for sample in first {
+        for sample in first.iter_mut() {
             *sample = (f64::from(*sample) * scale) as f32;
         }
+        wrapped[0] = first[0];
         let mut band = 1;
         while !rest.is_empty() {
-            let (samples, after) = rest.split_at_mut(band_length(band));
-            self.band(TableBank::PARTIALS >> band, samples, scale);
+            let len = band_length(band);
+            let (samples, after) = rest.split_at_mut(len + 1);
+            self.band(TableBank::PARTIALS >> band, &mut samples[..len], scale);
+            samples[len] = samples[0];
             rest = after;
             band += 1;
         }
@@ -110,16 +136,19 @@ impl TableBank {
     }
 
     pub fn new(sample_rate: f64) -> Self {
-        let band_lengths = std::array::from_fn(band_length);
-        let band_offsets = std::array::from_fn(|band| band_lengths[..band].iter().sum());
-        let frame_stride = band_lengths.iter().sum();
+        let mut frame_stride = 0;
+        let bands = std::array::from_fn(|band| {
+            let (offset, len) = (frame_stride, band_length(band));
+            frame_stride += len + 1;
+            Band { offset, len }
+        });
         let mut data = vec![0.0; Self::TABLES * Self::FRAMES * frame_stride];
         let mut synth = Synth::new();
         for (index, frame) in data.chunks_exact_mut(frame_stride).enumerate() {
             let position = frame_position(index % Self::FRAMES);
             synth.frame(index / Self::FRAMES, position, frame);
         }
-        Self { nyquist: sample_rate * 0.5, band_lengths, band_offsets, frame_stride, data }
+        Self { nyquist: sample_rate * 0.5, bands, frame_stride, data }
     }
 
     /// The band with the most harmonics that stays under Nyquist, faded toward the next one up so a
@@ -141,31 +170,44 @@ impl TableBank {
         BandMix { band: band.max(0) as usize, mix: x - below }
     }
 
-    /// Two neighbouring frames of two neighbouring bands at `phase` (0–1), blended.
+    /// What to read for a place in a table: worth keeping while it stays put.
     #[inline(always)]
-    pub(super) fn read(&self, table: i32, position: f64, bands: BandMix, phase: f64) -> f64 {
+    pub(super) fn cycles(&self, table: i32, position: f64, bands: BandMix) -> Cycles {
         let table = table.clamp(0, Self::TABLES as i32 - 1) as usize;
         let (frame, frame_mix) = frame_at(position);
-        let pair = |band: usize| {
-            let len = self.band_lengths[band];
-            let start =
-                (table * Self::FRAMES + frame) * self.frame_stride + self.band_offsets[band];
-            let index = phase * len as f64;
-            let whole = index as u32 as usize;
-            let fraction = index - whole as f64;
+        let start = (table * Self::FRAMES + frame) * self.frame_stride;
+        let cycle = |band: usize| {
+            let Band { offset, len } = self.bands[band.min(Self::BANDS - 1)];
+            Cycle { start: start + offset, mask: len - 1, len: len as f64 }
+        };
+        Cycles {
+            low: cycle(bands.band),
+            high: cycle(bands.band + 1),
+            frame_mix,
+            band_mix: bands.mix,
+        }
+    }
+
+    /// Two neighbouring frames of two neighbouring bands at `phase` (0–1), blended.
+    #[inline(always)]
+    pub(super) fn read(&self, cycles: &Cycles, phase: f64) -> f64 {
+        let pair = |cycle: &Cycle| {
+            let index = phase * cycle.len;
+            let whole = index as u32;
+            let fraction = index - f64::from(whole);
             let at = |start: usize| {
-                let cycle = &self.data[start..start + len];
-                let (a, b) = (cycle[whole & (len - 1)], cycle[(whole + 1) & (len - 1)]);
+                let from = start + (whole as usize & cycle.mask);
+                let [a, b] = self.data.get(from..from + 2).map_or([0.0; 2], |s| [s[0], s[1]]);
                 f64::from(a) + fraction * f64::from(b - a)
             };
-            let (first, second) = (at(start), at(start + self.frame_stride));
-            first + frame_mix * (second - first)
+            let (first, second) = (at(cycle.start), at(cycle.start + self.frame_stride));
+            first + cycles.frame_mix * (second - first)
         };
-        let a = pair(bands.band.min(Self::BANDS - 1));
-        if bands.mix <= 0.0 {
+        let a = pair(&cycles.low);
+        if cycles.band_mix <= 0.0 {
             return a;
         }
-        a + bands.mix * (pair((bands.band + 1).min(Self::BANDS - 1)) - a)
+        a + cycles.band_mix * (pair(&cycles.high) - a)
     }
 
     /// The waveform at `position` across `cycles` table cycles (0–1], for the options panel.
@@ -175,8 +217,8 @@ impl TableBank {
         let (frame, mix) = frame_at(position);
         let len = band_length(0);
         let mut synth = Synth::new();
-        let mut frames = vec![0.0; 2 * len];
-        let (first, second) = frames.split_at_mut(len);
+        let mut frames = vec![0.0; 2 * (len + 1)];
+        let (first, second) = frames.split_at_mut(len + 1);
         synth.frame(table, frame_position(frame), first);
         synth.frame(table, frame_position(frame + 1), second);
         let last = points.saturating_sub(1).max(1) as f64;
@@ -237,9 +279,10 @@ mod tests {
     #[test]
     fn spec_audio_wavetable_r7_the_picture_is_the_frame_the_engine_reads() {
         let bank = TableBank::new(RATE);
+        let cycles = bank.cycles(5, 0.5, BandMix::default());
         let picture = TableBank::picture(5, 0.5, 2048, 1.0);
         for (i, &drawn) in picture.iter().enumerate() {
-            let read = bank.read(5, 0.5, BandMix::default(), i as f64 / 2048.0);
+            let read = bank.read(&cycles, i as f64 / 2048.0);
             assert!((f64::from(drawn) - read).abs() < 1e-4);
         }
     }

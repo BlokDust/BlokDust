@@ -1,4 +1,4 @@
-// bd lint (CHG-0045): type checks, ESLint, formatting, comments and C++ checks in one command.
+// bd lint (CHG-0045): type checks, ESLint, formatting, comments, Rust and C++ checks in one command.
 //   pnpm bd lint [--staged] [--only eslint,typecheck] [--fix]
 //   pnpm bd lint baseline     record today's ESLint, comment and clang-tidy findings as baselines
 //   pnpm bd lint prune        lower the baselines to what is found now (never raises them)
@@ -11,6 +11,7 @@ import { pruneBaseline, recordBaseline } from './baseline.ts';
 import { CLANG_TIDY_BASELINE, clangTidy, collectClangTidyFindings } from './clang-tidy.ts';
 import { comments } from './comments.ts';
 import { clangFormat, setUpLlvmTools } from './cxx.ts';
+import { clippy, rustfmt } from './rust.ts';
 import { eslint, prettier, typecheck } from './typescript.ts';
 import { partlyStaged, selectFiles } from './files.ts';
 
@@ -22,7 +23,16 @@ const valueAfter = (flag: string) => {
   return index === -1 ? undefined : args[index + 1];
 };
 
-const ALL_CHECKS: LintCheck[] = [typecheck, prettier, eslint, comments, clangFormat, clangTidy];
+const ALL_CHECKS: LintCheck[] = [
+  typecheck,
+  prettier,
+  eslint,
+  comments,
+  rustfmt,
+  clippy,
+  clangFormat,
+  clangTidy,
+];
 const ESLINT = 'node_modules/.bin/eslint';
 const ESLINT_TS_CONFIG_FLAG = ['--flag', 'unstable_native_nodejs_ts_config'];
 

@@ -139,7 +139,7 @@ impl Loaded {
         Ok(())
     }
 
-    /// The order pairs connected in, oldest first (R4, R4a); without it they connect in block order.
+    /// The order pairs connected in, oldest first (R4, R4a); by default, block order.
     fn replay_connections(&mut self, patch: &Value) {
         for pair in patch.get("connectionOrder").and_then(Value::as_array).into_iter().flatten() {
             let Some([a, b]) = pair.as_array().map(Vec::as_slice) else { continue };

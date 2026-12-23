@@ -48,8 +48,10 @@ impl Volume {
     }
 
     pub fn process(&self, left: &mut [f32], right: &mut [f32]) {
-        for sample in left.iter_mut().chain(right) {
-            *sample = (f64::from(*sample) * self.gain) as f32;
+        for side in [left, right] {
+            for sample in side {
+                *sample = (f64::from(*sample) * self.gain) as f32;
+            }
         }
     }
 }
@@ -87,8 +89,10 @@ impl Distortion {
     }
 
     pub fn process(&self, left: &mut [f32], right: &mut [f32]) {
-        for sample in left.iter_mut().chain(right) {
-            *sample = self.mix.mix(*sample, self.shape(f64::from(*sample)));
+        for side in [left, right] {
+            for sample in side {
+                *sample = self.mix.mix(*sample, self.shape(f64::from(*sample)));
+            }
         }
     }
 }
@@ -122,8 +126,10 @@ impl BitCrusher {
     }
 
     pub fn process(&self, left: &mut [f32], right: &mut [f32]) {
-        for sample in left.iter_mut().chain(right) {
-            *sample = self.mix.mix(*sample, self.crush(f64::from(*sample)));
+        for side in [left, right] {
+            for sample in side {
+                *sample = self.mix.mix(*sample, self.crush(f64::from(*sample)));
+            }
         }
     }
 }

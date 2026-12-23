@@ -17,8 +17,8 @@ impl Engine {
             Effect::Filter { chain, level } => {
                 chain.process(left, right);
                 if *level != 1.0 {
-                    for x in left.iter_mut().chain(right) {
-                        *x *= *level;
+                    for side in [left, right] {
+                        side.iter_mut().for_each(|x| *x *= *level);
                     }
                 }
             }

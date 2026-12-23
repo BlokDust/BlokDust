@@ -38,9 +38,8 @@ impl Block {
         matches!(self.block_type, BlockType::PowerLaser | BlockType::PowerSoundLaser)
     }
 
-    /// Turns a Laser that is running. Synced, it is locked to the beat, so every take from one
-    /// position turns the same; free, it turns only while powered, as v1's did. Restart begins again
-    /// from the Angle each time it starts turning (R9a).
+    /// Turns running Lasers: synced ones locked to the beat, free ones only while powered, as v1's.
+    /// Restart begins again from the Angle each time one starts turning (R9a).
     fn turn_laser(&mut self, beat: f64) {
         use power_laser::{ANGLE, RESTART, ROTATE, SYNC, TURN_BEATS};
         let synced = self.on(SYNC);

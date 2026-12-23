@@ -22,8 +22,8 @@ fn segment(channel: &[f32], from: usize, n: usize) -> Option<&[f32]> {
 }
 
 impl Engine {
-    /// Renders the next `left.len()` samples. An empty input channel is absent; the right falls back
-    /// to the left.
+    /// Renders the next `left.len()` samples. An empty input channel is absent; the right falls
+    /// back to the left.
     pub fn process(&mut self, input: [&[f32]; 2], left: &mut [f32], right: &mut [f32]) {
         let frames = left.len();
         let mut done = 0;
@@ -182,8 +182,8 @@ impl Engine {
         }
     }
 
-    /// Leaves the chain's sound in `chain`. True if it holds the host input, and so skips the master
-    /// stage.
+    /// Leaves the chain's sound in `chain`. True if it holds the host input, and so skips the
+    /// master stage.
     fn render_chain(&mut self, chain: usize, n: usize) -> bool {
         self.chain.clear(n);
         let detuned = self.detune_chain(chain, n);

@@ -186,8 +186,8 @@ impl Engine {
         self.log(EventKind::GateOn, self.blocks[slot].id, INVALID_BLOCK);
     }
 
-    /// Releases the voice playing this key for this controller. A mono voice goes back to the newest
-    /// key still held, or to power.
+    /// Releases the voice playing this key for this controller. A mono voice goes back to the
+    /// newest key still held, or to power.
     pub(super) fn voice_off(&mut self, slot: usize, controller: BlockId, key: i32, channel: i32) {
         let released = HeldKey { key: key as i16, channel: channel as i16, controller };
         self.blocks[slot].release_mono_key(released);
@@ -251,7 +251,7 @@ impl Engine {
         })
     }
 
-    /// The frequency of an oscillator or the playback rate of a sampler, reached in `glide` seconds.
+    /// An oscillator's frequency or a sampler's playback rate, reached in `glide` seconds.
     pub(super) fn set_pitch(&mut self, slot: usize, index: usize, glide: f64) {
         let rate = self.rate();
         let block = &self.blocks[slot];

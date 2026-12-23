@@ -1,8 +1,7 @@
 use crate::num::clamp;
 
-/// Chromium's DelayNode: fractional delay with linear interpolation, read before write. The memory
-/// (a power of two, from an engine pool) is passed to every call; the longest delay is two samples
-/// short of it.
+/// Chromium's DelayNode: linear interpolation, read before write. Every call takes the same memory,
+/// a power of two long; the longest delay is two samples short of it.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct DelayLine {
     write_index: u32,

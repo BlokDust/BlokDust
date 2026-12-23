@@ -10,8 +10,8 @@ use crate::rng::Pcg32;
 pub const GRAINS: usize = 12;
 pub const HELD_KEYS: usize = 16;
 
-/// One of a source's voices. Voice 0 is every source's; a polyphonic controller adds more. Power and
-/// mono controllers share the source's mono voice.
+/// One of a source's voices. Voice 0 is every source's own, which power and mono controllers
+/// share; a polyphonic controller adds more.
 #[derive(Clone, Copy, Debug)]
 pub struct Voice {
     pub active: bool,
@@ -163,8 +163,8 @@ impl Default for ArrangedNote {
     }
 }
 
-/// An arranged source (AUDIO-0002) has a note effect in its chain, or a keyboard whose keys only set
-/// its pitch: it takes its notes from here instead of v1's voice rules.
+/// A source with a note effect, or a keyboard whose keys only set its pitch, is arranged
+/// (AUDIO-0002): it takes its notes from here instead of v1's voice rules.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Arrangement {
     pub on: bool,
