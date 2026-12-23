@@ -35,12 +35,7 @@ BlokDustEditor::BlokDustEditor(BlokDustProcessor& p)
                                  })
               // Plugin sign-in (SHARING-0012): the page keeps the key it was given;
               // signing out drops it.
-              .withEventListener("bd_accountSave",
-                                 [](const juce::var& v) {
-                                   account::write(
-                                       v.getProperty("key", "").toString().toStdString(),
-                                       v.getProperty("handle", "").toString().toStdString());
-                                 })
+              .withEventListener("bd_accountSave", [](const auto& var) { account::write(var); })
               .withEventListener("bd_accountClear", [](const auto& var) { account::clear(var); })
 #if JUCE_IOS
               // The iPad app signs in natively (SHARING-0012): the system's sheet over this window;

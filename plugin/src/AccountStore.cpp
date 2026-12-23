@@ -44,7 +44,9 @@ nlohmann::json read() {
   return nlohmann::json::object();
 }
 
-bool write(const std::string& key, const std::string& handle) {
+bool write(const juce::var& signedIn) {
+  const auto key = signedIn.getProperty("key", "").toString().toStdString();
+  const auto handle = signedIn.getProperty("handle", "").toString().toStdString();
   if (!validKey(key))
     return false;
   const auto f = file();
