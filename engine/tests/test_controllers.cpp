@@ -1,12 +1,12 @@
 // Controllers (MIDI / computer keyboard), Audio In, master compressor and Dust automation mapping.
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
-#include "blokdust/dmath.hpp"
 #include "helpers.hpp"
 
 using namespace bdtest;
@@ -181,7 +181,7 @@ std::vector<int> particleHeadings(const Engine& engine) {
   std::vector<int> out;
   for (const auto& particle : engine.particles())
     out.push_back(
-        static_cast<int>(std::lround(std::atan2(particle.vy, particle.vx) * 180.0 / dmath::kPi)));
+        static_cast<int>(std::lround(std::atan2(particle.vy, particle.vx) * 180.0 / std::numbers::pi)));
   std::sort(out.begin(), out.end());
   return out;
 }
@@ -245,7 +245,7 @@ TEST_CASE("Audio In is always on and feeds its chain; without input it is silent
   std::vector<float> inL(48000), inR(48000), outL(48000), outR(48000);
   for (std::size_t i = 0; i < inL.size(); ++i)
     inL[i] = inR[i] =
-        static_cast<float>(0.25 * dmath::sin(dmath::kTwoPi * 440.0 * double(i) / 48000.0));
+        static_cast<float>(0.25 * std::sin(2.0 * std::numbers::pi * 440.0 * double(i) / 48000.0));
   auto engine = makeEngine(48000, 1, false);
   engine->push(Command::add(1, BlockType::SourceAudioIn, 0, 0));
   engine->push(Command::add(2, BlockType::FxFilter, 3, 0));
@@ -256,7 +256,7 @@ TEST_CASE("Audio In is always on and feeds its chain; without input it is silent
   double peak = 0;
   for (std::size_t i = 24000; i < 48000; ++i)
     peak = std::max(peak, double(std::abs(outL[i])));
-  CHECK_THAT(peak, WithinAbs(0.25 * dmath::exp10(12.0 / 20.0),
+  CHECK_THAT(peak, WithinAbs(0.25 * std::pow(10.0, 12.0 / 20.0),
                              0.01));  // +12 dB at the centre; Audio In chains skip the master stage
   CHECK(eventsOf(*engine, Event::Type::GateOn).empty());  // no power involved
 
@@ -274,8 +274,8 @@ TEST_CASE(
   // stage.
   std::vector<float> inL(48000), inR(48000), outL(48000), outR(48000);
   for (std::size_t i = 0; i < inL.size(); ++i) {
-    inL[i] = static_cast<float>(0.9 * dmath::sin(dmath::kTwoPi * 440.0 * double(i) / 48000.0));
-    inR[i] = static_cast<float>(0.5 * dmath::sin(dmath::kTwoPi * 660.0 * double(i) / 48000.0));
+    inL[i] = static_cast<float>(0.9 * std::sin(2.0 * std::numbers::pi * 440.0 * double(i) / 48000.0));
+    inR[i] = static_cast<float>(0.5 * std::sin(2.0 * std::numbers::pi * 660.0 * double(i) / 48000.0));
   }
   auto engine = makeEngine(48000, 1, true);  // master compressor on, as in the plugins
   engine->push(Command::add(1, BlockType::SourceAudioIn, 0, 0));
@@ -302,7 +302,7 @@ TEST_CASE(
     "(owner review 2)") {
   std::vector<float> inL(9600), inR(9600), outL(9600), outR(9600);
   for (std::size_t i = 0; i < inL.size(); ++i) {
-    inL[i] = static_cast<float>(0.8 * dmath::sin(0.01 * double(i)));
+    inL[i] = static_cast<float>(0.8 * std::sin(0.01 * double(i)));
     inR[i] = -0.5f * inL[i];
   }
   auto engine = std::make_unique<Engine>(EngineConfig{48000, 1, true, /*hostInput=*/true});
@@ -320,7 +320,7 @@ TEST_CASE(
 TEST_CASE("Microphone gain scales its v1 level (owner review 2)") {
   std::vector<float> in(48000), outL(48000), outR(48000);
   for (std::size_t i = 0; i < in.size(); ++i)
-    in[i] = static_cast<float>(0.25 * dmath::sin(dmath::kTwoPi * 440.0 * double(i) / 48000.0));
+    in[i] = static_cast<float>(0.25 * std::sin(2.0 * std::numbers::pi * 440.0 * double(i) / 48000.0));
   auto peakFor = [&](double gain) {
     auto engine = makeEngine(48000, 1, false);
     engine->push(Command::add(1, BlockType::SourceMicrophone, 0, 0));
@@ -342,7 +342,7 @@ TEST_CASE(
     "powered") {
   std::vector<float> in(48128), outL(48128), outR(48128);  // whole 128-frame blocks from 24000
   for (std::size_t i = 0; i < in.size(); ++i)
-    in[i] = static_cast<float>(0.25 * dmath::sin(dmath::kTwoPi * 440.0 * double(i) / 48000.0));
+    in[i] = static_cast<float>(0.25 * std::sin(2.0 * std::numbers::pi * 440.0 * double(i) / 48000.0));
   auto peak = [&](std::size_t from, std::size_t to) {
     double p = 0;
     for (std::size_t i = from; i < to; ++i)
@@ -366,7 +366,7 @@ TEST_CASE(
 TEST_CASE("Plugin Audio Input (the Microphone with host input) stays always on (PLUGIN-0002)") {
   std::vector<float> in(9600), outL(9600), outR(9600);
   for (std::size_t i = 0; i < in.size(); ++i)
-    in[i] = static_cast<float>(0.5 * dmath::sin(0.01 * double(i)));
+    in[i] = static_cast<float>(0.5 * std::sin(0.01 * double(i)));
   auto engine = std::make_unique<Engine>(EngineConfig{48000, 1, true, /*hostInput=*/true});
   engine->push(Command::add(1, BlockType::SourceMicrophone, 0, 0));
   for (std::uint32_t d = 0; d < 9600; d += 128)

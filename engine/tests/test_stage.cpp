@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
+#include <numbers>
 #include <utility>
 #include <vector>
 
@@ -287,7 +288,7 @@ TEST_CASE("Stage: the Microphone and Audio In inside a Stage hear the host input
   std::vector<float> inL(48000), inR(48000), outL(48000), outR(48000);
   for (std::size_t i = 0; i < inL.size(); ++i)
     inL[i] = inR[i] =
-        static_cast<float>(0.25 * dmath::sin(dmath::kTwoPi * 440.0 * double(i) / 48000.0));
+        static_cast<float>(0.25 * std::sin(2.0 * std::numbers::pi * 440.0 * double(i) / 48000.0));
   for (const auto t : {BlockType::SourceMicrophone, BlockType::SourceAudioIn}) {
     auto outer = makeEngine(48000, 1, false);
     outer->push(Command::add(1, BlockType::SourceStage, 0, 0));

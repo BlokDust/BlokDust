@@ -1,0 +1,19 @@
+[package]
+name = "blokdust-native"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "blokdust_native"
+crate-type = ["staticlib", "cdylib"]
+
+[dependencies]
+blokdust-engine.workspace = true
+blokdust-patch.workspace = true
+blokdust-sdk.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

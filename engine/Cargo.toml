@@ -1,0 +1,40 @@
+[workspace]
+resolver = "3"
+members = ["core", "patch", "wasm", "sdk", "ffi", "render", "parity"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[workspace.dependencies]
+blokdust-engine = { path = "core" }
+blokdust-patch = { path = "patch" }
+blokdust-sdk = { path = "sdk" }
+serde_json = { version = "=1.0.145", features = ["float_roundtrip"] }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "deny"
+missing_safety_doc = "deny"
+too_many_arguments = "allow"
+excessive_precision = "allow"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+debug = 1
+
+[profile.wasm]
+inherits = "release"
+panic = "abort"
+strip = true
+debug = 0
+
+[profile.dev]
+opt-level = 1

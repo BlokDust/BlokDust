@@ -49,18 +49,6 @@
       }
     },
     {
-      "name": "wasm",
-      "displayName": "WebAssembly (Emscripten, Release)",
-      "binaryDir": "${sourceDir}/build/wasm",
-      "toolchainFile": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release",
-        "BLOKDUST_BUILD_TESTS": "OFF",
-        "BLOKDUST_BUILD_TOOLS": "OFF",
-        "BLOKDUST_WARNINGS_AS_ERRORS": "ON"
-      }
-    },
-    {
       "name": "plugin-release",
       "displayName": "JUCE plugin for the installers (Release, universal, macOS 11+)",
       "binaryDir": "${sourceDir}/build/plugin-release",
@@ -157,10 +145,6 @@
     {
       "name": "rtsan",
       "configurePreset": "rtsan"
-    },
-    {
-      "name": "wasm",
-      "configurePreset": "wasm"
     },
     {
       "name": "plugin",

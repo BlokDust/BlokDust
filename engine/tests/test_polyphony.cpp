@@ -36,7 +36,7 @@ void holdMpeNotes(Engine& engine, int notes) {
 std::vector<int> soundingKeys(const Engine& engine) {
   std::vector<int> keys;
   for (const auto& voice : engine.block(2)->voices)
-    if (voice.active && voice.env.active())
+    if (voice.active && voice.sounding)
       keys.push_back(voice.key);
   std::sort(keys.begin(), keys.end());
   return keys;

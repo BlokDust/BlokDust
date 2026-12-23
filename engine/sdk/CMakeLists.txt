@@ -1,19 +1,9 @@
-# Engine SDK (ARCHITECTURE-0005): consumers see blokdust.h and blokdust.hpp only; the engine, the
-# patch loader and nlohmann_json are linked privately. Static only: hosts load plugins RTLD_LOCAL.
-add_library(blokdust_sdk STATIC src/blokdust.cpp src/instrument.cpp)
+# Engine SDK (ARCHITECTURE-0005): consumers see blokdust.h and blokdust.hpp only.
+add_library(blokdust_sdk INTERFACE)
 add_library(BlokDust::sdk ALIAS blokdust_sdk)
-target_include_directories(blokdust_sdk PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
-target_link_libraries(blokdust_sdk PRIVATE blokdust_patch)
+target_include_directories(blokdust_sdk INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
+target_link_libraries(blokdust_sdk INTERFACE blokdust_native)
 target_compile_features(blokdust_sdk INTERFACE cxx_std_17)
-target_compile_definitions(blokdust_sdk PRIVATE BD_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
-  BD_VERSION_MINOR=${PROJECT_VERSION_MINOR} BD_VERSION_PATCH=${PROJECT_VERSION_PATCH})
-blokdust_strict_warnings(blokdust_sdk)
-blokdust_realtime_checks(blokdust_sdk)
-if(MSVC)
-  target_compile_options(blokdust_sdk PRIVATE /fp:precise)
-else()
-  target_compile_options(blokdust_sdk PRIVATE -fno-fast-math -ffp-contract=off)
-endif()
 
 add_executable(blokdust_sdk_example example/main.cpp)
 target_link_libraries(blokdust_sdk_example PRIVATE BlokDust::sdk)
@@ -22,7 +12,6 @@ blokdust_strict_warnings(blokdust_sdk_example)
 if(BLOKDUST_BUILD_TESTS)
   add_executable(blokdust_sdk_tests tests/test_instrument.cpp tests/test_swap.cpp tests/c_abi.c)
   target_link_libraries(blokdust_sdk_tests PRIVATE blokdust_sdk blokdust_patch Catch2::Catch2WithMain)
-  target_include_directories(blokdust_sdk_tests PRIVATE src)
   target_compile_definitions(blokdust_sdk_tests PRIVATE
     BD_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../../tests/golden"
     BD_MPE_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/../../tests/mpe"

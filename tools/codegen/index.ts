@@ -1,4 +1,4 @@
-// bd codegen — validate block manifests and generate engine (C++) + web (TS) code from them (DATA-0002).
+// bd codegen — validate block manifests and generate engine (Rust, C++) + web (TS) code from them (DATA-0002).
 //   pnpm bd codegen           validate + write generated files
 //   pnpm bd codegen --check   validate + fail if generated files are stale (CI)
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -8,12 +8,14 @@ import { createRequire } from 'node:module';
 import { genCatalogueTs } from './catalogue.ts';
 import { automation } from './params.ts';
 import { describe } from './describe.ts';
+import { genRust } from './rust.ts';
 
 const require = createRequire(import.meta.url);
 const Ajv2020 = require('ajv/dist/2020').default;
 
 const BLOCKS_DIR = 'blocks';
 const OUT_CPP = 'engine/include/blokdust/generated/blocks.gen.hpp';
+const OUT_RUST = 'engine/core/src/generated.rs';
 const OUT_TS = 'web/src/generated/blocks.gen.ts';
 const OUT_PALETTES_TS = 'web/src/generated/palettes.gen.ts';
 const OUT_CATALOGUE_TS = 'mcp/src/generated/catalogue.gen.ts';
@@ -257,6 +259,7 @@ function generate(): number {
 
   const outputs: [string, string][] = [
     [OUT_CPP, genCpp(manifests)],
+    [OUT_RUST, genRust(manifests, HEADER, KIND_CPP, pascal)],
     [OUT_TS, genTs(manifests)],
     [OUT_PALETTES_TS, genPalettesTs()],
     [OUT_CATALOGUE_TS, genCatalogueTs(manifests, HEADER)],
