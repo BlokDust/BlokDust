@@ -92,6 +92,7 @@ export const onSnapshot = (snapshot: Snapshot) => {
   stage.setBeams(snapshot.beams);
   stage.setParticles(snapshot.particles);
   scene.setPlayheads(snapshot.playheads ?? new Float32Array(0));
+  if (scene.SoundcloudPanel.hear(snapshot.preview ?? [0, 0, 0])) stage.redraw();
   setMonitors(snapshot.monitors ?? new Float32Array(0));
   stage.setOpenGates(openGateIds(snapshot.monitors ?? new Float32Array(0)));
 };

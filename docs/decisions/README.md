@@ -4,7 +4,7 @@
 Domain-organised ADRs: one current decision per file. A decision replaced after release is deleted; the new ADR lists it in `supersedes:`.
 Create one with `pnpm bd new adr <domain> "Title"`. Statuses: `proposed`, `accepted`, `deferred`, `rejected`, `deprecated`.
 
-**71 decisions** · proposed: 0 · accepted: 69 · deferred: 1 · rejected: 1 · deprecated: 0
+**72 decisions** · proposed: 0 · accepted: 70 · deferred: 1 · rejected: 1 · deprecated: 0
 
 ## [architecture](architecture/README.md)
 
@@ -24,6 +24,7 @@ Create one with `pnpm bd new adr <domain> "Title"`. Statuses: `proposed`, `accep
 | [AUDIO-0002](audio/AUDIO-0002-note-effects-act-before-a-source-plays.md) | Note effects act before a source plays | **accepted** | 2026-11-13 | audio, notes, post-2-0 |
 | [AUDIO-0003](audio/AUDIO-0003-lfos-modulate-one-param-and-add-up.md) | LFOs modulate one param and add up | **accepted** | 2026-11-13 | audio, modulation, post-2-0 |
 | [AUDIO-0004](audio/AUDIO-0004-wavetable-block-with-built-in-tables.md) | Wavetable block with built-in tables | **accepted** | 2026-11-17 | audio, source, post-2-0 |
+| [AUDIO-0005](audio/AUDIO-0005-sample-previews-play-in-the-engine-outside-the.md) | Sample previews play in the engine, outside the patch | **accepted** | 2026-12-20 | audio, samples, freesound, plugin |
 
 ## [data](data/README.md)
 

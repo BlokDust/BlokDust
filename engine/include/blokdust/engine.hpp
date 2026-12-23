@@ -131,6 +131,8 @@ class Engine {
   // ---- introspection (audio thread / tests; a lock-free snapshot API for the UI comes with the
   // web spike) ----
   std::int64_t sampleClock() const noexcept { return sample_; }
+  /// v1 Settings › Master Volume as linear gain.
+  double masterGain() const noexcept { return masterGain_; }
   std::uint32_t tickCount() const noexcept { return tick_; }
   std::span<const Particle> particles() const noexcept {
     return {particles_.data(), static_cast<std::size_t>(particleCount_)};

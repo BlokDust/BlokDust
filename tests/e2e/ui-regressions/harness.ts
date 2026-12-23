@@ -45,11 +45,12 @@ export const txt = (() => {
   if (!match) throw new Error('theme text colour is not rgb');
   return `rgb(${match[0]}, ${match[1]}, ${match[2]})`;
 })();
-/** Freesound's CDN answered locally: a decaying `seconds` sine, after `delayMs`. Requests are
- * recorded (url + Range header) so tests can check what was downloaded. */
+/** Freesound's CDN answered locally after `delayMs`: `body`, or a decaying `seconds` sine.
+ * Requests are recorded (url + Range header) so tests can check what was downloaded. */
 export const cdn = {
   seconds: 3,
   delayMs: 0,
+  body: null as Buffer | null,
   requests: [] as { url: string; range: string | undefined }[],
 };
 export async function open(b: Browser, blocks: Block[], errors: string[]): Promise<Page> {
@@ -62,7 +63,7 @@ export async function open(b: Browser, blocks: Block[], errors: string[]): Promi
       status: 200,
       contentType: 'audio/wav',
       headers: { 'access-control-allow-origin': '*' },
-      body: decayWav(cdn.seconds),
+      body: cdn.body ?? decayWav(cdn.seconds),
     });
   });
   await page.goto(`${url}/index.html?v1=${comp(blocks)}`);

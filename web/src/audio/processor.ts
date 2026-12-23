@@ -27,6 +27,7 @@ class BlokdustProcessor extends AudioWorkletProcessor {
    * go with every snapshot: the outer world's events do not say when they change. */
   private viewing = 0;
   private readonly testInput?: { frequency: number; gain: number };
+  private previewTicket = 0;
 
   constructor(options: AudioWorkletNodeOptions) {
     super(options);
@@ -47,7 +48,15 @@ class BlokdustProcessor extends AudioWorkletProcessor {
           message.sampleRate,
           message.stage ?? 0,
         );
-      else if (message.type === 'view') {
+      else if (message.type === 'preview') {
+        this.engine.previewStart(message.capacity, message.sampleRate, message.stereo);
+        this.previewTicket = message.ticket;
+      } else if (message.type === 'previewData')
+        this.engine.previewWrite(message.offset, message.left, message.right, message.complete);
+      else if (message.type === 'previewStop') {
+        this.engine.previewStop();
+        this.previewTicket = message.ticket;
+      } else if (message.type === 'view') {
         this.engine.setView(message.stage);
         this.viewing = message.stage;
         this.topologyDirty = true;
@@ -95,10 +104,11 @@ class BlokdustProcessor extends AudioWorkletProcessor {
       : live?.length
         ? this.engine.process(lengthValue, { left: live[0], right: live[1] })
         : this.engine.process(lengthValue);
-    out[0].set(left);
-    if (out[1]) out[1].set(right);
     if (this.recorded) this.recorded.push([left.slice(), right.slice()]);
-    for (let i = 0; i < lengthValue; i++) this.sumSq += left[i] * left[i];
+    const heard = this.engine.mixPreview(lengthValue);
+    for (let i = 0; i < lengthValue; i++) this.sumSq += heard.left[i] * heard.left[i];
+    out[0].set(heard.left);
+    if (out[1]) out[1].set(heard.right);
     this.count += lengthValue;
     this.frame += lengthValue;
     for (const ev of this.engine.drainEvents()) {
@@ -132,6 +142,7 @@ class BlokdustProcessor extends AudioWorkletProcessor {
       powered,
       playheads,
       monitors,
+      preview: [...this.engine.preview(), this.previewTicket] as [number, number, number],
       events: this.pending,
       emitted: this.emitted,
       rms: Math.sqrt(this.sumSq / Math.max(1, this.count)),

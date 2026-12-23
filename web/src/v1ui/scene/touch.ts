@@ -7,10 +7,15 @@ import { V1ScenePlayheads } from './playheads.ts';
 export abstract class V1SceneTouch extends V1ScenePlayheads {
   /** The embed player: blocks move and their panels open, but no menus, trash or power switch. */
   player = false;
-  /** A mouse wheel on the UI: the Patches panel's lists scroll; else v1's zoom buttons take it. */
+  /** A mouse wheel on the UI: the Patches panel's and the sample search's lists scroll; else v1's
+   * zoom buttons take it. */
   wheel(event: WheelEvent): void {
     if (this.PatchesPanel.Open) {
       this.PatchesPanel.Wheel(event);
+      return;
+    }
+    if (this.SoundcloudPanel.Open) {
+      this.SoundcloudPanel.Wheel(event);
       return;
     }
     this.ZoomButtons.MouseWheel(event);
