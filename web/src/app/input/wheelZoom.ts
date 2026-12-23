@@ -99,6 +99,7 @@ export function init(): void {
         if (event.ctrlKey && scene.optionsPanelAt(x, y)) return;
         if (!event.ctrlKey && scene.uiAt(x, y)) {
           scene.wheel(event);
+          stage.redraw();
           return;
         }
         if (gesture || pinch || pointerIsDown) return;

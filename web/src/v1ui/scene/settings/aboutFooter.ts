@@ -1,7 +1,7 @@
 // About's foot: the code on GitHub, in v1's footer type and underlined on hover like v1's links
 // (where v1 had "Chrome Recommended"), and the usage stats switch where v1 drew the build line.
 import { App, Dimensions } from '../../shim.ts';
-import { USAGE_STATS, footerLinks } from '../about.ts';
+import { UPDATE_AVAILABLE, UPDATE_DOWNLOAD, USAGE_STATS, footerLinks } from '../about.ts';
 import { ABOUT_TAB, type SettingsContext } from './context.ts';
 import type { PanelPoint } from './settingsView.ts';
 
@@ -19,6 +19,29 @@ export function statsBox(context: SettingsContext) {
   const width = ctx.measureText(USAGE_STATS(context.host.usageStats.get())).width,
     y = panel.OffsetY + panel.DrawTo.Height - 20 * unit;
   return { x: panel.DrawTo.Width - 20 * unit - width, y, w: width, u: unit };
+}
+
+/** A newer release's line, right-aligned above the build line: its words, then its link. */
+function updateLine(context: SettingsContext) {
+  const box = statsBox(context),
+    update = context.host.update?.();
+  if (!box || !update) return null;
+  const ctx = context.panel.Ctx,
+    unit = box.u,
+    words = UPDATE_AVAILABLE(update.version);
+  ctx.font = App.Metrics.TxtItalic2;
+  const wordsWidth = ctx.measureText(words).width,
+    linkWidth = ctx.measureText(UPDATE_DOWNLOAD).width,
+    right = context.panel.DrawTo.Width - 20 * unit;
+  return {
+    url: update.url,
+    words,
+    x: right - wordsWidth - linkWidth,
+    linkX: right - linkWidth,
+    linkWidth,
+    y: box.y - 2 * FOOT_LINE * unit,
+    u: unit,
+  };
 }
 
 /** The footer links in one centred row, 30 units apart. */
@@ -80,6 +103,17 @@ export function hitAboutFooter(context: SettingsContext, point: PanelPoint): voi
             point.y,
           ),
         );
+  const line = updateLine(context);
+  context.hover.update =
+    !!line &&
+    Dimensions.hitRect(
+      line.x - 4 * line.u,
+      line.y - 14 * line.u,
+      line.linkX + line.linkWidth - line.x + 8 * line.u,
+      20 * line.u,
+      point.x,
+      point.y,
+    );
   const box = statsBox(context);
   context.hover.stats =
     !!box &&
@@ -98,6 +132,11 @@ export function pressAboutFooter(context: SettingsContext): boolean {
   const usageStats = context.host.usageStats;
   if (context.hover.link >= 0) {
     window.open(footerLinks()[context.hover.link].url, '_blank');
+    return true;
+  }
+  const line = context.hover.update ? updateLine(context) : null;
+  if (line) {
+    window.open(line.url, '_blank');
     return true;
   }
   if (context.hover.stats && usageStats) {
@@ -127,6 +166,12 @@ export function drawAboutFooter(context: SettingsContext, build: string): void {
     ctx.font = App.Metrics.TxtItalic2;
     ctx.textAlign = 'right';
     ctx.fillText(build, panel.DrawTo.Width - 20 * box.u, box.y - FOOT_LINE * box.u);
+    const line = updateLine(context);
+    if (line) {
+      ctx.textAlign = 'left';
+      ctx.fillText(line.words + UPDATE_DOWNLOAD, line.x, line.y);
+      underline(ctx, line.linkX, line.linkWidth, line.y + 2 * line.u);
+    }
     ctx.textAlign = 'left';
     ctx.fillText(USAGE_STATS(usageStats.get()), box.x, box.y);
     if (context.hover.stats) underline(ctx, box.x, box.w, box.y + 2 * box.u);

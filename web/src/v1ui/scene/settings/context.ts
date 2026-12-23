@@ -21,9 +21,9 @@ export interface SettingsContext {
   accountTab: number;
   /** DOWNLOAD is a web tab: the plugins have none (they sign in with a code: SHARING-0012). */
   withDownload: boolean;
-  /** What the pointer is over: a footer link (-1: none), the stats switch, a download (-1), a
-   * guide link (-1). */
-  hover: { link: number; stats: boolean; download: number; guide: number };
+  /** What the pointer is over: a footer link (-1: none), the stats switch, the update's download,
+   * a download (-1), a guide link (-1). */
+  hover: { link: number; stats: boolean; update: boolean; download: number; guide: number };
 }
 
 /** The y where tab `tab`'s page starts, following the tab as it slides (off screen: hidden). */

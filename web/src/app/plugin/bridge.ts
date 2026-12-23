@@ -41,6 +41,7 @@ interface SnapshotMessage {
   beams?: number[];
   playheads?: number[];
   monitors?: number[];
+  preview?: [number, number, number];
 }
 
 const STATS_EVERY_MS = 5000;
@@ -118,6 +119,7 @@ function onSnapshotMessage(message: SnapshotMessage): void {
     beams: new Float32Array(message.beams ?? []),
     playheads: new Float32Array(message.playheads ?? []),
     monitors: new Float32Array(message.monitors ?? []),
+    preview: message.preview,
   });
 }
 

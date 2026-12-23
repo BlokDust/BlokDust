@@ -1,6 +1,6 @@
 // What v1's UI layer asks of the app.
 import type { Theme } from '../../generated/palettes.gen.ts';
-import type { FreesoundSound } from '../../patch/samples.ts';
+import type { FreesoundPage, FreesoundSound } from '../../patch/samples.ts';
 import type { PatchesHost } from '../patches/hosts.ts';
 import type { SettingsPanel } from '../ported/UI/SettingsPanel';
 
@@ -11,6 +11,8 @@ export interface SceneHost extends PatchesHost {
   deleteBlock(id: number): void;
   /** Settings › About's usage stats switch (SPEC-SHARING-USAGE-ANALYTICS R7); absent: not shown. */
   usageStats?: { get(): boolean; set(on: boolean): void };
+  /** A newer desktop release and this computer's installer for it; absent or null: none. */
+  update?: () => { version: string; url: string } | null;
   setParam(id: number, key: string, value: number): void;
   setTheme(index: number): void;
   setZoom(zoom: number): void;
@@ -22,8 +24,12 @@ export interface SceneHost extends PatchesHost {
   setPowerMode?(mode: 0 | 1 | 2): void;
   /** Sampler block: pick and decode a local audio file (never uploaded). */
   loadSample(id: number): void;
-  /** v1 SoundcloudPanel search, on Freesound (DATA-0005): sounds of at most `maxSeconds`. */
-  searchSamples(query: string, maxSeconds: number): Promise<FreesoundSound[]>;
+  /** v1 SoundcloudPanel search, on Freesound (DATA-0005): a page of sounds of at most
+   * `maxSeconds`. */
+  searchSamples(query: string, maxSeconds: number, page?: number): Promise<FreesoundPage>;
+  /** Play the start of a search result; returns its ticket (snapshots report it), 0 if it can't. */
+  previewSound(sound: FreesoundSound): number;
+  stopPreview(): void;
   /** v1 LoadTrack: fetch and use a Freesound sound in a sampler block. */
   loadFreesound(
     id: number,

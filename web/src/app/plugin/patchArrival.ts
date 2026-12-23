@@ -10,6 +10,7 @@ import { juce } from '../boot/page.ts';
 import { stage } from '../boot/pixi.ts';
 import { startPlacing } from '../editing/placing.ts';
 import { ios, setIos, setStandalone, standalone } from '../model/engineLink.ts';
+import { watchForUpdates } from '../updates.ts';
 import { automation, ccBySlot, labels, model } from '../model/patchModel.ts';
 import { innerIds } from '../model/stageWorlds.ts';
 import { setBaseline } from '../model/unsavedChanges.ts';
@@ -52,6 +53,10 @@ function adaptToHost(message: PatchMessage): void {
     stage.redraw();
   }
   scene.setHostState(message.powerMode ?? 1, !!message.hostPlaying);
+  if (!ios)
+    watchForUpdates(import.meta.env.BD_VERSION, () => {
+      stage.redraw();
+    });
   if (ios && !standalone && !App.NoLinks) hideLinks(); // an iPad extension can't open Safari
   if (ios)
     PATCH_COPY.shareLinePlugin =

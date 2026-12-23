@@ -13,6 +13,7 @@ add_library(blokdust_engine STATIC
   src/engine_routing.cpp
   src/engine_tick.cpp
   src/engine_voices.cpp
+  src/preview.cpp
   src/tablebank.cpp
   src/wavetable.cpp
 )
@@ -109,6 +110,7 @@ if(BLOKDUST_BUILD_TESTS)
     tests/test_stage.cpp
     tests/test_stereo_sources.cpp
     tests/test_pulse_delay.cpp
+    tests/test_preview.cpp
   )
   target_link_libraries(blokdust_engine_tests PRIVATE blokdust_engine Catch2::Catch2WithMain)
   blokdust_strict_warnings(blokdust_engine_tests)

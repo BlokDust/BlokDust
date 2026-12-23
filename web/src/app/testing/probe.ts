@@ -13,6 +13,7 @@ import { engine } from '../model/engineLink.ts';
 import { model } from '../model/patchModel.ts';
 import { samples } from '../samples/userSamples.ts';
 import { scene } from '../scene/scene.ts';
+import { currentUpdate } from '../updates.ts';
 import {
   blockPoint,
   cornersView,
@@ -91,6 +92,10 @@ function createProbe() {
       setSelection(ids);
       stage.redraw();
     },
+    /** Draw a frame now, as the frame loop does when something changed. */
+    redraw: () => {
+      stage.redraw();
+    },
     blockPoint,
     /** The stage without its UI, cropped around the blocks (or those with `focus` ids): a JPEG
      * data URL. */
@@ -119,6 +124,9 @@ function createProbe() {
     },
     get samples() {
       return samplerStates();
+    },
+    get update() {
+      return currentUpdate();
     },
   };
 }

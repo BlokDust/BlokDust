@@ -40,6 +40,8 @@ import {
 import { like, list as galleryList, report, unpublish } from './gallery.ts';
 import { clientConfig, ingest, record } from './analytics.ts';
 import { admin } from './admin.ts';
+import RELEASES from '../../web/src/releases.json';
+import { latestRelease } from '../../shared/releases.ts';
 
 /** The plugins' page (JUCE WebView: juce://, or https://juce.backend) may call the API,
  * never with credentials, so no site cookie goes along; plugins sign in with their own key. */
@@ -177,6 +179,11 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
       200,
       { 'cache-control': 'no-cache' },
     );
+  if (path === '/api/releases/latest' && (httpMethod === 'GET' || httpMethod === 'HEAD'))
+    return json(latestRelease(RELEASES), 200, {
+      'cache-control': 'public, max-age=3600',
+      vary: 'Origin',
+    });
   // Usage analytics (SHARING-0010): events in, and the dashboard (behind Cloudflare Access).
   if (path === '/api/events') {
     if (httpMethod !== 'POST') throw new HttpError(405, 'method not allowed');

@@ -1,7 +1,6 @@
 // ui-regressions: Patches › SAVE: names, files, the picker and quick save.
 import { OUT, blk, browser, comp, open, type RegressionTest, url } from './harness.ts';
 import { makeLink, openPatches, patchesClick } from './patchesPanel.ts';
-import type { SceneFileButton } from './v1Views.ts';
 
 export const patchesSaveTests: Record<string, RegressionTest> = {
   /** Patches opens on the tab last chosen, also after a reload; OPEN FROM YOUR DEVICE is a small
@@ -184,7 +183,7 @@ export const patchesSaveTests: Record<string, RegressionTest> = {
     await page.waitForTimeout(1200); // LOAD NEW SAMPLE → the search panel
     const result = await page.evaluate(() => {
       const scene = window.__bd_probe.scene,
-        x = (scene as unknown as SceneFileButton).fileButtonRect(),
+        x = scene.SoundcloudPanel.uploadRect(),
         pr = window.__bd_probe.v1App.Metrics.PixelRatio;
       return {
         x: x.x / pr,

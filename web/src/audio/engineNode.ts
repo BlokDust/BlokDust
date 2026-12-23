@@ -93,6 +93,30 @@ export class EngineNode {
       [left.buffer, ...(right ? [right.buffer] : [])],
     );
   }
+  /** The sample search's preview (see ToWorklet). */
+  previewStart(ticket: number, capacity: number, sampleRate: number, stereo: boolean): void {
+    this.node.port.postMessage({
+      type: 'preview',
+      ticket,
+      capacity,
+      sampleRate,
+      stereo,
+    } satisfies ToWorklet);
+  }
+  previewData(
+    offset: number,
+    left: Float32Array,
+    right: Float32Array | undefined,
+    complete: boolean,
+  ) {
+    this.node.port.postMessage(
+      { type: 'previewData', offset, left, right, complete } satisfies ToWorklet,
+      [left.buffer, ...(right ? [right.buffer] : [])],
+    );
+  }
+  previewStop(ticket = 0): void {
+    this.node.port.postMessage({ type: 'previewStop', ticket } satisfies ToWorklet);
+  }
   /** Live input for Microphone / Audio In blocks: ask for the microphone once and feed the
    * worklet's input. */
   private input: Promise<void> | null = null;

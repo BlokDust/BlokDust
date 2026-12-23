@@ -364,6 +364,10 @@ BlokDustEditor::BlokDustEditor(BlokDustProcessor& p)
               // WhatsApp, Mail…), in the app and in a host (owner, 2026-11-16). Elsewhere
               // the page opens the site instead.
               .withEventListener("bd_share", [this](const juce::var& v) { share(v); })
+              .withEventListener("bd_preview",
+                                 [this](const juce::var& message) { startPreview(message); })
+              .withEventListener("bd_previewStop",
+                                 [this](const juce::var&) { proc_.stopPreview(); })
               .withEventListener("bd_dropTarget", [this](const juce::var& v) {
                 if (static_cast<int>(v.getProperty("token", -1)) != dropToken_ ||
                     pendingDrop_.isEmpty())
@@ -500,6 +504,11 @@ void BlokDustEditor::tick() {
   obj->setProperty("beams", beams);
   obj->setProperty("playheads", playheads);
   obj->setProperty("monitors", monitors);
+  juce::Array<juce::var> preview;
+  preview.add(s->previewState);
+  preview.add(s->previewSeconds);
+  preview.add(s->previewTicket);
+  obj->setProperty("preview", preview);
   web_.emitEventIfBrowserIsVisible("bd_snapshot", juce::var(obj));
   ++sent_;
 }
@@ -510,42 +519,6 @@ double BlokDustEditor::sentPerSecond() {
   sent_ = 0;
   sentSince_ = now;
   return rate;
-}
-
-void BlokDustEditor::openLink(const juce::var& message) {
-  const auto url = message.getProperty("url", "").toString();
-  if (!url.startsWith("https://"))
-    return;
-#if JUCE_IOS
-  // iPadOS gives an AUv3 no way to open Safari: the link goes to the clipboard,
-  // with a note. The BlokDust app itself opens links as usual.
-  if (juce::SystemStats::isRunningInAppExtensionSandbox()) {
-    juce::SystemClipboard::copyTextToClipboard(url);
-    systemLog("link: copied to the clipboard (extension)");
-    linkNote_ = juce::NativeMessageBox::showScopedAsync(
-        juce::MessageBoxOptions::makeOptionsOk(juce::MessageBoxIconType::InfoIcon, "Link copied",
-                                               "BlokDust can't open Safari from inside another "
-                                               "app. Paste the link into Safari to open it.")
-            .withAssociatedComponent(this),
-        nullptr);
-    return;
-  }
-#endif
-  juce::URL(url).launchInDefaultBrowser();
-}
-
-void BlokDustEditor::share(const juce::var& message) {
-  const auto url = message.getProperty("url", "").toString();
-  if (!url.startsWith("https://"))
-    return;
-#if JUCE_IOS
-  systemLog("share: menu opened");
-  const int x = message.getProperty("x", getWidth() / 2),
-            y = message.getProperty("y", getHeight() / 2);
-  shareLink(*this, url, {x - 20, y - 20, 40, 40});
-#else
-  juce::URL(url).launchInDefaultBrowser();
-#endif
 }
 
 }  // namespace blokdust::plugin

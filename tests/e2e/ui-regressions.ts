@@ -16,6 +16,7 @@ import { powerTests } from './ui-regressions/power.ts';
 import { samplersTests } from './ui-regressions/samplers.ts';
 import { patchSamplesTests } from './ui-regressions/patch-samples.ts';
 import { soundSourcesTests } from './ui-regressions/sound-sources.ts';
+import { sampleSearchTests } from './ui-regressions/sample-search.ts';
 import { recorderTests } from './ui-regressions/recorder.ts';
 import { midiTests } from './ui-regressions/midi.ts';
 import { optionsTests } from './ui-regressions/options.ts';
@@ -40,6 +41,7 @@ import { startTests } from './ui-regressions/start.ts';
 import { pluginPatchesTests } from './ui-regressions/plugin-patches.ts';
 import { pluginStageTests } from './ui-regressions/plugin-stage.ts';
 import { pluginKeysTests } from './ui-regressions/plugin-keys.ts';
+import { pluginUpdatesTests } from './ui-regressions/plugin-updates.ts';
 import { pluginSamplesTests } from './ui-regressions/plugin-samples.ts';
 
 const args = process.argv.slice(2);
@@ -58,6 +60,7 @@ const byName: Record<string, RegressionTest> = {
   ...samplersTests,
   ...patchSamplesTests,
   ...soundSourcesTests,
+  ...sampleSearchTests,
   ...recorderTests,
   ...midiTests,
   ...optionsTests,
@@ -82,6 +85,7 @@ const byName: Record<string, RegressionTest> = {
   ...pluginPatchesTests,
   ...pluginStageTests,
   ...pluginKeysTests,
+  ...pluginUpdatesTests,
   ...pluginSamplesTests,
 };
 const unordered = Object.keys(byName).filter((name) => !ORDER.includes(name));

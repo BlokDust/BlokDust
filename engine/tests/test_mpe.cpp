@@ -271,16 +271,17 @@ TEST_CASE(
 }
 
 TEST_CASE("Voices: a source counts its most voices at once and the notes that took a held voice") {
+  constexpr int kDefaultVoices = 1 + kDefaultPolyphony;
   auto engine = makeEngine(48000, 1, false);
   engine->push(Command::add(1, MIDI, -3, 0));
   engine->push(Command::setParam(1, P::InputMidiController::isPolyphonic, 1));
   engine->push(Command::add(2, BlockType::SourceTone, 0, 0));
-  for (int i = 0; i < kVoices + 1; ++i)
+  for (int i = 0; i < kDefaultVoices + 1; ++i)
     engine->push(Command::noteOn(MIDI, static_cast<std::uint8_t>(48 + i), 1.0, 4800 + 200 * i));
   render(*engine, 9600);
   const auto tone = std::find_if(engine->blocks().begin(), engine->blocks().end(),
                                  [](const Block& block) { return block.alive && block.id == 2; });
   REQUIRE(tone != engine->blocks().end());
-  CHECK(tone->peakVoices == kVoices);
+  CHECK(tone->peakVoices == kDefaultVoices);
   CHECK(tone->voiceSteals == 1);
 }

@@ -1,6 +1,5 @@
-// Pointer input in v1 MainScene's order, the tooltip, and the sample panel's UPLOAD FILE.
+// Pointer input in v1 MainScene's order, and the tooltip.
 import type { V1Block } from '../blocks/v1Block.ts';
-import { drawUploadLink } from '../patches/icons.ts';
 import { App, Point } from '../shim.ts';
 import { V1SceneTouch } from './touch.ts';
 
@@ -28,12 +27,6 @@ export abstract class V1ScenePointer extends V1SceneTouch {
       return true;
     }
     if (this.SoundcloudPanel.Open) {
-      if (this.fileButtonHit(point)) {
-        const b = this.OptionsPanel.SelectedBlock;
-        this.SoundcloudPanel.ClosePanel();
-        if (b) this.host.loadSample(b.Id);
-        return true;
-      }
       this.SoundcloudPanel.MouseDown(point);
       return true;
     }
@@ -207,42 +200,5 @@ export abstract class V1ScenePointer extends V1SceneTouch {
     toolTip.StopTween();
     toolTip.AlphaTo(toolTip, 0, 200);
     toolTip.Open = false;
-  }
-
-  /** The sample panel's UPLOAD FILE (v2; the user's own audio first, DATA-0005): under the results,
-   * styled as v1's Randomise beside it, with the upload mark. */
-  protected fileButtonRect(): { x: number; y: number; w: number; h: number; label: string } {
-    const unit = App.Unit,
-      label = 'UPLOAD FILE';
-    this.Ctx.font = App.Metrics.TxtMid;
-    const labelWidth = this.Ctx.measureText(label).width;
-    const cy = this.SoundcloudPanel.OffsetY + App.Height * 0.5;
-    return {
-      x: App.Width * 0.5 - labelWidth * 0.5 - 5 * unit,
-      y: cy + 136 * unit,
-      w: labelWidth + 10 * unit,
-      h: 46 * unit,
-      label,
-    };
-  }
-  protected fileButtonHit(point: Point): boolean {
-    const rect = this.fileButtonRect();
-    return (
-      point.x >= rect.x &&
-      point.x <= rect.x + rect.w &&
-      point.y >= rect.y &&
-      point.y <= rect.y + rect.h
-    );
-  }
-  protected drawFileButton(): void {
-    const rect = this.fileButtonRect(),
-      cy = this.SoundcloudPanel.OffsetY + App.Height * 0.5;
-    drawUploadLink(
-      this.Ctx,
-      rect.label,
-      App.Width * 0.5,
-      cy + 160 * App.Unit,
-      this.fileButtonHit(this.pointer),
-    );
   }
 }

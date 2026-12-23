@@ -1,5 +1,5 @@
 // The plugin page (VST3/AU editor) opened against a fake JUCE backend.
-import { type Page } from 'playwright';
+import { type BrowserContext, type Page } from 'playwright';
 import { browser, url } from './harness.ts';
 
 type Listener = (value: unknown) => void;
@@ -12,6 +12,7 @@ export async function openPlugin(
   ids?: Record<string, number>,
   standalone = false,
   extra: Record<string, unknown> = {},
+  setup?: (context: BrowserContext) => Promise<void>,
 ): Promise<{ pg: Page; close: () => Promise<void> }> {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
@@ -51,6 +52,7 @@ export async function openPlugin(
     },
     [patch, ids, standalone, extra] as const,
   );
+  await setup?.(context);
   const pg = await context.newPage();
   pg.on('pageerror', (error) => errors.push(error.message));
   await pg.goto(`${url}/index.html`);
