@@ -156,6 +156,7 @@ export const ORDER = [
   'wavetable-drag-survives-wasm-load',
   'about-guide-links',
   'plugin-update-notice',
+  'plugin-update-about',
   'sample-search-previews',
   'sample-preview-not-recorded',
   'sample-search-phone',

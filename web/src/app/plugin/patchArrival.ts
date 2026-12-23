@@ -53,7 +53,10 @@ function adaptToHost(message: PatchMessage): void {
     stage.redraw();
   }
   scene.setHostState(message.powerMode ?? 1, !!message.hostPlaying);
-  if (!ios) watchForUpdates(import.meta.env.BD_VERSION);
+  if (!ios)
+    watchForUpdates(import.meta.env.BD_VERSION, () => {
+      stage.redraw();
+    });
   if (ios && !standalone && !App.NoLinks) hideLinks(); // an iPad extension can't open Safari
   if (ios)
     PATCH_COPY.shareLinePlugin =

@@ -20,19 +20,15 @@ const RECHECK_MS = 24 * 60 * 60 * 1000;
 let update: Update | null = null;
 let checkedAt = -Infinity;
 let started = false;
-const listeners: (() => void)[] = [];
 
 export const currentUpdate = (): Update | null => update;
-export const onUpdateChange = (listener: () => void): void => {
-  listeners.push(listener);
-};
 
 function installerOs(): InstallerOs | null {
   const agent = navigator.userAgent;
   return agent.includes('Windows') ? 'windows' : /Macintosh|Mac OS X/.test(agent) ? 'macos' : null;
 }
 
-async function check(current: string, os: InstallerOs): Promise<void> {
+async function check(current: string, os: InstallerOs, changed: () => void): Promise<void> {
   checkedAt = performance.now();
   try {
     const response = await fetch(apiUrl('releases/latest'), { credentials: 'omit' });
@@ -42,19 +38,20 @@ async function check(current: string, os: InstallerOs): Promise<void> {
     const next = version && url ? { version, url } : null;
     if (next?.url === update?.url) return;
     update = next;
-    for (const listener of listeners) listener();
+    changed();
   } catch {
     // Offline: the next focus return after a day tries again.
   }
 }
 
-/** Start checking for `current`, the running build's version (once per page). */
-export function watchForUpdates(current: string): void {
+/** Start checking for `current`, the running build's version (once per page); `changed` runs
+ * when the offer changes. */
+export function watchForUpdates(current: string, changed: () => void): void {
   const os = installerOs();
   if (started || !os) return;
   started = true;
-  void check(current, os);
+  void check(current, os, changed);
   onFocusReturn(() => {
-    if (performance.now() - checkedAt >= RECHECK_MS) void check(current, os);
+    if (performance.now() - checkedAt >= RECHECK_MS) void check(current, os, changed);
   });
 }

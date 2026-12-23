@@ -56,7 +56,7 @@ export function release1Settings(settingsPanel: SettingsPanel, host: SceneHost):
     account,
     accountTab: withDownload ? 4 : 3,
     withDownload,
-    hover: { link: -1, stats: false, download: -1, guide: -1 },
+    hover: { link: -1, stats: false, update: false, download: -1, guide: -1 },
   };
   panel.accountPage = account;
   const populate = panel.Populate.bind(panel);

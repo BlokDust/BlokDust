@@ -66,6 +66,9 @@ export function hideLinks(): void {
       who.twitter = '';
     }
 }
+/** The desktop update line above the build line, then its link. */
+export const UPDATE_AVAILABLE = (version: string) => `Update available: ${version} · `;
+export const UPDATE_DOWNLOAD = 'Download';
 /** The usage stats switch's words (SHARING-0010), small, beside the version number. */
 export const USAGE_STATS = (on: boolean) => `Anonymous usage stats: ${on ? 'on' : 'off'}`;
 
