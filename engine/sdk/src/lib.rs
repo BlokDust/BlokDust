@@ -4,7 +4,8 @@ mod held_midi;
 mod instrument;
 
 use blokdust_engine::config::{DEFAULT_POLYPHONY, MAX_POLYPHONY};
-use instrument::{Instrument, LoadError};
+pub use instrument::Instrument;
+use instrument::LoadError;
 use std::ffi::{c_char, c_int};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::slice;
@@ -63,7 +64,7 @@ pub unsafe extern "C" fn bd_instrument_create(config: *const Config) -> Option<B
     let polyphony =
         if polyphony == 0 { DEFAULT_POLYPHONY } else { polyphony.min(MAX_POLYPHONY as u32) as i32 };
     let make = || Instrument::new(sample_rate as i32, max_block as usize, polyphony);
-    catch_unwind(make).ok().flatten().map(Box::new)
+    catch_unwind(make).ok()?.ok()
 }
 
 /// # Safety

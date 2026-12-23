@@ -1,12 +1,13 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { WASM, buildWasm, cargo } from '../lib/cargo.ts';
+import { buildWasm, cargo } from '../lib/cargo.ts';
 
 export interface EngineBuild {
   /** Shared libraries that together export the web page's, the SDK's and the maths functions. */
   libraries: string[];
-  wasm: string | undefined;
+  /** Left out of a native-only build. */
+  wasm?: string;
 }
 
 const LIBRARY_SUFFIX =
@@ -26,14 +27,16 @@ function must(command: string, values: string[], cwd = '.'): string {
 const rustLibraries = (targetDir: string) =>
   ['wasm', 'native'].map((name) => `${targetDir}/release/libblokdust_${name}.${LIBRARY_SUFFIX}`);
 
-function buildRust(root: string): EngineBuild {
+function buildRust(root: string, nativeOnly: boolean): EngineBuild {
   const targetDir = resolve(root, 'build/cargo');
   cargo(['build', '--release', '-p', 'blokdust-wasm', '-p', 'blokdust-native'], root);
-  return { libraries: rustLibraries(targetDir), wasm: buildWasm(root) };
+  const libraries = rustLibraries(targetDir);
+  return nativeOnly ? { libraries } : { libraries, wasm: buildWasm(root) };
 }
 
 /** Engines from before the Rust one: every C++ source in one library. */
-function buildCpp(root: string): EngineBuild {
+function buildCpp(root: string, nativeOnly: boolean): EngineBuild {
+  const wasm = nativeOnly ? {} : { wasm: cppWasm(root) };
   const library = resolve(root, `libreference.${LIBRARY_SUFFIX}`);
   if (!existsSync(library)) {
     if (!existsSync(NLOHMANN_JSON)) must('cmake', ['--preset', 'release']);
@@ -51,16 +54,17 @@ function buildCpp(root: string): EngineBuild {
       ].join(' '),
     ]);
   }
-  return { libraries: [library], wasm: cppWasm(root) };
+  return { libraries: [library], ...wasm };
 }
 
-function cppWasm(root: string): string | undefined {
+function cppWasm(root: string): string {
   const wasm = `${root}/reference.wasm`;
   const emsdk = process.env.EMSDK ?? '.cache/emsdk';
   if (existsSync(wasm)) return wasm;
   if (!existsSync(`${emsdk}/emsdk_env.sh`)) {
-    console.error('no Emscripten (EMSDK): the C++ reference has no WASM to compare with');
-    return undefined;
+    throw new Error(
+      'no Emscripten to build the C++ reference WASM: set EMSDK, or pass --native-only to skip WASM',
+    );
   }
   const build = `cd ${root} && cmake --preset wasm && cmake --build --preset wasm -j 8`;
   must('bash', ['-c', `source ${resolve(emsdk)}/emsdk_env.sh >&2 && (${build}) >&2`]);
@@ -68,19 +72,19 @@ function cppWasm(root: string): string | undefined {
   return wasm;
 }
 
-export function buildReference(ref: string): EngineBuild & { commit: string } {
+export function buildReference(ref: string, nativeOnly: boolean): EngineBuild & { commit: string } {
   const commit = must('git', ['rev-parse', '--verify', `${ref}^{commit}`]);
   const root = `.cache/parity/${commit.slice(0, 12)}`;
   if (!existsSync(root)) {
     mkdirSync(root, { recursive: true });
     must('sh', ['-c', `git archive ${commit} | tar -x -C ${root}`]);
   }
-  const build = existsSync(`${root}/engine/Cargo.toml`) ? buildRust(root) : buildCpp(root);
-  return { ...build, commit };
+  const build = existsSync(`${root}/engine/Cargo.toml`) ? buildRust : buildCpp;
+  return { ...build(root, nativeOnly), commit };
 }
 
-export function buildCandidate(): EngineBuild & { runner: string } {
-  const build = buildRust('.');
+export function buildCandidate(nativeOnly: boolean): EngineBuild & { runner: string } {
+  const build = buildRust('.', nativeOnly);
   cargo(['build', '--release', '-p', 'blokdust-parity']);
-  return { ...build, wasm: WASM, runner: 'build/cargo/release/blokdust-parity' };
+  return { ...build, runner: 'build/cargo/release/blokdust-parity' };
 }

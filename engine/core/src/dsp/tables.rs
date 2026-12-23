@@ -14,6 +14,7 @@ pub const PERIODS: [i32; NAMES.len()] = [20, 8, 48, 24, 1, 1, 1, 1, 1];
 /// Harmonic amplitude · e^(iφ), in sine phase.
 struct Partials<'a> {
     harmonics: &'a mut [Complex],
+    cycle: &'a mut [Complex; TWIDDLE_SIZE],
     period: f64,
 }
 
@@ -34,10 +35,11 @@ impl Partials<'_> {
     /// The harmonics of a waveform drawn over one cycle.
     fn add_cycle(&mut self, twiddles: &[Complex], wave: impl Fn(f64) -> f64) {
         let m = TWIDDLE_SIZE as f64;
-        let mut cycle: Vec<Complex> =
-            (0..TWIDDLE_SIZE).map(|i| Complex::new(wave(i as f64 / m), 0.0).conj()).collect();
-        inverse_fft(&mut cycle, twiddles);
-        for (harmonic, value) in self.harmonics.iter_mut().zip(cycle).skip(1) {
+        for (i, value) in self.cycle.iter_mut().enumerate() {
+            *value = Complex::new(wave(i as f64 / m), 0.0).conj();
+        }
+        inverse_fft(self.cycle, twiddles);
+        for (harmonic, value) in self.harmonics.iter_mut().zip(&*self.cycle).skip(1) {
             *harmonic = value.conj() * Complex::new(0.0, 2.0 / m);
         }
     }
@@ -169,9 +171,15 @@ fn pulse(c: &mut Partials, p: f64) {
 }
 
 /// Frame `p` (0–1) of `table`.
-pub fn spectrum(table: usize, p: f64, harmonics: &mut [Complex], twiddles: &[Complex]) {
+pub fn spectrum(
+    table: usize,
+    p: f64,
+    harmonics: &mut [Complex],
+    cycle: &mut [Complex; TWIDDLE_SIZE],
+    twiddles: &[Complex],
+) {
     harmonics.fill(Complex::ZERO);
-    let mut c = Partials { harmonics, period: f64::from(PERIODS[table]) };
+    let mut c = Partials { harmonics, cycle, period: f64::from(PERIODS[table]) };
     match NAMES[table] {
         "BELL" => bell(&mut c, p),
         "CHIME" => chime(&mut c, p),

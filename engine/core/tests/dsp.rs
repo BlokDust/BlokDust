@@ -34,7 +34,7 @@ fn level(
 }
 
 fn compressed(amplitude: f64, threshold: f64, ratio: f64) -> f64 {
-    let mut compressor = Compressor::default();
+    let mut compressor = Compressor::new().expect("memory");
     compressor.configure(RATE as f64);
     compressor.set_params(threshold, 0.0, ratio, 0.003, 0.25);
     level(amplitude, 440.0, 2, |l, r| compressor.process(l, r)).rms_db
@@ -56,7 +56,7 @@ fn compressor_leaves_levels_under_its_threshold() {
 
 fn plain_and_limited(peak_db: f64) -> (Level, Level) {
     let amplitude = 10f64.powf(peak_db / 20.0);
-    let mut limit = SafetyLimit::default();
+    let mut limit = SafetyLimit::new().expect("memory");
     limit.configure(RATE as f64);
     (level(amplitude, 220.0, 3, |_, _| {}), level(amplitude, 220.0, 3, |l, r| limit.process(l, r)))
 }
@@ -86,14 +86,14 @@ fn partitioned_convolution_equals_direct_convolution() {
     let mut rng = Pcg32::seeded(7);
     let mut noise = |count| (0..count).map(|_| rng.next_f32() * 2.0 - 1.0).collect::<Vec<_>>();
     let (response, input) = (noise(TAPS), noise(FRAMES));
-    let mut kernel = ConvolutionKernel::with_capacity(TAPS);
+    let mut kernel = ConvolutionKernel::with_capacity(TAPS).expect("memory");
     kernel.build(&response, None, RATE as f64, RATE as f64);
     let power: f64 = response.iter().map(|&x| f64::from(x) * f64::from(x)).sum();
     // Chromium's normalisation.
     let scale =
         1.0 / (power / TAPS as f64).sqrt() * 10f64.powf(-58.0 * 0.05) * (44100.0 / RATE as f64);
 
-    let mut convolver = Convolver::with_capacity(kernel.max_tail_parts());
+    let mut convolver = Convolver::with_capacity(kernel.max_tail_parts()).expect("memory");
     let (mut left, mut right) = (input.clone(), input.clone());
     for (l, r) in left.chunks_mut(100).zip(right.chunks_mut(100)) {
         convolver.process(&kernel, l, r, 0.0, 1.0);
@@ -123,7 +123,7 @@ fn oscillate(bank: &TableBank, table: i32, position: f64) -> Vec<f64> {
 #[test]
 fn spec_audio_wavetable_r2_a_glide_across_the_bands_has_no_step() {
     const SYNC: i32 = 6;
-    let bank = TableBank::new(RATE as f64);
+    let bank = TableBank::new(RATE as f64).expect("memory");
     let mut oscillator = TableOscillator::default();
     oscillator.set_table(SYNC);
     oscillator.set_position(1.0, true);
@@ -141,7 +141,7 @@ fn spec_audio_wavetable_r2_a_glide_across_the_bands_has_no_step() {
 
 #[test]
 fn spec_audio_wavetable_r5_position_changes_every_table() {
-    let bank = TableBank::new(RATE as f64);
+    let bank = TableBank::new(RATE as f64).expect("memory");
     for table in 0..TableBank::TABLES as i32 {
         let (first, last) = (oscillate(&bank, table, 0.0), oscillate(&bank, table, 1.0));
         let apart: f64 = first.iter().zip(&last).map(|(a, b)| (a - b).abs()).sum();
@@ -151,7 +151,7 @@ fn spec_audio_wavetable_r5_position_changes_every_table() {
 
 #[test]
 fn absurd_pitches_read_inside_the_tables() {
-    let bank = TableBank::new(RATE as f64);
+    let bank = TableBank::new(RATE as f64).expect("memory");
     for hz in [1e9, 1e30, f64::MAX, f64::INFINITY, f64::NAN] {
         let mut oscillator = TableOscillator::default();
         oscillator.set_table(0);

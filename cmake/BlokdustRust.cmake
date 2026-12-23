@@ -35,7 +35,18 @@ else()
   set(rust_folder release)
 endif()
 
-set(rust_target_dir ${CMAKE_SOURCE_DIR}/build/cargo)
+cmake_path(GET CMAKE_CURRENT_LIST_DIR PARENT_PATH rust_source_dir)
+set(rust_target_dir ${rust_source_dir}/build/cargo)
+set(rust_build build)
+# RealtimeSanitizer intercepts the allocator and the locks themselves, so it needs nothing here.
+if(BLOKDUST_SANITIZER STREQUAL "address")
+  set(rust_target_dir ${rust_source_dir}/build/cargo-asan)
+  # Only the static library: the C++ link brings the sanitizer's runtime.
+  set(rust_build rustc --crate-type staticlib)
+  # RUSTC_BOOTSTRAP: sanitizers are still unstable. Apple's runtime names its version differently.
+  list(APPEND rust_environment RUSTC_BOOTSTRAP=1
+    "RUSTFLAGS=-Zsanitizer=address -Cllvm-args=-asan-guard-against-version-mismatch=0")
+endif()
 set(rust_file ${CMAKE_STATIC_LIBRARY_PREFIX}blokdust_native${CMAKE_STATIC_LIBRARY_SUFFIX})
 if(WIN32)
   set(rust_file blokdust_native.lib)
@@ -57,9 +68,9 @@ endif()
 # Cargo decides what is stale. Host build scripts cannot link with the SDKROOT Xcode exports.
 add_custom_target(blokdust_cargo
   COMMAND ${CMAKE_COMMAND} -E env --unset=SDKROOT --unset=MAKEFLAGS --unset=MFLAGS ${rust_environment} CARGO_TARGET_DIR=${rust_target_dir}
-    ${BLOKDUST_CARGO} build --quiet --locked --profile ${rust_profile} -p blokdust-native ${rust_targets}
+    ${BLOKDUST_CARGO} ${rust_build} --quiet --locked --profile ${rust_profile} -p blokdust-native ${rust_targets}
   ${rust_combine}
-  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/engine
+  WORKING_DIRECTORY ${rust_source_dir}/engine
   BYPRODUCTS ${rust_library}
   COMMENT "Building the Rust engine" VERBATIM)
 

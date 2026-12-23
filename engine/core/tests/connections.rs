@@ -14,7 +14,7 @@ struct World {
 
 impl World {
     fn new() -> Self {
-        let (engine, commands) = Engine::new(&EngineConfig::default());
+        let (engine, commands) = Engine::new(&EngineConfig::default()).expect("memory");
         Self { engine, commands }
     }
 
@@ -28,7 +28,9 @@ impl World {
     }
 
     fn agrees_with_a_rebuild(&self) -> bool {
-        ConnectionGraph::rebuilt(self.engine.blocks()).same_connections(self.engine.graph())
+        ConnectionGraph::rebuilt(self.engine.blocks())
+            .expect("memory")
+            .same_connections(self.engine.graph())
     }
 
     /// The chain that starts at `first`, as ids.

@@ -2,6 +2,7 @@
 //! thread. Nothing allocates after construction.
 #![allow(unsafe_code)]
 
+use crate::memory::{OutOfMemory, each};
 use std::cell::UnsafeCell;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -23,15 +24,17 @@ pub struct Sender<T>(Arc<Ring<T>>);
 pub struct Receiver<T>(Arc<Ring<T>>);
 
 /// A queue of `capacity` (a power of two) elements. Neither end can be cloned.
-pub fn channel<T: Copy + Default>(capacity: usize) -> (Sender<T>, Receiver<T>) {
+pub fn channel<T: Copy + Default>(
+    capacity: usize,
+) -> Result<(Sender<T>, Receiver<T>), OutOfMemory> {
     assert!(capacity.is_power_of_two());
-    let slots = (0..capacity).map(|_| UnsafeCell::new(T::default())).collect();
+    let slots = each(capacity, || Ok(UnsafeCell::new(T::default())))?.into();
     let ring = Arc::new(Ring {
         slots,
         head: Cursor(AtomicUsize::new(0)),
         tail: Cursor(AtomicUsize::new(0)),
     });
-    (Sender(ring.clone()), Receiver(ring))
+    Ok((Sender(ring.clone()), Receiver(ring)))
 }
 
 impl<T: Copy> Sender<T> {
@@ -77,7 +80,7 @@ mod tests {
 
     #[test]
     fn keeps_order_and_reports_full_and_empty() {
-        let (mut sender, mut receiver) = channel::<i32>(8);
+        let (mut sender, mut receiver) = channel::<i32>(8).expect("memory");
         assert_eq!(receiver.pop_if(|_| true), None);
         for i in 0..8 {
             assert!(sender.push(i));
@@ -94,7 +97,7 @@ mod tests {
 
     #[test]
     fn hands_everything_over_between_threads() {
-        let (mut sender, mut receiver) = channel::<u64>(16);
+        let (mut sender, mut receiver) = channel::<u64>(16).expect("memory");
         const COUNT: u64 = 200_000;
         std::thread::scope(|scope| {
             scope.spawn(move || {

@@ -4,6 +4,7 @@ use crate::block::Block;
 use crate::block_set::BlockSet;
 use crate::config::MAX_BLOCKS;
 use crate::generated::BlockKind;
+use crate::memory::{OutOfMemory, filled};
 
 /// R1 to R3.
 pub fn should_connect(a: &Block, b: &Block) -> bool {
@@ -32,24 +33,22 @@ pub struct ConnectionGraph {
     clock: u32,
 }
 
-impl Default for ConnectionGraph {
-    fn default() -> Self {
-        Self {
-            rows: vec![BlockSet::EMPTY; MAX_BLOCKS].into(),
-            since: vec![0; MAX_BLOCKS * MAX_BLOCKS].into(),
-            clock: 0,
-        }
-    }
-}
-
 fn pair(a: usize, b: usize) -> usize {
     a.min(b) * MAX_BLOCKS + a.max(b)
 }
 
 impl ConnectionGraph {
+    pub fn new() -> Result<Self, OutOfMemory> {
+        Ok(Self {
+            rows: filled(BlockSet::EMPTY, MAX_BLOCKS)?.into(),
+            since: filled(0, MAX_BLOCKS * MAX_BLOCKS)?.into(),
+            clock: 0,
+        })
+    }
+
     /// Every pair from scratch, which `update_slot` must agree with.
-    pub fn rebuilt(blocks: &[Block]) -> Self {
-        let mut graph = Self::default();
+    pub fn rebuilt(blocks: &[Block]) -> Result<Self, OutOfMemory> {
+        let mut graph = Self::new()?;
         for i in 0..blocks.len() {
             for j in i + 1..blocks.len() {
                 if should_connect(&blocks[i], &blocks[j]) {
@@ -57,7 +56,7 @@ impl ConnectionGraph {
                 }
             }
         }
-        graph
+        Ok(graph)
     }
 
     /// R5: only the pairs of a slot just added, moved or removed. True if any changed.

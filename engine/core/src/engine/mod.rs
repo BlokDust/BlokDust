@@ -33,6 +33,7 @@ use crate::dmath;
 use crate::dsp;
 use crate::events::{Beam, Event};
 use crate::host_audio::HostAudio;
+use crate::memory::{OutOfMemory, boxed, each, filled, room, zeros};
 use crate::rng::Pcg32;
 use crate::stages::StageLink;
 use lasers::Ray;
@@ -98,18 +99,25 @@ struct Shared {
 }
 
 impl Shared {
-    fn new(sample_rate: f64, impulse_taps: usize) -> Self {
-        let mut kernel = dsp::ConvolutionKernel::with_capacity(impulse_taps);
-        let mut left = vec![0.0; impulse_taps];
-        let mut right = vec![0.0; impulse_taps];
+    fn new(sample_rate: f64, impulse_taps: usize) -> Result<Self, OutOfMemory> {
+        let mut kernel = dsp::ConvolutionKernel::with_capacity(impulse_taps)?;
+        let (mut left, mut right) = (zeros(impulse_taps)?, zeros(impulse_taps)?);
         dsp::make_default_impulse(&mut left, &mut right, sample_rate);
         kernel.build(&left, Some(&right), sample_rate, sample_rate);
-        Self {
-            wavetables: Arc::new(dsp::WavetableBank::new(sample_rate)),
-            tables: Arc::new(dsp::TableBank::new(sample_rate)),
+        Ok(Self {
+            wavetables: Arc::new(dsp::WavetableBank::new(sample_rate)?),
+            tables: Arc::new(dsp::TableBank::new(sample_rate)?),
             impulse: Arc::new(kernel),
-        }
+        })
     }
+}
+
+/// What an engine's inner worlds take from it. Holding this, one can be made while the engine runs
+/// on another thread.
+#[derive(Clone, Debug)]
+pub struct Inheritance {
+    shared: Shared,
+    poly_voices: usize,
 }
 
 /// Which way the chains that changed are fading (SPEC-CONNECTIONS-PROXIMITY R5).
@@ -203,26 +211,36 @@ pub struct Engine {
 }
 
 impl Engine {
-    pub fn new(config: &EngineConfig) -> (Box<Self>, CommandSender) {
+    pub fn new(config: &EngineConfig) -> Result<(Box<Self>, CommandSender), OutOfMemory> {
         Self::standalone(config, false)
     }
 
     /// An inner world made before the engine it will be attached to, with tables of its own.
-    pub fn orphan(config: &EngineConfig) -> (Box<Self>, CommandSender) {
+    pub fn orphan(config: &EngineConfig) -> Result<(Box<Self>, CommandSender), OutOfMemory> {
         Self::standalone(config, true)
     }
 
-    fn standalone(config: &EngineConfig, inner: bool) -> (Box<Self>, CommandSender) {
+    fn standalone(
+        config: &EngineConfig,
+        inner: bool,
+    ) -> Result<(Box<Self>, CommandSender), OutOfMemory> {
         let sample_rate = f64::from(config.sample_rate);
         let taps = (MAX_IMPULSE_SECONDS * sample_rate) as usize;
         let poly_voices = 1 + config.polyphony.clamp(1, MAX_POLYPHONY) as usize;
-        Self::build(config, Shared::new(sample_rate, taps), poly_voices, inner)
+        Self::build(config, Shared::new(sample_rate, taps)?, poly_voices, inner)
     }
 
-    /// A Stage block's inner world (SCOPE-0006), to attach to `parent`: no master stage, a quarter
-    /// of the effect pools, no Stages of its own. It shares the parent's tables and polyphony.
-    pub fn inner(parent: &Self, config: &EngineConfig) -> (Box<Self>, CommandSender) {
-        Self::build(config, parent.shared.clone(), parent.poly_voices, true)
+    /// A Stage block's inner world (SCOPE-0006), to attach to the engine it inherits from: no
+    /// master stage, a quarter of the effect pools, no Stages of its own.
+    pub fn inner(
+        inherited: &Inheritance,
+        config: &EngineConfig,
+    ) -> Result<(Box<Self>, CommandSender), OutOfMemory> {
+        Self::build(config, inherited.shared.clone(), inherited.poly_voices, true)
+    }
+
+    pub fn inheritance(&self) -> Inheritance {
+        Inheritance { shared: self.shared.clone(), poly_voices: self.poly_voices }
     }
 
     fn build(
@@ -230,19 +248,22 @@ impl Engine {
         shared: Shared,
         poly_voices: usize,
         inner: bool,
-    ) -> (Box<Self>, CommandSender) {
+    ) -> Result<(Box<Self>, CommandSender), OutOfMemory> {
         let sample_rate = f64::from(config.sample_rate);
         let taps = (MAX_IMPULSE_SECONDS * sample_rate) as usize;
         let share = if inner { 4 } else { 1 };
         let convolvers = MAX_CONVOLVERS / share;
         let compressors = MAX_COMPRESSORS / share;
-        let mut compressor = dsp::Compressor::default();
-        compressor.configure(sample_rate);
-        let mut safety_limit = dsp::SafetyLimit::default();
+        let configured_compressor = || {
+            let mut compressor = dsp::Compressor::new()?;
+            compressor.configure(sample_rate);
+            Ok(compressor)
+        };
+        let mut safety_limit = dsp::SafetyLimit::new()?;
         safety_limit.configure(sample_rate);
         let tail_parts = shared.impulse.max_tail_parts();
-        let (sender, commands) = channel(COMMAND_QUEUE_CAPACITY);
-        let engine = Box::new(Self {
+        let (sender, commands) = channel(COMMAND_QUEUE_CAPACITY)?;
+        let engine = boxed(Self {
             sample_rate: config.sample_rate,
             seed: config.seed,
             inner,
@@ -265,57 +286,57 @@ impl Engine {
             safety_limit_on: false,
             arp_stepping: false,
             outside_keys: OutsideKeys::default(),
-            blocks: vec![Block::default(); MAX_BLOCKS].into(),
-            order: Vec::with_capacity(MAX_BLOCKS),
-            graph: ConnectionGraph::default(),
-            chains: Box::default(),
-            audio_chains: Box::default(),
+            blocks: filled(Block::default(), MAX_BLOCKS)?.into(),
+            order: room(MAX_BLOCKS)?,
+            graph: ConnectionGraph::new()?,
+            chains: boxed(Chains::default())?,
+            audio_chains: boxed(Chains::default())?,
             fade: Fade::Idle,
             fade_position: 0,
             fade_length: (config.sample_rate / 200).max(1),
             routing_dirty: false,
             fading_chains: BlockSet::EMPTY,
-            particles: Vec::with_capacity(MAX_PARTICLES),
-            obstacles: Vec::with_capacity(MAX_BLOCKS),
-            caught: Vec::with_capacity(MAX_PARTICLES),
-            splits: Vec::with_capacity(particles::MAX_SPLITS),
-            rays: Vec::with_capacity(MAX_BEAM_SEGMENTS),
-            beams: Vec::with_capacity(MAX_BEAMS),
-            events: Vec::with_capacity(EVENT_LOG_CAPACITY),
+            particles: room(MAX_PARTICLES)?,
+            obstacles: room(MAX_BLOCKS)?,
+            caught: room(MAX_PARTICLES)?,
+            splits: room(particles::MAX_SPLITS)?,
+            rays: room(MAX_BEAM_SEGMENTS)?,
+            beams: room(MAX_BEAMS)?,
+            events: room(EVENT_LOG_CAPACITY)?,
             dropped_events: 0,
-            pair_ages: Vec::with_capacity(MAX_BLOCKS * 8),
+            pair_ages: room(MAX_BLOCKS * 8)?,
             // The longest Freeverb comb; the longest delay; 16 ms and a quantum; a pitch window.
-            reverb_pool: DelayPool::new(8, 0.0367 * sample_rate + 4.0, MAX_REVERBS / share),
+            reverb_pool: DelayPool::new(8, 0.0367 * sample_rate + 4.0, MAX_REVERBS / share)?,
             delay_pool: DelayPool::new(
                 3,
                 MAX_DELAY_SECONDS * sample_rate + 4.0,
                 MAX_DELAYS / share,
-            ),
-            chorus_pool: DelayPool::new(2, 0.0165 * sample_rate + 132.0, MAX_CHORUSES / share),
-            pitch_pool: DelayPool::new(4, 0.1 * sample_rate + 4.0, MAX_PITCH_SHIFTERS / share),
-            convolver_places: Places::new(convolvers),
-            convolvers: vec![dsp::Convolver::with_capacity(tail_parts); convolvers],
-            user_impulses: vec![dsp::ConvolutionKernel::with_capacity(taps); convolvers],
-            compressor_places: Places::new(compressors),
-            compressors: vec![compressor.clone(); compressors],
-            listener_places: Places::new(MAX_LISTENERS),
-            listener_mix: vec![Box::new([0.0; MAX_SEGMENT]); MAX_LISTENERS],
-            stage_places: Places::new(if inner { 0 } else { MAX_STAGES }),
+            )?,
+            chorus_pool: DelayPool::new(2, 0.0165 * sample_rate + 132.0, MAX_CHORUSES / share)?,
+            pitch_pool: DelayPool::new(4, 0.1 * sample_rate + 4.0, MAX_PITCH_SHIFTERS / share)?,
+            convolver_places: Places::new(convolvers)?,
+            convolvers: each(convolvers, || dsp::Convolver::with_capacity(tail_parts))?,
+            user_impulses: each(convolvers, || dsp::ConvolutionKernel::with_capacity(taps))?,
+            compressor_places: Places::new(compressors)?,
+            compressors: each(compressors, configured_compressor)?,
+            listener_places: Places::new(MAX_LISTENERS)?,
+            listener_mix: each(MAX_LISTENERS, || boxed([0.0; MAX_SEGMENT]))?,
+            stage_places: Places::new(if inner { 0 } else { MAX_STAGES })?,
             stages: [None; MAX_STAGES],
             stage_notes: [StageNotes::default(); MAX_STAGES],
-            stage_output: vec![Stereo::default(); if inner { 0 } else { MAX_STAGES }],
-            input: Stereo::default(),
+            stage_output: each(if inner { 0 } else { MAX_STAGES }, Stereo::new)?,
+            input: Stereo::new()?,
             has_input: false,
-            chain: Stereo::default(),
-            chain_host: Stereo::default(),
-            chain_stage: Stereo::default(),
-            mix: Stereo::default(),
-            direct: Stereo::default(),
-            detune: Box::new([0.0; MAX_SEGMENT]),
-            compressor,
+            chain: Stereo::new()?,
+            chain_host: Stereo::new()?,
+            chain_stage: Stereo::new()?,
+            mix: Stereo::new()?,
+            direct: Stereo::new()?,
+            detune: boxed([0.0; MAX_SEGMENT])?,
+            compressor: configured_compressor()?,
             safety_limit,
-        });
-        (engine, CommandSender(sender))
+        })?;
+        Ok((engine, CommandSender(sender)))
     }
 
     /// Applies a command at once, after those already due (MIDI and host automation, on the audio

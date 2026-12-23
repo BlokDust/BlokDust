@@ -17,8 +17,7 @@ function fixtures(): { name: string; fixture: Fixture }[] {
   }));
 }
 
-export function checkWasm(reference: string | undefined, candidate: string | undefined) {
-  if (!reference || !candidate) return { fixtures: 0, different: [] };
+export function checkWasm(reference: string, candidate: string) {
   const modules = [load(reference), load(candidate)];
   const every = fixtures();
   const different = every.filter(({ fixture }) =>
@@ -31,8 +30,7 @@ export function checkWasm(reference: string | undefined, candidate: string | und
 }
 
 /** Milliseconds, best of several runs that take turns so the machine treats both alike. */
-export function benchWasm(reference: string | undefined, candidate: string | undefined) {
-  if (!reference || !candidate) return [];
+export function benchWasm(reference: string, candidate: string) {
   const modules = [load(reference), load(candidate)];
   return fixtures().map(({ name, fixture }) => {
     const best = [Infinity, Infinity];

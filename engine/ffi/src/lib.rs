@@ -4,6 +4,8 @@
 //! A panic would be undefined behaviour in the C++ that called, so each function that runs the
 //! engine catches it: the audio thread goes silent, and nothing else is lost.
 #![allow(unsafe_code)]
+#[cfg(test)]
+mod boundary_tests;
 mod engine;
 mod layout;
 mod midi;

@@ -39,4 +39,16 @@ if(BLOKDUST_BUILD_TESTS)
   endforeach()
   add_test(NAME "SDK example renders a patch" COMMAND blokdust_sdk_example
     ${CMAKE_CURRENT_SOURCE_DIR}/example/pad.blokdust)
+
+  if(CMAKE_GENERATOR_PLATFORM)
+    set(consumer_platform --build-generator-platform ${CMAKE_GENERATOR_PLATFORM})
+  endif()
+  add_test(NAME "SDK builds inside another CMake project"
+    COMMAND ${CMAKE_CTEST_COMMAND}
+      --build-and-test ${CMAKE_CURRENT_SOURCE_DIR}/tests/consumer ${CMAKE_CURRENT_BINARY_DIR}/consumer${CMAKE_GENERATOR_PLATFORM}
+      --build-noclean --build-generator ${CMAKE_GENERATOR} ${consumer_platform} --build-config $<CONFIG> --build-target consumer
+      --build-options -DCMAKE_BUILD_TYPE=$<CONFIG> -DBLOKDUST_SOURCE=${PROJECT_SOURCE_DIR}
+        -DFETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON=${nlohmann_json_SOURCE_DIR}
+        -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER} -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
+      --test-command consumer ${CMAKE_CURRENT_SOURCE_DIR}/example/pad.blokdust)
 endif()

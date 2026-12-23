@@ -1,6 +1,6 @@
 // bd ci — run the CI jobs locally (.github/workflows/ci.yml is manual-only to save Actions minutes).
-//   pnpm bd ci                 all local jobs: checks, visual, web, engine (dev/release/asan/rtsan), golden
-//   pnpm bd ci --only engine   one job (checks | visual | web | engine | golden | audio | wasm | plugin | ios)
+//   pnpm bd ci                 all local jobs: checks, visual, web, engine (dev/release/asan/rtsan), miri, golden
+//   pnpm bd ci --only engine   one job (checks | visual | web | engine | miri | golden | audio | wasm | plugin | ios)
 //   pnpm bd ci --linux         also build + test the engine on Linux in Docker (if the daemon is running)
 //   pnpm bd ci --windows       also run the Windows engine + plugin checks in the local VM (tools/win-vm)
 import { spawnSync } from 'node:child_process';
@@ -24,6 +24,8 @@ function outputOf(command: string, args: string[]): string {
 const iosSim = () =>
   process.platform === 'darwin' &&
   /^iOS /m.test(outputOf('xcrun', ['simctl', 'list', 'runtimes', 'available']));
+// Miri comes only with a nightly toolchain.
+const hasMiri = () => spawnSync('cargo', ['+nightly', 'miri', '--version']).status === 0;
 // Upstream Clang with RealtimeSanitizer (Apple's Clang has none): $BLOKDUST_LLVM or Homebrew's llvm@22.
 function upstreamLlvm(): string {
   const candidates = [process.env.BLOKDUST_LLVM, outputOf('brew', ['--prefix', 'llvm@22'])];
@@ -170,6 +172,14 @@ const steps: Step[] = [
     when: () => upstreamLlvm() !== '',
     skipReason:
       'no upstream LLVM with RealtimeSanitizer (brew install llvm@22, or set BLOKDUST_LLVM)',
+  },
+  {
+    job: 'miri',
+    name: 'engine boundary under Miri: aliasing, data races and lifetimes as a host calls it',
+    cmd: 'cd engine && CARGO_TARGET_DIR=../build/cargo-miri cargo +nightly miri test --locked -p blokdust-native',
+    when: hasMiri,
+    skipReason:
+      'no Miri (rustup toolchain install nightly --profile minimal --component miri,rust-src)',
   },
   {
     job: 'golden',

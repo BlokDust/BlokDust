@@ -21,11 +21,14 @@ function runNative(runner: string, values: string[]): unknown {
 
 const mode = args[0];
 if (mode !== 'check' && mode !== 'bench') {
-  console.error('usage: pnpm bd parity check [--ref r] [--seeds n] [--first n] | bench [--ref r]');
+  console.error(
+    'usage: pnpm bd parity check [--ref r] [--seeds n] [--first n] | bench [--ref r]; either [--native-only]',
+  );
   process.exit(2);
 }
-const reference = buildReference(valueAfter('--ref', 'origin/main'));
-const candidate = buildCandidate();
+const nativeOnly = args.includes('--native-only');
+const reference = buildReference(valueAfter('--ref', 'origin/main'), nativeOnly);
+const candidate = buildCandidate(nativeOnly);
 const libraries = [reference.libraries.join(','), candidate.libraries.join(',')];
 const native = runNative(
   candidate.runner,
@@ -33,12 +36,15 @@ const native = runNative(
     ? [mode, ...libraries, valueAfter('--seeds', '500'), valueAfter('--first', '1')]
     : [mode, ...libraries],
 );
-const { wasm } = reference;
-if (mode === 'bench') {
-  const pages = benchWasm(wasm, candidate.wasm);
-  console.log(JSON.stringify({ ref: reference.commit, native, wasm: pages }, null, 2));
-} else {
-  const { fixtures, different } = checkWasm(wasm, candidate.wasm);
-  console.log(JSON.stringify({ ref: reference.commit, native, wasm: { fixtures, different } }));
-  if (different.length > 0) process.exit(1);
+
+function compareWasm() {
+  if (nativeOnly) return 'skipped (--native-only)';
+  if (!reference.wasm || !candidate.wasm) throw new Error('no WASM to compare');
+  if (mode === 'bench') return benchWasm(reference.wasm, candidate.wasm);
+  const result = checkWasm(reference.wasm, candidate.wasm);
+  if (result.fixtures === 0 || result.different.length > 0) process.exitCode = 1;
+  return result;
 }
+
+const report = { ref: reference.commit, native, wasm: compareWasm() };
+console.log(JSON.stringify(report, null, mode === 'bench' ? 2 : undefined));

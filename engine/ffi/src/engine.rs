@@ -1,8 +1,9 @@
 use crate::guard;
 use crate::layout::{RawBlock, RawCommand, SIZES};
 use blokdust_engine::config::{BlockId, MAX_BLOCKS, MAX_SEGMENT};
-use blokdust_engine::engine::map_automation;
+use blokdust_engine::engine::{Inheritance, map_automation};
 use blokdust_engine::host_audio::HostAudio;
+use blokdust_engine::memory;
 use blokdust_engine::stages::StageLink;
 use blokdust_engine::{
     Beam, BlockType, CommandSender, Engine, EngineConfig, Event, Monitor, Particle, Playhead,
@@ -14,34 +15,45 @@ use std::ptr::NonNull;
 use std::slice;
 
 /// The host uses the sender on one thread and the engine on another, never either on two at once.
+/// Any thread may use the inheritance.
 pub struct NativeEngine {
-    engine: UnsafeCell<Box<Engine>>,
+    /// Owned. Not a Box: a Stage in another engine holds this pointer too.
+    engine: NonNull<Engine>,
     sender: UnsafeCell<CommandSender>,
+    inheritance: Inheritance,
+}
+
+impl Drop for NativeEngine {
+    fn drop(&mut self) {
+        // SAFETY: leaked in `new` and freed only here; the host has detached it.
+        drop(unsafe { Box::from_raw(self.engine.as_ptr()) });
+    }
 }
 
 impl NativeEngine {
+    fn new((engine, sender): (Box<Engine>, CommandSender)) -> Self {
+        let inheritance = engine.inheritance();
+        let engine = NonNull::from(Box::leak(engine));
+        Self { engine, sender: UnsafeCell::new(sender), inheritance }
+    }
+
     /// # Safety
     /// Only from the thread that runs the engine, and with no other use of it alive.
     #[expect(clippy::mut_from_ref, reason = "native.h gives the engine to one thread")]
     pub unsafe fn engine(&self) -> &mut Engine {
         // SAFETY: this function's own contract.
-        unsafe { &mut *self.engine.get() }
-    }
-
-    fn identity(&self) -> *mut Engine {
-        // SAFETY: reads where the box points, which never changes.
-        unsafe { &raw mut **self.engine.get() }
+        unsafe { &mut *self.engine.as_ptr() }
     }
 }
 
 #[repr(C)]
 pub struct Config {
-    sample_rate: i32,
-    polyphony: i32,
-    seed: u64,
-    master_compressor: bool,
-    host_input: bool,
-    child: bool,
+    pub sample_rate: i32,
+    pub polyphony: i32,
+    pub seed: u64,
+    pub master_compressor: bool,
+    pub host_input: bool,
+    pub child: bool,
 }
 
 /// # Safety
@@ -52,10 +64,9 @@ pub unsafe extern "C" fn bde_layouts(out: *mut usize) {
     unsafe { out.copy_from_nonoverlapping(SIZES.as_ptr(), SIZES.len()) };
 }
 
-/// # Safety
-/// `parent` is not in use meanwhile.
+/// None when memory runs out. `parent` may be running on another thread.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bde_create(
+pub extern "C" fn bde_create(
     config: &Config,
     parent: Option<&NativeEngine>,
 ) -> Option<Box<NativeEngine>> {
@@ -67,14 +78,12 @@ pub unsafe extern "C" fn bde_create(
         polyphony: config.polyphony,
     };
     guard(None, || {
-        let (engine, sender) = match parent {
-            // SAFETY: this function's own contract.
-            Some(parent) if config.child => Engine::inner(unsafe { parent.engine() }, &options),
+        let made = match parent {
+            Some(parent) if config.child => Engine::inner(&parent.inheritance, &options),
             _ if config.child => Engine::orphan(&options),
             _ => Engine::new(&options),
         };
-        let (engine, sender) = (UnsafeCell::new(engine), UnsafeCell::new(sender));
-        Some(Box::new(NativeEngine { engine, sender }))
+        memory::boxed(NativeEngine::new(made.ok()?)).ok()
     })
 }
 
@@ -151,9 +160,7 @@ audio_thread! {
     fn bde_attach_stage(engine, id: BlockId, inner: Option<&NativeEngine>) -> bool = false; {
         // SAFETY: the host keeps the inner engine while it is attached, and only edits it then
         // with the outer one held.
-        let link = inner
-            .and_then(|inner| NonNull::new(inner.identity()))
-            .map(|inner| unsafe { StageLink::new(inner) });
+        let link = inner.map(|inner| unsafe { StageLink::new(inner.engine) });
         engine.attach_stage(id, link)
     }
 
@@ -218,7 +225,7 @@ audio_thread! {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn bde_identity(engine: &NativeEngine) -> *const c_void {
-    engine.identity().cast_const().cast()
+    engine.engine.as_ptr().cast_const().cast()
 }
 
 /// # Safety

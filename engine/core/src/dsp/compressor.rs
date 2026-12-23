@@ -1,4 +1,5 @@
 use crate::dmath;
+use crate::memory::{OutOfMemory, boxed};
 use crate::num::{clamp, flush, max, min};
 
 const MAX_PRE_DELAY: usize = 1024;
@@ -39,9 +40,9 @@ pub struct Compressor {
     delay: Box<[[f32; 2]; MAX_PRE_DELAY]>,
 }
 
-impl Default for Compressor {
-    fn default() -> Self {
-        Self {
+impl Compressor {
+    pub fn new() -> Result<Self, OutOfMemory> {
+        Ok(Self {
             sample_rate: 48000.0,
             linear_threshold: 0.0,
             slope: 0.0,
@@ -63,12 +64,10 @@ impl Default for Compressor {
             write: 0,
             division: 0,
             makeup_gain: true,
-            delay: Box::new([[0.0; 2]; MAX_PRE_DELAY]),
-        }
+            delay: boxed([[0.0; 2]; MAX_PRE_DELAY])?,
+        })
     }
-}
 
-impl Compressor {
     /// The master bus: v1's settings.
     pub fn configure(&mut self, sample_rate: f64) {
         self.sample_rate = sample_rate;
@@ -239,13 +238,17 @@ impl Compressor {
 }
 
 /// Two compressors in series that keep the output comfortable: one for loudness, one for peaks.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct SafetyLimit {
     slow: Compressor,
     peak: Compressor,
 }
 
 impl SafetyLimit {
+    pub fn new() -> Result<Self, OutOfMemory> {
+        Ok(Self { slow: Compressor::new()?, peak: Compressor::new()? })
+    }
+
     pub fn configure(&mut self, sample_rate: f64) {
         self.slow.configure(sample_rate);
         self.slow.set_makeup_gain(false);

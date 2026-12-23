@@ -2,6 +2,7 @@
 //! Chromium Authors; see NOTICE.md): v1's square, triangle and saw are exactly these tables.
 use super::spectra::{Complex, inverse_fft, twiddles};
 use crate::dmath;
+use crate::memory::{OutOfMemory, filled, room};
 use crate::num::{clamp, max};
 
 const BANDS_PER_OCTAVE: u32 = 3;
@@ -77,19 +78,23 @@ fn band_spectrum(shape: Waveform, range: usize, spectrum: &mut [Complex]) {
 }
 
 impl WavetableBank {
-    pub fn new(sample_rate: f64) -> Self {
+    pub fn new(sample_rate: f64) -> Result<Self, OutOfMemory> {
         let size = match sample_rate {
             rate if rate <= 24000.0 => 2048,
             rate if rate <= 88200.0 => 4096,
             _ => 16384usize,
         };
         let ranges = (BANDS_PER_OCTAVE * size.ilog2()) as usize;
-        let twiddles = twiddles(size);
-        let mut tables = Vec::with_capacity(3 * ranges * size);
-        let mut spectrum = vec![Complex::ZERO; size];
+        let twiddles = twiddles(size)?;
+        let mut tables = room(3 * ranges * size)?;
+        let mut spectrum = filled(Complex::ZERO, size)?;
         for shape in [Waveform::Square, Waveform::Triangle, Waveform::Saw] {
             let mut scale = 1.0;
             for range in 0..ranges {
+                if cfg!(miri) {
+                    tables.resize(tables.len() + size, 0.0);
+                    continue;
+                }
                 band_spectrum(shape, range, &mut spectrum);
                 inverse_fft(&mut spectrum, &twiddles);
                 if range == 0 {
@@ -101,7 +106,7 @@ impl WavetableBank {
                 tables.extend(spectrum.iter().map(|c| (c.re * scale) as f32));
             }
         }
-        Self { sample_rate, size, ranges, lowest_hz: sample_rate / size as f64, tables }
+        Ok(Self { sample_rate, size, ranges, lowest_hz: sample_rate / size as f64, tables })
     }
 
     pub fn size(&self) -> u32 {

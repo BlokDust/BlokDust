@@ -1,6 +1,6 @@
 //! The sample search's preview: one voice outside the patch. Hosts mix it into their output after
 //! the Recorder's tap; offline renders never run it.
-use crate::host_audio::HostAudio;
+use crate::host_audio::StreamedAudio;
 use crate::num::{max, min};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
@@ -28,9 +28,9 @@ impl Arrival {
 /// Audio the host is writing. Frames below `Arrival::ready` must not change.
 #[derive(Clone, Copy, Debug)]
 pub struct PreviewSource {
-    pub left: HostAudio,
-    /// Empty for mono.
-    pub right: HostAudio,
+    pub left: StreamedAudio,
+    /// None for mono.
+    pub right: Option<StreamedAudio>,
     pub capacity: u32,
     pub sample_rate: f64,
 }
@@ -109,7 +109,7 @@ impl Preview {
                 let at = self.position as u32;
                 if at.wrapping_add(1) < usable || (complete && at < usable) {
                     self.fade_in = min(1.0, self.fade_in + fade_step);
-                    out = self.read(&source, at, (at + 1).min(usable - 1), gain * self.fade_in);
+                    out = self.read(&source, at, usable, gain * self.fade_in);
                     self.last = out.map(|x| x as f32);
                     self.position += source.sample_rate / output_rate;
                     self.state = PreviewState::Playing;
@@ -134,12 +134,12 @@ impl Preview {
         }
     }
 
-    fn read(&self, source: &PreviewSource, at: u32, next: u32, level: f64) -> [f64; 2] {
+    fn read(&self, source: &PreviewSource, at: u32, usable: u32, level: f64) -> [f64; 2] {
         let fraction = self.position - f64::from(at);
-        let left = source.left.samples();
-        let right = source.right.samples();
-        [left, if right.is_empty() { left } else { right }].map(|samples| {
-            let (a, b) = (samples[at as usize], samples[next as usize]);
+        let next = (at + 1).min(usable - 1);
+        [source.left, source.right.unwrap_or(source.left)].map(|channel| {
+            let written = channel.written(usable as usize);
+            let (a, b) = (written[at as usize], written[next as usize]);
             (f64::from(a) + f64::from(b - a) * fraction) * level
         })
     }

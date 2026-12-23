@@ -42,6 +42,7 @@ using bde_sink = void (*)(void* context, const blokdust::Command* command);
 /* Layouts, in bytes: Command, Event, Particle, Beam, Block, Voice, Playhead, Monitor. */
 void bde_layouts(std::size_t* out);
 
+/* Null when memory runs out. `parent` may be running on another thread. */
 bde_engine* bde_create(const bde_config* config, const bde_engine* parent) noexcept;
 void bde_destroy(bde_engine* engine) noexcept;
 /* The control thread's; everything else is the audio thread's. */

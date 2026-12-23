@@ -83,6 +83,18 @@ if(BLOKDUST_BUILD_TESTS)
   list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
   include(Catch)
   catch_discover_tests(blokdust_engine_tests)
+
+  if(BLOKDUST_SANITIZER)
+    set(report_address "heap-buffer-overflow")
+    set(report_realtime "unsafe-library-call")
+    add_executable(blokdust_sanitizer_reaches_rust tests/sanitizer_reaches_rust.cpp)
+    target_link_libraries(blokdust_sanitizer_reaches_rust PRIVATE blokdust_engine)
+    add_test(NAME "The ${BLOKDUST_SANITIZER} sanitizer sees inside the Rust engine"
+      COMMAND blokdust_sanitizer_reaches_rust ${BLOKDUST_SANITIZER})
+    set_tests_properties("The ${BLOKDUST_SANITIZER} sanitizer sees inside the Rust engine" PROPERTIES
+      PASS_REGULAR_EXPRESSION "${report_${BLOKDUST_SANITIZER}}"
+      ENVIRONMENT "ASAN_OPTIONS=abort_on_error=0:symbolize=0;RTSAN_OPTIONS=abort_on_error=0:symbolize=0")
+  endif()
 endif()
 
 if(BLOKDUST_BUILD_SDK)

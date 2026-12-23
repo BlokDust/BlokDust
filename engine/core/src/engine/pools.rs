@@ -1,12 +1,13 @@
 use crate::config::MAX_SEGMENT;
+use crate::memory::{OutOfMemory, boxed, filled, zeros};
 
 /// A fixed set of places, first free first.
 #[derive(Clone, Debug)]
 pub struct Places(Box<[Option<u16>]>);
 
 impl Places {
-    pub fn new(count: usize) -> Self {
-        Self(vec![None; count].into())
+    pub fn new(count: usize) -> Result<Self, OutOfMemory> {
+        Ok(Self(filled(None, count)?.into()))
     }
 
     pub fn acquire(&mut self, slot: usize) -> Option<usize> {
@@ -37,13 +38,13 @@ pub struct DelayPool {
 
 impl DelayPool {
     /// `count` instances of `lines` delay lines, each a power of two at least `samples` long.
-    pub fn new(lines: usize, samples: f64, count: usize) -> Self {
+    pub fn new(lines: usize, samples: f64, count: usize) -> Result<Self, OutOfMemory> {
         let mut size = 2usize;
         while (size as f64) < samples {
             size *= 2;
         }
         let instance = lines * size;
-        Self { places: Places::new(count), instance, memory: vec![0.0; instance * count] }
+        Ok(Self { places: Places::new(count)?, instance, memory: zeros(instance * count)? })
     }
 
     /// Silent memory for the block in `slot`.
@@ -73,13 +74,11 @@ pub struct Stereo {
     pub right: Box<[f32; MAX_SEGMENT]>,
 }
 
-impl Default for Stereo {
-    fn default() -> Self {
-        Self { left: Box::new([0.0; MAX_SEGMENT]), right: Box::new([0.0; MAX_SEGMENT]) }
-    }
-}
-
 impl Stereo {
+    pub fn new() -> Result<Self, OutOfMemory> {
+        Ok(Self { left: boxed([0.0; MAX_SEGMENT])?, right: boxed([0.0; MAX_SEGMENT])? })
+    }
+
     pub fn clear(&mut self, n: usize) {
         self.left[..n].fill(0.0);
         self.right[..n].fill(0.0);

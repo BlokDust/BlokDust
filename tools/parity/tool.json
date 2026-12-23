@@ -1,7 +1,7 @@
 {
   "name": "parity",
   "summary": "Hold the engine to an earlier commit's, bit for bit (native library and WASM): random patches, edits, notes, samples, stages, MIDI and patch files must give the same audio, events and state; a difference is shrunk to the fewest steps. `bench` times both side by side. For refactors, speed-ups and ports; a deliberate change of behaviour differs.",
-  "usage": ["pnpm bd parity check --seeds 2000 --ref origin/main", "pnpm bd parity bench --ref <commit>"],
-  "outputs": "JSON {ref, native{seeds, identical}, wasm{…}} or the bench's rows; the reference builds in .cache/parity/<commit>/",
+  "usage": ["pnpm bd parity check --seeds 2000 --ref origin/main", "pnpm bd parity check --native-only", "pnpm bd parity bench --ref <commit>"],
+  "outputs": "JSON {ref, native{seeds, identical}, wasm{…} or skipped with --native-only; without it, no reference WASM is a failure} or the bench's rows; the reference builds in .cache/parity/<commit>/",
   "deterministic": true
 }

@@ -9,15 +9,13 @@ Everything an agent changes must be provable without a human (PROCESS-0004).
 |---|---|
 | Docs, `blocks/` | `pnpm check` (indexes, `bd docs check`, codegen); `pnpm bd v1 verify` for manifests |
 | Any code | `pnpm lint`, `pnpm bd size check` |
-| `engine/` | `pnpm engine:configure && pnpm engine:build && pnpm test:engine`; `pnpm bd render --check --configs release,dev`; `pnpm bd wasm test`, `pnpm test:worklet`; no change in sound: `pnpm bd parity check` |
+| `engine/` | `pnpm engine:configure && pnpm engine:build && pnpm test:engine`; `pnpm bd render --check --configs release,dev`; `pnpm bd wasm test`, `pnpm test:worklet`; no change in sound: `pnpm bd parity check`; `engine/ffi/`: `pnpm bd ci --only miri` |
 | Sound | `pnpm bd v1 audio`, `pnpm bd audio compare` (SPEC-AUDIO-V1-PARITY) |
 | Stage drawing, UI | `pnpm web:build`, then `pnpm bd visual diff --full` and `pnpm bd ui capture\|diff` |
 | `web/` | `pnpm web:build && pnpm test:web`, `pnpm test:e2e`, `pnpm test:ui-regressions` |
 | `server/`, sharing, `mcp/` | `pnpm test:mcp`, `pnpm test:sharing`, `test:gallery`, `test:accounts`, `test:analytics`, `test:support`; `pnpm test:video` (Chrome; `--chromium` for the WASM AAC path) |
 | MIDI / MPE | `pnpm test:mpe` (the engine tests run the same streams) |
 | `plugin/` | `pnpm bd plugin test`, `pnpm bd plugin au`; Windows: `pnpm bd win engine\|plugin` |
-
-The layers:
 
 ## 0. Static checks (PROCESS-0006)
 `pnpm lint` (`bd lint`) runs tsc over all TypeScript, Prettier, ESLint (strict type-checked, no `any`), `bd comments`,

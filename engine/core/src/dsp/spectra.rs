@@ -1,5 +1,6 @@
 //! The inverse FFT both table banks are built with. Off the audio thread only.
 use crate::dmath;
+use crate::memory::{OutOfMemory, room};
 use std::ops::{Add, AddAssign, Mul, Sub};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -57,14 +58,14 @@ impl Mul for Complex {
 
 /// For every power-of-two length from 2 to `max_size`, its len/2 values e^(2πik/len), starting at
 /// index len/2 − 1.
-pub fn twiddles(max_size: usize) -> Vec<Complex> {
+pub fn twiddles(max_size: usize) -> Result<Vec<Complex>, OutOfMemory> {
     let lengths = std::iter::successors(Some(2), |len| Some(len * 2));
-    lengths
-        .take_while(|&len| len <= max_size)
-        .flat_map(|len| {
-            (0..len / 2).map(move |k| Complex::unit(dmath::TWO_PI * k as f64 / len as f64))
-        })
-        .collect()
+    let values = lengths.take_while(|&len| len <= max_size).flat_map(|len| {
+        (0..len / 2).map(move |k| Complex::unit(dmath::TWO_PI * k as f64 / len as f64))
+    });
+    let mut twiddles = room(max_size - 1)?;
+    twiddles.extend(values);
+    Ok(twiddles)
 }
 
 pub(super) fn bit_reversed_pairs(n: usize) -> impl Iterator<Item = (usize, usize)> {

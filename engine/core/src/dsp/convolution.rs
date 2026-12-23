@@ -4,6 +4,7 @@
 //! latency.
 use super::spectra::bit_reversed_pairs;
 use crate::dmath;
+use crate::memory::{OutOfMemory, zeros};
 use crate::num::min;
 use crate::rng::Pcg32;
 use std::sync::LazyLock;
@@ -20,20 +21,20 @@ pub(super) const TAIL_BINS: usize = TAIL + 1;
 /// Cosines and sines for every power-of-two length, the len/2 values of each starting at len/2 − 1.
 #[derive(Debug)]
 pub(super) struct Twiddles {
-    cos: Vec<f32>,
-    sin: Vec<f32>,
+    cos: [f32; FFT_MAX - 1],
+    sin: [f32; FFT_MAX - 1],
 }
 
 /// Forced by `reserve`, so the audio thread only ever reads it.
 static TWIDDLES: LazyLock<Twiddles> = LazyLock::new(|| {
-    let mut twiddles = Twiddles { cos: Vec::new(), sin: Vec::new() };
+    let mut twiddles = Twiddles { cos: [0.0; FFT_MAX - 1], sin: [0.0; FFT_MAX - 1] };
     let mut half = 1;
     while half < FFT_MAX {
         for k in 0..half {
             let step = k * (FFT_MAX / (2 * half));
             let angle = dmath::TWO_PI * step as f64 / FFT_MAX as f64;
-            twiddles.cos.push(dmath::cos(angle) as f32);
-            twiddles.sin.push(dmath::sin(angle) as f32);
+            twiddles.cos[half - 1 + k] = dmath::cos(angle) as f32;
+            twiddles.sin[half - 1 + k] = dmath::sin(angle) as f32;
         }
         half *= 2;
     }
@@ -52,8 +53,8 @@ pub(super) struct Split {
 }
 
 impl Split {
-    pub fn zeros(len: usize) -> Self {
-        Self { re: vec![0.0; len], im: vec![0.0; len] }
+    pub fn zeros(len: usize) -> Result<Self, OutOfMemory> {
+        Ok(Self { re: zeros(len)?, im: zeros(len)? })
     }
 
     pub fn clear(&mut self) {
@@ -180,24 +181,26 @@ fn normalisation(channels: &[&[f32]], sample_rate: f64) -> f64 {
 
 impl ConvolutionKernel {
     /// Allocates room for responses up to `max_taps`.
-    pub fn with_capacity(max_taps: usize) -> Self {
+    pub fn with_capacity(max_taps: usize) -> Result<Self, OutOfMemory> {
         LazyLock::force(&TWIDDLES);
         let max_taps = max_taps.max(HEAD_END);
         let max_tail_parts = (max_taps - HEAD_END).div_ceil(TAIL);
         // Padded to whole tail partitions, as the last one reads a full block.
-        let channel = KernelChannel {
-            response: vec![0.0; HEAD_END + max_tail_parts * TAIL],
-            direct: vec![0.0; DIRECT],
-            head: Split::zeros(HEAD_PARTS * HEAD_BINS),
-            tail: Split::zeros(max_tail_parts * TAIL_BINS),
+        let channel = || -> Result<KernelChannel, OutOfMemory> {
+            Ok(KernelChannel {
+                response: zeros(HEAD_END + max_tail_parts * TAIL)?,
+                direct: zeros(DIRECT)?,
+                head: Split::zeros(HEAD_PARTS * HEAD_BINS)?,
+                tail: Split::zeros(max_tail_parts * TAIL_BINS)?,
+            })
         };
-        Self {
-            channels: [channel.clone(), channel],
+        Ok(Self {
+            channels: [channel()?, channel()?],
             max_taps,
             max_tail_parts,
-            scratch: Split::zeros(FFT_MAX),
+            scratch: Split::zeros(FFT_MAX)?,
             ..Self::default()
-        }
+        })
     }
 
     pub fn valid(&self) -> bool {

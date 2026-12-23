@@ -1,5 +1,5 @@
 use crate::guard;
-use blokdust_engine::host_audio::HostAudio;
+use blokdust_engine::host_audio::StreamedAudio;
 use blokdust_engine::preview::{Arrival, Preview, PreviewSource};
 use blokdust_engine::test_signal;
 use std::slice;
@@ -16,7 +16,8 @@ pub extern "C" fn bde_preview_destroy(preview: Option<Box<Preview>>) {
 }
 
 /// # Safety
-/// Each channel is null or holds `capacity` frames until another `play`; no left channel stops.
+/// Each channel is null or holds `capacity` frames until another `play`, and those counted by the
+/// `ready` given to `mix` no longer change; no left channel stops.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bde_preview_play(
     preview: &mut Preview,
@@ -25,12 +26,10 @@ pub unsafe extern "C" fn bde_preview_play(
     capacity: u32,
     sample_rate: f64,
 ) {
-    let source = (!left.is_null()).then(|| {
-        // SAFETY: this function's own contract.
-        let [left, right] =
-            [left, right].map(|channel| unsafe { HostAudio::new(channel, capacity as usize) });
-        PreviewSource { left, right, capacity, sample_rate }
-    });
+    // SAFETY: this function's own contract.
+    let [left, right] =
+        [left, right].map(|channel| unsafe { StreamedAudio::new(channel, capacity as usize) });
+    let source = left.map(|left| PreviewSource { left, right, capacity, sample_rate });
     preview.play(source);
 }
 

@@ -44,7 +44,8 @@ pub struct Host {
 impl Host {
     fn new(sample_rate: i32, seed: u64) -> Self {
         Self {
-            tree: EngineTree::new(EngineConfig { sample_rate, seed, ..EngineConfig::default() }),
+            tree: EngineTree::new(EngineConfig { sample_rate, seed, ..EngineConfig::default() })
+                .expect("memory"),
             sample_rate,
             left: vec![0.0; MAX_FRAMES],
             right: vec![0.0; MAX_FRAMES],
@@ -163,7 +164,7 @@ pub extern "C" fn bd_push_stage(
     at_sample: f64,
 ) -> i32 {
     let parts = Parts { kind, id, block_type, x, y, param, value, at_sample };
-    let Some((_, sender)) = host.tree.stage(stage) else { return 0 };
+    let Ok(Some((_, sender))) = host.tree.stage(stage) else { return 0 };
     parts.command().is_some_and(|command| sender.push(command)).into()
 }
 
@@ -172,7 +173,8 @@ pub extern "C" fn bd_push_stage(
 pub extern "C" fn bd_view(host: &mut Host, stage: u32) {
     host.view = stage;
     if stage != 0 {
-        host.tree.stage(stage);
+        // Without a world, `viewed` shows the outer one.
+        let _ = host.tree.stage(stage);
     }
 }
 

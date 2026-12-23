@@ -1,4 +1,4 @@
-//! Decoded audio the host owns and lends to the engine. The engine cannot hold it safely itself:
+//! Audio the host owns and lends to the engine. The engine cannot hold it safely itself:
 //! freeing it would be a deallocation on the audio thread.
 #![allow(unsafe_code)]
 
@@ -28,5 +28,31 @@ impl HostAudio {
             Some((start, len)) => unsafe { std::slice::from_raw_parts(start.as_ptr(), len) },
             None => &[],
         }
+    }
+}
+
+/// One channel the host is still writing.
+#[derive(Clone, Copy, Debug)]
+pub struct StreamedAudio {
+    start: std::ptr::NonNull<f32>,
+    capacity: usize,
+}
+
+// SAFETY: it only ever reads, and `new` makes the host promise what it reads stays unwritten.
+unsafe impl Send for StreamedAudio {}
+// SAFETY: as for Send.
+unsafe impl Sync for StreamedAudio {}
+
+impl StreamedAudio {
+    /// # Safety
+    /// Null, or `capacity` samples while this is held, unchanged once `written` counts them.
+    pub unsafe fn new(start: *const f32, capacity: usize) -> Option<Self> {
+        std::ptr::NonNull::new(start.cast_mut()).map(|start| Self { start, capacity })
+    }
+
+    /// The first `count` samples: never the ones the host may be writing.
+    pub fn written(&self, count: usize) -> &[f32] {
+        // SAFETY: inside the buffer, and `new`'s caller has finished writing these.
+        unsafe { std::slice::from_raw_parts(self.start.as_ptr(), count.min(self.capacity)) }
     }
 }

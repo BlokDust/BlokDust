@@ -1,6 +1,7 @@
 // The C++ side of the hosts' engine: the engine itself is engine/core (Rust), through native.h.
 #include <algorithm>
 #include <cassert>
+#include <new>
 
 #include "blokdust/engine.hpp"
 #include "blokdust/preview.hpp"
@@ -19,7 +20,10 @@ bde_engine* create(const EngineConfig& cfg) {
   assert(layoutsMatch());
   const bde_config config{cfg.sampleRate,       cfg.polyphony, cfg.seed,
                           cfg.masterCompressor, cfg.hostInput, cfg.child};
-  return bde_create(&config, cfg.parent ? cfg.parent->native() : nullptr);
+  bde_engine* engine = bde_create(&config, cfg.parent ? cfg.parent->native() : nullptr);
+  if (!engine)
+    throw std::bad_alloc();
+  return engine;
 }
 }  // namespace
 
@@ -32,17 +36,17 @@ bool Engine::attachStage(BlockId id, Engine* inner) noexcept {
   if (!inner)
     return true;
   const auto inUse = [this](const Attached& attached) {
-    return std::ranges::any_of(blocks(), [&](const Block& block) {
-      return block.alive && block.type == BlockType::SourceStage &&
-             bde_stage(native(), block.id) == attached.identity;
-    });
+    return attached.identity && std::ranges::any_of(blocks(), [&](const Block& block) {
+             return block.alive && block.type == BlockType::SourceStage &&
+                    bde_stage(native(), block.id) == attached.identity;
+           });
   };
   const void* identity = bde_identity(inner->native());
   auto place = std::ranges::find(stages_, identity, &Attached::identity);
   if (place == stages_.end())
     place = std::ranges::find_if_not(stages_, inUse);
-  if (place != stages_.end())
-    *place = {identity, inner};
+  assert(place != stages_.end());
+  *place = {identity, inner};
   return true;
 }
 

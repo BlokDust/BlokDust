@@ -1,7 +1,7 @@
 //! The sample search's preview: the host writes decoded audio in as it arrives, and marks how much
 //! is ready.
 use crate::{Host, frame_count};
-use blokdust_engine::host_audio::HostAudio;
+use blokdust_engine::host_audio::StreamedAudio;
 use blokdust_engine::preview::PreviewSource;
 use std::sync::atomic::Ordering;
 
@@ -20,8 +20,9 @@ pub unsafe extern "C" fn bd_preview_play(
     host.arrival.complete.store(false, Ordering::SeqCst);
     // SAFETY: the caller keeps `capacity` frames valid, and writes only those not yet ready.
     let [left, right] =
-        [left, right].map(|channel| unsafe { HostAudio::new(channel, capacity as usize) });
-    host.preview.play(Some(PreviewSource { left, right, capacity, sample_rate }));
+        [left, right].map(|channel| unsafe { StreamedAudio::new(channel, capacity as usize) });
+    let source = left.map(|left| PreviewSource { left, right, capacity, sample_rate });
+    host.preview.play(source);
 }
 
 #[unsafe(no_mangle)]

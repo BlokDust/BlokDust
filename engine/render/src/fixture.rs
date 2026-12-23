@@ -34,13 +34,14 @@ impl Fixture {
             sample_rate: self.sample_rate,
             seed: loaded.seed,
             ..EngineConfig::default()
-        });
+        })
+        .map_err(|_| "out of memory")?;
         for &command in &loaded.commands {
             if !engines.sender().push(command) {
                 return Err("command queue full".into());
             }
         }
-        blokdust_patch::fill_stages(&mut engines, &loaded);
+        blokdust_patch::fill_stages(&mut engines, &loaded).map_err(|_| "out of memory")?;
         Ok((engines, loaded))
     }
 
@@ -60,7 +61,7 @@ impl Fixture {
                 let id = loaded.ids.get(stage).copied().unwrap_or(0);
                 let inner = loaded.stages.iter().find(|(block, _)| *block == id);
                 inner
-                    .and_then(|(_, inner)| Some((engines.stage(id)?.0, &inner.ids)))
+                    .and_then(|(_, inner)| Some((engines.stage(id).ok()??.0, &inner.ids)))
                     .ok_or_else(|| format!("no Stage {stage} with a world"))?
             };
             engine.prime();

@@ -46,7 +46,7 @@ pub unsafe extern "C" fn bd_attach_sample_stage(
     frames: u32,
     sample_rate: f64,
 ) -> i32 {
-    let Some((inner, _)) = host.tree.stage(stage) else { return 0 };
+    let Ok(Some((inner, _))) = host.tree.stage(stage) else { return 0 };
     inner.prime();
     // SAFETY: this function's own contract.
     unsafe { attach(inner, id, [left, right], frames, sample_rate) }
@@ -79,7 +79,9 @@ pub unsafe extern "C" fn bd_table_picture(
     points: u32,
     cycles: f64,
 ) {
-    let picture = dsp::TableBank::picture(table, position, points as usize, cycles);
+    let Ok(picture) = dsp::TableBank::picture(table, position, points as usize, cycles) else {
+        return;
+    };
     // SAFETY: this function's own contract.
     let out = unsafe { std::slice::from_raw_parts_mut(out, points as usize) };
     for (out, x) in out.iter_mut().zip(picture) {

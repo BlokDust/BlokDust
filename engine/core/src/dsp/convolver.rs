@@ -1,4 +1,5 @@
 use super::convolution::*;
+use crate::memory::{OutOfMemory, zeros};
 
 #[derive(Clone, Debug)]
 struct Channel {
@@ -35,29 +36,31 @@ fn move_block_back(input: &mut [f32]) {
 }
 
 impl Convolver {
-    pub fn with_capacity(max_tail_parts: usize) -> Self {
+    pub fn with_capacity(max_tail_parts: usize) -> Result<Self, OutOfMemory> {
         let max_tail_parts = max_tail_parts.max(1);
-        let channel = Channel {
-            history: vec![0.0; 2 * DIRECT],
-            head_in: vec![0.0; 2 * HEAD],
-            head_out: vec![0.0; HEAD],
-            head_spectra: Split::zeros(HEAD_PARTS * HEAD_BINS),
-            tail_in: vec![0.0; 2 * TAIL],
-            tail_out: vec![0.0; TAIL],
-            tail_spectra: Split::zeros(max_tail_parts * TAIL_BINS),
-            tail_sum: Split::zeros(TAIL_BINS),
+        let channel = || -> Result<Channel, OutOfMemory> {
+            Ok(Channel {
+                history: zeros(2 * DIRECT)?,
+                head_in: zeros(2 * HEAD)?,
+                head_out: zeros(HEAD)?,
+                head_spectra: Split::zeros(HEAD_PARTS * HEAD_BINS)?,
+                tail_in: zeros(2 * TAIL)?,
+                tail_out: zeros(TAIL)?,
+                tail_spectra: Split::zeros(max_tail_parts * TAIL_BINS)?,
+                tail_sum: Split::zeros(TAIL_BINS)?,
+            })
         };
-        Self {
-            channels: [channel.clone(), channel],
+        Ok(Self {
+            channels: [channel()?, channel()?],
             history_at: 0,
             head_at: 0,
             tail_at: 0,
             head_part: 0,
             tail_part: 0,
             max_tail_parts,
-            head_sum: Split::zeros(HEAD_BINS),
-            scratch: Split::zeros(FFT_MAX),
-        }
+            head_sum: Split::zeros(HEAD_BINS)?,
+            scratch: Split::zeros(FFT_MAX)?,
+        })
     }
 
     pub fn reset(&mut self) {

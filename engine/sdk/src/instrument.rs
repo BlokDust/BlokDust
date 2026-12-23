@@ -2,6 +2,7 @@
 use crate::MidiEvent;
 use crate::held_midi::HeldMidi;
 use blokdust_engine::EngineConfig;
+use blokdust_engine::memory::{OutOfMemory, boxed, expect_room, filled};
 use blokdust_engine::midi::MidiRouter;
 use blokdust_engine::stages::EngineTree;
 use blokdust_patch::Loaded;
@@ -12,9 +13,20 @@ use std::sync::atomic::{AtomicBool, AtomicPtr, Ordering};
 
 const FADES_PER_SECOND: i32 = 100;
 
+/// More than reading and loading a patch takes, per byte of its JSON.
+const ROOM_PER_BYTE: usize = 256;
+/// The same, whatever its length.
+const ROOM_PER_PATCH: usize = 1 << 16;
+
 pub enum LoadError {
     Patch(String),
     Memory,
+}
+
+impl From<OutOfMemory> for LoadError {
+    fn from(_: OutOfMemory) -> Self {
+        Self::Memory
+    }
 }
 
 /// A loaded patch: its engines, and the MIDI parsers of its MIDI Input blocks.
@@ -25,10 +37,10 @@ struct World {
 }
 
 impl World {
-    fn new(loaded: &Loaded, sample_rate: i32, polyphony: i32) -> Box<Self> {
+    fn new(loaded: &Loaded, sample_rate: i32, polyphony: i32) -> Result<Box<Self>, OutOfMemory> {
         let config =
             EngineConfig { sample_rate, seed: loaded.seed, polyphony, ..EngineConfig::default() };
-        let mut engines = EngineTree::new(config);
+        let mut engines = EngineTree::new(config)?;
         for &command in &loaded.commands {
             if !engines.sender().push(command) {
                 engines.root().prime();
@@ -36,10 +48,10 @@ impl World {
             }
         }
         engines.root().prime();
-        blokdust_patch::fill_stages(&mut engines, loaded);
+        blokdust_patch::fill_stages(&mut engines, loaded)?;
         let mut router = MidiRouter::default();
         router.sync(engines.root().blocks());
-        Box::new(Self { engines, router, next_retired: null_mut() })
+        boxed(Self { engines, router, next_retired: null_mut() })
     }
 
     fn send(&mut self, message: [u8; 3]) {
@@ -89,24 +101,21 @@ impl Drop for Instrument {
 }
 
 impl Instrument {
-    /// None when memory for the fade runs out.
-    pub fn new(sample_rate: i32, max_block: usize, polyphony: i32) -> Option<Self> {
-        let fade_buffer = || {
-            let mut buffer = Vec::new();
-            buffer.try_reserve_exact(max_block).ok()?;
-            buffer.resize(max_block, 0.0);
-            Some(buffer)
-        };
+    pub fn new(
+        sample_rate: i32,
+        max_block: usize,
+        polyphony: i32,
+    ) -> Result<Box<Self>, OutOfMemory> {
         let player = Player {
             current: null_mut(),
             fading: null_mut(),
             fade_position: 0,
             fade_length: (sample_rate / FADES_PER_SECOND).max(1),
-            fade_left: fade_buffer()?,
-            fade_right: fade_buffer()?,
+            fade_left: filled(0.0, max_block)?,
+            fade_right: filled(0.0, max_block)?,
             held: HeldMidi::default(),
         };
-        Some(Self {
+        boxed(Self {
             sample_rate,
             max_block,
             polyphony,
@@ -120,10 +129,11 @@ impl Instrument {
 
     /// Builds a patch to crossfade to. Returns what this version dropped from it.
     pub fn load(&self, json: &[u8]) -> Result<Vec<String>, LoadError> {
+        expect_room(json.len().saturating_mul(ROOM_PER_BYTE).saturating_add(ROOM_PER_PATCH))?;
         let patch = blokdust_patch::parse(json)
             .ok_or_else(|| LoadError::Patch("patch is not JSON".into()))?;
         let loaded = blokdust_patch::load(&patch).map_err(LoadError::Patch)?;
-        let world = World::new(&loaded, self.sample_rate, self.polyphony);
+        let world = World::new(&loaded, self.sample_rate, self.polyphony)?;
         let _one_at_a_time = self.loading.lock().map_err(|_| LoadError::Memory)?;
         free(self.retired.swap(null_mut(), Ordering::Acquire));
         free(self.pending.swap(Box::into_raw(world), Ordering::AcqRel));

@@ -2,8 +2,9 @@
 //! outer one, which runs it in step with itself. This file holds every pointer between them.
 #![allow(unsafe_code)]
 
-use crate::config::BlockId;
+use crate::config::{BlockId, MAX_STAGES};
 use crate::engine::{CommandSender, Engine, EngineConfig};
+use crate::memory::{OutOfMemory, room};
 use std::ptr::NonNull;
 
 /// An inner engine lent to an outer one.
@@ -61,9 +62,9 @@ impl Drop for EngineTree {
 }
 
 impl EngineTree {
-    pub fn new(config: EngineConfig) -> Self {
-        let (root, sender) = Engine::new(&config);
-        Self { root, sender, inner: Vec::new(), config }
+    pub fn new(config: EngineConfig) -> Result<Self, OutOfMemory> {
+        let (root, sender) = Engine::new(&config)?;
+        Ok(Self { root, sender, inner: room(MAX_STAGES)?, config })
     }
 
     pub fn root(&mut self) -> &mut Engine {
@@ -75,17 +76,23 @@ impl EngineTree {
     }
 
     /// The inner world of Stage block `stage`, made and attached on first use, with its queue. A
-    /// block that was removed and added again gets a fresh one.
-    pub fn stage(&mut self, stage: BlockId) -> Option<(&mut Engine, &mut CommandSender)> {
+    /// block that was removed and added again gets a fresh one. None if there is no such block.
+    pub fn stage(
+        &mut self,
+        stage: BlockId,
+    ) -> Result<Option<(&mut Engine, &mut CommandSender)>, OutOfMemory> {
         self.root.prime();
         self.collect();
         let at = match self.inner.iter().position(|inner| inner.stage == stage) {
             Some(at) => at,
-            None => self.make_inner(stage)?,
+            None => match self.make_inner(stage)? {
+                Some(at) => at,
+                None => return Ok(None),
+            },
         };
         let inner = &mut self.inner[at];
         // SAFETY: owned by this tree, and the root is not running: `self` is borrowed mutably.
-        Some((unsafe { inner.engine.as_mut() }, &mut inner.sender))
+        Ok(Some((unsafe { inner.engine.as_mut() }, &mut inner.sender)))
     }
 
     /// The inner world of `stage` if it is attached, else the outer one.
@@ -97,8 +104,8 @@ impl EngineTree {
         }
     }
 
-    fn make_inner(&mut self, stage: BlockId) -> Option<usize> {
-        let (engine, sender) = Engine::inner(&self.root, &self.config);
+    fn make_inner(&mut self, stage: BlockId) -> Result<Option<usize>, OutOfMemory> {
+        let (engine, sender) = Engine::inner(&self.root.inheritance(), &self.config)?;
         let engine = NonNull::from(Box::leak(engine));
         // SAFETY: freed only after it is detached (`collect`) or with the root (`drop`), and only
         // reached through `&mut self` meanwhile.
@@ -106,10 +113,10 @@ impl EngineTree {
         if !self.root.attach_stage(stage, Some(link)) {
             // SAFETY: leaked above and attached nowhere.
             drop(unsafe { Box::from_raw(engine.as_ptr()) });
-            return None;
+            return Ok(None);
         }
         self.inner.push(Inner { stage, engine, sender });
-        Some(self.inner.len() - 1)
+        Ok(Some(self.inner.len() - 1))
     }
 
     /// Frees the worlds whose block is gone.

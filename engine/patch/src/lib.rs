@@ -5,6 +5,7 @@ mod script;
 
 pub use script::load_script;
 
+use blokdust_engine::memory::OutOfMemory;
 use blokdust_engine::stages::EngineTree;
 use blokdust_engine::{BlockId, BlockType, Command, CommandKind};
 use serde_json::Value;
@@ -183,12 +184,13 @@ pub fn parse(text: &[u8]) -> Option<Value> {
 }
 
 /// Fills the worlds inside the patch's Stage blocks, once `tree`'s root has the patch's commands.
-pub fn fill_stages(tree: &mut EngineTree, loaded: &Loaded) {
+pub fn fill_stages(tree: &mut EngineTree, loaded: &Loaded) -> Result<(), OutOfMemory> {
     for (stage, inner) in &loaded.stages {
-        if let Some((_, sender)) = tree.stage(*stage) {
+        if let Some((_, sender)) = tree.stage(*stage)? {
             for &command in &inner.commands {
                 sender.push(command);
             }
         }
     }
+    Ok(())
 }

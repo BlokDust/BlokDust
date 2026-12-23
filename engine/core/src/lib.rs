@@ -16,6 +16,7 @@ pub mod generated;
 pub mod geometry;
 pub mod hash;
 pub mod host_audio;
+pub mod memory;
 pub mod midi;
 mod num;
 pub mod preview;
