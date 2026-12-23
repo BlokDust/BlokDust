@@ -108,7 +108,7 @@ export async function appleApp(env: Env, req: Request): Promise<Response> {
       ).bind('apple', claims.sub, userId, now),
     ]);
   }
-  await keepAppleToken(env, userId, env.APPLE_APP_ID, refreshToken);
+  await keepAppleToken(env, claims.sub, env.APPLE_APP_ID, refreshToken);
   const { key } = await createKey(
     env,
     userId,

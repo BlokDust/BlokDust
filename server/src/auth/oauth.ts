@@ -29,7 +29,6 @@ export async function finishSignIn(
   provider: 'google' | 'apple',
   subject: string,
   back: string | undefined,
-  signedIn: (userId: string) => Promise<void> = async () => {},
 ): Promise<Response> {
   const now = Date.now();
   const owner = (
@@ -53,16 +52,13 @@ export async function finishSignIn(
   };
   const me = await currentUser(env, req);
   if (me) {
-    if (owner) await signedIn(owner);
     if (owner && owner !== me.id) return go(`taken-${provider}`);
-    if (!owner) {
+    if (!owner)
       await env.DB.prepare(
         'INSERT INTO identities (provider, subject, user_id, created) VALUES (?, ?, ?, ?)',
       )
         .bind(provider, subject, me.id, now)
         .run();
-      await signedIn(me.id);
-    }
     return go(owner ? 'in' : `linked-${provider}`); // the session already there stays
   }
   let userId = owner,
@@ -83,7 +79,6 @@ export async function finishSignIn(
       ).bind(provider, subject, userId, now),
     ]);
   }
-  await signedIn(userId);
   headers.append('set-cookie', await startSession(env, req, userId));
   recordSignIn(env, req, userId, { method: provider, fresh });
   return go(fresh ? 'new' : 'in'); // the app skips its start screen; a new account picks its name

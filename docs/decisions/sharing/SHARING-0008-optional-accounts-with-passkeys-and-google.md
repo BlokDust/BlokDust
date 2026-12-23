@@ -24,8 +24,8 @@ with an edit token kept in the browser. Constraints: the Cloudflare free tier, n
     Worker checks its issuer, audience and expiry but not its signature (OIDC Core 3.1.3.7).
   - **Apple** (Sign in with Apple, authorisation code flow), alongside Google: no scopes, so no name or email, and
     Apple answers by redirect. The client secret is an ES256 JWT signed with the Sign in with Apple key (a Worker
-    secret). Only Apple's stable subject id and refresh token are kept, the token (useless without our key) only to
-    revoke our access when the account goes, as App Review requires. The iPad app needs it too (App Store rules), and signs in with
+    secret). Only Apple's stable subject id and refresh token are kept, the token (useless without our key) to
+    revoke our access once Apple is removed or the account goes, as App Review requires. The iPad app needs it too (App Store rules), and signs in with
     Apple natively (SHARING-0012).
   - One account can have any of them: Google, Apple and passkeys are added to (or removed from) the same account,
     never the last one.

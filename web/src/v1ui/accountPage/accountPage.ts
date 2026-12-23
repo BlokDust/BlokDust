@@ -169,10 +169,7 @@ export class AccountPage extends AccountPageFlows {
     if (gone) {
       const row = this.methodRows().at(Number(gone.slice(6))),
         method = row?.method;
-      if (row && method)
-        void this.action(() => a.removeMethod(method), true).then((ok) => {
-          if (ok) this.Message = COPY.removed(row.label);
-        });
+      if (row && method) this.removal(() => a.removeMethod(method), COPY.removed(row.label), true);
       return;
     }
     if (rolled.signOut) {
@@ -190,13 +187,7 @@ export class AccountPage extends AccountPageFlows {
       return;
     }
     if (rolled.deleteOk) {
-      let removeFromApple = false;
-      void this.action(async () => {
-        removeFromApple = await a.deleteAccount();
-      }).then((ok) => {
-        if (ok && removeFromApple) this.Message = COPY.removeFromApple;
-        this.mark();
-      });
+      this.removal(() => a.deleteAccount(), '');
     }
   }
 }

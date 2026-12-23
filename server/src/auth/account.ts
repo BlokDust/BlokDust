@@ -1,8 +1,7 @@
 // The signed-in account (SPEC-SHARING-ACCOUNTS R4, R6, R8–R11).
 import { nativeKey } from '../../../shared/nativeKey.ts';
-import { waitUntil } from 'cloudflare:workers';
 import { appleConfigured } from './apple.ts';
-import { oweAppleTokens, revokeAppleTokens } from './appleTokens.ts';
+import { appleTokensOf, endAppleAccess } from './appleTokens.ts';
 import type { Env } from '../env.ts';
 import { HttpError, json, sameDigest, sha256Hex } from '../http.ts';
 import { handleProblem } from '../moderation.ts';
@@ -95,13 +94,14 @@ export async function removeMethod(env: Env, req: Request): Promise<Response> {
   const { kind, id } = await body<{ kind?: unknown; id?: unknown }>(req);
   const others =
     '((SELECT COUNT(*) FROM identities WHERE user_id = ?1) + (SELECT COUNT(*) FROM credentials WHERE user_id = ?1)) > 1';
-  let result: D1Result, exists: unknown;
+  let result: D1Result, exists: unknown, tokens: D1Result | undefined;
   if (kind === 'google' || kind === 'apple') {
-    result = await env.DB.prepare(
-      `DELETE FROM identities WHERE user_id = ?1 AND provider = ?2 AND ${others}`,
-    )
-      .bind(user.id, kind)
-      .run();
+    [tokens, result] = await env.DB.batch([
+      appleTokensOf(env, user.id),
+      env.DB.prepare(
+        `DELETE FROM identities WHERE user_id = ?1 AND provider = ?2 AND ${others}`,
+      ).bind(user.id, kind),
+    ]);
     exists =
       !result.meta.changes &&
       (await env.DB.prepare('SELECT 1 FROM identities WHERE user_id = ? AND provider = ?')
@@ -123,11 +123,8 @@ export async function removeMethod(env: Env, req: Request): Promise<Response> {
     throw exists
       ? new HttpError(409, 'This is your only way to sign in. Add another first.')
       : new HttpError(404, 'no such sign-in method');
-  if (kind === 'apple') {
-    const owed = await oweAppleTokens(env, user.id).all<{ token: string; client_id: string }>();
-    waitUntil(revokeAppleTokens(env, owed.results));
-  }
-  return json({ ok: true });
+  const removeFromApple = kind === 'apple' && !!tokens && endAppleAccess(env, tokens);
+  return json({ ok: true, removeFromApple });
 }
 
 /** PUT /api/me/handle {handle} (R6). */
@@ -161,8 +158,8 @@ export async function logout(env: Env, req: Request): Promise<Response> {
 export async function deleteAccount(env: Env, req: Request): Promise<Response> {
   const key = appKeyOf(req);
   const user = await requireUser(env, req, { app: nativeKey(key) });
-  const [owed, identities] = await env.DB.batch([
-    oweAppleTokens(env, user.id),
+  const [tokens, identities] = await env.DB.batch([
+    appleTokensOf(env, user.id),
     env.DB.prepare('DELETE FROM identities WHERE user_id = ? RETURNING provider').bind(user.id),
     env.DB.prepare(
       'DELETE FROM gallery WHERE user_id = ? OR patch_id IN (SELECT id FROM patches WHERE owner_id = ?)',
@@ -188,12 +185,10 @@ export async function deleteAccount(env: Env, req: Request): Promise<Response> {
     env.DB.prepare('DELETE FROM credentials WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id),
   ]);
-  const tokens = owed.results as Parameters<typeof revokeAppleTokens>[1];
-  waitUntil(revokeAppleTokens(env, tokens));
   const usedApple = (identities.results as { provider: string }[]).some(
     ({ provider }) => provider === 'apple',
   );
-  const answer = { ok: true, removeFromApple: usedApple && !tokens.length };
+  const answer = { ok: true, removeFromApple: usedApple && endAppleAccess(env, tokens) };
   if (key) return json(answer);
   const headers = new Headers({ 'cache-control': 'no-store' });
   headers.append('set-cookie', await endSession(env, req, false));

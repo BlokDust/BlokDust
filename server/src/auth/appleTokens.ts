@@ -1,37 +1,53 @@
 // Ending BlokDust's access to an Apple account (SPEC-SHARING-ACCOUNTS R10a).
+import { waitUntil } from 'cloudflare:workers';
 import type { Env } from '../env.ts';
 import { appleConfigured, clientSecret } from './apple.ts';
 
 const REVOKE_URL = 'https://appleid.apple.com/auth/revoke';
-const RETRY_FOR_MS = 30 * 24 * 60 * 60 * 1000;
+const MAX_TRIES = 30;
 const PER_RUN = 20;
 
-interface OwedToken {
+interface AppleToken {
   token: string;
   client_id: string;
 }
 
+const NO_IDENTITY =
+  "NOT EXISTS (SELECT 1 FROM identities i WHERE i.provider = 'apple' AND i.subject = apple_tokens.subject)";
+
 export async function keepAppleToken(
   env: Env,
-  userId: string,
+  subject: string,
   clientId: string,
   token: string | undefined,
 ): Promise<void> {
   if (!token) return;
   await env.DB.prepare(
-    'INSERT OR REPLACE INTO apple_tokens (token, client_id, user_id, created) VALUES (?, ?, ?, ?)',
+    'INSERT OR REPLACE INTO apple_tokens (token, client_id, subject, created) VALUES (?, ?, ?, ?)',
   )
-    .bind(token, clientId, userId, Date.now())
+    .bind(token, clientId, subject, Date.now())
     .run();
 }
 
-export const oweAppleTokens = (env: Env, userId: string) =>
+/** Run in the batch that removes the user's Apple identity, before it does. */
+export const appleTokensOf = (env: Env, userId: string) =>
   env.DB.prepare(
-    'UPDATE apple_tokens SET user_id = NULL, owed = ? WHERE user_id = ? RETURNING token, client_id',
-  ).bind(Date.now(), userId);
+    `SELECT token, client_id FROM apple_tokens WHERE subject IN
+      (SELECT subject FROM identities WHERE provider = 'apple' AND user_id = ?)`,
+  ).bind(userId);
 
-async function revoke(env: Env, { token, client_id: clientId }: OwedToken): Promise<void> {
+/** The identity is gone: revoke its tokens. True when there were none, so the person must do it. */
+export function endAppleAccess(env: Env, tokens: D1Result): boolean {
+  const owed = tokens.results as AppleToken[];
+  waitUntil(revokeAll(env, owed.slice(0, PER_RUN)));
+  return !owed.length;
+}
+
+async function revoke(env: Env, { token, client_id: clientId }: AppleToken): Promise<void> {
   try {
+    await env.DB.prepare('UPDATE apple_tokens SET tries = tries + 1, tried = ? WHERE token = ?')
+      .bind(Date.now(), token)
+      .run();
     const response = await fetch(env.APPLE_REVOKE_URL || REVOKE_URL, {
       method: 'POST',
       body: new URLSearchParams({
@@ -49,20 +65,20 @@ async function revoke(env: Env, { token, client_id: clientId }: OwedToken): Prom
   }
 }
 
-export async function revokeAppleTokens(env: Env, tokens: OwedToken[]): Promise<void> {
+async function revokeAll(env: Env, tokens: AppleToken[]): Promise<void> {
   if (!appleConfigured(env)) return;
-  await Promise.all(tokens.slice(0, PER_RUN).map((owed) => revoke(env, owed)));
+  await Promise.all(tokens.map((token) => revoke(env, token)));
 }
 
-/** The daily retry, for when Apple could not be reached. */
+/** The daily retry, least recently tried first, so tokens that keep failing never block others. */
 export async function revokeOwedAppleTokens(env: Env): Promise<void> {
-  await env.DB.prepare('DELETE FROM apple_tokens WHERE owed < ?')
-    .bind(Date.now() - RETRY_FOR_MS)
+  await env.DB.prepare(`DELETE FROM apple_tokens WHERE tries >= ? AND ${NO_IDENTITY}`)
+    .bind(MAX_TRIES)
     .run();
   const { results } = await env.DB.prepare(
-    'SELECT token, client_id FROM apple_tokens WHERE owed IS NOT NULL ORDER BY owed LIMIT ?',
+    `SELECT token, client_id FROM apple_tokens WHERE ${NO_IDENTITY} ORDER BY tried, created LIMIT ?`,
   )
     .bind(PER_RUN)
-    .all<OwedToken>();
-  await revokeAppleTokens(env, results);
+    .all<AppleToken>();
+  await revokeAll(env, results);
 }

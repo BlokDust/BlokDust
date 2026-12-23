@@ -55,7 +55,7 @@ export function pluginAccountHost(plugin: JuceBackend): AccountHost {
     google: () => {},
     apple: () => {},
     addPasskey: nothing,
-    removeMethod: nothing,
+    removeMethod: () => Promise.resolve(false),
     deleteAccount: async () => {
       if (!ios || !standalone) throw new Error('Open the iPad app to delete your account.');
       if (!nativeKey(appKey())) {

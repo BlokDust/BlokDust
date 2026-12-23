@@ -109,7 +109,8 @@ export async function appleCallback(env: Env, req: Request, url: URL): Promise<R
     claims.exp * 1000 < Date.now()
   )
     throw new HttpError(401, 'Apple sign-in could not be verified');
-  return finishSignIn(env, req, 'apple', claims.sub, back, (userId) =>
-    keepAppleToken(env, userId, setting(env.APPLE_CLIENT_ID, 'APPLE_CLIENT_ID'), refreshToken),
-  );
+  const clientId = setting(env.APPLE_CLIENT_ID, 'APPLE_CLIENT_ID');
+  const answer = await finishSignIn(env, req, 'apple', claims.sub, back);
+  await keepAppleToken(env, claims.sub, clientId, refreshToken);
+  return answer;
 }

@@ -34,7 +34,7 @@ export interface AccountHost {
   apple(): void;
   addPasskey(): Promise<void>;
   /** R7c: remove a way in (never the last). */
-  removeMethod(signInMethod: SignInMethod): Promise<void>;
+  removeMethod(signInMethod: SignInMethod): Promise<boolean>;
   setHandle(handle: string): Promise<void>;
   signOut(everywhere: boolean): Promise<void>;
   deleteAccount(): Promise<boolean>;

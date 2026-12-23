@@ -64,7 +64,7 @@ sharing work without one.
   patches. Their ids stay taken, so an old link never opens someone else's patch. Its likes come off the patches it
   liked. Rate limited per IP, like sign-in.
 - **R10a.** Deleting the account, or removing Apple from it, revokes BlokDust's access at Apple. Deletion never waits for
-  Apple: failures are retried daily, for a limited time. With no token kept, the page says how to do it by hand.
+  Apple: failures are retried daily, a limited number of times. With no token kept, the page says how to do it by hand.
 - **R11.** A patch says `mine` when the signed-in account owns it, and `by` (the owner's handle) when it has one.
 
 **Plugins** (SHARING-0012)

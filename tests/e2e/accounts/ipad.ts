@@ -383,7 +383,13 @@ export const ipadTests: AccountTests = {
             'Try again later',
         )),
     );
-    const answers = { held: 0, release: () => {} };
+    const answers = { held: 0, captured: () => {}, release: () => {}, delivered: () => {} };
+    const captured = new Promise<void>((resolve) => {
+      answers.captured = resolve;
+    });
+    const delivered = new Promise<void>((resolve) => {
+      answers.delivered = resolve;
+    });
     const released = new Promise<void>((resolve) => {
       answers.release = resolve;
     });
@@ -394,16 +400,21 @@ export const ipadTests: AccountTests = {
       }
       answers.held++;
       const response = await route.fetch();
+      answers.captured();
       await released;
       await route.fulfill({ response });
+      await (await route.request().response())?.finished();
+      answers.delivered();
     });
     await press(pg, 'deleteCancel');
     await openAccount(pg);
+    await captured;
     await press(pg, 'deleteAccount');
     await press(pg, 'deleteOk');
     await settled(pg);
     answers.release();
-    await pg.waitForTimeout(500);
+    await delivered;
+    await pg.waitForTimeout(100);
     check(
       'R10: an answer asked for before the deletion does not bring the account back',
       answers.held === 1 && JSON.stringify(await view()) === '["main",null]',

@@ -54,6 +54,8 @@ export interface MockServices {
   appleKey: string;
   /** Tokens Apple was asked to revoke with a good secret; `down` answers 503 instead. */
   appleRevokes: { client: string; token: string; down: boolean }[];
+  /** Every refresh token given out, with the client it was issued to. */
+  appleIssued: { client: string; token: string }[];
   appleDown: (down: boolean) => void;
   close(): void;
 }
@@ -73,7 +75,8 @@ export async function startMockServices(): Promise<MockServices> {
   let nextGoogle = 'alice';
   const appleAuths: MockServices['appleAuths'] = [],
     appleSecrets: boolean[] = [],
-    appleRevokes: MockServices['appleRevokes'] = [];
+    appleRevokes: MockServices['appleRevokes'] = [],
+    appleIssued: MockServices['appleIssued'] = [];
   let appleIsDown = false,
     appleTokens = 0;
   /** Apple's key for this run: the Worker signs its client secret with the private half. */
@@ -201,8 +204,10 @@ export async function startMockServices(): Promise<MockServices> {
         }
         appleSecrets.push(ok);
         if (ok && requestUrl.pathname === '/apple/revoke') {
-          appleRevokes.push({ client, token: form.get('token') ?? '', down: appleIsDown });
-          return send(appleIsDown ? 503 : 200, '');
+          const token = form.get('token') ?? '',
+            down = appleIsDown || token.startsWith('refresh-stuck');
+          appleRevokes.push({ client, token, down });
+          return send(down ? 503 : 200, '');
         }
         if (!ok || code.endsWith('-bad')) return send(400, { error: 'invalid_client' });
         const b64 = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -211,6 +216,7 @@ export async function startMockServices(): Promise<MockServices> {
         const refreshToken = code.endsWith('-tokenless')
           ? undefined
           : `refresh-${code}-${++appleTokens}`;
+        if (refreshToken) appleIssued.push({ client, token: refreshToken });
         send(200, {
           access_token: 'at',
           token_type: 'Bearer',
@@ -261,6 +267,7 @@ export async function startMockServices(): Promise<MockServices> {
     appleSecrets,
     appleKey,
     appleRevokes,
+    appleIssued,
     appleDown: (down) => {
       appleIsDown = down;
     },

@@ -15,20 +15,23 @@ import {
   bd,
   galleryItems,
 } from './harness.ts';
-import type { MessageBarState, SettingsTabState } from '../pageGlobals.ts';
+import type { MessageBarState } from '../pageGlobals.ts';
 import { located } from '../located.ts';
 
-async function openFeedback(device: Device): Promise<void> {
-  await device.page.evaluate(() => {
-    const settingsPanel = window.__bd_probe.scene.SettingsPanel;
-    (settingsPanel as unknown as SettingsTabState)._OpenTab = 1;
-    settingsPanel.MenuItems.forEach((item, index) => {
-      item.Selected = index === 1 ? 1 : 0;
-      item.YOffset = index === 1 ? 0 : -(settingsPanel.DrawTo as { Height: number }).Height;
-    });
-    settingsPanel.OpenPanel();
-  });
-  await device.page.waitForTimeout(900);
+async function openFeedback({ page }: Device): Promise<void> {
+  await page.mouse.click(1234, 45);
+  await page.waitForTimeout(900);
+  const x = await page.evaluate(
+    () => window.__bd_probe.scene.SettingsPanel.MenuItems[1].Position.x / devicePixelRatio,
+  );
+  await page.mouse.click(x, 45);
+  await page.locator('#feedback-send').waitFor({ state: 'visible' });
+  await page.waitForTimeout(900);
+}
+async function closeSettings({ page }: Device): Promise<void> {
+  await page.mouse.click(1035, 45);
+  await page.waitForFunction(() => !window.__bd_probe.scene.SettingsPanel.Open);
+  await page.waitForTimeout(600);
 }
 
 export async function reportAndReview({
@@ -44,10 +47,7 @@ export async function reportAndReview({
     if (device === carol) {
       await openFeedback(device);
       await device.page.click('#feedback-send');
-      await device.page.evaluate(() => {
-        window.__bd_probe.scene.SettingsPanel.ClosePanel();
-      });
-      await device.page.waitForTimeout(600);
+      await closeSettings(device);
     }
     await tab(device, GALLERY);
     await search(device, '');

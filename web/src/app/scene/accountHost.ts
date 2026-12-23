@@ -51,9 +51,7 @@ function webAccount(): WebAccount {
       account.signInWith('apple');
     },
     addPasskey: () => account.addPasskey(),
-    removeMethod: async (method) => {
-      await account.removeMethod(method);
-    },
+    removeMethod: (method) => account.removeMethod(method),
     // A new Google or Apple account has its name now.
     setHandle: async (handle) => {
       await account.setHandle(handle);

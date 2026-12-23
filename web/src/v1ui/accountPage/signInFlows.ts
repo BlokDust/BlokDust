@@ -154,6 +154,19 @@ export abstract class AccountPageFlows extends AccountPageDraw {
       this.mark();
     }
   }
+  /** `run` says whether BlokDust is still in the Apple Account, for the person to remove (R10a). */
+  protected removal(run: () => Promise<boolean>, done: string, stay = false): void {
+    let removeFromApple = false;
+    void this.action(async () => {
+      removeFromApple = await run();
+    }, stay).then((ok) => {
+      if (!ok) return;
+      this.Message = removeFromApple
+        ? `${done || COPY.accountDeleted} ${COPY.removeFromApple}`
+        : done;
+      this.mark();
+    });
+  }
   protected async submit(): Promise<void> {
     const handle = this.input.value.trim().toLowerCase();
     if (!handle) {

@@ -164,12 +164,18 @@ export const approveDevice = (code: string, approve: boolean) =>
     code,
     approve,
   });
+/** Whether BlokDust is still in the person's Apple Account, for them to remove (R10a). */
+interface Removal {
+  removeFromApple?: boolean;
+}
 /** R7c: one way in goes (never the last: the server refuses with 409). */
-export const removeMethod = (signInMethod: SignInMethod) =>
-  call('DELETE', 'me/methods', {
-    kind: signInMethod.kind,
-    ...(signInMethod.id ? { id: signInMethod.id } : {}),
-  });
+export const removeMethod = async (signInMethod: SignInMethod) =>
+  (
+    await call<Removal>('DELETE', 'me/methods', {
+      kind: signInMethod.kind,
+      ...(signInMethod.id ? { id: signInMethod.id } : {}),
+    })
+  ).removeFromApple === true;
 /** Back from Google or Apple (R7a, R7b): what `?account=` says, as a line for SIGN-IN METHODS. */
 export function linkMessage(account: string): string | null {
   const match = /^(linked|taken)-(google|apple)$/.exec(account);
@@ -179,9 +185,8 @@ export function linkMessage(account: string): string | null {
     ? `${name} added.`
     : `That ${name} account is already used by another BlokDust account. Sign in with it to use that account instead.`;
 }
-/** Whether BlokDust is still in the person's Apple Account, for them to remove (R10a). */
 export const deleteAccount = async () =>
-  (await call<{ removeFromApple?: boolean }>('DELETE', 'me')).removeFromApple === true;
+  (await call<Removal>('DELETE', 'me')).removeFromApple === true;
 export const setHandle = async (handle: string) =>
   (await call<{ user: Account }>('PUT', 'me/handle', { handle })).user;
 
