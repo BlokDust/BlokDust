@@ -190,7 +190,13 @@ export class AccountPage extends AccountPageFlows {
       return;
     }
     if (rolled.deleteOk) {
-      void this.action(() => a.deleteAccount());
+      let removeFromApple = false;
+      void this.action(async () => {
+        removeFromApple = await a.deleteAccount();
+      }).then((ok) => {
+        if (ok && removeFromApple) this.Message = COPY.removeFromApple;
+        this.mark();
+      });
     }
   }
 }

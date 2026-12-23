@@ -206,7 +206,7 @@ export async function list(env: Env, req: Request, url: URL): Promise<Response> 
 
 /** POST /api/gallery/:id/like {on} — signed in; one like per person (R8; no down votes). */
 export async function like(env: Env, req: Request, id: string): Promise<Response> {
-  const user = await requireUser(env, req, { app: true }); // a plugin's key too (SHARING-0011)
+  const user = await requireUser(env, req, { app: true }); // a plugin's key too (SHARING-0012)
   const { on } = await body<{ on?: unknown }>(req);
   if (
     !(await env.DB.prepare('SELECT 1 FROM gallery WHERE patch_id = ? AND hidden = 0')

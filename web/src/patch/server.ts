@@ -166,7 +166,7 @@ async function call<T>(
   token?: string | null,
 ): Promise<T> {
   const headers: Record<string, string> = { 'content-type': 'application/json' };
-  token ??= appKey(); // a signed-in plugin is its account (SHARING-0011)
+  token ??= appKey(); // a signed-in plugin is its account (SHARING-0012)
   if (token) headers.authorization = `Bearer ${token}`;
   const response = await fetch(api(path), {
     method,
@@ -198,7 +198,7 @@ export async function save(
   const cfg = await serverConfig();
   if (!cfg?.saving) return null;
   // A signed-in plugin saves with its key and no bot check (its page can't run Turnstile;
-  // SHARING-0011).
+  // SHARING-0012).
   const bot = () => (appKey() ? Promise.resolve(undefined) : turnstileToken(cfg.turnstileSiteKey));
   const turnstile = await bot();
   const token = editToken(currentId);

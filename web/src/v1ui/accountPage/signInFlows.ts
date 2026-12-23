@@ -50,7 +50,7 @@ export abstract class AccountPageFlows extends AccountPageDraw {
     }
   }
 
-  // ---- a plugin's code (SHARING-0011) ----
+  // ---- a plugin's code (SHARING-0012) ----
   protected deviceUntil = 0;
   protected async startCode(): Promise<void> {
     const plug = this.host.plugin;
@@ -141,6 +141,7 @@ export abstract class AccountPageFlows extends AccountPageDraw {
     this.Message = '';
     try {
       await run();
+      this.accountChanges++;
       if (!stay) this.View = 'main';
       await this.refresh();
       return true;

@@ -76,7 +76,7 @@ export abstract class PatchesState extends DisplayObject {
     scroll: number;
     moved: boolean;
     row: number;
-    mode: 'open' | 'insert' | 'like' | 'bin' | 'menu';
+    mode: 'open' | 'insert' | 'like' | 'bin' | 'menu' | 'copy';
   } | null = null;
   /** After REPORT: the thanks, then the panel closes. */
   protected galleryAsk = 0;

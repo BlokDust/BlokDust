@@ -1,13 +1,13 @@
 ---
-id: SHARING-0011
+id: SHARING-0012
 title: Plugins sign in with their own revocable key, approved on the website or by Apple and passkeys on iPad
 status: accepted
-date: 2026-11-19
+date: 2026-12-22
 domain: sharing
 tags: [sharing, accounts, plugin, ipad, security]
-supersedes: []
+supersedes: [SHARING-0011]
 ---
-# SHARING-0011: Plugins sign in with their own revocable key, approved on the website or by Apple and passkeys on iPad
+# SHARING-0012: Plugins sign in with their own revocable key, approved on the website or by Apple and passkeys on iPad
 
 ## Context
 The owner wants the plugins (DAW plugins, standalone apps, the iPad app and its AUv3) to share the website's accounts:
@@ -51,4 +51,4 @@ Ableton), not to BlokDust; in the iPad app they are BlokDust's own.
   third-party cookie would need credentials in CORS for every origin that can load the page; no.
 - **OAuth with a loopback redirect**: needs a local web server in a DAW plugin; the device code needs none.
 - **The keychain everywhere**: on macOS each DAW would be asked for access to the item; files with user-only access
-  are used instead (the iPad's sandbox does the same job).
+  are used instead.

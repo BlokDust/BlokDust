@@ -5,6 +5,7 @@ import { setting, type Env } from '../env.ts';
 import { HttpError, publicBase } from '../http.ts';
 import { cookie, readCookie } from './session.ts';
 import { finishSignIn, safeReturn } from './oauth.ts';
+import { keepAppleToken } from './appleTokens.ts';
 
 const AUTH_URL = 'https://appleid.apple.com/auth/authorize';
 const TOKEN_URL = 'https://appleid.apple.com/auth/token';
@@ -77,6 +78,7 @@ export async function appleCallback(env: Env, req: Request, url: URL): Promise<R
   if (!state || kind !== 'apple' || !code || url.searchParams.get('state') !== state)
     throw new HttpError(400, 'sign-in expired or was not started here; try again');
   if (!appleConfigured(env)) throw new HttpError(503, 'Apple sign-in is not configured');
+  let refreshToken: string | undefined;
   let claims: { iss?: string; aud?: string | string[]; sub?: string; exp?: number };
   try {
     const body = new URLSearchParams({
@@ -91,9 +93,10 @@ export async function appleCallback(env: Env, req: Request, url: URL): Promise<R
       body,
       headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
     });
-    const j = await response.json<{ id_token?: string }>();
+    const j = await response.json<{ id_token?: string; refresh_token?: string }>();
     if (!response.ok || !j.id_token) throw new Error('no id token');
     claims = decodeIdToken(j.id_token);
+    refreshToken = j.refresh_token;
   } catch {
     throw new HttpError(401, 'Apple did not confirm the sign-in');
   }
@@ -106,5 +109,7 @@ export async function appleCallback(env: Env, req: Request, url: URL): Promise<R
     claims.exp * 1000 < Date.now()
   )
     throw new HttpError(401, 'Apple sign-in could not be verified');
-  return finishSignIn(env, req, 'apple', claims.sub, back);
+  return finishSignIn(env, req, 'apple', claims.sub, back, (userId) =>
+    keepAppleToken(env, userId, setting(env.APPLE_CLIENT_ID, 'APPLE_CLIENT_ID'), refreshToken),
+  );
 }

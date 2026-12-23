@@ -186,6 +186,7 @@ export class FeedbackPanel {
   private setChoice(choice: FeedbackChoice): void {
     this.Choice = choice;
     this.status = '';
+    this.element('#feedback-message', HTMLTextAreaElement).setCustomValidity('');
     for (const { key } of CHOICES)
       this.element(`#feedback-choice-${key}`).setAttribute('aria-checked', String(key === choice));
     const message = this.element('#feedback-message', HTMLTextAreaElement);
@@ -223,9 +224,10 @@ export class FeedbackPanel {
     this.sending = true;
     this.setStatus('');
     try {
-      const draft = this.feedbackDraft;
-      await reports.report(target.id, message.value.trim());
-      if (this.feedbackDraft === draft) message.value = '';
+      const draft = this.feedbackDraft,
+        sent = message.value;
+      await reports.report(target.id, sent.trim());
+      if (this.feedbackDraft === draft && message.value === sent) message.value = '';
       this.element('#feedback-status').textContent = COPY.reported;
       showMessage(COPY.reported);
     } catch (error) {

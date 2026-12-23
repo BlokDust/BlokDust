@@ -52,6 +52,9 @@ export interface MockServices {
   appleAuths: { mode: string | null; scope: string | null; client: string | null }[];
   appleSecrets: boolean[];
   appleKey: string;
+  /** Tokens Apple was asked to revoke with a good secret; `down` answers 503 instead. */
+  appleRevokes: { client: string; token: string; down: boolean }[];
+  appleDown: (down: boolean) => void;
   close(): void;
 }
 
@@ -69,7 +72,10 @@ export async function startMockServices(): Promise<MockServices> {
   /** Who signs in at the mock consent page next (`GET /google/next?user=`): google-sub-<user>. */
   let nextGoogle = 'alice';
   const appleAuths: MockServices['appleAuths'] = [],
-    appleSecrets: boolean[] = [];
+    appleSecrets: boolean[] = [],
+    appleRevokes: MockServices['appleRevokes'] = [];
+  let appleIsDown = false,
+    appleTokens = 0;
   /** Apple's key for this run: the Worker signs its client secret with the private half. */
   const apple = generateKeyPairSync('ec', { namedCurve: 'P-256' });
   const appleKey = apple.privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64');
@@ -155,11 +161,14 @@ export async function startMockServices(): Promise<MockServices> {
       res.writeHead(302, { location: back.toString() }).end();
       return;
     }
-    if (requestUrl.pathname === '/apple/token' && req.method === 'POST') {
+    if (
+      (requestUrl.pathname === '/apple/token' || requestUrl.pathname === '/apple/revoke') &&
+      req.method === 'POST'
+    ) {
       let body = '';
       req.on('data', (chunk) => (body += chunk));
       req.on('end', () => {
-        // The secret is about the website's Services ID or the iPad app's id (SHARING-0011).
+        // The secret is about the website's Services ID or the iPad app's id (SHARING-0012).
         // An app's code carries the nonce Apple would put in its token: "<user>~<nonce>".
         const form = new URLSearchParams(body),
           client = form.get('client_id') ?? '',
@@ -191,10 +200,24 @@ export async function startMockServices(): Promise<MockServices> {
           ok = false;
         }
         appleSecrets.push(ok);
+        if (ok && requestUrl.pathname === '/apple/revoke') {
+          appleRevokes.push({ client, token: form.get('token') ?? '', down: appleIsDown });
+          return send(appleIsDown ? 503 : 200, '');
+        }
         if (!ok || code.endsWith('-bad')) return send(400, { error: 'invalid_client' });
         const b64 = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
         const id = `${b64({ alg: 'RS256' })}.${b64({ iss: 'https://appleid.apple.com', aud: client, sub: `apple-sub-${code}`, exp: Math.floor(Date.now() / 1000) + 600, ...(nonce ? { nonce } : {}) })}.sig`;
-        send(200, { access_token: 'at', token_type: 'Bearer', expires_in: 600, id_token: id });
+        // "<user>-tokenless" stands in for someone who signed in before tokens were kept.
+        const refreshToken = code.endsWith('-tokenless')
+          ? undefined
+          : `refresh-${code}-${++appleTokens}`;
+        send(200, {
+          access_token: 'at',
+          token_type: 'Bearer',
+          expires_in: 600,
+          id_token: id,
+          refresh_token: refreshToken,
+        });
       });
       return;
     }
@@ -237,6 +260,10 @@ export async function startMockServices(): Promise<MockServices> {
     appleAuths,
     appleSecrets,
     appleKey,
+    appleRevokes,
+    appleDown: (down) => {
+      appleIsDown = down;
+    },
     close: () => server.close(),
   };
 }

@@ -1,4 +1,4 @@
-// A signed-in plugin's key (SHARING-0011), from the plugin's user-only file via `bd_account`, sent
+// A signed-in plugin's key (SHARING-0012), from the plugin's user-only file via `bd_account`, sent
 // as `Authorization: Bearer bdk_…`. The website never has one: it uses its session cookie.
 let key: string | null = null;
 export const appKey = (): string | null => key;

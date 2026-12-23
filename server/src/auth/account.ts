@@ -1,6 +1,8 @@
 // The signed-in account (SPEC-SHARING-ACCOUNTS R4, R6, R8–R11).
 import { nativeKey } from '../../../shared/nativeKey.ts';
+import { waitUntil } from 'cloudflare:workers';
 import { appleConfigured } from './apple.ts';
+import { oweAppleTokens, revokeAppleTokens } from './appleTokens.ts';
 import type { Env } from '../env.ts';
 import { HttpError, json, sameDigest, sha256Hex } from '../http.ts';
 import { handleProblem } from '../moderation.ts';
@@ -27,12 +29,12 @@ async function body<T>(req: Request): Promise<T> {
 /** GET /api/me — who is signed in, how, and whether Google and Apple sign-in are offered here.
  * `?stats=1` (Settings › ACCOUNT) adds the account's stats (R15) to the same answer. */
 export async function me(env: Env, req: Request, url?: URL): Promise<Response> {
-  // a signed-in plugin too (SHARING-0011)
+  // a signed-in plugin too (SHARING-0012)
   const current = await currentUser(env, req, { app: true });
   const google = !!env.GOOGLE_CLIENT_ID && !!env.GOOGLE_CLIENT_SECRET,
     apple = appleConfigured(env);
   if (!current) return json({ user: null, google, apple }, 200, { 'cache-control': 'no-store' });
-  // The website's ACCOUNT also lists the plugins signed in (SHARING-0011), in one answer (R15).
+  // The website's ACCOUNT also lists the plugins signed in (SHARING-0012), in one answer (R15).
   const wantApps = url?.searchParams.get('stats') === '1' && !appKeyOf(req);
   const [pks, ids, stats, apps] = await Promise.all([
     env.DB.prepare(
@@ -121,6 +123,10 @@ export async function removeMethod(env: Env, req: Request): Promise<Response> {
     throw exists
       ? new HttpError(409, 'This is your only way to sign in. Add another first.')
       : new HttpError(404, 'no such sign-in method');
+  if (kind === 'apple') {
+    const owed = await oweAppleTokens(env, user.id).all<{ token: string; client_id: string }>();
+    waitUntil(revokeAppleTokens(env, owed.results));
+  }
   return json({ ok: true });
 }
 
@@ -143,7 +149,7 @@ export async function setHandle(env: Env, req: Request): Promise<Response> {
 
 /** POST /api/auth/logout {everywhere?} (R4). */
 export async function logout(env: Env, req: Request): Promise<Response> {
-  // a plugin signing out: its key goes (SHARING-0011)
+  // a plugin signing out: its key goes (SHARING-0012)
   if (await endKey(env, req)) return json({ ok: true });
   const { everywhere } = await body<{ everywhere?: unknown }>(req);
   const headers = new Headers({ 'cache-control': 'no-store' });
@@ -155,7 +161,9 @@ export async function logout(env: Env, req: Request): Promise<Response> {
 export async function deleteAccount(env: Env, req: Request): Promise<Response> {
   const key = appKeyOf(req);
   const user = await requireUser(env, req, { app: nativeKey(key) });
-  await env.DB.batch([
+  const [owed, identities] = await env.DB.batch([
+    oweAppleTokens(env, user.id),
+    env.DB.prepare('DELETE FROM identities WHERE user_id = ? RETURNING provider').bind(user.id),
     env.DB.prepare(
       'DELETE FROM gallery WHERE user_id = ? OR patch_id IN (SELECT id FROM patches WHERE owner_id = ?)',
     ).bind(user.id, user.id),
@@ -178,13 +186,18 @@ export async function deleteAccount(env: Env, req: Request): Promise<Response> {
     env.DB.prepare('DELETE FROM app_keys WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM device_codes WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM credentials WHERE user_id = ?').bind(user.id),
-    env.DB.prepare('DELETE FROM identities WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id),
   ]);
-  if (key) return json({ ok: true });
+  const tokens = owed.results as Parameters<typeof revokeAppleTokens>[1];
+  waitUntil(revokeAppleTokens(env, tokens));
+  const usedApple = (identities.results as { provider: string }[]).some(
+    ({ provider }) => provider === 'apple',
+  );
+  const answer = { ok: true, removeFromApple: usedApple && !tokens.length };
+  if (key) return json(answer);
   const headers = new Headers({ 'cache-control': 'no-store' });
   headers.append('set-cookie', await endSession(env, req, false));
-  return withCookies({ ok: true }, headers);
+  return withCookies(answer, headers);
 }
 
 /** POST /api/me/claim {patches: [{id, token}]} (R9): this browser's patches become the account's;

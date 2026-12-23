@@ -109,7 +109,10 @@ export abstract class PatchesGalleryTab extends PatchesOpenTab {
         cy = b.menu.y + b.menu.h / 2;
       for (const dx of [-4, 0, 4]) {
         ctx.beginPath();
-        ctx.arc(cx + dx * unit, cy, unit, 0, 2 * Math.PI);
+        ctx.moveTo(cx + dx * unit, cy - 1.5 * unit);
+        ctx.lineTo(cx + (dx + 1.5) * unit, cy);
+        ctx.lineTo(cx + dx * unit, cy + 1.5 * unit);
+        ctx.lineTo(cx + (dx - 1.5) * unit, cy);
         ctx.fill();
       }
       this.drawBordered(b.open, txt);

@@ -4,7 +4,7 @@ title: iPhone app
 status: in-progress
 date: 2026-12-18
 specs: [SPEC-SHARING-ACCOUNTS, SPEC-SHARING-BLOKDUST-GLOSSARY]
-adrs: [UI-0017, SHARING-0011, LICENSING-0003]
+adrs: [UI-0017, SHARING-0012, LICENSING-0003]
 ---
 # CHG-0053: iPhone app
 
@@ -17,7 +17,7 @@ Owner: ship the app (and its AUv3s) on iPhone too, as an update after the iPad r
 - `bd plugin ios test` runs every check on an iPad and an iPhone Simulator; `ios device|log --iphone` use a real
   iPhone; `ios archive` checks that the build declares iPhone and iPad.
 - Wherever docs and the site say "the iPad app", they name the iOS app (SPEC-SHARING-ACCOUNTS,
-  SPEC-SHARING-BLOKDUST-GLOSSARY R4, SHARING-0011, LICENSING-0003).
+  SPEC-SHARING-BLOKDUST-GLOSSARY R4, SHARING-0012, LICENSING-0003).
 - Fixes for whatever the iPhone checks find, each with a test that fails first.
 
 ## Out of scope

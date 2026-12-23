@@ -59,8 +59,10 @@ bool write(const std::string& key, const std::string& handle) {
   return tmp.moveFileTo(f);
 }
 
-void clear() {
-  file().deleteFile();
+void clear(const juce::var& signedOut) {
+  const auto key = signedOut.getProperty("key", "").toString().toStdString();
+  if (read().value("key", key) == key)
+    file().deleteFile();
 }
 
 juce::String deviceName(bool standalone) {

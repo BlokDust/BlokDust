@@ -62,6 +62,10 @@ export abstract class PatchesInput extends PatchesSaving {
       this.settled();
       return;
     }
+    if (drag.mode === 'copy') {
+      void this.copyGalleryLink(galleryApi.link(row));
+      return;
+    }
     // Likes from the list too (owner review 3); signed out, the host asks to sign in.
     if (drag.mode === 'like') {
       galleryApi.like(row);
@@ -100,6 +104,7 @@ export abstract class PatchesInput extends PatchesSaving {
       if (!galleryApi) return;
       const actions = this.galleryActions();
       if (actions) {
+        const row = this.GalleryItems.indexOf(actions.row);
         this.galleryMenu = null;
         this.settled();
         if (rolled.galleryReport && actions.report) {
@@ -108,7 +113,14 @@ export abstract class PatchesInput extends PatchesSaving {
           return;
         }
         if (rolled.galleryCopy) {
-          void this.copyGalleryLink(galleryApi.link(actions.row));
+          this.galleryDrag = {
+            tab: 2,
+            y: pt.y,
+            scroll: this.GalleryScroll,
+            moved: false,
+            row,
+            mode: 'copy',
+          };
           return;
         }
         if (rolled.list) {

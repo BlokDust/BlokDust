@@ -148,7 +148,7 @@ export function iosArchive(args: string[]): void {
   webBuildFor('production'); // the App Store app talks to the live site
   const env = configEnvironment();
   env.BLOKDUST_IOS_BUILD = build;
-  // The site whose passkeys the app may use (SHARING-0011): the live site only.
+  // The site whose passkeys the app may use (SHARING-0012): the live site only.
   env.BLOKDUST_WEBCREDENTIALS = new URL(requiredSetting('BLOKDUST_PRODUCTION_PUBLIC_URL')).hostname;
   env.BLOKDUST_IOS_NATIVE_SIGN_IN = setting('BLOKDUST_IOS_NATIVE_SIGN_IN', '0');
   must(

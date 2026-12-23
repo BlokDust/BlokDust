@@ -1,4 +1,4 @@
-// The iPad app signs in natively (SHARING-0011): Apple, passkeys. It gets a plugin key in the body,
+// The iPad app signs in natively (SHARING-0012): Apple, passkeys. It gets a plugin key in the body,
 // never a cookie, so these skip the cookie routes' Origin check.
 import { decodeIdToken } from 'arctic';
 import {
@@ -8,6 +8,7 @@ import {
 import type { Env } from '../env.ts';
 import { HttpError, b64urlBytes, json } from '../http.ts';
 import { appleConfigured, clientSecret } from './apple.ts';
+import { keepAppleToken } from './appleTokens.ts';
 import { createKey } from './appKeys.ts';
 import { keepChallengeById, rp, takeChallengeById, verifyAssertion } from './passkey.ts';
 import { newUserId } from './session.ts';
@@ -53,6 +54,7 @@ export async function appleApp(env: Env, req: Request): Promise<Response> {
   const { challenge: nonce } = await takeChallengeById(env, b.id, 'apple-app');
   if (typeof b.code !== 'string' || !b.code || b.code.length > 2048)
     throw new HttpError(400, 'code required');
+  let refreshToken: string | undefined;
   let claims: { iss?: string; aud?: string | string[]; sub?: string; exp?: number; nonce?: string };
   try {
     const form = new URLSearchParams({
@@ -66,9 +68,10 @@ export async function appleApp(env: Env, req: Request): Promise<Response> {
       body: form,
       headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
     });
-    const j = await response.json<{ id_token?: string }>();
+    const j = await response.json<{ id_token?: string; refresh_token?: string }>();
     if (!response.ok || !j.id_token) throw new Error('no id token');
     claims = decodeIdToken(j.id_token); // straight from Apple over TLS (OIDC Core 3.1.3.7)
+    refreshToken = j.refresh_token;
   } catch {
     throw new HttpError(401, 'Apple did not confirm the sign-in');
   }
@@ -105,6 +108,7 @@ export async function appleApp(env: Env, req: Request): Promise<Response> {
       ).bind('apple', claims.sub, userId, now),
     ]);
   }
+  await keepAppleToken(env, userId, env.APPLE_APP_ID, refreshToken);
   const { key } = await createKey(
     env,
     userId,

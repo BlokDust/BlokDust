@@ -37,10 +37,10 @@ export interface AccountHost {
   removeMethod(signInMethod: SignInMethod): Promise<void>;
   setHandle(handle: string): Promise<void>;
   signOut(everywhere: boolean): Promise<void>;
-  deleteAccount(): Promise<void>;
+  deleteAccount(): Promise<boolean>;
   /** The passkey dialog was closed by the user: nothing to report. */
   cancelled(e: unknown): boolean;
-  /** The plugins (SHARING-0011): sign in with a device code approved on the website. */
+  /** The plugins (SHARING-0012): sign in with a device code approved on the website. */
   plugin?: {
     /** It can open the browser (an AUv3 on iPad can't: the QR code and the address do). */
     canOpenBrowser: boolean;
@@ -56,7 +56,7 @@ export interface AccountHost {
       passkey(): Promise<{ key: string; user: { handle: string | null } }>;
     };
   };
-  /** The website (SHARING-0011): the plugins signed in here, and approving a plugin's code. */
+  /** The website (SHARING-0012): the plugins signed in here, and approving a plugin's code. */
   apps?: {
     list(): Promise<SignedInApp[]>;
     remove(id: string): Promise<void>;

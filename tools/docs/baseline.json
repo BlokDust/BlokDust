@@ -17,7 +17,7 @@
     "docs/decisions/sharing/SHARING-0006-host-at-blokdust-funputs-com-with-funputs-com.md": 2,
     "docs/decisions/sharing/SHARING-0008-optional-accounts-with-passkeys-and-google.md": 2,
     "docs/decisions/sharing/SHARING-0010-usage-analytics-on-workers-analytics-engine.md": 3,
-    "docs/decisions/sharing/SHARING-0011-plugins-sign-in-with-their-own-revocable-key.md": 1,
+    "docs/decisions/sharing/SHARING-0012-plugins-sign-in-with-their-own-revocable-key.md": 1,
     "docs/decisions/simulation/SIMULATION-0003-time-is-musical-and-tempo-aware-v1-frame-timing.md": 1,
     "docs/decisions/simulation/SIMULATION-0005-counter-and-chance-are-switches-that-hits-set.md": 9,
     "docs/decisions/ui/UI-0016-note-bars-and-a-range-slider-in-the-options-panel.md": 1,

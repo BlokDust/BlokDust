@@ -81,7 +81,7 @@ export abstract class AccountPageLayout extends AccountPageState {
         ? this.bordered(COPY.remove, rightEdge, rowTop + i * rowH + 10 * unit)
         : null,
     }));
-    // APPS SIGNED IN (SHARING-0011): its heading 20 units under the ways in, then a row per plugin.
+    // APPS SIGNED IN (SHARING-0012): its heading 20 units under the ways in, then a row per plugin.
     const appsTop = rowTop + rows.length * rowH + 20 * unit,
       appRows = this.Apps.length
         ? this.Apps.map((a, i) => ({
@@ -104,7 +104,7 @@ export abstract class AccountPageLayout extends AccountPageState {
     const addsEnd = addsTop + this.addable().length * 55 * unit;
     // BACK top right on the heading's line (a button, not an arrow; the heading stays left).
     const methodsBack = this.bordered(COPY.back, rightEdge, top - 4 * unit);
-    // A plugin's code (SHARING-0011): the code large under the line, the QR code at the right, BACK
+    // A plugin's code (SHARING-0012): the code large under the line, the QR code at the right, BACK
     // (and OPEN BROWSER AGAIN) under them.
     const qrSize = 130 * unit,
       code = {

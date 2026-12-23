@@ -47,7 +47,7 @@ export async function startSession(env: Env, req: Request, userId: string): Prom
   return cookie(req, 'bd_session', token, SESSION_DAYS * 86_400);
 }
 
-/** A plugin's key in this request (SHARING-0011): `Authorization: Bearer bdk_…`, else
+/** A plugin's key in this request (SHARING-0012): `Authorization: Bearer bdk_…`, else
  * null. Patches' edit tokens travel in the same header without the prefix. */
 export function appKeyOf(req: Request): string | null {
   const bearer = /^Bearer (bdk_[A-Za-z0-9_-]{20,64})$/.exec(req.headers.get('authorization') ?? '');
@@ -78,7 +78,7 @@ async function userForKey(env: Env, key: string): Promise<User | null> {
 }
 
 /** The signed-in user, or null; past half its life a session is extended (R3). `app`: takes a
- * plugin's key too (SHARING-0011), and a request with a key is never the cookie's user. */
+ * plugin's key too (SHARING-0012), and a request with a key is never the cookie's user. */
 export async function currentUser(
   env: Env,
   req: Request,

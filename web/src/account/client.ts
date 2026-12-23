@@ -37,7 +37,7 @@ export interface Account {
   providers: string[];
   methods?: SignInMethod[];
   stats?: AccountStats;
-  /** The plugins signed in (SHARING-0011), with the stats (the website's ACCOUNT). */
+  /** The plugins signed in (SHARING-0012), with the stats (the website's ACCOUNT). */
   apps?: SignedInApp[];
 }
 export interface Me {
@@ -147,7 +147,7 @@ export const signInWithGoogle = () => {
 };
 
 export const signOut = (everywhere = false) => call('POST', 'auth/logout', { everywhere });
-/** A plugin signed in to this account (SHARING-0011), for SIGN-IN METHODS' list. */
+/** A plugin signed in to this account (SHARING-0012), for SIGN-IN METHODS' list. */
 export interface SignedInApp {
   id: string;
   name: string;
@@ -179,7 +179,9 @@ export function linkMessage(account: string): string | null {
     ? `${name} added.`
     : `That ${name} account is already used by another BlokDust account. Sign in with it to use that account instead.`;
 }
-export const deleteAccount = () => call('DELETE', 'me');
+/** Whether BlokDust is still in the person's Apple Account, for them to remove (R10a). */
+export const deleteAccount = async () =>
+  (await call<{ removeFromApple?: boolean }>('DELETE', 'me')).removeFromApple === true;
 export const setHandle = async (handle: string) =>
   (await call<{ user: Account }>('PUT', 'me/handle', { handle })).user;
 

@@ -1,4 +1,4 @@
-// The iPad app signs in natively (SHARING-0011), run by tests/e2e/accounts.ts.
+// The iPad app signs in natively (SHARING-0012), run by tests/e2e/accounts.ts.
 import {
   OUT,
   check,
@@ -18,7 +18,7 @@ import type { AppSettingsPanel } from '../pageGlobals.ts';
 import type { ApiAnswer } from './answers.ts';
 
 export const ipadTests: AccountTests = {
-  /** SHARING-0011: the iPad app signs in natively with Apple (a server nonce, used once) or a
+  /** SHARING-0012: the iPad app signs in natively with Apple (a server nonce, used once) or a
    * passkey, gets a key; the site serves apple-app-site-association. */
   async 'ipad-native'() {
     const PLUGIN_ORIGIN = 'juce://juce.backend';
@@ -45,7 +45,7 @@ export const ipadTests: AccountTests = {
       }),
     );
     check(
-      'SHARING-0011: the site publishes apple-app-site-association for the app (webcredentials)',
+      'SHARING-0012: the site publishes apple-app-site-association for the app (webcredentials)',
       aasa.status === 200 &&
         (aasa.type ?? '').includes('json') &&
         aasa.json?.webcredentials?.apps?.[0] === 'test-team.test.app.id',
@@ -72,7 +72,7 @@ export const ipadTests: AccountTests = {
       name: 'BlokDust on iPad',
     });
     check(
-      'SHARING-0011: Sign in with Apple in the app makes the account and a key; it names itself there; a nonce works once and must match',
+      'SHARING-0012: Sign in with Apple in the app makes the account and a key; it names itself there; a nonce works once and must match',
       a1.status === 200 &&
         (a1.json?.key ?? '').startsWith('bdk_') &&
         a1.json?.fresh === true &&
@@ -209,7 +209,7 @@ export const ipadTests: AccountTests = {
       };
     }, base);
     check(
-      "SHARING-0011: a passkey answers the app's challenge (kept by id, once) and the app gets a key",
+      "SHARING-0012: a passkey answers the app's challenge (kept by id, once) and the app gets a key",
       viaPasskey.status === 200 &&
         viaPasskey.key === 'bdk_' &&
         viaPasskey.handle === 'kit_p' &&
@@ -218,7 +218,7 @@ export const ipadTests: AccountTests = {
     );
     await kit.ctx.close();
   },
-  /** SHARING-0011: the iPad app's SIGN IN offers Apple, a passkey and the code; Apple's answer
+  /** SHARING-0012: the iPad app's SIGN IN offers Apple, a passkey and the code; Apple's answer
    * becomes the app's key, and a new account names itself in the app. */
   async 'ipad-app-sign-in'() {
     const pctx = await browser.newContext({ viewport: { width: 1180, height: 820 } });
@@ -327,7 +327,7 @@ export const ipadTests: AccountTests = {
       () => (window.__bd_probe.scene.SettingsPanel as AppSettingsPanel).accountPage.Account?.handle,
     );
     check(
-      'SHARING-0011: the iPad app offers SIGN IN WITH APPLE, SIGN IN WITH PASSKEY and the code; Apple gives it a key and a new account names itself there',
+      'SHARING-0012: the iPad app offers SIGN IN WITH APPLE, SIGN IN WITH PASSKEY and the code; Apple gives it a key and a new account names itself there',
       JSON.stringify(ways) === '[true,true,true,false]' &&
         (kept?.key ?? '').startsWith('bdk_') &&
         after === 'zed_a',
@@ -383,8 +383,32 @@ export const ipadTests: AccountTests = {
             'Try again later',
         )),
     );
+    const answers = { held: 0, release: () => {} };
+    const released = new Promise<void>((resolve) => {
+      answers.release = resolve;
+    });
+    await pg.route('**/api/me?*', async (route) => {
+      if (route.request().method() !== 'GET' || answers.held > 0) {
+        await route.fallback();
+        return;
+      }
+      answers.held++;
+      const response = await route.fetch();
+      await released;
+      await route.fulfill({ response });
+    });
+    await press(pg, 'deleteCancel');
+    await openAccount(pg);
+    await press(pg, 'deleteAccount');
     await press(pg, 'deleteOk');
     await settled(pg);
+    answers.release();
+    await pg.waitForTimeout(500);
+    check(
+      'R10: an answer asked for before the deletion does not bring the account back',
+      answers.held === 1 && JSON.stringify(await view()) === '["main",null]',
+      { held: answers.held, view: await view() },
+    );
     const me = await fetch(`${base}/api/me`, {
       headers: { authorization: `Bearer ${kept?.key ?? ''}` },
     });
@@ -394,7 +418,12 @@ export const ipadTests: AccountTests = {
       result.user === null &&
         JSON.stringify(await view()) === '["main",null]' &&
         (await pg.evaluate(
-          () => window.__sent?.some((message) => message.id === 'bd_accountClear') ?? false,
+          (key) =>
+            window.__sent?.some(
+              (message) =>
+                message.id === 'bd_accountClear' && (message.v as { key?: string }).key === key,
+            ) ?? false,
+          kept?.key,
         )),
     );
     await pctx.close();

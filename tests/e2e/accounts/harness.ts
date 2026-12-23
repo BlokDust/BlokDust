@@ -40,6 +40,7 @@ export const server = await startLocal({
     APPLE_PRIVATE_KEY: mocks.appleKey,
     APPLE_AUTH_URL: `${mocks.url}/apple/auth`,
     APPLE_TOKEN_URL: `${mocks.url}/apple/token`,
+    APPLE_REVOKE_URL: `${mocks.url}/apple/revoke`,
   },
 });
 export const base = server.url.replace('127.0.0.1', 'localhost');

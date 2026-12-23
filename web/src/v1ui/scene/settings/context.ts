@@ -19,7 +19,7 @@ export interface SettingsContext {
   account: AccountPage | null;
   /** The account's tab: the last, after DOWNLOAD on the web (4), or 3 in the plugins. */
   accountTab: number;
-  /** DOWNLOAD is a web tab: the plugins have none (they sign in with a code: SHARING-0011). */
+  /** DOWNLOAD is a web tab: the plugins have none (they sign in with a code: SHARING-0012). */
   withDownload: boolean;
   /** What the pointer is over: a footer link (-1: none), the stats switch, a download (-1), a
    * guide link (-1). */

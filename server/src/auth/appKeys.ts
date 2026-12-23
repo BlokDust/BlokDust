@@ -1,4 +1,4 @@
-// Plugin sign-in (SHARING-0011): a code its person approves on the website gives the
+// Plugin sign-in (SHARING-0012): a code its person approves on the website gives the
 // plugin's next poll its own key, once. Only hashes are kept (of key, device code, shown code).
 import { NATIVE_PREFIX } from '../../../shared/nativeKey.ts';
 import type { Env } from '../env.ts';

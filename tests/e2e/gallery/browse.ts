@@ -87,10 +87,7 @@ export async function searchOpenAndRemix({
     });
   });
   await press(bob, 'galleryCopy');
-  const copied = await bob.page.evaluate(() => {
-    Reflect.deleteProperty(navigator, 'clipboard');
-    return document.body.dataset.copied;
-  });
+  const copied = await bob.page.evaluate(() => document.body.dataset.copied);
   check(
     'R13: COPY LINK copies the selected patch and closes the menu',
     !!copied &&
@@ -99,6 +96,36 @@ export async function searchOpenAndRemix({
         () => !window.__bd_probe.scene.PatchesPanel.centreOf('galleryReport'),
       )),
   );
+  await press(bob, `gmenu${selected}`);
+  await bob.page.evaluate(() => {
+    delete document.body.dataset.copied;
+    navigator.clipboard.writeText = (url: string) => {
+      if (!navigator.userActivation.isActive) return Promise.reject(new Error('not allowed'));
+      document.body.dataset.copied = url;
+      return Promise.resolve();
+    };
+    Object.defineProperty(document, 'execCommand', { configurable: true, value: () => false });
+  });
+  const copyAt = located(
+    await bob.page.evaluate(() => window.__bd_probe.scene.PatchesPanel.centreOf('galleryCopy')),
+    'COPY LINK',
+  );
+  const touch = await bob.ctx.newCDPSession(bob.page);
+  // Playwright's evaluate counts as a user's press for a few seconds.
+  await bob.page.waitForTimeout(6000);
+  await touch.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x: copyAt[0], y: copyAt[1] }],
+  });
+  await bob.page.waitForTimeout(80);
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await bob.page.waitForTimeout(400);
+  const touched = await bob.page.evaluate(() => {
+    Reflect.deleteProperty(navigator, 'clipboard');
+    Reflect.deleteProperty(document, 'execCommand');
+    return document.body.dataset.copied;
+  });
+  check('R13: COPY LINK copies from a finger too', !!touched && touched === copied, touched);
   await press(bob, 'sort_new', 300);
   await idle(bob);
   const newest = (await panelState(bob)).items.map((item: { title: string }) => item.title);

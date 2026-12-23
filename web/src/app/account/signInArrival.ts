@@ -1,4 +1,4 @@
-// Arriving back from signing in or with a plugin's code to approve (SHARING-0011).
+// Arriving back from signing in or with a plugin's code to approve (SHARING-0012).
 import * as account from '../../account/client.ts';
 import { linkArrival, pendingLink } from '../boot/linkApproval.ts';
 import { embedId, juce, params, signInReturn } from '../boot/page.ts';

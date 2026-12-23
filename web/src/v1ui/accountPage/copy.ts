@@ -59,6 +59,8 @@ export const COPY = {
     handle ? `Delete account @${handle}?` : 'Delete your account?',
   deleteLine:
     'This will permanently delete your account and all patches. Shared links to your patches will stop working.',
+  removeFromApple:
+    'Account deleted. To remove BlokDust from your Apple Account too, open your Apple Account settings and choose Sign in with Apple.',
   noAccounts: 'Accounts are not available here.',
   working: 'one moment',
   methods: 'Sign-in methods',

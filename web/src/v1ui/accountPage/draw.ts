@@ -37,7 +37,7 @@ export abstract class AccountPageDraw extends AccountPageDrawParts {
       );
       if (create) this.drawBordered(Lo.naming.back, App.Palette[1]);
     } else if (this.View === 'code' && this.Device && this.host.plugin) {
-      // A plugin's code (SHARING-0011): only the plugins have one.
+      // A plugin's code (SHARING-0012): only the plugins have one.
       const device = this.Device,
         plug = this.host.plugin;
       this.heading(
@@ -68,7 +68,7 @@ export abstract class AccountPageDraw extends AccountPageDrawParts {
       if (plug.canOpenBrowser)
         this.drawBordered(Lo.code.again, App.Palette[rolled.openAgain ? menu[3] : 1]);
     } else if (this.View === 'approve' && this.Account) {
-      // The website approving a plugin's code (SHARING-0011).
+      // The website approving a plugin's code (SHARING-0012).
       if (this.ApproveCode) {
         this.heading(
           COPY.approveTitle,

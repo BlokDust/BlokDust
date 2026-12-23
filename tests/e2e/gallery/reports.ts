@@ -6,6 +6,7 @@ import {
   device,
   panelState,
   type Cast,
+  type Device,
   GALLERY,
   press,
   tab,
@@ -17,6 +18,19 @@ import {
 import type { MessageBarState, SettingsTabState } from '../pageGlobals.ts';
 import { located } from '../located.ts';
 
+async function openFeedback(device: Device): Promise<void> {
+  await device.page.evaluate(() => {
+    const settingsPanel = window.__bd_probe.scene.SettingsPanel;
+    (settingsPanel as unknown as SettingsTabState)._OpenTab = 1;
+    settingsPanel.MenuItems.forEach((item, index) => {
+      item.Selected = index === 1 ? 1 : 0;
+      item.YOffset = index === 1 ? 0 : -(settingsPanel.DrawTo as { Height: number }).Height;
+    });
+    settingsPanel.OpenPanel();
+  });
+  await device.page.waitForTimeout(900);
+}
+
 export async function reportAndReview({
   aliceId,
   anon,
@@ -27,6 +41,14 @@ export async function reportAndReview({
   const carol = await device('carol_g'),
     dave = await device('dave_g');
   for (const device of [bob, carol, dave]) {
+    if (device === carol) {
+      await openFeedback(device);
+      await device.page.click('#feedback-send');
+      await device.page.evaluate(() => {
+        window.__bd_probe.scene.SettingsPanel.ClosePanel();
+      });
+      await device.page.waitForTimeout(600);
+    }
     await tab(device, GALLERY);
     await search(device, '');
     const i = (await panelState(device)).items.findIndex((item) => item.id === aliceId);
@@ -77,16 +99,7 @@ export async function reportAndReview({
           { before, after, opened },
         );
       }
-      await device.page.evaluate(() => {
-        const settingsPanel = window.__bd_probe.scene.SettingsPanel;
-        (settingsPanel as unknown as SettingsTabState)._OpenTab = 1;
-        settingsPanel.MenuItems.forEach((item, index) => {
-          item.Selected = index === 1 ? 1 : 0;
-          item.YOffset = index === 1 ? 0 : -(settingsPanel.DrawTo as { Height: number }).Height;
-        });
-        settingsPanel.OpenPanel();
-      });
-      await device.page.waitForTimeout(900);
+      await openFeedback(device);
       await device.page.getByRole('radio', { name: 'Report a patch' }).click();
       await device.page.waitForTimeout(300);
     }
@@ -106,12 +119,35 @@ export async function reportAndReview({
       );
       await device.page.locator('#feedback-message').fill('Painfully loud');
     }
+    let answer = () => {};
+    if (device === carol) {
+      const answered = new Promise<void>((resolve) => {
+        answer = resolve;
+      });
+      await device.page.route('**/report', async (route) => {
+        await answered;
+        await route.continue();
+      });
+    }
     await device.page.click('#feedback-send');
+    if (device === carol) {
+      await device.page.locator('#feedback-message').fill('One more thing');
+      answer();
+    }
     await device.page
       .getByRole('status')
       .filter({ hasText: 'reported' })
       .waitFor({ timeout: 15000 })
       .catch(() => {});
+    if (device === carol) {
+      const why = await device.page.locator('#feedback-message').inputValue(),
+        thanked = await device.page.locator('#feedback-status').textContent();
+      check(
+        'R9: a report sends after an empty suggestion was refused, and keeps words typed meanwhile',
+        /reported/i.test(thanked ?? '') && why === 'One more thing',
+        { thanked, why },
+      );
+    }
     if (device === bob) {
       const bar = await device.page.evaluate(() => {
         const messagePanel = window.__bd_probe.scene.MessagePanel as unknown as MessageBarState;

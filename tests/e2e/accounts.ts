@@ -15,6 +15,7 @@ import { passkeyTests } from './accounts/passkeys.ts';
 import { signInMethodTests } from './accounts/signInMethods.ts';
 import { pluginTests } from './accounts/plugin.ts';
 import { ipadTests } from './accounts/ipad.ts';
+import { appleRevokeTests } from './accounts/appleRevoke.ts';
 import { guardTests } from './accounts/guards.ts';
 import { statsTests } from './accounts/stats.ts';
 import { patchTests } from './accounts/patches.ts';
@@ -24,6 +25,7 @@ const tests: AccountTests = {
   ...signInMethodTests,
   ...pluginTests,
   ...ipadTests,
+  ...appleRevokeTests,
   ...guardTests,
   ...statsTests,
   ...patchTests,

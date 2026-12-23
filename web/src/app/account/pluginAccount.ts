@@ -1,4 +1,4 @@
-// The plugins' account (SHARING-0011): a key the plugin keeps (bd_account / bd_accountSave).
+// The plugins' account (SHARING-0012): a key the plugin keeps (bd_account / bd_accountSave).
 import { nativeKey } from '../../../../shared/nativeKey.ts';
 import { PLUGIN_SITE } from '../../patch/site.ts';
 import type { AccountHost } from '../../v1ui/patches/hosts.ts';
@@ -41,8 +41,8 @@ export function refreshOwnership(signedOut = false): void {
 const nothing = async () => {};
 
 export function pluginAccountHost(plugin: JuceBackend): AccountHost {
-  const clearAccount = () => {
-    plugin.emitEvent('bd_accountClear', {});
+  const clearAccount = (key: string | null) => {
+    plugin.emitEvent('bd_accountClear', { key });
     setAppKey(null);
     refreshOwnership(true);
     scene.PatchesPanel.galleryKnown(null);
@@ -60,18 +60,21 @@ export function pluginAccountHost(plugin: JuceBackend): AccountHost {
       if (!ios || !standalone) throw new Error('Open the iPad app to delete your account.');
       if (!nativeKey(appKey())) {
         plugin.emitEvent('bd_openUrl', { url: new URL('?account=manage', PLUGIN_SITE).href });
-        return;
+        return false;
       }
-      await account.deleteAccount();
-      clearAccount();
+      const key = appKey();
+      const removeFromApple = await account.deleteAccount();
+      clearAccount(key);
+      return removeFromApple;
     },
     setHandle: async (handle) => {
       await account.setHandle(handle);
     },
     signOut: async () => {
       // Its key goes on the server too (offline: it is forgotten here anyway).
+      const key = appKey();
       await account.signOut(false).catch(() => {});
-      clearAccount();
+      clearAccount(key);
     },
     cancelled: (error) => (error as Error).name === 'AbortError',
     plugin: {

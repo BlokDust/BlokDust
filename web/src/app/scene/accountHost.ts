@@ -39,7 +39,7 @@ function webAccount(): WebAccount {
       await account.signInWithPasskey();
       await account.claimMine().catch(() => {});
       refreshOwnership();
-      // Approving a plugin (SHARING-0011): the question stays.
+      // Approving a plugin (SHARING-0012): the question stays.
       if (accountPage()?.ApproveCode) return;
       scene.SettingsPanel.ClosePanel();
       backToSave();
@@ -65,11 +65,12 @@ function webAccount(): WebAccount {
       scene.PatchesPanel.galleryKnown(null);
     },
     deleteAccount: async () => {
-      await account.deleteAccount();
+      const removeFromApple = await account.deleteAccount();
       refreshOwnership(true);
+      return removeFromApple;
     },
     cancelled: (error) => account.cancelled(error),
-    // The plugins signed in to this account, and a plugin's code to approve (SHARING-0011).
+    // The plugins signed in to this account, and a plugin's code to approve (SHARING-0012).
     apps: {
       list: () => account.listApps(),
       remove: async (id) => {
@@ -148,7 +149,7 @@ export function accountHost(): AccountHost {
       }
       openAccountSettings();
     },
-    // The plugins sign in with their own key: a code approved on the website (SHARING-0011).
+    // The plugins sign in with their own key: a code approved on the website (SHARING-0012).
     account: embedId ? null : juce ? pluginAccountHost(juce) : webAccount(),
     video: juce || embedId || !VIDEO_EXPORT ? null : videoHost(),
   };

@@ -1,5 +1,5 @@
 #pragma once
-// A signed-in plugin's key (SHARING-0011), kept where only this user can read it: on
+// A signed-in plugin's key (SHARING-0012), kept where only this user can read it: on
 // macOS
 // ~/Library/Application Support/BlokDust/account.json (one for every DAW and the app; the login
 // keychain would ask each DAW for access), on Windows %APPDATA%\BlokDust\account.json, on iPad the
@@ -14,8 +14,8 @@ namespace blokdust::plugin::account {
 nlohmann::json read();
 /** Keep `key` (a `bdk_` key) and `handle`; false if it couldn't be written. */
 bool write(const std::string& key, const std::string& handle);
-/** Signed out: the file goes. */
-void clear();
+/** Signed out of the page's `{key}`: the file goes, unless it now holds another sign-in. */
+void clear(const juce::var& signedOut);
 /** What this plugin calls itself on the website's list: "BlokDust on Mac (Logic Pro)", "BlokDust on
  * iPad". */
 juce::String deviceName(bool standalone);
