@@ -16,15 +16,26 @@ const WINDOWS =
 async function openWith(
   latest: Record<string, unknown>,
   errors: string[],
-  { agent = MAC, extra = {} }: { agent?: string; extra?: Record<string, unknown> } = {},
+  {
+    agent = MAC,
+    extra = {},
+    held = false,
+  }: { agent?: string; extra?: Record<string, unknown>; held?: boolean } = {},
 ) {
   const count = { asked: 0 };
+  let answer = () => {};
+  const answered = held
+    ? new Promise<void>((resolve) => {
+        answer = resolve;
+      })
+    : Promise.resolve();
   const setup = async (context: BrowserContext) => {
     await context.addInitScript((ua) => {
       Object.defineProperty(navigator, 'userAgent', { get: () => ua });
     }, agent);
     await context.route('**/api/releases/latest', async (request) => {
       count.asked++;
+      await answered;
       await request.fulfill({
         contentType: 'application/json',
         headers: { 'access-control-allow-origin': '*' },
@@ -33,7 +44,9 @@ async function openWith(
     });
   };
   const opened = await openPlugin(PATCH, errors, undefined, false, extra, setup);
-  return { ...opened, count };
+  // Signed out, as the processor says on open: the page then rests instead of redrawing each frame.
+  await opened.pg.evaluate(() => window.__fire?.('bd_account', { name: 'BlokDust' }));
+  return { ...opened, count, answer };
 }
 
 /** What the page offers, and how often it asked after a focus return. */
@@ -79,6 +92,7 @@ async function openAbout(pg: Page): Promise<void> {
   await pg.waitForTimeout(1200);
 }
 
+type RecordingWindow = Window & { __drawn?: () => DrawnText[] };
 interface DrawnText {
   text: string;
   left: number;
@@ -87,14 +101,14 @@ interface DrawnText {
   bottom: number;
 }
 
-/** The texts one redraw puts on the canvas, in CSS px. */
-const drawnTexts = (pg: Page): Promise<DrawnText[]> =>
-  pg.evaluate(() => {
+/** The texts the app's own redraws put on the canvas once `act` has run, in CSS px. */
+async function drawnTexts(pg: Page, act: () => unknown): Promise<DrawnText[]> {
+  await pg.evaluate(() => {
     const drawn: DrawnText[] = [],
       pixelRatio = window.__bd_probe.v1App.Metrics.PixelRatio,
       proto = CanvasRenderingContext2D.prototype,
       original = Object.getOwnPropertyDescriptor(proto, 'fillText');
-    if (!original) return drawn;
+    if (!original) throw new Error('no fillText');
     const fill = original.value as typeof proto.fillText;
     proto.fillText = function (text: string, x: number, y: number, max?: number) {
       const box = this.measureText(text);
@@ -107,10 +121,15 @@ const drawnTexts = (pg: Page): Promise<DrawnText[]> =>
       });
       fill.call(this, text, x, y, ...((max === undefined ? [] : [max]) as [number?]));
     };
-    window.__bd_probe.scene.draw();
-    Object.defineProperty(proto, 'fillText', original);
-    return drawn;
+    (window as RecordingWindow).__drawn = () => {
+      Object.defineProperty(proto, 'fillText', original);
+      return drawn;
+    };
   });
+  await act();
+  await pg.waitForTimeout(500);
+  return pg.evaluate(() => (window as RecordingWindow).__drawn?.() ?? []);
+}
 
 const installer = (version: string, file: string) =>
   `https://downloads.funputs.com/releases/blokdust/${version}/BlokDust-${version}-${file}`;
@@ -150,11 +169,15 @@ export const pluginUpdatesTests: Record<string, RegressionTest> = {
     let ok = true;
     for (const agent of [MAC, WINDOWS])
       for (const size of sizes) {
-        const { pg, close } = await openWith({ version: newer }, errors, { agent });
+        const { pg, close, answer } = await openWith({ version: newer }, errors, {
+          agent,
+          held: true,
+        });
         await pg.setViewportSize(size);
         await pg.waitForTimeout(600);
         await openAbout(pg);
-        const drawn = await drawnTexts(pg);
+        const resting = await drawnTexts(pg, () => {});
+        const drawn = await drawnTexts(pg, answer);
         const notice = drawn.find((text) => text.text.startsWith('Update available'));
         const build = drawn.find((text) => text.text.startsWith('Current Build'));
         if (agent === MAC)
@@ -172,6 +195,7 @@ export const pluginUpdatesTests: Record<string, RegressionTest> = {
         await close();
         const file = agent === MAC ? 'Mac.pkg' : 'Windows.zip';
         const pass =
+          !resting.length &&
           notice?.text === `Update available: ${newer} · Download` &&
           notice.left > 0 &&
           notice.right < size.width &&
@@ -181,11 +205,11 @@ export const pluginUpdatesTests: Record<string, RegressionTest> = {
           build.bottom < size.height &&
           JSON.stringify(opened) === JSON.stringify([{ url: installer(newer, file) }]);
         ok &&= pass;
-        seen.push({ size, file, notice, build, opened, pass });
+        seen.push({ size, file, resting: resting.length, notice, build, opened, pass });
       }
     const { pg, close } = await openWith({ version: VERSION }, errors);
     await openAbout(pg);
-    const upToDate = await drawnTexts(pg);
+    const upToDate = await drawnTexts(pg, () => pg.mouse.move(400, 300));
     await close();
     const none =
       upToDate.some((text) => text.text.startsWith('Current Build')) &&
