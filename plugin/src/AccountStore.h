@@ -12,8 +12,8 @@ namespace blokdust::plugin::account {
 
 /** {key, handle}, or an empty object when signed out (or the file is unreadable). */
 nlohmann::json read();
-/** Keep `key` (a `bdk_` key) and `handle`; false if it couldn't be written. */
-bool write(const std::string& key, const std::string& handle);
+/** Keep the page's `{key, handle}` (a `bdk_` key); false if it couldn't be written. */
+bool write(const juce::var& signedIn);
 /** Signed out of the page's `{key}`: the file goes, unless it now holds another sign-in. */
 void clear(const juce::var& signedOut);
 /** What this plugin calls itself on the website's list: "BlokDust on Mac (Logic Pro)", "BlokDust on
