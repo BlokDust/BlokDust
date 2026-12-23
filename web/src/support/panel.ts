@@ -60,6 +60,8 @@ export class FeedbackPanel {
   private sending = false;
   private status = '';
   private hover = false;
+  private galleryTarget: ReturnType<FeedbackReports['target']> = null;
+  private feedbackDraft: { choice: FeedbackChoice; text: string } | null = null;
   Choice: FeedbackChoice = 'suggestion';
   constructor(
     private client: SupportClient,
@@ -161,10 +163,30 @@ export class FeedbackPanel {
     if (!(found instanceof kind)) throw new Error(`feedback form has no ${selector}`);
     return found;
   }
+  reportGalleryPatch(target: NonNullable<ReturnType<FeedbackReports['target']>>): void {
+    const message = this.element('#feedback-message', HTMLTextAreaElement);
+    this.feedbackDraft ??= { choice: this.Choice, text: message.value };
+    message.value = '';
+    this.galleryTarget = target;
+    this.choose('report');
+  }
+  private leaveGalleryReport(): void {
+    const draft = this.feedbackDraft;
+    if (!draft) return;
+    this.galleryTarget = null;
+    this.feedbackDraft = null;
+    this.element('#feedback-message', HTMLTextAreaElement).value = draft.text;
+    this.setChoice(draft.choice);
+  }
   /** SUGGESTION · BUG · REPORT A PATCH. */
   choose(choice: FeedbackChoice): void {
+    if (choice !== 'report') this.leaveGalleryReport();
+    this.setChoice(choice);
+  }
+  private setChoice(choice: FeedbackChoice): void {
     this.Choice = choice;
     this.status = '';
+    this.element('#feedback-message', HTMLTextAreaElement).setCustomValidity('');
     for (const { key } of CHOICES)
       this.element(`#feedback-choice-${key}`).setAttribute('aria-checked', String(key === choice));
     const message = this.element('#feedback-message', HTMLTextAreaElement);
@@ -178,7 +200,7 @@ export class FeedbackPanel {
   private intro(): string {
     if (this.Choice !== 'report') return COPY[this.Choice];
     const reports = this.reports;
-    const target = reports?.target();
+    const target = this.galleryTarget ?? reports?.target();
     if (!reports || !target) return COPY.noTarget;
     return reports.signedIn()
       ? COPY.report(target.title, target.by)
@@ -186,14 +208,14 @@ export class FeedbackPanel {
   }
   /** What REPORT A PATCH can do now: report it, sign in first, or nothing (no patch to report). */
   private reportState(): 'report' | 'signIn' | 'none' {
-    if (!this.reports?.target()) return 'none';
+    if (!this.reports || !(this.galleryTarget ?? this.reports.target())) return 'none';
     return this.reports.signedIn() ? 'report' : 'signIn';
   }
   private async sendReport(message: HTMLTextAreaElement): Promise<void> {
     const reports = this.reports;
     if (!reports) return;
     const state = this.reportState(),
-      target = reports.target();
+      target = this.galleryTarget ?? reports.target();
     if (state === 'signIn') {
       reports.signIn();
       return;
@@ -202,8 +224,10 @@ export class FeedbackPanel {
     this.sending = true;
     this.setStatus('');
     try {
-      await reports.report(target.id, message.value.trim());
-      message.value = '';
+      const draft = this.feedbackDraft,
+        sent = message.value;
+      await reports.report(target.id, sent.trim());
+      if (this.feedbackDraft === draft && message.value === sent) message.value = '';
       this.element('#feedback-status').textContent = COPY.reported;
       showMessage(COPY.reported);
     } catch (error) {
@@ -248,7 +272,10 @@ export class FeedbackPanel {
     const tab = panel.MenuItems.at(1),
       shown = panel.Open && !!tab && tab.YOffset > -panel.DrawTo.Height;
     this.form.hidden = !shown;
-    if (!shown) return;
+    if (!shown) {
+      this.leaveGalleryReport();
+      return;
+    }
     const ctx = panel.Ctx,
       unit = App.Unit,
       pr = App.Metrics.PixelRatio;

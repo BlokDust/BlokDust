@@ -21,7 +21,7 @@ export interface ApiAnswer {
   nonce?: string;
   rpId?: string;
   options?: { challenge: string };
-  /** The device-code flow (SHARING-0011). */
+  /** The device-code flow (SHARING-0012). */
   userCode?: string;
   deviceCode?: string;
   verifyUrl?: string;
@@ -29,5 +29,6 @@ export interface ApiAnswer {
   status?: string;
   name?: string;
   approved?: boolean;
+  removeFromApple?: boolean;
   webcredentials?: { apps?: string[] };
 }

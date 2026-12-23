@@ -1,5 +1,7 @@
 // The signed-in account (SPEC-SHARING-ACCOUNTS R4, R6, R8–R11).
+import { nativeKey } from '../../../shared/nativeKey.ts';
 import { appleConfigured } from './apple.ts';
+import { appleTokensOf, endAppleAccess } from './appleTokens.ts';
 import type { Env } from '../env.ts';
 import { HttpError, json, sameDigest, sha256Hex } from '../http.ts';
 import { handleProblem } from '../moderation.ts';
@@ -26,12 +28,12 @@ async function body<T>(req: Request): Promise<T> {
 /** GET /api/me — who is signed in, how, and whether Google and Apple sign-in are offered here.
  * `?stats=1` (Settings › ACCOUNT) adds the account's stats (R15) to the same answer. */
 export async function me(env: Env, req: Request, url?: URL): Promise<Response> {
-  // a signed-in plugin too (SHARING-0011)
+  // a signed-in plugin too (SHARING-0012)
   const current = await currentUser(env, req, { app: true });
   const google = !!env.GOOGLE_CLIENT_ID && !!env.GOOGLE_CLIENT_SECRET,
     apple = appleConfigured(env);
   if (!current) return json({ user: null, google, apple }, 200, { 'cache-control': 'no-store' });
-  // The website's ACCOUNT also lists the plugins signed in (SHARING-0011), in one answer (R15).
+  // The website's ACCOUNT also lists the plugins signed in (SHARING-0012), in one answer (R15).
   const wantApps = url?.searchParams.get('stats') === '1' && !appKeyOf(req);
   const [pks, ids, stats, apps] = await Promise.all([
     env.DB.prepare(
@@ -92,13 +94,14 @@ export async function removeMethod(env: Env, req: Request): Promise<Response> {
   const { kind, id } = await body<{ kind?: unknown; id?: unknown }>(req);
   const others =
     '((SELECT COUNT(*) FROM identities WHERE user_id = ?1) + (SELECT COUNT(*) FROM credentials WHERE user_id = ?1)) > 1';
-  let result: D1Result, exists: unknown;
+  let result: D1Result, exists: unknown, tokens: D1Result | undefined;
   if (kind === 'google' || kind === 'apple') {
-    result = await env.DB.prepare(
-      `DELETE FROM identities WHERE user_id = ?1 AND provider = ?2 AND ${others}`,
-    )
-      .bind(user.id, kind)
-      .run();
+    [tokens, result] = await env.DB.batch([
+      appleTokensOf(env, user.id),
+      env.DB.prepare(
+        `DELETE FROM identities WHERE user_id = ?1 AND provider = ?2 AND ${others}`,
+      ).bind(user.id, kind),
+    ]);
     exists =
       !result.meta.changes &&
       (await env.DB.prepare('SELECT 1 FROM identities WHERE user_id = ? AND provider = ?')
@@ -120,7 +123,8 @@ export async function removeMethod(env: Env, req: Request): Promise<Response> {
     throw exists
       ? new HttpError(409, 'This is your only way to sign in. Add another first.')
       : new HttpError(404, 'no such sign-in method');
-  return json({ ok: true });
+  const removeFromApple = kind === 'apple' && !!tokens && endAppleAccess(env, tokens);
+  return json({ ok: true, removeFromApple });
 }
 
 /** PUT /api/me/handle {handle} (R6). */
@@ -142,7 +146,7 @@ export async function setHandle(env: Env, req: Request): Promise<Response> {
 
 /** POST /api/auth/logout {everywhere?} (R4). */
 export async function logout(env: Env, req: Request): Promise<Response> {
-  // a plugin signing out: its key goes (SHARING-0011)
+  // a plugin signing out: its key goes (SHARING-0012)
   if (await endKey(env, req)) return json({ ok: true });
   const { everywhere } = await body<{ everywhere?: unknown }>(req);
   const headers = new Headers({ 'cache-control': 'no-store' });
@@ -152,8 +156,11 @@ export async function logout(env: Env, req: Request): Promise<Response> {
 
 /** DELETE /api/me — the account, its sign-ins and sessions, and its patches (R10). */
 export async function deleteAccount(env: Env, req: Request): Promise<Response> {
-  const user = await requireUser(env, req);
-  await env.DB.batch([
+  const key = appKeyOf(req);
+  const user = await requireUser(env, req, { app: nativeKey(key) });
+  const [tokens, identities] = await env.DB.batch([
+    appleTokensOf(env, user.id),
+    env.DB.prepare('DELETE FROM identities WHERE user_id = ? RETURNING provider').bind(user.id),
     env.DB.prepare(
       'DELETE FROM gallery WHERE user_id = ? OR patch_id IN (SELECT id FROM patches WHERE owner_id = ?)',
     ).bind(user.id, user.id),
@@ -176,12 +183,16 @@ export async function deleteAccount(env: Env, req: Request): Promise<Response> {
     env.DB.prepare('DELETE FROM app_keys WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM device_codes WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM credentials WHERE user_id = ?').bind(user.id),
-    env.DB.prepare('DELETE FROM identities WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id),
   ]);
+  const usedApple = (identities.results as { provider: string }[]).some(
+    ({ provider }) => provider === 'apple',
+  );
+  const answer = { ok: true, removeFromApple: usedApple && endAppleAccess(env, tokens) };
+  if (key) return json(answer);
   const headers = new Headers({ 'cache-control': 'no-store' });
   headers.append('set-cookie', await endSession(env, req, false));
-  return withCookies({ ok: true }, headers);
+  return withCookies(answer, headers);
 }
 
 /** POST /api/me/claim {patches: [{id, token}]} (R9): this browser's patches become the account's;

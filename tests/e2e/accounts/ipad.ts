@@ -1,4 +1,4 @@
-// The iPad app signs in natively (SHARING-0011), run by tests/e2e/accounts.ts.
+// The iPad app signs in natively (SHARING-0012), run by tests/e2e/accounts.ts.
 import {
   OUT,
   check,
@@ -18,7 +18,7 @@ import type { AppSettingsPanel } from '../pageGlobals.ts';
 import type { ApiAnswer } from './answers.ts';
 
 export const ipadTests: AccountTests = {
-  /** SHARING-0011: the iPad app signs in natively with Apple (a server nonce, used once) or a
+  /** SHARING-0012: the iPad app signs in natively with Apple (a server nonce, used once) or a
    * passkey, gets a key; the site serves apple-app-site-association. */
   async 'ipad-native'() {
     const PLUGIN_ORIGIN = 'juce://juce.backend';
@@ -45,7 +45,7 @@ export const ipadTests: AccountTests = {
       }),
     );
     check(
-      'SHARING-0011: the site publishes apple-app-site-association for the app (webcredentials)',
+      'SHARING-0012: the site publishes apple-app-site-association for the app (webcredentials)',
       aasa.status === 200 &&
         (aasa.type ?? '').includes('json') &&
         aasa.json?.webcredentials?.apps?.[0] === 'test-team.test.app.id',
@@ -72,7 +72,7 @@ export const ipadTests: AccountTests = {
       name: 'BlokDust on iPad',
     });
     check(
-      'SHARING-0011: Sign in with Apple in the app makes the account and a key; it names itself there; a nonce works once and must match',
+      'SHARING-0012: Sign in with Apple in the app makes the account and a key; it names itself there; a nonce works once and must match',
       a1.status === 200 &&
         (a1.json?.key ?? '').startsWith('bdk_') &&
         a1.json?.fresh === true &&
@@ -113,6 +113,20 @@ export const ipadTests: AccountTests = {
       "… and the website's Apple sign-in reaches the same account",
       (await corners(web.page)).me === 'ivy_a',
       await corners(web.page),
+    );
+    // SPEC-SHARING-ACCOUNTS R10, R12: a paired app links to the web account controls.
+    await openApp(web, '?account=manage');
+    const manage = await web.page.evaluate(() => {
+      const panel = window.__bd_probe.scene.SettingsPanel as AppSettingsPanel;
+      return (
+        panel.Open && panel.accountPage.View === 'main' && !!panel.accountCentre('deleteAccount')
+      );
+    });
+    check('R12: the web link offers deletion without starting it', manage);
+    check(
+      'R12: a reload does not open account settings again',
+      !new URL(web.page.url()).searchParams.has('account'),
+      web.page.url(),
     );
     await web.ctx.close();
     // Passkeys: a website account's passkey answers the app's challenge.
@@ -195,7 +209,7 @@ export const ipadTests: AccountTests = {
       };
     }, base);
     check(
-      "SHARING-0011: a passkey answers the app's challenge (kept by id, once) and the app gets a key",
+      "SHARING-0012: a passkey answers the app's challenge (kept by id, once) and the app gets a key",
       viaPasskey.status === 200 &&
         viaPasskey.key === 'bdk_' &&
         viaPasskey.handle === 'kit_p' &&
@@ -204,10 +218,10 @@ export const ipadTests: AccountTests = {
     );
     await kit.ctx.close();
   },
-  /** SHARING-0011: the iPad app's SIGN IN offers Apple, a passkey and the code; Apple's answer
+  /** SHARING-0012: the iPad app's SIGN IN offers Apple, a passkey and the code; Apple's answer
    * becomes the app's key, and a new account names itself in the app. */
   async 'ipad-app-sign-in'() {
-    const pctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const pctx = await browser.newContext({ viewport: { width: 1180, height: 820 } });
     await pctx.addInitScript(
       ([site]) => {
         const listeners: Partial<Record<string, ((payload: unknown) => void)[]>> = {},
@@ -313,11 +327,115 @@ export const ipadTests: AccountTests = {
       () => (window.__bd_probe.scene.SettingsPanel as AppSettingsPanel).accountPage.Account?.handle,
     );
     check(
-      'SHARING-0011: the iPad app offers SIGN IN WITH APPLE, SIGN IN WITH PASSKEY and the code; Apple gives it a key and a new account names itself there',
+      'SHARING-0012: the iPad app offers SIGN IN WITH APPLE, SIGN IN WITH PASSKEY and the code; Apple gives it a key and a new account names itself there',
       JSON.stringify(ways) === '[true,true,true,false]' &&
         (kept?.key ?? '').startsWith('bdk_') &&
         after === 'zed_a',
       { ways, kept: kept?.key?.slice(0, 4), after },
+    );
+    // SPEC-SHARING-ACCOUNTS R10, R12
+    await openAccount(pg);
+    await pg.mouse.move(5, 5);
+    await pg.screenshot({ path: `${OUT}/ipad-account.png` });
+    await press(pg, 'deleteAccount');
+    await pg.mouse.move(5, 5);
+    await pg.screenshot({ path: `${OUT}/ipad-delete.png` });
+    await press(pg, 'deleteCancel');
+    const view = () =>
+      pg.evaluate(() => {
+        const page = (window.__bd_probe.scene.SettingsPanel as AppSettingsPanel).accountPage;
+        return [page.View, page.Account?.handle ?? null];
+      });
+    check('R10: cancelling keeps the account', JSON.stringify(await view()) === '["main","zed_a"]');
+    for (const tab of [0, 1, 2, -1]) {
+      await press(pg, 'deleteAccount');
+      const x = await pg.evaluate(
+        (index) =>
+          index < 0
+            ? 954
+            : window.__bd_probe.scene.SettingsPanel.MenuItems[index].Position.x / devicePixelRatio,
+        tab,
+      );
+      await pg.mouse.click(x, 42);
+      await pg.waitForTimeout(900);
+      check(
+        `R10: leaving confirmation via ${tab < 0 ? 'X' : 'tab ' + tab} cancels immediately`,
+        JSON.stringify(await view()) === '["main","zed_a"]',
+      );
+      await openAccount(pg);
+    }
+    await press(pg, 'deleteAccount');
+    await pg.route(
+      '**/api/me',
+      async (route) => {
+        await route.fulfill({ status: 503, json: { error: 'Try again later' } });
+      },
+      { times: 1 },
+    );
+    await press(pg, 'deleteOk');
+    await settled(pg);
+    check(
+      'R10: a failed deletion keeps the account and allows retry',
+      JSON.stringify(await view()) === '["delete","zed_a"]' &&
+        (await pg.evaluate(
+          () =>
+            (window.__bd_probe.scene.SettingsPanel as AppSettingsPanel).accountPage.Message ===
+            'Try again later',
+        )),
+    );
+    const answers = { held: 0, captured: () => {}, release: () => {}, delivered: () => {} };
+    const captured = new Promise<void>((resolve) => {
+      answers.captured = resolve;
+    });
+    const delivered = new Promise<void>((resolve) => {
+      answers.delivered = resolve;
+    });
+    const released = new Promise<void>((resolve) => {
+      answers.release = resolve;
+    });
+    await pg.route('**/api/me?*', async (route) => {
+      if (route.request().method() !== 'GET' || answers.held > 0) {
+        await route.fallback();
+        return;
+      }
+      answers.held++;
+      const response = await route.fetch();
+      answers.captured();
+      await released;
+      await route.fulfill({ response });
+      await (await route.request().response())?.finished();
+      answers.delivered();
+    });
+    await press(pg, 'deleteCancel');
+    await openAccount(pg);
+    await captured;
+    await press(pg, 'deleteAccount');
+    await press(pg, 'deleteOk');
+    await settled(pg);
+    answers.release();
+    await delivered;
+    await pg.waitForTimeout(100);
+    check(
+      'R10: an answer asked for before the deletion does not bring the account back',
+      answers.held === 1 && JSON.stringify(await view()) === '["main",null]',
+      { held: answers.held, view: await view() },
+    );
+    const me = await fetch(`${base}/api/me`, {
+      headers: { authorization: `Bearer ${kept?.key ?? ''}` },
+    });
+    const result = (await me.json()) as ApiAnswer;
+    check(
+      'R10: confirming deletes the account, revokes the native key and clears the app',
+      result.user === null &&
+        JSON.stringify(await view()) === '["main",null]' &&
+        (await pg.evaluate(
+          (key) =>
+            window.__sent?.some(
+              (message) =>
+                message.id === 'bd_accountClear' && (message.v as { key?: string }).key === key,
+            ) ?? false,
+          kept?.key,
+        )),
     );
     await pctx.close();
   },

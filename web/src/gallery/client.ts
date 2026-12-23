@@ -29,7 +29,7 @@ async function call<T>(
   const headers: Record<string, string> =
     body === undefined ? {} : { 'content-type': 'application/json' };
   if (token) headers.authorization = `Bearer ${token}`;
-  else Object.assign(headers, keyHeader()); // a signed-in plugin (SHARING-0011)
+  else Object.assign(headers, keyHeader()); // a signed-in plugin (SHARING-0012)
   const response = await fetch(api(path), {
     method,
     credentials: 'same-origin',

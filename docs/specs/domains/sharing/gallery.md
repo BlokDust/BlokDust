@@ -41,11 +41,10 @@ saving, browsed in the Patches panel's GALLERY tab (search, popular or new, like
   count. Either chevron likes; signed out, it opens Settings › SIGN IN. One per person; pressing again takes the like
   back; no down votes. The wish shows at once on both; one request per patch at a time, then another only if the wish
   changed, so fast presses settle on the last (no flicker, at most two requests).
-- **R9.** Reporting is Settings › FEEDBACK › REPORT A PATCH (owner: discoverable, not a right-click on the credit),
-  for the gallery patch on the stage that isn't yours, with an optional reason (it doesn't say how many reports hide a
-  patch). It needs sign-in and counts once per person. Enough reports from different people hide the patch, more
-  than a few throwaway accounts make (owner). @blokdust's own patches (EXAMPLES, TUTORIALS) are never hidden by reports; their reports are
-  kept for R10.
+- **R9.** REPORT PATCH opens FEEDBACK for that row without loading it. Settings › FEEDBACK › REPORT A PATCH
+  targets the stage. Reports require sign-in, exclude your patches, allow a reason and count once per person.
+  Enough distinct reports hide a patch. Keep the threshold private. Reports against @blokdust stay
+  available for moderation without hiding its patches.
 - **R10.** `pnpm bd gallery` lists reported or hidden patches with their reasons, and keeps (clears reports, shows),
   hides or removes one.
 - **R11.** OPEN loads the patch as the current one. While it is fetched the panel stays up with v1's spinner (owner:
@@ -57,8 +56,8 @@ saving, browsed in the Patches panel's GALLERY tab (search, popular or new, like
   along the bottom where v1 had its count and RANDOMISE, the
   chosen one underlined and remembered in this browser. The window holds whole rows and a half, rows scroll under the
   search rule, the last ends just above the window's foot, and with more to fetch the next row reads SHOW MORE.
-  OPEN's list is laid out the same way. Rows read `by @name · N remixes · N views` with OPEN and INSERT (owner: INSERT
-  adds the blocks to yours without asking or a credit). The plugins have GALLERY through
+  OPEN's list is laid out the same way. Rows read `by @name · N remixes · N views` with a small text-coloured ellipsis
+  (COPY LINK, REPORT PATCH), OPEN and INSERT (INSERT adds the blocks to yours without asking or a credit). The plugins have GALLERY through
   the public site (the API allows their origins, never with credentials); a patch opened there goes to the processor,
   which the DAW project keeps. Embeds have no GALLERY.
 - **R14.** Opening a patch in the app counts a view, roughly (pages and previews don't).

@@ -20,6 +20,8 @@ export const COPY = {
   linkCopied: 'Link copied',
   savedCopied: 'Saved · Link copied',
   copyLink: 'Copy Link',
+  reportPatch: 'Report Patch',
+  copyFailed: 'Could not copy link.',
   shareLink: 'Share',
   saveChanges: 'Save Changes',
   saving: 'saving...',

@@ -1,4 +1,4 @@
-// The iPad app's sign-in (SHARING-0011): Apple and passkeys through the system sheet.
+// The iPad app's sign-in (SHARING-0012): Apple and passkeys through the system sheet.
 import { appPost } from '../../account/device.ts';
 import { juce } from '../boot/page.ts';
 import { pluginName } from './pluginAccount.ts';

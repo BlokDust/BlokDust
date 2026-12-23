@@ -34,16 +34,17 @@ export interface AccountHost {
   apple(): void;
   addPasskey(): Promise<void>;
   /** R7c: remove a way in (never the last). */
-  removeMethod(signInMethod: SignInMethod): Promise<void>;
+  removeMethod(signInMethod: SignInMethod): Promise<boolean>;
   setHandle(handle: string): Promise<void>;
   signOut(everywhere: boolean): Promise<void>;
-  deleteAccount(): Promise<void>;
+  deleteAccount(): Promise<boolean>;
   /** The passkey dialog was closed by the user: nothing to report. */
   cancelled(e: unknown): boolean;
-  /** The plugins (SHARING-0011): sign in with a device code approved on the website. */
+  /** The plugins (SHARING-0012): sign in with a device code approved on the website. */
   plugin?: {
     /** It can open the browser (an AUv3 on iPad can't: the QR code and the address do). */
     canOpenBrowser: boolean;
+    readonly deletion: 'app' | 'website' | null;
     start(): Promise<DeviceCode>;
     poll(deviceCode: string): Promise<DevicePoll>;
     open(url: string): void;
@@ -55,7 +56,7 @@ export interface AccountHost {
       passkey(): Promise<{ key: string; user: { handle: string | null } }>;
     };
   };
-  /** The website (SHARING-0011): the plugins signed in here, and approving a plugin's code. */
+  /** The website (SHARING-0012): the plugins signed in here, and approving a plugin's code. */
   apps?: {
     list(): Promise<SignedInApp[]>;
     remove(id: string): Promise<void>;
@@ -90,6 +91,8 @@ export interface GalleryHost {
   open(row: GalleryRow, mode: 'open' | 'insert'): Promise<boolean | string>;
   /** Like or unlike: shown at once on the row and stage; fast presses settle on the last. */
   like(row: GalleryRow): void;
+  report(row: GalleryRow): void;
+  link(row: GalleryRow): string;
   unpublish(id: string): Promise<void>;
 }
 /** Video export: what the VIDEO tab asks for. */

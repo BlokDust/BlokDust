@@ -1,5 +1,6 @@
-// Plugin sign-in (SHARING-0011): a code its person approves on the website gives the
+// Plugin sign-in (SHARING-0012): a code its person approves on the website gives the
 // plugin's next poll its own key, once. Only hashes are kept (of key, device code, shown code).
+import { NATIVE_PREFIX } from '../../../shared/nativeKey.ts';
 import type { Env } from '../env.ts';
 import { isC0Control, replaceChars } from '../../../shared/text.ts';
 import { HttpError, b64urlBytes, json, publicBase, sha256Hex } from '../http.ts';
@@ -57,8 +58,9 @@ export async function createKey(
   env: Env,
   userId: string,
   name: string,
+  source: 'native' | 'code',
 ): Promise<{ key: string; id: string }> {
-  const key = `bdk_${b64urlBytes(32)}`,
+  const key = (source === 'native' ? NATIVE_PREFIX : 'bdk_') + b64urlBytes(32),
     id = b64urlBytes(9),
     now = Date.now();
   await env.DB.prepare(
@@ -136,7 +138,7 @@ export async function devicePoll(env: Env, req: Request): Promise<Response> {
       .bind(hash)
       .first<{ user_id: string; name: string }>();
     if (taken) {
-      const { key } = await createKey(env, taken.user_id, taken.name);
+      const { key } = await createKey(env, taken.user_id, taken.name, 'code');
       const named = await env.DB.prepare('SELECT handle FROM users WHERE id = ?')
         .bind(taken.user_id)
         .first<{ handle: string | null }>();

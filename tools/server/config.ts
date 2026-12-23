@@ -77,7 +77,7 @@ export function remoteConfig(env: EnvName): string {
     const v = setting(`BLOKDUST_APPLE_${k}`).trim();
     if (v) target.vars[`APPLE_${k}`] = v;
   }
-  // The iPad app (SHARING-0011): Sign in with Apple in the app, and the site's apple-app-site-association. Its id is
+  // The iPad app (SHARING-0012): Sign in with Apple in the app, and the site's apple-app-site-association. Its id is
   // the app's bundle id (plugin/CMakeLists.txt); BLOKDUST_APPLE_APP_ID overrides it.
   if (target.vars.APPLE_TEAM_ID)
     target.vars.APPLE_APP_ID = setting('BLOKDUST_APPLE_APP_ID', 'com.funputs.blokdust').trim();

@@ -1,4 +1,4 @@
-// A plugin's code to approve (SHARING-0011): `?link=CODE`, kept while the person signs in.
+// A plugin's code to approve (SHARING-0012): `?link=CODE`, kept while the person signs in.
 import { embedId, juce, params } from './page.ts';
 
 const LINK_KEY = 'blokdust2.link';

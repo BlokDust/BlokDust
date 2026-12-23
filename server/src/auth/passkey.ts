@@ -212,7 +212,7 @@ export async function loginVerify(env: Env, req: Request): Promise<Response> {
 }
 
 /** A passkey's answer to `challenge` checked against the credential it names; whose it is. (The
- * website, and the iPad app through the site's domain: SHARING-0011.) */
+ * website, and the iPad app through the site's domain: SHARING-0012.) */
 export async function verifyAssertion(
   env: Env,
   req: Request,
@@ -261,7 +261,7 @@ export async function verifyAssertion(
   return { user_id: cred.user_id, handle: cred.handle };
 }
 
-/** A one-time challenge kept by id, for a caller without cookies (the iPad app, SHARING-0011). */
+/** A one-time challenge kept by id, for a caller without cookies (the iPad app, SHARING-0012). */
 export async function keepChallengeById(
   env: Env,
   challenge: string,

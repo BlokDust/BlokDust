@@ -40,7 +40,7 @@ type PatchesHost = SceneHostPart<
   | 'share'
 >;
 
-/** Plugin: signed in (SHARING-0011), the account's patches first, then files and presets. */
+/** Plugin: signed in (SHARING-0012), the account's patches first, then files and presets. */
 async function pluginPatchList(): Promise<PatchItem[]> {
   return [
     ...(appKey() ? await accountItems() : []),

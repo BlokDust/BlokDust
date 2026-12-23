@@ -112,7 +112,7 @@ function(blokdust_plugin target)
     ${platform_args})
   if(IOS)
     target_compile_definitions(${target} PUBLIC BLOKDUST_APP_GROUP="${BLOKDUST_APP_GROUP}")
-    target_sources(${target} PRIVATE src/ios/NativeSignIn.mm)  # Sign in with Apple and passkeys in the app (SHARING-0011)
+    target_sources(${target} PRIVATE src/ios/NativeSignIn.mm)  # Sign in with Apple and passkeys in the app (SHARING-0012)
     set_source_files_properties(src/ios/NativeSignIn.mm PROPERTIES COMPILE_OPTIONS -fobjc-arc)
     target_link_libraries(${target} PRIVATE "-framework AuthenticationServices")
   endif()
@@ -168,7 +168,7 @@ if(IOS)
   target_sources(BlokDust_Standalone PRIVATE src/ios/ContainerApp.mm)
   set_source_files_properties(src/ios/ContainerApp.mm PROPERTIES COMPILE_OPTIONS -fobjc-arc)
   target_link_libraries(BlokDust_Standalone PRIVATE "-framework AVFoundation")
-  # Sign in with Apple and the site's passkeys in the app (SHARING-0011): JUCE's entitlements plus those two, once the
+  # Sign in with Apple and the site's passkeys in the app (SHARING-0012): JUCE's entitlements plus those two, once the
   # App ID has both capabilities (BLOKDUST_IOS_NATIVE_SIGN_IN=1; without them the app signs in with a code only). The
   # sites whose passkeys it may use come from BLOKDUST_WEBCREDENTIALS (hosts, ';'-separated; bd plugin ios device adds
   # the review site from local config); each site serves /.well-known/apple-app-site-association.

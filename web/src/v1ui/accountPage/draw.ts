@@ -37,7 +37,7 @@ export abstract class AccountPageDraw extends AccountPageDrawParts {
       );
       if (create) this.drawBordered(Lo.naming.back, App.Palette[1]);
     } else if (this.View === 'code' && this.Device && this.host.plugin) {
-      // A plugin's code (SHARING-0011): only the plugins have one.
+      // A plugin's code (SHARING-0012): only the plugins have one.
       const device = this.Device,
         plug = this.host.plugin;
       this.heading(
@@ -68,7 +68,7 @@ export abstract class AccountPageDraw extends AccountPageDrawParts {
       if (plug.canOpenBrowser)
         this.drawBordered(Lo.code.again, App.Palette[rolled.openAgain ? menu[3] : 1]);
     } else if (this.View === 'approve' && this.Account) {
-      // The website approving a plugin's code (SHARING-0011).
+      // The website approving a plugin's code (SHARING-0012).
       if (this.ApproveCode) {
         this.heading(
           COPY.approveTitle,
@@ -198,12 +198,18 @@ export abstract class AccountPageDraw extends AccountPageDrawParts {
         );
       this.drawBordered(Lo.methodsBack, App.Palette[1]);
     } else if (this.View === 'delete') {
-      this.heading(COPY.deleteTitle, COPY.deleteLine, top, Lo.L);
+      const web = this.host.plugin?.deletion === 'website';
+      this.heading(
+        COPY.deleteTitle(this.Account?.handle),
+        web ? COPY.deleteWeb : COPY.deleteLine,
+        top,
+        Lo.L,
+      );
       this.filled(Lo.del.cancel, App.Palette[1], COPY.cancel, !!rolled.deleteCancel);
       this.filled(
         Lo.del.ok,
         App.Palette[menu[3]],
-        busy ? COPY.working : COPY.deleteButton,
+        busy ? COPY.working : web ? COPY.openWebsite : COPY.deleteButton,
         !busy && !!rolled.deleteOk,
       );
     } else if (this.Account) {
@@ -213,9 +219,7 @@ export abstract class AccountPageDraw extends AccountPageDrawParts {
       // the corner already says who (owner, 2026-11-18)
       context.fillText(COPY.stats.toUpperCase(), Lo.L, top + 10 * unit);
       this.drawStats(top, Lo.L, Lo.R);
-      // the plugins: methods and deleting are the website's (SHARING-0011)
       const plugin = !!this.host.plugin;
-      // The plugins: SIGN OUT only (the account's methods are on the website).
       if (!plugin)
         this.filled(
           Lo.signedIn.add,
@@ -231,7 +235,7 @@ export abstract class AccountPageDraw extends AccountPageDrawParts {
         !busy && !!rolled.signOut,
         true,
       );
-      if (!plugin) this.drawBordered(Lo.signedIn.del, App.Palette[1]);
+      if (!plugin || this.host.plugin?.deletion) this.drawBordered(Lo.signedIn.del, App.Palette[1]);
       App.FillColor(context, txt);
       context.font = App.Metrics.TxtItalic2;
       context.textAlign = 'left';

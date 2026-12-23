@@ -40,11 +40,17 @@ export abstract class PatchesHitTests extends PatchesFrame {
           this.pageW + 15 * unit,
           win.bottom - win.clip,
         );
-        if (hits.list)
+        const actions = this.galleryActions();
+        if (actions) {
+          hits.galleryCopy = box(actions.copy);
+          hits.galleryReport = !!actions.report && box(actions.report);
+        }
+        if (hits.list && !actions)
           for (let index = 0; index < this.GalleryItems.length; index++) {
             const b = this.galleryRow(index);
             if (b.open.y > win.bottom || b.open.y + b.open.h < win.top) continue;
             if (pad(b.open)) hits[`gopen${index}`] = true;
+            else if (box(b.menu)) hits[`gmenu${index}`] = true;
             else if (pad(b.insert)) hits[`gins${index}`] = true;
             else if (
               hit(this.margin - 5 * unit, this.galleryRowY(index) - 30 * unit, 35 * unit, 40 * unit)
@@ -140,9 +146,15 @@ export abstract class PatchesHitTests extends PatchesFrame {
       return mid(match[1] === 'open' ? b.open : match[1] === 'ins' ? b.insert : b.bin);
     }
     {
-      const gm = /^g(open|ins)(\d+)$/.exec(name);
+      if (name === 'galleryReport' || name === 'galleryCopy') {
+        const menu = this.galleryActions();
+        const action = name === 'galleryReport' ? menu?.report : menu?.copy;
+        return action ? mid(action) : null;
+      }
+      const gm = /^g(open|ins|menu)(\d+)$/.exec(name);
       if (gm) {
         const b = this.galleryRow(Number(gm[2]));
+        if (gm[1] === 'menu') return mid(b.menu);
         return mid(gm[1] === 'open' ? b.open : b.insert);
       }
       const lm = /^glike(\d+)$/.exec(name);

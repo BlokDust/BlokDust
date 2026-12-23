@@ -51,6 +51,7 @@ export abstract class PatchesState extends DisplayObject {
   protected selected = [1, 0, 0];
   /** The GALLERY tab. */
   GalleryItems: GalleryRow[] = [];
+  protected galleryMenu: number | null = null;
   GallerySort: GallerySort = (() => {
     try {
       const item = localStorage.getItem(SORT_KEY) as GallerySort;
@@ -75,7 +76,7 @@ export abstract class PatchesState extends DisplayObject {
     scroll: number;
     moved: boolean;
     row: number;
-    mode: 'open' | 'insert' | 'like' | 'bin';
+    mode: 'open' | 'insert' | 'like' | 'bin' | 'menu' | 'copy';
   } | null = null;
   /** After REPORT: the thanks, then the panel closes. */
   protected galleryAsk = 0;

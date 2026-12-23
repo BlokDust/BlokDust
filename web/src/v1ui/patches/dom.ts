@@ -5,9 +5,9 @@ import { COPY } from './copy.ts';
 import { PatchesLayout } from './layout.ts';
 
 /** The old copy command, for web views that refuse the clipboard API (it copies the selection). */
-function copySelection(): void {
+function copySelection(): boolean {
   const legacy: { execCommand?: (command: string) => boolean } = document;
-  legacy.execCommand?.('copy');
+  return legacy.execCommand?.('copy') ?? false;
 }
 
 export abstract class PatchesDom extends PatchesLayout {
@@ -33,6 +33,10 @@ export abstract class PatchesDom extends PatchesLayout {
     this.player = document.getElementById('patchVideo') as HTMLVideoElement | null;
     this.SearchContainer = pageElement('gallerySearch');
     this.SearchInput = pageElement('gallerySearchInput', HTMLInputElement);
+    this.SearchInput.addEventListener('focus', () => {
+      this.galleryMenu = null;
+      this.settled();
+    });
     this.SearchInput.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') {
         this.SearchInput.blur();
@@ -41,6 +45,27 @@ export abstract class PatchesDom extends PatchesLayout {
       }
     });
     this.domReady = true;
+  }
+  protected async copyGalleryLink(url: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const field = document.createElement('textarea');
+      field.value = url;
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      try {
+        field.select();
+        if (!copySelection()) {
+          this.say(COPY.copyFailed);
+          return;
+        }
+      } finally {
+        field.remove();
+      }
+    }
+    this.say(COPY.linkCopied);
   }
   /** Click the link: it is copied, and selected to copy by hand where the clipboard is refused. */
   protected async copyLink(): Promise<void> {

@@ -9,13 +9,14 @@ export abstract class AccountPageState {
   protected abstract submit(): Promise<void>;
   Account: AccountInfo | null | undefined = undefined;
   View: 'main' | 'create' | 'name' | 'delete' | 'methods' | 'code' | 'approve' = 'main';
-  /** The plugin's code waiting for approval (SHARING-0011). */
+  /** The plugin's code waiting for approval (SHARING-0012). */
   Device: DeviceCode | null = null;
   /** The website: plugins signed in to this account (SIGN-IN METHODS). */
   Apps: SignedInApp[] = [];
   /** The website: a plugin's code to approve, and what it calls itself once known. */
   ApproveCode: string | null = null;
   ApproveName: string | null = null;
+  protected accountChanges = 0;
   protected pollTimer: ReturnType<typeof setTimeout> | undefined;
   Busy = false;
   Message = '';
@@ -55,7 +56,7 @@ export abstract class AccountPageState {
     void this.loadApps();
     this.mark();
   }
-  /** The website, opened at a plugin's code (`?link=CODE`, SHARING-0011): ask to approve it (signed
+  /** The website, opened at a plugin's code (`?link=CODE`, SHARING-0012): ask to approve it (signed
    * out: sign in first; the code waits). */
   showApprove(code: string): void {
     this.ApproveCode = code || null;
@@ -123,7 +124,9 @@ export abstract class AccountPageState {
   /** Ask who is signed in (opening the tab, and after any change); `stats` with the account's stats
    * (R15: only for the tab, so loading the page asks for less). */
   async refresh(stats = true): Promise<void> {
-    const signedIn = await this.host.me(stats);
+    const changes = this.accountChanges,
+      signedIn = await this.host.me(stats);
+    if (changes !== this.accountChanges) return;
     const before = this.Account?.handle ?? null,
       was = this.Account;
     this.noBackend = !signedIn;

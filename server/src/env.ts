@@ -42,13 +42,14 @@ export interface Env {
   APPLE_CLIENT_ID?: string;
   APPLE_TEAM_ID?: string;
   /** The iPad app's id (its bundle id), for Sign in with Apple in the app and the site's
-   * apple-app-site-association (SHARING-0011). */
+   * apple-app-site-association (SHARING-0012). */
   APPLE_APP_ID?: string;
   APPLE_KEY_ID?: string;
   APPLE_PRIVATE_KEY?: string;
   /** Overridable for tests (a local mock); default to Apple's endpoints and issuer. */
   APPLE_AUTH_URL?: string;
   APPLE_TOKEN_URL?: string;
+  APPLE_REVOKE_URL?: string;
   APPLE_ISSUER?: string;
   /** Overridable for tests (a local mock); defaults to https://freesound.org/apiv2. */
   FREESOUND_API?: string;

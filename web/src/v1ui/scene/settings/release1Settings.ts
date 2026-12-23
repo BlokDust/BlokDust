@@ -178,7 +178,7 @@ function drawSlidingPages(context: SettingsContext): void {
   ctx.clip();
   try {
     drawTourRow(context);
-    // the plugins: tab 3 is the account (SHARING-0011)
+    // the plugins: tab 3 is the account (SHARING-0012)
     if (context.withDownload) drawDownloadPage(context);
     drawPeoplePhone(panel);
     drawAboutGuide(context);

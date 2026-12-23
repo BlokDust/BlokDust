@@ -43,7 +43,11 @@ export class AccountPage extends AccountPageFlows {
       });
       return out;
     }
-    if (this.Account && this.host.plugin) return { signOut: Lo.signedIn.outFull };
+    if (this.Account && this.host.plugin)
+      return {
+        signOut: Lo.signedIn.outFull,
+        ...(this.host.plugin.deletion ? { deleteAccount: pad(Lo.signedIn.del) } : {}),
+      };
     if (this.Account)
       return {
         methods: Lo.signedIn.add,
@@ -165,10 +169,7 @@ export class AccountPage extends AccountPageFlows {
     if (gone) {
       const row = this.methodRows().at(Number(gone.slice(6))),
         method = row?.method;
-      if (row && method)
-        void this.action(() => a.removeMethod(method), true).then((ok) => {
-          if (ok) this.Message = COPY.removed(row.label);
-        });
+      if (row && method) this.removal(() => a.removeMethod(method), COPY.removed(row.label), true);
       return;
     }
     if (rolled.signOut) {
@@ -181,11 +182,12 @@ export class AccountPage extends AccountPageFlows {
       return;
     }
     if (rolled.deleteCancel) {
+      this.Message = '';
       this.View = 'main';
       return;
     }
     if (rolled.deleteOk) {
-      void this.action(() => a.deleteAccount());
+      this.removal(() => a.deleteAccount(), '');
     }
   }
 }

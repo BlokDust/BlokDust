@@ -128,7 +128,7 @@ async function authorise(env: Env, req: Request, row: Row): Promise<void> {
   const auth = req.headers.get('authorization') ?? '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
   if (token && sameDigest(await sha256Hex(token), row.edit_hash)) return;
-  // A signed-in plugin's key (SHARING-0011): the owner (no cookie, so no Origin check).
+  // A signed-in plugin's key (SHARING-0012): the owner (no cookie, so no Origin check).
   if (row.owner_id && appKeyOf(req)) {
     if ((await currentUser(env, req, { app: true }))?.id === row.owner_id) return;
   } else if (row.owner_id) {

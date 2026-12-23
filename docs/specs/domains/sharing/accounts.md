@@ -3,7 +3,7 @@ id: SPEC-SHARING-ACCOUNTS
 title: Accounts
 status: active
 domain: sharing
-adrs: [SHARING-0008, SHARING-0011, SHARING-0001, DATA-0005]
+adrs: [SHARING-0008, SHARING-0012, SHARING-0001, DATA-0005]
 updated: 2026-12-03
 ---
 # Accounts
@@ -29,7 +29,7 @@ sharing work without one.
   to the account instead. The page to return to (Google and Apple) is a path on this site only, checked as the URL
   parser reads it. Shown only when configured.
 - **R2b.** SIGN IN WITH APPLE (owner): the same, without PKCE and asking for no name or email. Only Apple's subject id
-  is kept. Shown only when configured.
+  and the token that revokes our access (R10a) are kept. Shown only when configured.
 
 **Sessions**
 - **R3.** A session is a random token in an HttpOnly, SameSite=Lax cookie (`__Host-` and Secure on https); only its
@@ -42,7 +42,7 @@ sharing work without one.
   blokdust, …) and free of blocked words. The word check folds look-alike characters and refuses short roots only as
   whole words (grape and Scunthorpe pass).
 - **R7.** ADD PASSKEY (ADD ANOTHER PASSKEY once there is one) adds this device's passkey to the signed-in account. No
-  message: its row in SIGN-IN METHODS shows it.
+  message.
 - **R7a.** *(owner)* SIGN-IN METHODS lists every way into the account (Google, Apple, then each passkey with when it
   was added) and adds one: ADD GOOGLE and ADD APPLE (where offered and not yet linked) go to the provider and back
   ("Google added."); ADD PASSKEY as R7. A provider account joins only while signed in and on purpose; accounts are
@@ -56,28 +56,31 @@ sharing work without one.
 - **R8a.** Each account patch in OPEN has a bin. Deleting asks first ("Anyone with the link will no longer be able to
   open this save. If it's published, it will also be removed from the gallery.") and really deletes it
   (SPEC-SHARING-BACKEND R4b): it leaves the gallery, its link says it is gone, and a stage showing it keeps it,
-  unlinked. Unpublishing is how to leave the gallery and keep the link.
+  unlinked.
 - **R9.** A patch saved while signed in is the account's. Signing in claims the patches this browser holds edit tokens
   for. The account can save over its patches from any device, without the edit token.
 - **R10.** DELETE ACCOUNT (asked first: "This will permanently delete your account and all patches. Shared links to
-  your patches will stop working."; closing Settings cancels) deletes the account, its sign-in methods, sessions and
+  your patches will stop working."; closing Settings or leaving the tab cancels) deletes the account, its sign-in methods, sessions and
   patches. Their ids stay taken, so an old link never opens someone else's patch. Its likes come off the patches it
   liked. Rate limited per IP, like sign-in.
+- **R10a.** Deleting the account, or removing Apple from it, revokes BlokDust's access at Apple. Deletion never waits for
+  Apple: failures are retried daily, a limited number of times. With no token kept, the page says how to do it by hand.
 - **R11.** A patch says `mine` when the signed-in account owns it, and `by` (the owner's handle) when it has one.
 
-**Plugins** (SHARING-0011)
+**Plugins** (SHARING-0012)
 - **R12.** Embeds have no account. The plugins sign in with their own key:
-  - Desktop: SIGN IN WITH YOUR BROWSER shows a short code (no vowels, nothing easily misread) large, a QR code of the
-    address (black on white), opens the website at it where it can, and waits (v1's spinner, BACK, OPEN BROWSER
+  - Desktop: SIGN IN WITH YOUR BROWSER shows a short code large, a QR code of the
+    address, opens the website at it where it can, and waits (v1's spinner, BACK, OPEN BROWSER
     AGAIN). The website asks "Sign in BlokDust on another device?" with what asks and the code, CANCEL · APPROVE
     (signed out: sign in first; the code expires after a few minutes). The plugin then takes its key once, asking
     gently until then.
   - iPad app: SIGN IN WITH APPLE and SIGN IN WITH PASSKEY natively (the site's passkey through Associated Domains;
     Apple's code is exchanged with the app's id and a one-use nonce), answered with a key.
   - A key expires after long disuse; only its hash is kept. It reads the account and its patches, saves (no bot
-    check), likes, reports, names the account and signs itself out. It can't delete the account, change sign-in
-    methods, approve a device, or list or remove keys.
-  - Signed in, the plugin shows the stats, ON THE WEBSITE · SIGN OUT; OPEN and SAVE use the account as on the website.
+    check), likes, reports, names the account and signs itself out. Only native Apple or passkey sign-in grants deletion.
+    Keys cannot change sign-in methods, approve devices or manage keys.
+  - Plugins show stats and SIGN OUT. iPad offers DELETE ACCOUNT (R10), opening web account settings
+    for keys without deletion rights.
     The website's SIGN-IN METHODS lists APPS SIGNED IN, each with REMOVE.
 
 **Panel**
@@ -96,7 +99,7 @@ sharing work without one.
 - **R14.** Signed in, the stage's top right reads "SIGNED IN AS NAME" (v1's mid type, under the panels); pressing it
   opens Settings › ACCOUNT.
 - **R15.** ACCOUNT shows the account's stats, fetched with the account itself (one request):
-  - PATCHES, REMIXES (its patches made from someone else's), LIKES (on its gallery patches) and PLAYS (its patches
+  - PATCHES, REMIXES (of others' patches), LIKES (on its gallery patches) and PLAYS (its patches
     opened in the app, by anyone): numbers in the Settings sliders' light type over mid-type labels, large ones
     shortened;
   - FAVOURITE BLOCKS: the block types it uses most in its saved patches (in the most patches first, then the most
@@ -104,8 +107,8 @@ sharing work without one.
     when others have remixed one;
   - on a phone the numbers and favourite blocks wrap into rows, the most remixed line under them.
   The stats never read patch JSON (each save keeps its block tally).
-- **R16.** A second row: time played, BLOCKS ADDED, PARTICLES and LASER TURNS. For fun, not exact (owner: few requests
-  matter more than accuracy), seen only by their owner:
+- **R16.** A second row: time played, BLOCKS ADDED, PARTICLES and LASER TURNS. For fun, not exact (owner), seen only
+  by their owner:
   - counted by the website only: time while the page shows and sound runs; blocks added (what undo would remove);
     every particle the engine emits, however fired; laser turns estimated from each powered Laser's rotation;
   - unsent counts wait in localStorage (shared by tabs) and show on top of the totals; they go with every save and in

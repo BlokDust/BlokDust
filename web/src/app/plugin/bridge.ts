@@ -73,7 +73,7 @@ function onParamValues(message: ParamValuesMessage): void {
   if (refresh && openBlock && !userIsDraggingAnOption()) openBlock.RefreshOptionsPanel();
 }
 
-/** Signed in (SHARING-0011): the key the plugin keeps, its name, whether it can open a browser. */
+/** Signed in (SHARING-0012): the key the plugin keeps, its name, whether it can open a browser. */
 function onAccount(message: AccountMessage): void {
   setAppKey(message.key ?? null);
   if (message.name) setPluginName(message.name);

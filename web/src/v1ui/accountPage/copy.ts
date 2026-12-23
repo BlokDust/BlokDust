@@ -51,10 +51,17 @@ export const COPY = {
   signInToApprove: 'Sign in to approve BlokDust on your other device.',
   deleteAccount: 'Delete Account',
   cancel: 'Cancel',
-  deleteButton: 'Delete',
-  deleteTitle: 'Delete your account?',
+  deleteButton: 'Delete Account',
+  deleteWeb:
+    'Sign in to the same account on the website, then choose Delete Account in Settings › Account.',
+  openWebsite: 'Open Website',
+  deleteTitle: (handle?: string | null) =>
+    handle ? `Delete account @${handle}?` : 'Delete your account?',
   deleteLine:
     'This will permanently delete your account and all patches. Shared links to your patches will stop working.',
+  accountDeleted: 'Account deleted.',
+  removeFromApple:
+    'To remove BlokDust from your Apple Account too, open your Apple Account settings and choose Sign in with Apple.',
   noAccounts: 'Accounts are not available here.',
   working: 'one moment',
   methods: 'Sign-in methods',

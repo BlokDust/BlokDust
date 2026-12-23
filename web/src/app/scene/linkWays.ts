@@ -1,4 +1,4 @@
-// SAVE's two ways to a share link (SHARING-0011): the website's, and the plugin's through the site.
+// SAVE's two ways to a share link (SHARING-0012): the website's, and the plugin's through the site.
 import type { PatchesHost } from '../../v1ui/patches/hosts.ts';
 import { toPatch } from '../model/toPatch.ts';
 import { appKey } from '../../account/appKey.ts';
@@ -49,7 +49,7 @@ const webWay = (): LinkWay => ({
   warning: () => shareWarning(),
 });
 
-/** Signed in (SHARING-0011), the plugin saves to the account as the website does. */
+/** Signed in (SHARING-0012), the plugin saves to the account as the website does. */
 export function currentLinkWay(): LinkWay {
   return juce && !appKey() ? (linkWays.plugin ??= pluginWay()) : (linkWays.web ??= webWay());
 }

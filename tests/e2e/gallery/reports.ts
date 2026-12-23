@@ -6,6 +6,7 @@ import {
   device,
   panelState,
   type Cast,
+  type Device,
   GALLERY,
   press,
   tab,
@@ -14,8 +15,24 @@ import {
   bd,
   galleryItems,
 } from './harness.ts';
-import type { MessageBarState, SettingsTabState } from '../pageGlobals.ts';
+import type { MessageBarState } from '../pageGlobals.ts';
 import { located } from '../located.ts';
+
+async function openFeedback({ page }: Device): Promise<void> {
+  await page.mouse.click(1234, 45);
+  await page.waitForTimeout(900);
+  const x = await page.evaluate(
+    () => window.__bd_probe.scene.SettingsPanel.MenuItems[1].Position.x / devicePixelRatio,
+  );
+  await page.mouse.click(x, 45);
+  await page.locator('#feedback-send').waitFor({ state: 'visible' });
+  await page.waitForTimeout(900);
+}
+async function closeSettings({ page }: Device): Promise<void> {
+  await page.mouse.click(1035, 45);
+  await page.waitForFunction(() => !window.__bd_probe.scene.SettingsPanel.Open);
+  await page.waitForTimeout(600);
+}
 
 export async function reportAndReview({
   aliceId,
@@ -27,50 +44,65 @@ export async function reportAndReview({
   const carol = await device('carol_g'),
     dave = await device('dave_g');
   for (const device of [bob, carol, dave]) {
+    if (device === carol) {
+      await openFeedback(device);
+      await device.page.click('#feedback-send');
+      await closeSettings(device);
+    }
     await tab(device, GALLERY);
     await search(device, '');
     const i = (await panelState(device)).items.findIndex((item) => item.id === aliceId);
-    await press(device, `gopen${i}`, 2500);
-    if (device === bob) {
-      // Blocks on screen, not just in the patch (a right-click's press used to begin a pan that
-      // never ended).
-      const onScreen = () =>
-        device.page.evaluate(() => {
-          const probe = window.__bd_probe;
-          return probe.state.blocks.filter((block) => {
-            const at = probe.blockPoint(block.id);
-            return at && at[0] > 0 && at[0] < innerWidth && at[1] > 90 && at[1] < innerHeight - 90;
-          }).length;
-        });
-      const creditAt = located(
-        await device.page.evaluate(() => window.__bd_probe.corners.creditAt),
-        'the credit',
-      );
-      const before = await onScreen();
-      await device.page.mouse.click(creditAt[0], creditAt[1], { button: 'right' });
-      await device.page.waitForTimeout(900);
-      await device.page.mouse.move(400, 500, { steps: 6 });
-      await device.page.waitForTimeout(300);
-      const after = await onScreen(),
-        opened = await device.page.evaluate(() => window.__bd_probe.scene.PatchesPanel.Open);
+    if (device === carol) {
+      const current = () => device.page.evaluate(() => window.__bd_probe.v1App.CompositionId);
+      const before = await current();
+      await press(device, `gmenu${i}`);
+      await device.page.screenshot({ path: `${OUT}/gallery-menu.png` });
+      await press(device, 'galleryReport', 1000);
+      const intro = await device.page.locator('#feedback-intro').textContent();
       check(
-        'A right-click on the credit does nothing (no report; the stage stays put)',
-        before > 0 && after === before && !opened,
-        { before, after, opened },
+        'R9: the menu targets the selected patch without opening it',
+        before === (await current()) &&
+          /GLASS RAIN/i.test(intro ?? '') &&
+          !!intro?.includes('@alice_g'),
+        intro,
       );
+      await device.page.screenshot({ path: `${OUT}/gallery-report.png` });
+    } else {
+      await press(device, `gopen${i}`, 2500);
+      if (device === bob) {
+        // Blocks on screen, not just in the patch (a right-click's press used to begin a pan that
+        // never ended).
+        const onScreen = () =>
+          device.page.evaluate(() => {
+            const probe = window.__bd_probe;
+            return probe.state.blocks.filter((block) => {
+              const at = probe.blockPoint(block.id);
+              return (
+                at && at[0] > 0 && at[0] < innerWidth && at[1] > 90 && at[1] < innerHeight - 90
+              );
+            }).length;
+          });
+        const creditAt = located(
+          await device.page.evaluate(() => window.__bd_probe.corners.creditAt),
+          'the credit',
+        );
+        const before = await onScreen();
+        await device.page.mouse.click(creditAt[0], creditAt[1], { button: 'right' });
+        await device.page.waitForTimeout(900);
+        await device.page.mouse.move(400, 500, { steps: 6 });
+        await device.page.waitForTimeout(300);
+        const after = await onScreen(),
+          opened = await device.page.evaluate(() => window.__bd_probe.scene.PatchesPanel.Open);
+        check(
+          'A right-click on the credit does nothing (no report; the stage stays put)',
+          before > 0 && after === before && !opened,
+          { before, after, opened },
+        );
+      }
+      await openFeedback(device);
+      await device.page.getByRole('radio', { name: 'Report a patch' }).click();
+      await device.page.waitForTimeout(300);
     }
-    await device.page.evaluate(() => {
-      const settingsPanel = window.__bd_probe.scene.SettingsPanel;
-      (settingsPanel as unknown as SettingsTabState)._OpenTab = 1;
-      settingsPanel.MenuItems.forEach((item, index) => {
-        item.Selected = index === 1 ? 1 : 0;
-        item.YOffset = index === 1 ? 0 : -(settingsPanel.DrawTo as { Height: number }).Height;
-      });
-      settingsPanel.OpenPanel();
-    });
-    await device.page.waitForTimeout(900);
-    await device.page.getByRole('radio', { name: 'Report a patch' }).click();
-    await device.page.waitForTimeout(300);
     if (device === bob) {
       const intro = await device.page.evaluate(
         () => document.getElementById('feedback-intro')?.textContent,
@@ -87,12 +119,35 @@ export async function reportAndReview({
       );
       await device.page.locator('#feedback-message').fill('Painfully loud');
     }
+    let answer = () => {};
+    if (device === carol) {
+      const answered = new Promise<void>((resolve) => {
+        answer = resolve;
+      });
+      await device.page.route('**/report', async (route) => {
+        await answered;
+        await route.continue();
+      });
+    }
     await device.page.click('#feedback-send');
+    if (device === carol) {
+      await device.page.locator('#feedback-message').fill('One more thing');
+      answer();
+    }
     await device.page
       .getByRole('status')
       .filter({ hasText: 'reported' })
       .waitFor({ timeout: 15000 })
       .catch(() => {});
+    if (device === carol) {
+      const why = await device.page.locator('#feedback-message').inputValue(),
+        thanked = await device.page.locator('#feedback-status').textContent();
+      check(
+        'R9: a report sends after an empty suggestion was refused, and keeps words typed meanwhile',
+        /reported/i.test(thanked ?? '') && why === 'One more thing',
+        { thanked, why },
+      );
+    }
     if (device === bob) {
       const bar = await device.page.evaluate(() => {
         const messagePanel = window.__bd_probe.scene.MessagePanel as unknown as MessageBarState;

@@ -19,6 +19,7 @@ import {
 } from './auth/account.ts';
 import { googleCallback, googleStart } from './auth/google.ts';
 import { appleCallback, appleStart } from './auth/apple.ts';
+import { revokeOwedAppleTokens } from './auth/appleTokens.ts';
 import { loginOptions, loginVerify, registerOptions, registerVerify } from './auth/passkey.ts';
 import { appKeyOf, sameOrigin } from './auth/session.ts';
 import {
@@ -54,7 +55,7 @@ const corsFor = (origin: string) => ({ 'access-control-allow-origin': origin, va
 async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(req.url);
   const base = basePath(env);
-  // The iPad app may use this site's passkeys (SHARING-0011): Apple reads this at the root.
+  // The iPad app may use this site's passkeys (SHARING-0012): Apple reads this at the root.
   if (
     url.pathname === '/.well-known/apple-app-site-association' &&
     (req.method === 'GET' || req.method === 'HEAD')
@@ -133,7 +134,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
     if (!env.MCP) throw new HttpError(503, 'the MCP server is not running here');
     return env.MCP.fetch(req);
   }
-  // Where a plugin sends people to approve its code (SHARING-0011): the app (Settings › ACCOUNT).
+  // Where a plugin sends people to approve its code (SHARING-0012): the app (Settings › ACCOUNT).
   if (path === '/link' && (httpMethod === 'GET' || httpMethod === 'HEAD')) {
     const code = url.searchParams.get('code');
     return Response.redirect(
@@ -223,8 +224,8 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   }
   if (path === '/api/auth/apple/callback' && httpMethod === 'GET')
     return appleCallback(env, req, url);
-  // ---- plugin sign-in (SHARING-0011): a device code, approved on the website ----
-  // The iPad app's native sign-in (SHARING-0011): keys in the body, no cookies, so no Origin check.
+  // ---- plugin sign-in (SHARING-0012): a device code, approved on the website ----
+  // The iPad app's native sign-in (SHARING-0012): keys in the body, no cookies, so no Origin check.
   if (path.startsWith('/api/app/')) {
     await limit(env.SAVE_LIMIT, req, 'device');
     if (path === '/api/app/apple/nonce' && httpMethod === 'POST') return appleNonce(env);
@@ -294,7 +295,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   }
   const gal = /^\/api\/gallery\/([^/]+)(\/like|\/report)?$/.exec(path);
   if (gal) {
-    // a plugin's key: no cookie, no CSRF (SHARING-0011)
+    // a plugin's key: no cookie, no CSRF (SHARING-0012)
     if (httpMethod !== 'GET' && !appKeyOf(req)) sameOrigin(env, req);
     await limit(env.SAVE_LIMIT, req, 'gallery');
     if (!gal[2] && httpMethod === 'DELETE')
@@ -369,6 +370,6 @@ export default {
     return response;
   },
   async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
-    await expireSupport(env);
+    await Promise.all([expireSupport(env), revokeOwedAppleTokens(env)]);
   },
 } satisfies ExportedHandler<Env>;

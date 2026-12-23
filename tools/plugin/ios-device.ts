@@ -103,7 +103,7 @@ export function iosDevice(noBuild: boolean, family: Family): void {
     requiredSetting('BLOKDUST_APPLE_TEAM_ID');
     const env = configEnvironment();
     webBuildFor('staging'); // the owner reviews against staging
-    // The sites whose passkeys the app may use (SHARING-0011): the live site and the review site (local config).
+    // The sites whose passkeys the app may use (SHARING-0012): the live site and the review site (local config).
     env.BLOKDUST_WEBCREDENTIALS = ['BLOKDUST_PRODUCTION_PUBLIC_URL', 'BLOKDUST_STAGING_PUBLIC_URL']
       .map((k) => setting(k))
       .filter(Boolean)

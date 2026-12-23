@@ -1,4 +1,8 @@
 // Accounts, the public gallery and video export for v1's panels.
+import { appSettings, selectSettingsTab } from '../../v1ui/scene/settings/settingsView.ts';
+import { FEEDBACK_TAB } from '../../v1ui/scene/settings/context.ts';
+import { patchLink } from '../share/ownLink.ts';
+import { feedbackPanel } from '../support/feedback.ts';
 import { forgetLink } from '../boot/linkApproval.ts';
 import * as account from '../../account/client.ts';
 import * as gallery from '../../gallery/client.ts';
@@ -35,7 +39,7 @@ function webAccount(): WebAccount {
       await account.signInWithPasskey();
       await account.claimMine().catch(() => {});
       refreshOwnership();
-      // Approving a plugin (SHARING-0011): the question stays.
+      // Approving a plugin (SHARING-0012): the question stays.
       if (accountPage()?.ApproveCode) return;
       scene.SettingsPanel.ClosePanel();
       backToSave();
@@ -47,9 +51,7 @@ function webAccount(): WebAccount {
       account.signInWith('apple');
     },
     addPasskey: () => account.addPasskey(),
-    removeMethod: async (method) => {
-      await account.removeMethod(method);
-    },
+    removeMethod: (method) => account.removeMethod(method),
     // A new Google or Apple account has its name now.
     setHandle: async (handle) => {
       await account.setHandle(handle);
@@ -61,11 +63,12 @@ function webAccount(): WebAccount {
       scene.PatchesPanel.galleryKnown(null);
     },
     deleteAccount: async () => {
-      await account.deleteAccount();
+      const removeFromApple = await account.deleteAccount();
       refreshOwnership(true);
+      return removeFromApple;
     },
     cancelled: (error) => account.cancelled(error),
-    // The plugins signed in to this account, and a plugin's code to approve (SHARING-0011).
+    // The plugins signed in to this account, and a plugin's code to approve (SHARING-0012).
     apps: {
       list: () => account.listApps(),
       remove: async (id) => {
@@ -91,6 +94,14 @@ const galleryHost = (): NonNullable<AccountHost['gallery']> => ({
     }
   },
   open: (row, mode) => openShared(row.id, mode),
+  link: (row) => patchLink(row.id, row.title),
+  report: (row) => {
+    if (!feedbackPanel || row.mine) return;
+    const panel = appSettings(scene.SettingsPanel);
+    selectSettingsTab(panel, FEEDBACK_TAB);
+    panel.OpenPanel();
+    feedbackPanel.reportGalleryPatch(row);
+  },
   like: (row) => {
     wantLike(row.id, row.liked, row.likes);
   },
@@ -136,7 +147,7 @@ export function accountHost(): AccountHost {
       }
       openAccountSettings();
     },
-    // The plugins sign in with their own key: a code approved on the website (SHARING-0011).
+    // The plugins sign in with their own key: a code approved on the website (SHARING-0012).
     account: embedId ? null : juce ? pluginAccountHost(juce) : webAccount(),
     video: juce || embedId || !VIDEO_EXPORT ? null : videoHost(),
   };

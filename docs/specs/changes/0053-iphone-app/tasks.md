@@ -23,6 +23,6 @@ Check items off as they land. Each task should be independently verifiable.
   - [x] DB METER never moved in any plugin: the processor sends its output level.
   - [x] Plugins have the TOUR row; the standalone apps have Tempo, saved in their patch.
   - [x] The standalone app's first launch offers the tour on an empty stage (the test patch is for tests only).
-- [ ] 9. Docs and site name the iOS app instead of the iPad app (accounts spec, guide downloads page, SHARING-0011,
+- [ ] 9. Docs and site name the iOS app instead of the iPad app (accounts spec, guide downloads page, SHARING-0012,
       LICENSING-0003).
 - [ ] 10. App Store Connect: iPhone screenshots; owner's go, then `bd plugin ios archive --upload` with iPhone.

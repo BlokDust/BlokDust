@@ -1,4 +1,4 @@
-// Plugin sign-in by device code (SHARING-0011), plugin side: get a code, show it (open the website
+// Plugin sign-in by device code (SHARING-0012), plugin side: get a code, show it (open the website
 // at it if possible), ask every few seconds until approved there; the answer carries the key, once.
 import { apiUrl } from '../patch/site.ts';
 
@@ -27,7 +27,7 @@ export async function startDevice(name: string): Promise<DeviceCode> {
     });
   return j;
 }
-/** The iPad app's native sign-in (SHARING-0011): POST to `/api/app/…` (no cookie; the answer
+/** The iPad app's native sign-in (SHARING-0012): POST to `/api/app/…` (no cookie; the answer
  * carries the key). */
 export async function appPost<T>(path: string, body: unknown = {}): Promise<T> {
   const response = await fetch(apiUrl(path), {

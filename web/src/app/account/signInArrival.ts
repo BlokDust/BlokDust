@@ -1,4 +1,4 @@
-// Arriving back from signing in or with a plugin's code to approve (SHARING-0011).
+// Arriving back from signing in or with a plugin's code to approve (SHARING-0012).
 import * as account from '../../account/client.ts';
 import { linkArrival, pendingLink } from '../boot/linkApproval.ts';
 import { embedId, juce, params, signInReturn } from '../boot/page.ts';
@@ -20,14 +20,18 @@ function askToApproveLink(): void {
     inSettings(() => accountSettings().accountPage?.showApprove(link));
 }
 
-/** Claim this browser's patches (R9), then show what happened; a reload doesn't do it again. */
-function welcomeBack(returned: string): void {
+function takeAccountFromAddress(): void {
   params.delete('account');
   history.replaceState(
     null,
     '',
     `${location.pathname}${params.size ? `?${params.toString()}` : ''}`,
   );
+}
+
+/** Claim this browser's patches (R9), then show what happened; a reload doesn't do it again. */
+function welcomeBack(returned: string): void {
+  takeAccountFromAddress();
   void account
     .claimMine()
     .then(() => {
@@ -49,6 +53,11 @@ function welcomeBack(returned: string): void {
 }
 
 export function handleSignInArrival(): void {
+  if (!juce && !embedId && signInReturn === 'manage') {
+    takeAccountFromAddress();
+    inSettings(() => {});
+    return;
+  }
   askToApproveLink();
   if (signInReturn && !juce && !embedId) welcomeBack(signInReturn);
 }

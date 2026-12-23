@@ -1,4 +1,4 @@
-// The plugins sign in with a device code approved on the website (SHARING-0011), run by
+// The plugins sign in with a device code approved on the website (SHARING-0012), run by
 // tests/e2e/accounts.ts.
 import {
   OUT,
@@ -22,7 +22,7 @@ import type { AppSettingsPanel } from '../pageGlobals.ts';
 import type { ApiAnswer } from './answers.ts';
 
 export const pluginTests: AccountTests = {
-  /** SHARING-0011: a plugin signs in with a device code approved on the website; its key
+  /** SHARING-0012: a plugin signs in with a device code approved on the website; its key
    * reads and saves, never deletes, changes methods or approves; the website can sign it out. */
   async 'plugin-device-code'() {
     const PLUGIN_ORIGIN = 'juce://juce.backend';
@@ -48,7 +48,7 @@ export const pluginTests: AccountTests = {
     const start = await plug('POST', 'device/start', { name: 'BlokDust on Mac (Logic)\u0007' });
     const code: string = start.json?.userCode ?? '';
     check(
-      'SHARING-0011: a plugin gets a code (XXXX-XXXX, no vowels), where to enter it, and its poll interval',
+      'SHARING-0012: a plugin gets a code (XXXX-XXXX, no vowels), where to enter it, and its poll interval',
       start.status === 200 &&
         /^[B-DF-HJ-NP-TV-XZ2-9]{4}-[B-DF-HJ-NP-TV-XZ2-9]{4}$/.test(code) &&
         (start.json?.verifyUrl ?? '').includes('/link?code=') &&
@@ -124,7 +124,7 @@ export const pluginTests: AccountTests = {
     );
     const opened = await plug('GET', `patches/${saved.json?.id}`, undefined, key);
     check(
-      'SHARING-0011: with its key a plugin reads the account and saves to it (no bot check) and over it',
+      'SHARING-0012: with its key a plugin reads the account and saves to it (no bot check) and over it',
       me.status === 200 &&
         me.json?.user?.handle === 'nora_g' &&
         !!me.json.user.stats &&
@@ -150,7 +150,7 @@ export const pluginTests: AccountTests = {
     const apps = await plug('GET', 'me/apps', undefined, key),
       appr = await plug('POST', 'device/approve', { code: 'BCDF-GHJK', approve: true }, key);
     check(
-      "SHARING-0011: a key can't delete the account, change sign-in methods, list apps or approve a device",
+      "SHARING-0012: a key can't delete the account, change sign-in methods, list apps or approve a device",
       [del, meth, apps, appr].every((answer) => answer.status === 401 || answer.status === 403) &&
         (await plug('GET', 'me', undefined, key)).json?.user?.handle === 'nora_g',
       [del.status, meth.status, apps.status, appr.status],
@@ -159,7 +159,7 @@ export const pluginTests: AccountTests = {
     const listed = await api(nora, 'GET', 'me/apps');
     const app = listed.json?.apps?.find((each) => each.name === 'BlokDust on Mac (Logic)');
     check(
-      'SHARING-0011: the website lists the plugin (its name cleaned)',
+      'SHARING-0012: the website lists the plugin (its name cleaned)',
       listed.status === 200 && !!app && !!app.lastUsed,
       listed.json,
     );
@@ -176,7 +176,7 @@ export const pluginTests: AccountTests = {
     const k2 = (await plug('POST', 'device/poll', { deviceCode: s2.json?.deviceCode })).json?.key;
     const so = await plug('POST', 'auth/logout', {}, k2);
     check(
-      'SHARING-0011: a plugin signs itself out (its key goes)',
+      'SHARING-0012: a plugin signs itself out (its key goes)',
       !!k2 && so.status === 200 && (await plug('GET', 'me', undefined, k2)).json?.user === null,
       so,
     );
@@ -197,13 +197,13 @@ export const pluginTests: AccountTests = {
     );
     const link = await fetch(`${base}/link?code=${code}`, { redirect: 'manual' });
     check(
-      'SHARING-0011: /link?code= opens the app at the code',
+      'SHARING-0012: /link?code= opens the app at the code',
       link.status === 302 && new URL(locationOf(link)).searchParams.get('link') === code,
       link.headers.get('location'),
     );
     await nora.ctx.close();
   },
-  /** SHARING-0011 in the apps: the plugin's code, APPROVE on the website, the key, OPEN
+  /** SHARING-0012 in the apps: the plugin's code, APPROVE on the website, the key, OPEN
    * and SAVE to the account, its row in SIGN-IN METHODS, and SIGN OUT dropping the key. */
   async 'plugin-sign-in'() {
     const pia = await device();
@@ -276,7 +276,7 @@ export const pluginTests: AccountTests = {
       () => window.__bd_probe.scene.SettingsPanel.MenuItems.at(3)?.Name,
     );
     check(
-      "SHARING-0011: the plugin's Settings has SIGN IN (after ABOUT), with SIGN IN WITH YOUR BROWSER only",
+      "SHARING-0012: the plugin's Settings has SIGN IN (after ABOUT), with SIGN IN WITH YOUR BROWSER only",
       JSON.stringify(ways) === '[true,false,false]' && /sign in/i.test(tab ?? ''),
       { ways, tab },
     );
@@ -430,7 +430,7 @@ export const pluginTests: AccountTests = {
     await pia.page.waitForTimeout(200);
     await pia.page.screenshot({ path: `${OUT}/website-apps.png` });
     check(
-      'SHARING-0011: SIGN-IN METHODS lists the plugin signed in',
+      'SHARING-0012: SIGN-IN METHODS lists the plugin signed in',
       apps.includes('BlokDust on Mac (Logic Pro)'),
       apps,
     );

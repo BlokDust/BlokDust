@@ -40,6 +40,7 @@ export const server = await startLocal({
     APPLE_PRIVATE_KEY: mocks.appleKey,
     APPLE_AUTH_URL: `${mocks.url}/apple/auth`,
     APPLE_TOKEN_URL: `${mocks.url}/apple/token`,
+    APPLE_REVOKE_URL: `${mocks.url}/apple/revoke`,
   },
 });
 export const base = server.url.replace('127.0.0.1', 'localhost');
@@ -204,6 +205,7 @@ export async function googleAccount(device: Device, user: string, handle: string
     await device.page
       .waitForFunction(
         () =>
+          '__bd_probe' in window &&
           (window.__bd_probe.scene.SettingsPanel as AppSettingsPanel).accountPage.View === 'name',
         null,
         { timeout: 20000 },
