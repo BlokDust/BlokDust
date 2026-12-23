@@ -148,3 +148,18 @@ fn spec_audio_wavetable_r5_position_changes_every_table() {
         assert!(apart / first.len() as f64 > 0.05, "table {table}");
     }
 }
+
+#[test]
+fn absurd_pitches_read_inside_the_tables() {
+    let bank = TableBank::new(RATE as f64);
+    for hz in [1e9, 1e30, f64::MAX, f64::INFINITY, f64::NAN] {
+        let mut oscillator = TableOscillator::default();
+        oscillator.set_table(0);
+        oscillator.set_frequency(hz, &bank, RATE as f64);
+        for cents in [0.0, 1200.0, 1e9] {
+            for _ in 0..256 {
+                oscillator.next_detuned(cents, &bank);
+            }
+        }
+    }
+}
