@@ -2,6 +2,7 @@
 #   powershell -ExecutionPolicy Bypass -File C:\blokdust\tools\win-vm\engine-check.ps1
 # Prints "RENDER <fixture> <json>" lines that `pnpm bd win engine` compares with tests/golden/expected.
 $ErrorActionPreference = 'Stop'
+$env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
 Set-Location C:\blokdust
 $build = 'C:\blokdust-build\engine'
 cmake -S . -B $build -A x64 -DBLOKDUST_BUILD_TESTS=ON -DBLOKDUST_BUILD_TOOLS=ON | Out-Null
