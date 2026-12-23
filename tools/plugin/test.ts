@@ -3,6 +3,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { FX_VST3, HOST, VST3 } from './paths.ts';
 import { build } from './build.ts';
 import { validate } from './validate.ts';
@@ -46,8 +47,8 @@ function rawMidi(fixture: string): string[] {
 }
 
 /** A host self-test (`--selftest-…`): its answer, or none. */
-function selfTest(flag: string) {
-  const result = spawnSync(HOST, [flag], { encoding: 'utf8' });
+function selfTest(flag: string, ...args: string[]) {
+  const result = spawnSync(HOST, [flag, ...args], { encoding: 'utf8' });
   let answer: SelfTest = {};
   try {
     answer = lastJsonLine(result.stdout) as SelfTest;
@@ -56,6 +57,9 @@ function selfTest(flag: string) {
   }
   return { answer, stderr: result.stderr };
 }
+
+/** 20 s of a sine as a VBR MP3, like a Freesound preview. */
+const PREVIEW_MP3 = 'tests/audio/fixtures/files/preview-vbr.mp3';
 
 export function test() {
   build();
@@ -418,6 +422,19 @@ export function test() {
     const { answer, stderr } = selfTest('--selftest-stages');
     renders.push({
       case: 'Stage worlds: edits inside reach their own world',
+      ok: answer.ok === true,
+      audioHash: JSON.stringify(answer.checks ?? stderr),
+      expected: 'all checks true',
+    });
+  }
+  // The sample search's preview: an MP3 decoded as it streams in, its start unchanged.
+  {
+    const { answer, stderr } = selfTest(
+      '--selftest-preview',
+      pathToFileURL(resolve(PREVIEW_MP3)).href,
+    );
+    renders.push({
+      case: 'preview: an MP3 decodes as it streams',
       ok: answer.ok === true,
       audioHash: JSON.stringify(answer.checks ?? stderr),
       expected: 'all checks true',

@@ -205,8 +205,18 @@ export async function startMockServices(): Promise<MockServices> {
       return send(401, { detail: 'bad token' });
     if (requestUrl.pathname === '/apiv2/search/text/') {
       const query = (requestUrl.searchParams.get('query') ?? '').toLowerCase();
-      const results = query.includes('nothing') ? [] : MOCK_SOUNDS.map(sound);
-      return send(200, { count: results.length, results });
+      const page = Number(requestUrl.searchParams.get('page') ?? 1);
+      const all = query.includes('nothing') ? [] : MOCK_SOUNDS.map(sound);
+      if (!query.includes('pages')) return send(200, { count: all.length, results: all });
+      const results = all.map((one) => ({ ...one, id: one.id + page * 1000 }));
+      return send(200, {
+        count: all.length * 3,
+        results,
+        next:
+          page < 3 || query.includes('endless')
+            ? `${base}/apiv2/search/text/?page=${page + 1}`
+            : null,
+      });
     }
     const one = /^\/apiv2\/sounds\/(\d+)\/$/.exec(requestUrl.pathname);
     if (one) {

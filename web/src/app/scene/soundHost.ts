@@ -9,6 +9,7 @@ import { juce } from '../boot/page.ts';
 import { atStage } from '../model/engineLink.ts';
 import { model } from '../model/patchModel.ts';
 import { downloadRecording, toggleRecording } from '../samples/recorder.ts';
+import { previewSound, stopPreview } from '../samples/preview.ts';
 import { generateSample, soundMade } from '../samples/sampleGen.ts';
 import { useSample } from '../samples/useSample.ts';
 import {
@@ -24,6 +25,8 @@ import type { SceneHostPart } from './hostParts.ts';
 type SoundHost = SceneHostPart<
   | 'loadSample'
   | 'searchSamples'
+  | 'previewSound'
+  | 'stopPreview'
   | 'loadFreesound'
   | 'reverseSample'
   | 'setText'
@@ -67,7 +70,9 @@ const setSound: SoundHost['setSound'] = (id, soundNumber, make) => {
 export function soundHost(): SoundHost {
   return {
     loadSample: (id) => void pickSample(id),
-    searchSamples: (query, maxSeconds) => searchFreesound(query, maxSeconds),
+    searchSamples: (query, maxSeconds, page) => searchFreesound(query, maxSeconds, page),
+    previewSound,
+    stopPreview,
     loadFreesound,
     reverseSample: (id, on) => {
       reverseSample(id, on);

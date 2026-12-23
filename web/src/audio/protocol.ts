@@ -22,6 +22,17 @@ export type ToWorklet =
       sampleRate: number;
       /** Inside this Stage block. */ stage?: number;
     }
+  /** The sample search's preview: room for its audio, then its decoded frames as they arrive.
+   * Snapshots carry `ticket` from then on; a stop carries the ticket that ended (0: none). */
+  | { type: 'preview'; ticket: number; capacity: number; sampleRate: number; stereo: boolean }
+  | {
+      type: 'previewData';
+      offset: number;
+      left: Float32Array;
+      right?: Float32Array;
+      complete: boolean;
+    }
+  | { type: 'previewStop'; ticket: number }
   /** v1 Recorder (RecorderJS on the master output): start / stop capturing the engine's output. */
   | { type: 'record'; on: boolean }
   /** Snapshots come from this Stage block's inner world; 0: the outer world. */
@@ -44,6 +55,9 @@ export interface Snapshot {
   /** Live readouts for open panels, packed [blockId, v0, v1, v2, v3]* (Engine::monitors: a
    * Compressor's level and gain reduction, …). */
   monitors?: Float32Array;
+  /** The sample search's preview: [state (0 idle, 1 waiting for audio, 2 playing), seconds,
+   * ticket]. */
+  preview?: [number, number, number];
   /** UI-relevant events since the previous snapshot. */
   events: EngineEvent[];
   /** Particles emitted since the previous snapshot, however they were fired (Settings › ACCOUNT's

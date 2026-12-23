@@ -4,7 +4,7 @@ import type { BlockDef } from '../../generated/blocks.gen.ts';
 import { App, PLUGIN_LABELS, Point, sceneIfMade } from '../shim.ts';
 import { FORMS } from '../ported/BlockForms';
 import { SoundCloudTrack } from '../ported/Core/Audio/SoundCloud/SoundcloudTrack';
-import type { FreesoundSound } from '../../patch/samples.ts';
+import type { FreesoundPage, FreesoundSound } from '../../patch/samples.ts';
 import { filterForm } from '../filterPanel.ts';
 import { newBlockForm } from '../newBlocks/forms.ts';
 import { convertSetting, settingRefreshes } from '../newBlocks/formRows.ts';
@@ -34,6 +34,16 @@ const MAX_TRACK: Partial<Record<string, TrackLengthKey>> = {
 };
 /** A search result: v1's track with the Freesound sound it came from. */
 export type FoundTrack = SoundCloudTrack & { Sound: FreesoundSound };
+/** v1 SoundCloudTrack shortens and capitalises titles and users as v1 showed them; v2 adds each
+ * sound's length ("By User · 0:07"). */
+function foundTrack(result: FreesoundSound): FoundTrack {
+  const track: FoundTrack = Object.assign(
+    new SoundCloudTrack(result.name, result.username, `freesound:${result.id}`, result.url),
+    { Sound: result },
+  );
+  track.User = `${track.User} · ${formatLength(result.duration)}`;
+  return track;
+}
 /** Step sliders (tempo sync): the slider setting, its steps and the param they set in beats. */
 const STEP_SETTINGS: Partial<Record<string, { steps: BeatStep[]; param: string }>> = {
   turnIndex: { steps: SIGNED_TURNS, param: 'turnBeats' },
@@ -133,42 +143,69 @@ export class V1Block {
     return this.OptionsForm;
   }
 
-  // ---- v1 sampler search (the ported SoundcloudPanel drives these), on Freesound ----
-  SearchResults: SoundCloudTrack[] = [];
+  // ---- v1 sampler search (the sample panel drives these), on Freesound ----
+  SearchResults: FoundTrack[] = [];
   Searching = false;
   SearchString = '';
   ResultsPage = 1;
+  /** The sample panel's list, scrolled (device px), kept while the panel is closed. */
+  ResultsScroll = 0;
+  /** Freesound has another page of results for this search. */
+  SearchMore = false;
   private searchSeq = 0;
+  private searchPage = 1;
+  private get maxTrackSeconds(): number {
+    const lengthKey = MAX_TRACK[this.def.v1Type ?? ''];
+    return lengthKey ? App.Config[lengthKey] : DEFAULT_MAX_TRACK_SECONDS;
+  }
   Search(query: string): void {
     this.Searching = true;
     App.MainScene.OptionsPanel.Animating = true;
     this.ResultsPage = 1;
+    this.ResultsScroll = 0;
     this.SearchResults = [];
+    this.SearchMore = false;
+    this.searchPage = 1;
     const seq = ++this.searchSeq;
-    const lengthKey = MAX_TRACK[this.def.v1Type ?? ''];
-    const max = lengthKey ? App.Config[lengthKey] : DEFAULT_MAX_TRACK_SECONDS;
-    App.MainScene.host.searchSamples(query, max).then(
-      (results: FreesoundSound[]) => {
-        if (seq === this.searchSeq) this.SetSearchResults(results);
+    App.MainScene.host.searchSamples(query, this.maxTrackSeconds, 1).then(
+      ({ results, more }: FreesoundPage) => {
+        if (seq === this.searchSeq) this.SetSearchResults(results, more);
       },
       () => {
-        if (seq === this.searchSeq) this.SetSearchResults([]);
+        if (seq === this.searchSeq) this.SetSearchResults([], false);
       },
     );
   }
-  /** v1 SoundCloudTrack shortens and capitalises titles and users as v1 showed them; v2 adds each
-   * sound's length ("By User · 0:07"). */
-  SetSearchResults(results: FreesoundSound[]): void {
+  /** The next page of results onto the end of the list. */
+  SearchNext(): void {
+    if (!this.SearchMore || this.Searching) return;
+    this.Searching = true;
+    const seq = this.searchSeq,
+      page = this.searchPage + 1;
+    App.MainScene.host.searchSamples(this.SearchString, this.maxTrackSeconds, page).then(
+      ({ results, more }: FreesoundPage) => {
+        if (seq !== this.searchSeq) return;
+        const shown = new Set(this.SearchResults.map((track) => track.Sound.id));
+        this.SearchResults = [
+          ...this.SearchResults,
+          ...results.filter((result) => !shown.has(result.id)).map(foundTrack),
+        ];
+        this.SearchMore = more;
+        this.searchPage = page;
+        this.Searching = false;
+      },
+      () => {
+        if (seq !== this.searchSeq) return;
+        this.SearchMore = false;
+        this.Searching = false;
+      },
+    );
+  }
+  SetSearchResults(results: FreesoundSound[], more = false): void {
     this.Searching = false;
     App.MainScene.OptionsPanel.Animating = false;
-    this.SearchResults = results.map((result) => {
-      const track: FoundTrack = Object.assign(
-        new SoundCloudTrack(result.name, result.username, `freesound:${result.id}`, result.url),
-        { Sound: result },
-      );
-      track.User = `${track.User} · ${formatLength(result.duration)}`;
-      return track;
-    });
+    this.SearchResults = results.map(foundTrack);
+    this.SearchMore = more;
   }
   /** v1 Sample.LoadTrack: show the new track at once, then the app fetches and decodes it. */
   LoadTrack(track: FoundTrack): void {

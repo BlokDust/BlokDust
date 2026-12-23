@@ -30,13 +30,18 @@
 #include "blokdust/test_signal.hpp"
 #include "host_editor.h"
 
-int selftestPatches();  // selftest_patches.cpp
-int selftestStages();   // selftest_stages.cpp
+int selftestPatches();                         // selftest_patches.cpp
+int selftestStages();                          // selftest_stages.cpp
+int selftestPreview(const juce::String& url);  // selftest_preview.cpp
 
 // NOLINTNEXTLINE(bugprone-exception-escape): a test tool; an exception ends the run
 int main(int argc, char** argv) {
   if (argc >= 2 && juce::String(argv[1]) == "--selftest-stages")
     return selftestStages();
+  if (argc >= 2 && juce::String(argv[1]) == "--selftest-preview") {
+    juce::ScopedJuceInitialiser_GUI juceInit;
+    return selftestPreview(argc >= 3 ? juce::String(argv[2]) : juce::String());
+  }
   if (argc >= 2 && juce::String(argv[1]) == "--selftest-patches") {
     juce::ScopedJuceInitialiser_GUI juceInit;
     return selftestPatches();

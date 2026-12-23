@@ -92,6 +92,10 @@ function createProbe() {
       setSelection(ids);
       stage.redraw();
     },
+    /** Draw a frame now, as the frame loop does when something changed. */
+    redraw: () => {
+      stage.redraw();
+    },
     blockPoint,
     /** The stage without its UI, cropped around the blocks (or those with `focus` ids): a JPEG
      * data URL. */
