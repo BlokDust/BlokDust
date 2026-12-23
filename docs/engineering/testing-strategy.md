@@ -9,7 +9,7 @@ Everything an agent changes must be provable without a human (PROCESS-0004).
 |---|---|
 | Docs, `blocks/` | `pnpm check` (indexes, `bd docs check`, codegen); `pnpm bd v1 verify` for manifests |
 | Any code | `pnpm lint`, `pnpm bd size check` |
-| `engine/` | `pnpm engine:configure && pnpm engine:build && pnpm test:engine`; `pnpm bd render --check --configs release,dev`; `pnpm bd wasm test`, `pnpm test:worklet`; no change in sound: `pnpm bd parity check`; `engine/ffi/`: `pnpm bd ci --only miri` |
+| `engine/` | `pnpm engine:configure && pnpm engine:build && pnpm test:engine`; `pnpm bd render --check --configs release,dev`; `pnpm bd wasm test`, `pnpm test:worklet`; `pnpm bd ci --only parity,miri` (a commit line `behaviour-change: <what>` skips parity) |
 | Sound | `pnpm bd v1 audio`, `pnpm bd audio compare` (SPEC-AUDIO-V1-PARITY) |
 | Stage drawing, UI | `pnpm web:build`, then `pnpm bd visual diff --full` and `pnpm bd ui capture\|diff` |
 | `web/` | `pnpm web:build && pnpm test:web`, `pnpm test:e2e`, `pnpm test:ui-regressions` |

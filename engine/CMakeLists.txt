@@ -64,6 +64,7 @@ if(BLOKDUST_BUILD_TESTS)
     tests/test_counter.cpp
     tests/test_sound_laser.cpp
     tests/test_note_effects.cpp
+    tests/test_note_monitors.cpp
     tests/test_lfo.cpp
     tests/test_stage.cpp
     tests/test_stereo_sources.cpp

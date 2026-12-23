@@ -1,7 +1,8 @@
 //! Effects on their own, outside a patch.
 #![allow(clippy::disallowed_methods)]
 use blokdust_engine::dsp::{
-    Compressor, ConvolutionKernel, Convolver, SafetyLimit, TableBank, TableOscillator,
+    Biquad, Compressor, ConvolutionKernel, Convolver, Filter, PitchShift, SafetyLimit, TableBank,
+    TableOscillator, WavetableBank,
 };
 use blokdust_engine::rng::Pcg32;
 
@@ -162,4 +163,81 @@ fn absurd_pitches_read_inside_the_tables() {
             }
         }
     }
+}
+
+#[test]
+fn filters_centred_at_the_limits_pass_or_silence() {
+    use Filter::*;
+    let response = |filter, hz| {
+        let mut biquad = Biquad::default();
+        biquad.set(filter, hz, 1.0, 12.0, RATE as f64);
+        [1.0, 0.0, 0.0].map(|x| biquad.process(x))
+    };
+    for hz in [0.0, RATE as f64 / 2.0, RATE as f64] {
+        for filter in [Notch, Allpass, Peaking] {
+            assert_eq!(response(filter, hz), [1.0, 0.0, 0.0], "{filter:?} at {hz} Hz");
+        }
+        assert_eq!(response(Bandpass, hz), [0.0; 3], "bandpass at {hz} Hz");
+    }
+}
+
+fn pitch_shifted(semitones: f64, input: impl Fn(usize) -> f32) -> Vec<f32> {
+    let bank = WavetableBank::new(RATE as f64).expect("memory");
+    let mut memory = vec![0.0; 4 << 13];
+    let mut shift = PitchShift::default();
+    shift.configure(semitones, 1.0, RATE as f64, true);
+    let mut left: Vec<f32> = (0..RATE).map(input).collect();
+    let mut right = left.clone();
+    shift.process(&mut memory, &mut left, &mut right, &bank);
+    left
+}
+
+#[test]
+fn a_pitch_shift_of_nothing_only_delays() {
+    const DELAY: usize = 2400;
+    let sine = |i: usize| (std::f64::consts::TAU * 440.0 * i as f64 / RATE as f64).sin() as f32;
+    let out = pitch_shifted(0.0, sine);
+    let worst = (DELAY..RATE).map(|i| (out[i] - sine(i - DELAY)).abs()).fold(0.0, f32::max);
+    assert!(worst < 1e-3, "off by {worst}");
+}
+
+/// A pitch shift's two taps sweep half a cycle apart, so what it does repeats every half cycle.
+#[test]
+fn pitch_shift_taps_take_turns_as_equals() {
+    const SETTLED: usize = 6000;
+    for (semitones, half_cycles) in [(12.0, 2000), (-11.0, 4000)] {
+        let level = pitch_shifted(semitones, |_| 1.0);
+        let ramp = pitch_shifted(semitones, |i| i as f32 / RATE as f32);
+        let delay = |i: usize| i as f64 * f64::from(level[i]) - RATE as f64 * f64::from(ramp[i]);
+        let delays: Vec<f64> = (SETTLED..RATE).map(delay).collect();
+        let worst = delays[half_cycles..].iter().zip(&delays).map(|(a, b)| (a - b).abs());
+        let worst = worst.fold(0.0, f64::max);
+        let (low, high) =
+            delays.iter().fold((f64::MAX, 0.0), |(low, high), &d| (d.min(low), d.max(high)));
+        assert!(high - low > 1000.0, "{semitones} semitones sweeps {low} to {high}");
+        assert!(worst < 0.1, "{semitones} semitones: {worst} samples apart");
+    }
+}
+
+/// How loud a harmonic of a table's cycle is, next to another.
+fn harmonic_ratio(table: i32, position: f64, harmonic: usize, reference: usize) -> f64 {
+    const POINTS: usize = 2048;
+    let cycle = TableBank::picture(table, position, POINTS, 1.0).expect("memory");
+    let level = |harmonic: usize| {
+        let angle = |i: usize| std::f64::consts::TAU * (harmonic * i) as f64 / POINTS as f64;
+        let sum = |wave: fn(f64) -> f64| -> f64 {
+            cycle.iter().enumerate().map(|(i, &x)| f64::from(x) * wave(angle(i))).sum()
+        };
+        sum(f64::sin).hypot(sum(f64::cos))
+    };
+    level(harmonic) / level(reference)
+}
+
+#[test]
+fn a_soft_rub_of_the_glass_rings_less_than_a_strike() {
+    const GLASS: i32 = 2;
+    let note = TableBank::period(GLASS) as usize;
+    let overtone = (2.71 * note as f64).round() as usize;
+    let [rubbed, struck] = [0.0, 1.0].map(|p| harmonic_ratio(GLASS, p, overtone, note));
+    assert!((rubbed - 0.075).abs() < 0.01 && (struck - 0.5).abs() < 0.01, "{rubbed} {struck}");
 }

@@ -57,4 +57,4 @@ Run `pnpm bd privacy check` before committing and `pnpm bd privacy history` befo
 ## Conventions
 - Node ≥ 24, pnpm. Tools are TS run directly by Node (no build); stdout = JSON, stderr = logs.
 - No panics or allocation on the audio thread.
-- Commits: imperative subject; reference change/spec IDs (commits, not code, carry change IDs); `golden-update:` / `visual-reference:` lines when updating references.
+- Commits: imperative subject; reference change/spec IDs (commits, not code, carry change IDs); `golden-update:`, `visual-reference:`, `behaviour-change:` lines when those change.

@@ -1,9 +1,9 @@
 use crate::guard;
 use blokdust_engine::host_audio::StreamedAudio;
-use blokdust_engine::preview::{Arrival, Preview, PreviewSource};
+use blokdust_engine::preview::{Arrived, Preview, PreviewSource, arrived};
 use blokdust_engine::test_signal;
 use std::slice;
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32};
 
 #[unsafe(no_mangle)]
 pub extern "C" fn bde_preview_create() -> Box<Preview> {
@@ -50,13 +50,10 @@ pub unsafe extern "C" fn bde_preview_mix(
     if frames == 0 {
         return;
     }
-    let arrival = Arrival::default();
-    if let (Some(ready), Some(complete)) = (ready, complete) {
-        // `complete` first, as in `Arrival::arrived`.
-        let complete = complete.load(Ordering::Acquire);
-        arrival.ready.store(ready.load(Ordering::Acquire), Ordering::Relaxed);
-        arrival.complete.store(complete, Ordering::Relaxed);
-    }
+    let arrived = match (ready, complete) {
+        (Some(ready), Some(complete)) => arrived(ready, complete),
+        _ => Arrived::default(),
+    };
     // SAFETY: this function's own contract.
     let (left, right) = unsafe {
         (
@@ -64,7 +61,7 @@ pub unsafe extern "C" fn bde_preview_mix(
             slice::from_raw_parts_mut(right, frames as usize),
         )
     };
-    guard((), || preview.mix(&arrival, left, right, output_rate, gain));
+    guard((), || preview.mix(arrived, left, right, output_rate, gain));
 }
 
 #[unsafe(no_mangle)]

@@ -42,7 +42,7 @@ pub extern "C" fn bd_preview_mix(host: &mut Host, frames: i32) {
     let n = frame_count(frames);
     let (rate, gain) = (host.sample_rate.into(), host.tree.root().master_gain());
     let (left, right) = (&mut host.left[..n], &mut host.right[..n]);
-    host.preview.mix(&host.arrival, left, right, rate, gain);
+    host.preview.mix(host.arrival.arrived(), left, right, rate, gain);
 }
 
 #[unsafe(no_mangle)]

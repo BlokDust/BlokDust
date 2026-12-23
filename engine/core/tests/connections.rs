@@ -198,3 +198,39 @@ fn r4a_relink_replays_a_saved_connection_order() {
     world.tick();
     assert_eq!(world.chain_of(1), [1, 3, 2]);
 }
+
+#[test]
+fn r4a_connections_are_listed_oldest_first() {
+    let mut world = World::new();
+    world.push(Command::add(1, BlockType::SourceTone, 0.0, 0.0));
+    world.push(Command::add(2, BlockType::FxBitCrusher, 40.0, 0.0));
+    world.push(Command::add(3, BlockType::FxStereoDelay, 80.0, 0.0));
+    let mut moved = |id, x| {
+        world.push(Command::move_to(id, x, 0.0));
+        world.tick();
+        let mut pairs = [[0; 2]; 8];
+        let count = world.engine.connections(&mut pairs);
+        pairs[..count].to_vec()
+    };
+    assert_eq!(moved(3, -3.0), [[1, 3]]);
+    assert_eq!(moved(2, 3.0), [[1, 3], [1, 2]]);
+    assert_eq!(moved(3, 80.0), [[1, 2]]);
+    assert_eq!(moved(3, -3.0), [[1, 2], [1, 3]]);
+    assert_eq!(world.engine.connections(&mut [[0; 2]; 1]), 1);
+}
+
+#[test]
+fn r5_a_move_is_a_change_only_if_a_connection_is() {
+    let mut world = World::new();
+    world.push(Command::add(1, BlockType::SourceTone, 0.0, 0.0));
+    world.push(Command::add(2, BlockType::FxFilter, 3.0, 0.0));
+    world.tick();
+    let mut graph = ConnectionGraph::rebuilt(world.engine.blocks()).expect("memory");
+    let slot = world.engine.slot_of(2).expect("added");
+    let mut changed = |x| {
+        world.push(Command::move_to(2, x, 0.0));
+        world.tick();
+        graph.update_slot(world.engine.blocks(), slot)
+    };
+    assert_eq!([2.0, 40.0, 41.0, 3.0].map(&mut changed), [false, true, false, true]);
+}

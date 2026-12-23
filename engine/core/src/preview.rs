@@ -17,12 +17,26 @@ pub struct Arrival {
 }
 
 impl Arrival {
-    /// `complete` first: a host publishing its last frames in between is seen as unfinished, never
-    /// as complete with those frames missing.
-    pub fn arrived(&self) -> (bool, u32) {
-        let complete = self.complete.load(Ordering::Acquire);
-        (complete, self.ready.load(Ordering::Acquire))
+    pub fn arrived(&self) -> Arrived {
+        arrived(&self.ready, &self.complete)
     }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Arrived {
+    pub frames: u32,
+    pub complete: bool,
+}
+
+pub fn arrived(ready: &AtomicU32, complete: &AtomicBool) -> Arrived {
+    read_in_order(|| complete.load(Ordering::Acquire), || ready.load(Ordering::Acquire))
+}
+
+/// `complete` first: a host publishing its last frames in between is seen as unfinished, never as
+/// complete with those frames missing.
+fn read_in_order(complete: impl FnOnce() -> bool, frames: impl FnOnce() -> u32) -> Arrived {
+    let complete = complete();
+    Arrived { frames: frames(), complete }
 }
 
 /// Audio the host is writing. Frames below `Arrival::ready` must not change.
@@ -89,7 +103,7 @@ impl Preview {
     /// Adds the preview × `gain` to the output.
     pub fn mix(
         &mut self,
-        arrival: &Arrival,
+        arrived: Arrived,
         left: &mut [f32],
         right: &mut [f32],
         output_rate: f64,
@@ -99,9 +113,8 @@ impl Preview {
         let (usable, complete) = self.source.map_or((0, false), |source| {
             let longest = (MAX_SECONDS * source.sample_rate).floor();
             let cap = min(f64::from(source.capacity), longest) as u32;
-            let (complete, ready) = arrival.arrived();
-            let usable = ready.min(cap);
-            (usable, usable >= cap || complete)
+            let usable = arrived.frames.min(cap);
+            (usable, usable >= cap || arrived.complete)
         });
         for (l, r) in left.iter_mut().zip(right) {
             let mut out = [0.0; 2];
@@ -147,23 +160,16 @@ impl Preview {
 
 #[cfg(test)]
 mod tests {
-    use super::{Arrival, Ordering};
+    use super::{Arrived, read_in_order};
+    use std::cell::Cell;
 
     /// SPEC-SHARING-BACKEND R15a: a preview finishing between two reads keeps its last frames.
     #[test]
     fn a_complete_preview_is_never_missing_frames() {
-        for _ in 0..2000 {
-            let arrival = Arrival::default();
-            std::thread::scope(|scope| {
-                scope.spawn(|| {
-                    arrival.ready.store(200, Ordering::Release);
-                    arrival.complete.store(true, Ordering::Release);
-                });
-                while !matches!(arrival.arrived(), (true, frames) if { assert_eq!(frames, 200); true })
-                {
-                    std::hint::spin_loop();
-                }
-            });
-        }
+        let finished = Cell::new(false);
+        let read_then_finish = || finished.replace(true);
+        let frames = || if read_then_finish() { 200 } else { 100 };
+        let between = read_in_order(read_then_finish, frames);
+        assert_eq!(between, Arrived { frames: 200, complete: false });
     }
 }

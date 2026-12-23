@@ -41,6 +41,7 @@ fn pow_and_asin_match_libm() {
             assert!((dmath::pow(x, y) / x.powf(y) - 1.0).abs() < 1e-13, "{x}^{y}");
         }
     }
+    assert_eq!([1.0 / 2400.0, 0.6, 2.5].map(|y| dmath::pow(0.0, y)), [0.0; 3]);
 }
 
 #[test]

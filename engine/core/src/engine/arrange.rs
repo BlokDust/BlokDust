@@ -428,3 +428,15 @@ fn push_chord(out: &mut Notes, note: &ArrangedNote, voicing: &Voicing) {
         out.push(ArrangedNote { offset: note.offset + f64::from(offset), ..*note });
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::voice_interval;
+
+    #[test]
+    fn r10f_smooth_prefers_the_written_octave_when_another_is_as_near() {
+        // B is a semitone from both the last chord's A# and, an octave down, its C.
+        assert_eq!(voice_interval(7, 64, &[60.0, 63.0, 67.0, 70.0]), 7);
+        assert_eq!(voice_interval(7, 64, &[60.0, 63.0, 67.0]), -5);
+    }
+}
