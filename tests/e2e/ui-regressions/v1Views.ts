@@ -69,11 +69,6 @@ export interface PatchesPanelInternals {
   mainAction(): { kind: 'save' | 'video' | null; label: string; off: boolean };
 }
 
-/** The scene's private UPLOAD FILE button box (V1Scene.fileButtonRect). */
-export interface SceneFileButton {
-  fileButtonRect(): Box & { label: string };
-}
-
 type ReleaseFile = { file: string; url: string; sha256: string; bytes: number } | null;
 
 /** What Release 1 adds to v1's Settings panel for tests (v1ui/scene.ts): centres in CSS px. */

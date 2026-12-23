@@ -14,8 +14,8 @@ import { ToolTip } from '../ported/UI/ToolTip';
 import { TrashCan } from '../ported/UI/TrashCan';
 import { ZoomButtons } from '../ported/UI/ZoomButtons';
 import { StageDragger } from '../ported/UI/StageDragger';
+import { SamplePanel } from './samplePanel.ts';
 import { RecorderPanel } from '../ported/UI/RecorderPanel';
-import { SoundcloudPanel } from '../ported/UI/SoundcloudPanel';
 import { AnimationsLayer } from '../ported/UI/AnimationsLayer';
 import { MessagePanel } from '../ported/UI/MessagePanel';
 import { Tutorial } from '../ported/UI/Tutorial';
@@ -49,7 +49,7 @@ export abstract class V1ScenePanels {
   /** v1's message bar (App.Message): a timed line three quarters down the stage (SAVED, errors). */
   readonly MessagePanel = new MessagePanel();
   /** v1's sample search, searching Freesound (DATA-0005, SPEC-SHARING-BACKEND R15). */
-  readonly SoundcloudPanel = new SoundcloudPanel();
+  readonly SoundcloudPanel = new SamplePanel();
   /** Patches: opened from the header's Share slot, which reads PATCHES. */
   readonly PatchesPanel: PatchesPanel;
   protected pointer = new Point();

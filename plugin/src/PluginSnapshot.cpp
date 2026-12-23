@@ -73,6 +73,9 @@ void BlokDustProcessor::publishSnapshot() noexcept {
         snap.monitors[i * 5 + 1 + k] = mon[i].v[k];
     }
   }
+  snap.previewState = static_cast<int>(preview_.state());
+  snap.previewSeconds = static_cast<float>(preview_.seconds());
+  snap.previewTicket = previewTicket_.load();
   snap.rms = levelCount_ > 0 ? static_cast<float>(std::sqrt(levelSumSq_ / levelCount_)) : 0.0f;
   levelSumSq_ = 0;
   levelCount_ = 0;

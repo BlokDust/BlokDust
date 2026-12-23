@@ -111,7 +111,10 @@ export const soundSourcesTests: Record<string, RegressionTest> = {
         url: `https://freesound.org/s/${id}/`,
       });
       scene.host.searchSamples = () =>
-        Promise.resolve([sound(1, 'Short hit', 'alice', 0.4), sound(2, 'Long pad', 'bob', 65.2)]);
+        Promise.resolve({
+          results: [sound(1, 'Short hit', 'alice', 0.4), sound(2, 'Long pad', 'bob', 65.2)],
+          more: false,
+        });
       (scene.OptionsPanel.SelectedBlock as V1BlockView).SearchString = 'pad';
       scene.SoundcloudPanel.OpenPanel();
       scene.SoundcloudPanel.Submit();

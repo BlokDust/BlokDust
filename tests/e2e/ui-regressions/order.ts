@@ -157,4 +157,12 @@ export const ORDER = [
   'about-guide-links',
   'plugin-update-notice',
   'plugin-update-about',
+  'sample-search-previews',
+  'sample-preview-not-recorded',
+  'sample-search-phone',
+  'sample-search-wheel-redraws',
+  'sample-preview-end-clears-row',
+  'sample-preview-no-memory-clears-row',
+  'sample-preview-download-capped',
+  'sample-preview-refuses-other-hosts',
 ];

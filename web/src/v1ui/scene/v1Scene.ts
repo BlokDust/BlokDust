@@ -202,7 +202,7 @@ export class V1Scene extends V1ScenePointer {
       this.AnimationsLayer.ActiveBlocks.length > 0 ||
       (this.OptionsPanel.Scale === 1 && this.OptionsPanel.Animating) ||
       shareSaving(this.SharePanel) ||
-      (this.SoundcloudPanel.Open && !!this.OptionsPanel.SelectedBlock?.Searching) ||
+      (this.SoundcloudPanel.Open && this.SoundcloudPanel.animating) ||
       (this.PatchesPanel.Open && this.PatchesPanel.animating) ||
       (this.SettingsPanel.Open && !!appSettings(this.SettingsPanel).accountPage?.animating);
     // Playback lines move every frame while shown (and once more to clear them when it stops).
@@ -266,11 +266,6 @@ export class V1Scene extends V1ScenePointer {
         this.drawPower();
         this.Ctx.restore();
       }
-    }
-    if (this.SoundcloudPanel.Open) {
-      this.Ctx.save();
-      this.drawFileButton();
-      this.Ctx.restore();
     }
     if (this.splash && !this.splash.IsTransitionFinished) {
       this.Ctx.save();

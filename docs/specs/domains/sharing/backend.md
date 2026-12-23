@@ -4,13 +4,12 @@ title: Sharing backend, embeds and sample references
 status: active
 domain: sharing
 adrs: [SHARING-0001, SHARING-0002, SHARING-0004, DATA-0005, SHARING-0008]
-updated: 2026-11-26
+updated: 2026-12-20
 ---
 # Sharing backend, embeds and sample references
 
 ## Purpose
-Saving and sharing patches the way v1 did (short `?c=<id>` links, SAVE over the same link and SAVE AS a new one) on
-Cloudflare (SHARING-0001). Shared patches play where they are posted (SHARING-0002), and samples travel as
+Saving and sharing patches the way v1 did, on Cloudflare (SHARING-0001). Shared patches play where they are posted (SHARING-0002), and samples travel as
 references, never as audio (DATA-0005).
 
 ## Requirements
@@ -52,8 +51,7 @@ references, never as audio (DATA-0005).
     BlokDust is: "Build instruments, create sounds and make self-playing musical worlds by connecting blocks.
     Available on the web, standalone and as VST3, AU and AUv3 plugins."
   - The image is the share card the app draws when saving: the stage cropped around its blocks, with the title (and
-    "— by <handle>") bottom left and a dimmed "BLOKDUST" bottom right, in v1's Dosis and the
-    theme's text colour. Untitled patches show the mark alone.
+    "— by <handle>") bottom left and a dimmed "BLOKDUST" bottom right. Untitled patches show the mark alone.
 - **R9a.** The site's name is **BlokDust 2** (`og:site_name`, oEmbed `provider_name`, page titles), to tell it apart
   from v1's old domain. `/` and `/index.html` without a patch are titled "BlokDust 2 | Build instruments and
   self-playing music" and MUST carry `<link rel="canonical">` to the site root, the R9 description, the guide's
@@ -83,17 +81,19 @@ references, never as audio (DATA-0005).
   - A file whose fingerprint differs from the reference is accepted, and its reference is updated.
 - **R14.** SAVE / SHARE warns when the patch is not portable (it has `file` samples or a Recorder), as v1 warned
   about Recorders.
-- **R15.** The sample panel is v1's SoundcloudPanel, ported verbatim and searching Freesound: random first search,
-  v1's pages, search box, randomise, close. A "your file" button opens the file picker, and audio files dropped on a
-  sampler block load into it. The options panel credits a Freesound sound ("By <user>"), and its reference keeps the
-  licence and URL.
+- **R15.** The sample panel is v1's SoundcloudPanel searching Freesound: random first search, search box, randomise,
+  close. Results scroll as one list that loads more near its end (owner); on a phone it fills the screen. A row's ∨
+  loads its sound; UPLOAD FILE opens the file picker; audio dropped on a sampler loads into it. The options panel
+  credits a Freesound sound ("By <user>").
+- **R15a.** Pressing a row previews its sound; pressing it again, another row, a search or close stops it. A diamond
+  spins right of its text until it plays, then the row fills with progress. The preview (owner) streams only the
+  sound's start, plays in the engine at master volume, and is never recorded, rendered or in a video.
 
-- **R16.** While a sampler's audio downloads or decodes, v1's loading animation (AnimationsLayer: a spinning diamond
-  in a bubble beside the block) shows. The previous sound keeps playing until the new one is ready. The Convolver uses
+- **R16.** While a sampler's audio downloads or decodes, v1's loading animation (a spinning diamond beside
+  the block) shows. The previous sound keeps playing until the new one is ready. The Convolver uses
   only the start of an impulse response, so it requests just that part of a Freesound preview (an HTTP Range).
-  Audio is fetched by the browser and kept in memory only; it never passes through or onto our servers.
-- **R17.** A newly loaded sample resets its region as v1's Sample.SetBuffers does, and the region is saved in the patch and sent to the engine, so looping plays what the panel
-  shows. Reverse flips the waveform at once and mirrors the start, end and loop points (owner request; v1 kept the
+- **R17.** A newly loaded sample resets its region as v1's Sample.SetBuffers does; the region is saved, and looping
+  plays what the panel shows. Reverse flips the waveform at once and mirrors the start, end and loop points (owner request; v1 kept the
   numbers, which selected different audio). The engine restarts sounding voices on reverse, as v1's
   RetriggerActiveVoices did.
 
@@ -124,6 +124,6 @@ v1 `SaveCommandHandler`, `SaveAsCommandHandler`, `SharePanel`, `AddressBarManage
 replaces SoundCloud; embeds and oEmbed are new (SHARING-0002).
 
 ## Verification
-`pnpm test:sharing` (local Worker, test Turnstile key, Freesound and siteverify mocks), `pnpm test:ui-regressions`,
+`pnpm test:sharing`, `pnpm test:ui-regressions`,
 engine tests and `pnpm bd ui diff` cite these IDs. `pnpm bd server smoke --env staging` runs the sharing suite on the
-deployed Worker with real Turnstile and Freesound.
+deployed Worker.

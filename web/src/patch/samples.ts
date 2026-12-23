@@ -55,15 +55,23 @@ export const PUBLIC_SITE = PLUGIN_SITE;
 const api = apiUrl;
 
 // ---- Freesound ----
+export interface FreesoundPage {
+  results: FreesoundSound[];
+  more: boolean;
+}
 export async function searchFreesound(
   query: string,
   maxSeconds: number,
-): Promise<FreesoundSound[]> {
+  page = 1,
+): Promise<FreesoundPage> {
   const response = await fetch(
-    api(`freesound/search?q=${encodeURIComponent(query)}&max=${Math.round(maxSeconds)}`),
+    api(
+      `freesound/search?q=${encodeURIComponent(query)}&max=${Math.round(maxSeconds)}&page=${page}`,
+    ),
   );
   if (!response.ok) throw new Error(`search failed (${response.status})`);
-  return ((await response.json()) as { results: FreesoundSound[] }).results;
+  const found = (await response.json()) as { results: FreesoundSound[]; more?: boolean };
+  return { results: found.results, more: !!found.more };
 }
 
 /** The sound's audio, straight from Freesound's CDN: its saved preview, else a fresh lookup. With

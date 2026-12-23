@@ -9,3 +9,4 @@
 | [AUDIO-0002](AUDIO-0002-note-effects-act-before-a-source-plays.md) | Note effects act before a source plays | **accepted** | 2026-11-13 | audio, notes, post-2-0 |
 | [AUDIO-0003](AUDIO-0003-lfos-modulate-one-param-and-add-up.md) | LFOs modulate one param and add up | **accepted** | 2026-11-13 | audio, modulation, post-2-0 |
 | [AUDIO-0004](AUDIO-0004-wavetable-block-with-built-in-tables.md) | Wavetable block with built-in tables | **accepted** | 2026-11-17 | audio, source, post-2-0 |
+| [AUDIO-0005](AUDIO-0005-sample-previews-play-in-the-engine-outside-the.md) | Sample previews play in the engine, outside the patch | **accepted** | 2026-12-20 | audio, samples, freesound, plugin |

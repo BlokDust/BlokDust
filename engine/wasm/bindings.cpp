@@ -6,6 +6,7 @@
 #include <new>
 
 #include "blokdust/engine.hpp"
+#include "blokdust/preview.hpp"
 #include "blokdust/test_signal.hpp"
 
 using namespace blokdust;
@@ -34,6 +35,8 @@ struct Host {
   // outer world).
   std::map<std::uint32_t, std::unique_ptr<Engine>> children;
   std::uint32_t view = 0;
+  Preview preview;
+  PreviewSource previewSource;
   int sampleRate = 48000;
   std::uint64_t seed = 1;
 };
@@ -303,6 +306,40 @@ void bd_table_picture(float* out, int table, double position, int n, double cycl
 /// table.
 BD_EXPORT(bd_table_period) int bd_table_period(int table) {
   return blokdust::dsp::TableBank::period(table);
+}
+// The sample search's preview: the host allocates `capacity` frames (bd_alloc), plays them,
+// then writes decoded audio in and marks how much is ready as it arrives.
+BD_EXPORT(bd_preview_play)
+void bd_preview_play(Host* h, float* left, float* right, std::uint32_t capacity,
+                     double sampleRate) {
+  h->preview.play(nullptr);
+  h->previewSource.left = left;
+  h->previewSource.right = right;
+  h->previewSource.capacity = capacity;
+  h->previewSource.sampleRate = sampleRate;
+  h->previewSource.ready.store(0);
+  h->previewSource.complete.store(false);
+  h->preview.play(&h->previewSource);
+}
+BD_EXPORT(bd_preview_ready) void bd_preview_ready(Host* h, std::uint32_t frames, int complete) {
+  h->previewSource.ready.store(frames);
+  h->previewSource.complete.store(complete != 0);
+}
+BD_EXPORT(bd_preview_stop) void bd_preview_stop(Host* h) {
+  h->preview.play(nullptr);
+}
+/// Adds the preview to the last bd_process output, at the master volume.
+BD_EXPORT(bd_preview_mix) void bd_preview_mix(Host* h, int frames) {
+  if (frames > kMaxFrames)
+    frames = kMaxFrames;
+  h->preview.mix(h->left, h->right, static_cast<std::uint32_t>(frames), h->sampleRate,
+                 h->engine.masterGain());
+}
+BD_EXPORT(bd_preview_state) int bd_preview_state(Host* h) {
+  return static_cast<int>(h->preview.state());
+}
+BD_EXPORT(bd_preview_seconds) double bd_preview_seconds(Host* h) {
+  return h->preview.seconds();
 }
 BD_EXPORT(bd_alloc) float* bd_alloc(std::uint32_t floats) {
   return new (std::nothrow) float[floats];
