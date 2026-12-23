@@ -1,4 +1,4 @@
-# The Rust engine as one static library for the C++ side (ARCHITECTURE-0006): target `blokdust_native`.
+# Target `blokdust_native`: the Rust engine as a static library for C++ (ARCHITECTURE-0006).
 find_program(BLOKDUST_CARGO cargo HINTS "$ENV{CARGO_HOME}/bin" "$ENV{HOME}/.cargo/bin" "$ENV{USERPROFILE}/.cargo/bin" REQUIRED)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
@@ -54,7 +54,7 @@ else()
   set(rust_library ${rust_built})
 endif()
 
-# Cargo decides what is stale. Xcode exports the device's SDKROOT, which build scripts for the host cannot link with.
+# Cargo decides what is stale. Host build scripts cannot link with the SDKROOT Xcode exports.
 add_custom_target(blokdust_cargo
   COMMAND ${CMAKE_COMMAND} -E env --unset=SDKROOT --unset=MAKEFLAGS --unset=MFLAGS ${rust_environment} CARGO_TARGET_DIR=${rust_target_dir}
     ${BLOKDUST_CARGO} build --quiet --locked --profile ${rust_profile} -p blokdust-native ${rust_targets}

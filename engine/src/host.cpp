@@ -11,7 +11,7 @@ namespace {
 [[maybe_unused]] bool layoutsMatch() {
   std::array<std::size_t, 8> sizes{};
   bde_layouts(sizes.data());
-  return sizes == std::array{sizeof(Command), sizeof(Event),  sizeof(Particle), sizeof(Beam),
+  return sizes == std::array{sizeof(Command), sizeof(Event), sizeof(Particle), sizeof(Beam),
                              sizeof(Block),   sizeof(Voice), sizeof(Playhead), sizeof(Monitor)};
 }
 

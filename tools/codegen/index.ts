@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { genCatalogueTs } from './catalogue.ts';
 import { automation } from './params.ts';
 import { describe } from './describe.ts';
-import { genRust } from './rust.ts';
+import { genRust, type BlockManifest } from './rust.ts';
 
 const require = createRequire(import.meta.url);
 const Ajv2020 = require('ajv/dist/2020').default;
@@ -259,7 +259,7 @@ function generate(): number {
 
   const outputs: [string, string][] = [
     [OUT_CPP, genCpp(manifests)],
-    [OUT_RUST, genRust(manifests, HEADER, KIND_CPP, pascal)],
+    [OUT_RUST, genRust(manifests as BlockManifest[], HEADER, KIND_CPP, pascal)],
     [OUT_TS, genTs(manifests)],
     [OUT_PALETTES_TS, genPalettesTs()],
     [OUT_CATALOGUE_TS, genCatalogueTs(manifests, HEADER)],

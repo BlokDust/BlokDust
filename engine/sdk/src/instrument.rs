@@ -1,3 +1,4 @@
+#![allow(clippy::disallowed_types)] // Loads wait for each other, never the audio thread.
 use crate::MidiEvent;
 use crate::held_midi::HeldMidi;
 use blokdust_engine::EngineConfig;

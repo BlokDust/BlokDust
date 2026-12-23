@@ -18,16 +18,13 @@
     "readability-identifier-naming": 1
   },
   "engine/include/blokdust/engine.hpp": {
-    "readability-identifier-length": 10
+    "readability-identifier-length": 3
   },
   "engine/include/blokdust/geometry.hpp": {
     "readability-identifier-length": 2
   },
   "engine/include/blokdust/hash.hpp": {
     "readability-identifier-length": 6
-  },
-  "engine/include/blokdust/mpe.hpp": {
-    "readability-identifier-length": 13
   },
   "engine/include/blokdust/spsc_queue.hpp": {
     "readability-identifier-length": 1
@@ -37,12 +34,6 @@
   },
   "engine/include/blokdust/wavetable.hpp": {
     "readability-identifier-length": 3
-  },
-  "engine/include/blokdust/world.hpp": {
-    "readability-identifier-length": 1
-  },
-  "engine/patch/src/patch_loader.cpp": {
-    "readability-identifier-length": 22
   },
   "engine/src/connections.cpp": {
     "readability-identifier-length": 10
@@ -107,16 +98,13 @@
     "readability-identifier-length": 7
   },
   "engine/tests/test_catalogue.cpp": {
-    "readability-identifier-length": 3
+    "readability-identifier-length": 2
   },
   "engine/tests/test_chance.cpp": {
     "readability-identifier-length": 5
   },
   "engine/tests/test_compressor.cpp": {
-    "readability-identifier-length": 7
-  },
-  "engine/tests/test_connections.cpp": {
-    "readability-identifier-length": 3
+    "readability-identifier-length": 2
   },
   "engine/tests/test_controllers.cpp": {
     "readability-identifier-length": 13
@@ -169,7 +157,7 @@
     "readability-identifier-length": 1
   },
   "engine/tests/test_review_fixes.cpp": {
-    "readability-identifier-length": 9
+    "readability-identifier-length": 2
   },
   "engine/tests/test_simulation.cpp": {
     "readability-identifier-length": 2
@@ -185,7 +173,7 @@
     "readability-identifier-naming": 1
   },
   "engine/tests/test_wavetable_block.cpp": {
-    "readability-identifier-length": 18
+    "readability-identifier-length": 9
   },
   "engine/tools/render/main.cpp": {
     "readability-identifier-length": 21,

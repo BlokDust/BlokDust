@@ -1,6 +1,4 @@
-// bd parity: the engine against an earlier commit's, bit for bit.
-//   pnpm bd parity check [--ref origin/main] [--seeds 500] [--first 1]
-//   pnpm bd parity bench [--ref origin/main]
+// bd parity: the engine against an earlier commit's, bit for bit (usage: tool.json).
 import { spawnSync } from 'node:child_process';
 import { buildCandidate, buildReference } from './builds.ts';
 import { benchWasm, checkWasm } from './wasm.ts';

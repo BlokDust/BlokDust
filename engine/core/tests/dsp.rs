@@ -1,4 +1,5 @@
 //! Effects on their own, outside a patch.
+#![allow(clippy::disallowed_methods)]
 use blokdust_engine::dsp::{
     Compressor, ConvolutionKernel, Convolver, SafetyLimit, TableBank, TableOscillator,
 };

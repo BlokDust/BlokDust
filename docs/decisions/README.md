@@ -10,11 +10,13 @@ Create one with `pnpm bd new adr <domain> "Title"`. Statuses: `proposed`, `accep
 
 | ID | Decision | Status | Date | Tags |
 |---|---|---|---|---|
-| [ARCHITECTURE-0001](architecture/ARCHITECTURE-0001-portable-cpp20-engine-with-no-framework-dependency.md) | Portable C++20 engine with no framework dependency | **accepted** | 2026-11-05 | engine, wasm, juce |
 | [ARCHITECTURE-0002](architecture/ARCHITECTURE-0002-the-engine-owns-the-patch-model-the-ui-is-a-view.md) | The engine owns the patch model; the UI is a view that sends commands | **accepted** | 2026-11-05 | engine, ui, plugin |
 | [ARCHITECTURE-0003](architecture/ARCHITECTURE-0003-one-typescript-ui-bundle-for-web-embed-plugin-and.md) | One TypeScript UI bundle for web, embed and plugin | **accepted** | 2026-11-05 | ui, webview, mcp |
 | [ARCHITECTURE-0004](architecture/ARCHITECTURE-0004-web-audio-wasm-engine-inside-an-audioworklet.md) | Web audio: WASM engine inside an AudioWorklet, MessagePort protocol, SharedArrayBuffer optional | **accepted** | 2026-11-05 | web, wasm, embed |
 | [ARCHITECTURE-0005](architecture/ARCHITECTURE-0005-a-versioned-c-abi-over-the-engine-for-other.md) | A versioned C ABI over the engine for other products | **accepted** | 2026-12-19 | engine, sdk, plugin |
+| [ARCHITECTURE-0006](architecture/ARCHITECTURE-0006-a-rust-engine-with-no-framework-dependency.md) | A Rust engine with no framework dependency | **accepted** | 2026-12-23 | engine, rust, wasm, juce |
+
+Replaced (in git history): ARCHITECTURE-0001 by ARCHITECTURE-0006
 
 ## [audio](audio/README.md)
 

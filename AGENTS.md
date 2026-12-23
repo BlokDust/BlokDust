@@ -7,7 +7,7 @@ BlokDust 2: a faithful, much faster rebuild of BlokDust (2015), a visual music p
 
 ## Non-negotiables
 1. **v1 parity:** same blocks, same look, same feel (SCOPE-0004). Visuals are checked against v1 screenshots (SPEC-VISUAL-V1-PARITY). Don't redesign.
-2. **Engine owns behaviour** (ARCHITECTURE-0002): connections, simulation, timing and audio live in C++ `engine/`; the UI only draws snapshots and sends commands.
+2. **Engine owns behaviour** (ARCHITECTURE-0002): connections, simulation, timing and audio live in Rust `engine/`; the UI only draws snapshots and sends commands.
 3. **Deterministic** (SIMULATION-0001): no wall-clock, no unseeded randomness, no fast-math in engine/sim code.
 4. **No audio storage** (DATA-0005): patches reference samples (user files, Freesound); never upload or embed audio on our servers.
 5. **Blocks come from manifests** (DATA-0002): edit `blocks/*.block.json`, then `pnpm bd codegen`. Never hand-edit generated files.
@@ -56,5 +56,5 @@ Run `pnpm bd privacy check` before committing and `pnpm bd privacy history` befo
 
 ## Conventions
 - Node ≥ 24, pnpm. Tools are TS run directly by Node (no build); stdout = JSON, stderr = logs.
-- C++20, no exceptions or allocation on the audio thread.
+- No panics or allocation on the audio thread.
 - Commits: imperative subject; reference change/spec IDs (commits, not code, carry change IDs); `golden-update:` / `visual-reference:` lines when updating references.

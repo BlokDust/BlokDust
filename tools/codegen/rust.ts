@@ -1,5 +1,14 @@
 // The block catalogue as Rust, for the engine crate.
-import { automation } from './params.ts';
+import { automation, type ManifestParam } from './params.ts';
+
+export interface BlockManifest {
+  id: string;
+  kind: string;
+  connection?: { catchment?: number };
+  geometry: { outline: [number, number][] };
+  params: ManifestParam[];
+  draft: boolean;
+}
 
 const PRELUDE = `
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -77,7 +86,7 @@ const constant = (key: string) =>
     .toUpperCase();
 const moduleName = (id: string) => id.replace(/[.-]/g, '_');
 
-function rustParam(param: any): string {
+function rustParam(param: ManifestParam): string {
   const numeric = typeof param.default === 'number' || typeof param.default === 'boolean';
   const ui = automation(param);
   return (
@@ -87,9 +96,9 @@ function rustParam(param: any): string {
   );
 }
 
-function rustBlock(block: any, variant: string, kind: string): string[] {
+function rustBlock(block: BlockManifest, variant: string, kind: string): string[] {
   const outline = block.geometry.outline.map(
-    ([x, y]: number[]) => `GridPoint { x: ${decimal(x)}, y: ${decimal(y)} }`,
+    ([x, y]) => `GridPoint { x: ${decimal(x)}, y: ${decimal(y)} }`,
   );
   return [
     '    BlockInfo {',
@@ -99,7 +108,7 @@ function rustBlock(block: any, variant: string, kind: string): string[] {
     `        catchment: ${decimal(block.connection?.catchment ?? 0)},`,
     `        outline: &[${outline.join(', ')}],`,
     '        params: &[',
-    ...block.params.map((param: any) => `            ${rustParam(param)},`),
+    ...block.params.map((param) => `            ${rustParam(param)},`),
     '        ],',
     `        draft: ${block.draft},`,
     '    },',
@@ -107,7 +116,7 @@ function rustBlock(block: any, variant: string, kind: string): string[] {
 }
 
 export function genRust(
-  manifests: any[],
+  manifests: BlockManifest[],
   header: string,
   kinds: Record<string, string>,
   variantOf: (id: string) => string,
@@ -142,8 +151,7 @@ export function genRust(
     ...manifests.flatMap((block) => [
       `    pub mod ${moduleName(block.id)} {`,
       ...block.params.map(
-        (param: any, index: number) =>
-          `        pub const ${constant(param.key)}: usize = ${index};`,
+        (param, index) => `        pub const ${constant(param.key)}: usize = ${index};`,
       ),
       '    }',
     ]),

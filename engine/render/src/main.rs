@@ -4,6 +4,9 @@
 //! Prints a JSON summary: the hashes golden tests compare, what the render sounds like, and
 //! `processSeconds`, the time the engine alone took. A tool may read the clock; the engine never
 //! does.
+#![allow(clippy::disallowed_types, clippy::disallowed_methods)]
+#[cfg(test)]
+mod allocation_tests;
 mod analysis;
 mod fixture;
 mod midi;

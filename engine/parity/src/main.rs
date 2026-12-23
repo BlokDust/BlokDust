@@ -3,6 +3,7 @@
 //!
 //! `blokdust-parity check <reference libraries> <candidate libraries> [seeds] [first seed]`
 //! `blokdust-parity bench <reference libraries> <candidate libraries> [scene]`
+#![allow(clippy::disallowed_types, clippy::disallowed_methods)]
 mod bench;
 mod dice;
 mod engines;

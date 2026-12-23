@@ -33,7 +33,7 @@
     "comment-line-length": 6
   },
   "engine/include/blokdust/engine.hpp": {
-    "comment-block-lines": 14
+    "comment-block-lines": 2
   },
   "engine/include/blokdust/geometry.hpp": {
     "comment-block-lines": 1
@@ -41,29 +41,17 @@
   "engine/include/blokdust/hash.hpp": {
     "comment-block-lines": 1
   },
-  "engine/include/blokdust/mpe.hpp": {
-    "comment-block-lines": 3
-  },
   "engine/include/blokdust/realtime.hpp": {
     "comment-block-lines": 1
   },
   "engine/include/blokdust/tablebank.hpp": {
     "comment-block-lines": 2
   },
-  "engine/include/blokdust/test_signal.hpp": {
-    "comment-block-lines": 1
-  },
   "engine/include/blokdust/wavetable.hpp": {
     "comment-block-lines": 2
   },
-  "engine/include/blokdust/world.hpp": {
-    "comment-block-lines": 3
-  },
   "engine/patch/include/blokdust/patch_loader.hpp": {
-    "comment-block-lines": 2
-  },
-  "engine/patch/src/patch_loader.cpp": {
-    "comment-block-lines": 3
+    "comment-block-lines": 1
   },
   "engine/src/connections.cpp": {
     "comment-block-lines": 1
@@ -398,7 +386,7 @@
   },
   "tools/wasm/index.ts": {
     "comment-block-lines": 1,
-    "comment-line-length": 3
+    "comment-line-length": 1
   },
   "tools/win-vm/vm.sh": {
     "comment-block-lines": 2,

@@ -24,7 +24,7 @@ Dosis, Merriweather Sans and BlokDust Numerals (a subset of PT Sans, Copyright (
 ## Chromium Web Audio algorithms
 v1's sound comes from Web Audio nodes as implemented in Chromium, so the engine ports two of them to sound the same.
 
-**DynamicsCompressor** (`engine/include/blokdust/dsp.hpp`, `MasterCompressor`), from Blink's
+**DynamicsCompressor** (`engine/core/src/dsp/compressor.rs`), from Blink's
 `platform/audio/dynamics_compressor.cc`:
 
 > Copyright (C) 2011 Google Inc. All rights reserved. Redistribution and use in source and binary forms, with or without
@@ -41,7 +41,7 @@ v1's sound comes from Web Audio nodes as implemented in Chromium, so the engine 
 > THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY
 > WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-**PeriodicWave oscillator tables** (`engine/src/wavetable.cpp`, `engine/include/blokdust/dsp.hpp` `Oscillator`), from
+**PeriodicWave oscillator tables** (`engine/core/src/dsp/wavetable.rs`, `engine/core/src/dsp/oscillator.rs`), from
 Blink's `modules/webaudio/periodic_wave_handler.cc` and `oscillator_handler.cc`:
 
 > Copyright The Chromium Authors. Redistribution and use in source and binary forms, with or without modification, are

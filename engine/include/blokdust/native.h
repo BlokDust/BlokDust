@@ -24,11 +24,11 @@ struct bde_preview;
 struct bde_patch;
 
 struct bde_config {
-  std::int32_t sample_rate;
+  std::int32_t sampleRate;
   std::int32_t polyphony;
   std::uint64_t seed;
-  bool master_compressor;
-  bool host_input;
+  bool masterCompressor;
+  bool hostInput;
   bool child;
 };
 
@@ -49,10 +49,10 @@ bool bde_push(const bde_engine* engine, const blokdust::Command* command) noexce
 void bde_apply_now(const bde_engine* engine,
                    const blokdust::Command* command) noexcept BLOKDUST_NONBLOCKING;
 void bde_prime(const bde_engine* engine) noexcept;
-void bde_process(const bde_engine* engine, const float* in_left, const float* in_right, float* left,
+void bde_process(const bde_engine* engine, const float* inLeft, const float* inRight, float* left,
                  float* right, std::uint32_t frames) noexcept BLOKDUST_NONBLOCKING;
 bool bde_attach_sample(const bde_engine* engine, std::uint32_t id, const float* left,
-                       const float* right, std::uint32_t frames, double sample_rate) noexcept;
+                       const float* right, std::uint32_t frames, double sampleRate) noexcept;
 bool bde_attach_stage(const bde_engine* engine, std::uint32_t id, const bde_engine* inner) noexcept;
 /* What identifies the world in a Stage block, and an engine's own: equal when attached. */
 const void* bde_stage(const bde_engine* engine, std::uint32_t id) noexcept;
@@ -70,10 +70,10 @@ void bde_clear_events(const bde_engine* engine) noexcept BLOKDUST_NONBLOCKING;
 void bde_blocks(const bde_engine* engine, blokdust::Block* out) noexcept;
 /* The block's place, or -1. */
 std::int32_t bde_slot(const bde_engine* engine, std::uint32_t id) noexcept;
-bool bde_connected(const bde_engine* engine, std::uint32_t a,
-                   std::uint32_t b) noexcept BLOKDUST_NONBLOCKING;
+bool bde_connected(const bde_engine* engine, std::uint32_t first,
+                   std::uint32_t second) noexcept BLOKDUST_NONBLOCKING;
 std::int32_t bde_connections(const bde_engine* engine, std::uint32_t* pairs,
-                             std::int32_t max_pairs) noexcept BLOKDUST_NONBLOCKING;
+                             std::int32_t maxPairs) noexcept BLOKDUST_NONBLOCKING;
 std::int32_t bde_playheads(const bde_engine* engine, blokdust::Playhead* out,
                            std::int32_t max) noexcept BLOKDUST_NONBLOCKING;
 std::int32_t bde_monitors(const bde_engine* engine, blokdust::Monitor* out,
@@ -90,15 +90,15 @@ std::int32_t bde_router_count(const bde_router* router) noexcept;
 bde_preview* bde_preview_create() noexcept;
 void bde_preview_destroy(bde_preview* preview) noexcept;
 void bde_preview_play(bde_preview* preview, const float* left, const float* right,
-                      std::uint32_t capacity, double sample_rate) noexcept;
+                      std::uint32_t capacity, double sampleRate) noexcept;
 /* `ready` and `complete`: the playing source's, still being written; null when none plays. */
 void bde_preview_mix(bde_preview* preview, const std::uint32_t* ready, const bool* complete,
-                     float* left, float* right, std::uint32_t frames, double output_rate,
+                     float* left, float* right, std::uint32_t frames, double outputRate,
                      double gain) noexcept BLOKDUST_NONBLOCKING;
 std::uint8_t bde_preview_state(const bde_preview* preview) noexcept BLOKDUST_NONBLOCKING;
 double bde_preview_seconds(const bde_preview* preview) noexcept;
 
-float bde_test_sine(std::int64_t sample, std::int32_t sample_rate, double frequency,
+float bde_test_sine(std::int64_t sample, std::int32_t sampleRate, double frequency,
                     double gain) noexcept;
 
 /* Never null. What it lends out lives until it is freed. */

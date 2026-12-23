@@ -87,8 +87,7 @@ TEST_CASE(
   CHECK(dB(magnitudeAt(up, from, n, 880.0), magnitudeAt(up, from, n, 440.0 * 1.1 * 2)) > 20.0);
 }
 
-TEST_CASE(
-    "SPEC-AUDIO-WAVETABLE R5: a jump in Position glides (no click)") {
+TEST_CASE("SPEC-AUDIO-WAVETABLE R5: a jump in Position glides (no click)") {
   // A jump from 0 to 1 on a held note: the largest sample step stays near the steady wave's own.
   auto steadyStep = [](const std::vector<float>& v, std::size_t from, std::size_t to) {
     double w = 0;

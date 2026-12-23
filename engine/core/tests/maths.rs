@@ -1,4 +1,5 @@
 //! dmath stands in for libm and must stay as accurate.
+#![allow(clippy::disallowed_methods)]
 use blokdust_engine::dmath;
 use blokdust_engine::rng::Pcg32;
 

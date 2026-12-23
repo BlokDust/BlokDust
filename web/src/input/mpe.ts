@@ -1,4 +1,4 @@
-// MPE / MIDI → engine note commands (PLUGIN-0004): engine/include/blokdust/mpe.hpp line for line
+// MPE / MIDI → engine note commands (PLUGIN-0004): engine/core/src/midi.rs line for line
 // (its header explains zones and bend ranges); both run tests/mpe/*.json. One per MIDI Input block.
 import { CommandType, type Command } from '../engine/wasmEngine.ts';
 

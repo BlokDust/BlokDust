@@ -1,4 +1,4 @@
-// bd lint (CHG-0045): type checks, ESLint, formatting, comments, Rust and C++ checks in one command.
+// bd lint (CHG-0045): type checks, ESLint, formatting, comments, Rust and C++ in one command.
 //   pnpm bd lint [--staged] [--only eslint,typecheck] [--fix]
 //   pnpm bd lint baseline     record today's ESLint, comment and clang-tidy findings as baselines
 //   pnpm bd lint prune        lower the baselines to what is found now (never raises them)

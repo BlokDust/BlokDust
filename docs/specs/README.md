@@ -9,7 +9,7 @@
 
 | ID | Spec | Domain | Status | ADRs |
 |---|---|---|---|---|
-| [SPEC-ARCHITECTURE-ENGINE-SDK](domains/architecture/engine-sdk.md) | Engine SDK | architecture | **active** | ARCHITECTURE-0005, ARCHITECTURE-0001, SIMULATION-0001 |
+| [SPEC-ARCHITECTURE-ENGINE-SDK](domains/architecture/engine-sdk.md) | Engine SDK | architecture | **active** | ARCHITECTURE-0005, ARCHITECTURE-0006, SIMULATION-0001 |
 | [SPEC-AUDIO-V1-PARITY](domains/audio/v1-parity.md) | Audio parity with v1 | audio | **active** | SCOPE-0004, PROCESS-0004, SIMULATION-0001, AUDIO-0001 |
 | [SPEC-AUDIO-WAVETABLE](domains/audio/wavetable.md) | The Wavetable block | audio | **active** | AUDIO-0004, AUDIO-0001, SIMULATION-0001, DATA-0005, SCOPE-0005 |
 | [SPEC-CONNECTIONS-PROXIMITY](domains/connections/proximity.md) | Proximity connections | connections | **active** | SIMULATION-0002, ARCHITECTURE-0002 |

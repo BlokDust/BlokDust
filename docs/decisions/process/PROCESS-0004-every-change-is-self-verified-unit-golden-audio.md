@@ -11,7 +11,7 @@ supersedes: []
 
 ## Decision
 A change is done only when an agent can prove it without a human:
-- C++ unit tests (engine, sim).
+- Rust and C++ unit tests (engine, sim).
 - **Golden-audio tests**: offline-render fixture patches and compare their hashes exactly; v1 parity is measured
   against v1 references within limits (SPEC-AUDIO-V1-PARITY).
 - **Visual tests**: v2 versus v1 reference screenshots, and the block library.

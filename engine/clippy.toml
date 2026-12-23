@@ -1,0 +1,26 @@
+# The engine is deterministic (SIMULATION-0001) and never blocks: no clocks, hash-ordered containers or locks.
+disallowed-types = [
+  { path = "std::time::Instant", reason = "wall clock" },
+  { path = "std::time::SystemTime", reason = "wall clock" },
+  { path = "std::collections::HashMap", reason = "random order: use BTreeMap" },
+  { path = "std::collections::HashSet", reason = "random order: use BTreeSet" },
+  { path = "std::sync::Mutex", reason = "blocks the audio thread" },
+  { path = "std::sync::RwLock", reason = "blocks the audio thread" },
+  { path = "std::sync::Condvar", reason = "blocks the audio thread" },
+]
+disallowed-methods = [
+  { path = "std::thread::spawn", reason = "the host owns the threads" },
+  { path = "std::env::var", reason = "environment-dependent" },
+  # libm differs between platforms.
+  { path = "f64::sin", reason = "use dmath" },
+  { path = "f64::cos", reason = "use dmath" },
+  { path = "f64::tan", reason = "use dmath" },
+  { path = "f64::exp", reason = "use dmath" },
+  { path = "f64::exp2", reason = "use dmath" },
+  { path = "f64::ln", reason = "use dmath" },
+  { path = "f64::log2", reason = "use dmath" },
+  { path = "f64::log10", reason = "use dmath" },
+  { path = "f64::powf", reason = "use dmath" },
+  { path = "f64::powi", reason = "use dmath" },
+  { path = "f64::mul_add", reason = "rounds once where other targets round twice" },
+]

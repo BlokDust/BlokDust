@@ -17,8 +17,8 @@ inline constexpr int kMaxPolyphony = 15;
 inline constexpr int kVoices = 1 + kMaxPolyphony;
 
 struct Voice {
-  bool active = false;    // held on
-  bool sounding = false;  // its envelope has not ended
+  bool active = false;     // held on
+  bool sounding = false;   // its envelope has not ended
   BlockId controller = 0;  // 0: power
   std::int32_t key = -1;   // -1: power's default note
   std::int32_t channel = 0;

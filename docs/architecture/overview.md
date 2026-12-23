@@ -9,10 +9,10 @@
                              │  pnpm bd codegen
                  ┌───────────┴──────────────┐
                  ▼                          ▼
-   engine/ (C++20, no JUCE)            web/ (TypeScript: PixiJS stage, v1's ported UI)
+   engine/ (Rust, no JUCE)             web/ (TypeScript: PixiJS stage, v1's ported UI)
    patch, proximity, simulation,         │  one app, adapting to where it runs (ARCHITECTURE-0003)
    DSP, commands and snapshots           │
-        │ native        │ Emscripten     │
+        │ C++           │ WASM           │
         ▼               ▼                ▼
    plugin/ (JUCE 8)   AudioWorklet ◀─MessagePort─▶ website and embeds
    VST3·AU·AUv3·SA      (ARCHITECTURE-0004)

@@ -177,8 +177,8 @@ class Engine {
   };
 
   template <class T>
-  std::span<const T> lent(const T* (*list)(const bde_engine*, std::size_t*) noexcept)
-      const noexcept {
+  std::span<const T> lent(const T* (*list)(const bde_engine*,
+                                           std::size_t*) noexcept) const noexcept {
     std::size_t count = 0;
     const T* items = list(native(), &count);
     return {items, count};

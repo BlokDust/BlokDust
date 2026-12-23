@@ -93,7 +93,7 @@ export interface Loaded {
 }
 
 const typeIndex = new Map(BLOCKS.map((b, i) => [b.id, i]));
-/** Command::Expression (engine.hpp). */
+/** Command::Expression (engine/core/src/command.rs). */
 export const EXPRESSION = { bend: 0, pressure: 1, slide: 2 } as const;
 const numeric = (value: unknown): number | null =>
   typeof value === 'number' ? value : typeof value === 'boolean' ? (value ? 1 : 0) : null;
@@ -136,7 +136,7 @@ function addBlock(b: PatchBlock, out: Loaded, at: number) {
   }
 }
 
-/** LFO targets (AUDIO-0003, the C++ resolveTargets): each `target` "<block id>:<param key>" as
+/** LFO targets (AUDIO-0003, resolve_targets): each `target` "<block id>:<param key>" as
  * SetParam targetBlock / targetParam. Unknown blocks or params are skipped (the LFO idles). */
 export function targetCommands(blocks: PatchBlock[], ids: Map<string, number>): Command[] {
   const out: Command[] = [],
@@ -173,7 +173,7 @@ const isMacro = (value: unknown): value is Macro =>
   typeof (value as Partial<Macro>).block === 'string' &&
   Array.isArray((value as Partial<Macro>).blocks);
 
-/** Relink commands replaying a patch's `connectionOrder` (the C++ loader does the same). */
+/** Relink commands replaying a patch's `connectionOrder` (the engine loader does the same). */
 export function relinks(
   patch: Pick<Patch, 'connectionOrder'>,
   ids: Map<string, number>,
@@ -217,7 +217,7 @@ export function loadPatch(patch: Patch, script: ScriptOp[] = []): Loaded {
   for (const macro of macros) {
     if (!isMacro(macro)) continue;
     const stage = out.ids.get(macro.block);
-    // One inner world per Stage, the first entry's (as the C++ loader).
+    // One inner world per Stage, the first entry's (as the engine loader).
     if (stage === undefined || filled.has(stage)) continue;
     filled.add(stage);
     for (const command of loadPatch({
@@ -298,7 +298,7 @@ export function loadPatch(patch: Patch, script: ScriptOp[] = []): Loaded {
       });
     }
   }
-  // Same ordering rule as the C++ loader: stable by due sample (immediate first).
+  // Same ordering rule as the engine loader: stable by due sample (immediate first).
   const due = (command: Command) => Math.max(command.atSample ?? -1, -1);
   out.commands = out.commands
     .map((command, i) => ({ c: command, i }))

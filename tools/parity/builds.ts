@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { WASM, buildWasm, cargo } from '../lib/cargo.ts';
 
 export interface EngineBuild {
-  /** Shared libraries which between them export the web page's, the SDK's and the maths functions. */
+  /** Shared libraries that together export the web page's, the SDK's and the maths functions. */
   libraries: string[];
   wasm: string | undefined;
 }
