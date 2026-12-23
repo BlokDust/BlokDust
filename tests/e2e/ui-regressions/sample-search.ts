@@ -450,4 +450,43 @@ export const sampleSearchTests: Record<string, RegressionTest> = {
     const asked = Number(range.split('-')[1]) + 1;
     return [cleared && largest === asked, { cleared, largest, asked }];
   },
+  /** A preview comes only from Freesound's CDN, never by a redirect; a refused row clears
+   * (SPEC-SHARING-BACKEND R15a). */
+  async 'sample-preview-refuses-other-hosts'(errors) {
+    const page = await open(browser, [blk(1, 'Sample', 0, 0)], errors);
+    await searchPads(page, 30, 1);
+    await page.evaluate(() => {
+      const probe = window as unknown as { __fetched: [string, string | undefined][] };
+      probe.__fetched = [];
+      const original = window.fetch.bind(window);
+      window.fetch = (input, init) => {
+        if (typeof input === 'string') probe.__fetched.push([input, init?.redirect]);
+        return original(input, init);
+      };
+      const block = window.__bd_probe.scene.OptionsPanel.SelectedBlock as unknown as {
+        SearchResults: { Sound: { preview: string } }[];
+      };
+      block.SearchResults[0].Sound.preview = 'https://elsewhere.invalid/previews/1000.mp3';
+    });
+    const row0 = await css(page, 0),
+      row1 = await css(page, 1);
+    await page.mouse.click(row0.preview, row0.y);
+    await page.waitForTimeout(1000);
+    const cleared = await page.evaluate(
+      () => !(window.__bd_probe.scene.SoundcloudPanel as unknown as PanelProbe).previewing,
+    );
+    await page.mouse.click(row1.preview, row1.y);
+    const played = await waitHeard(page, 2);
+    const fetched = await page.evaluate(
+      () => (window as unknown as { __fetched: [string, string | undefined][] }).__fetched,
+    );
+    await page.close();
+    return [
+      cleared &&
+        played &&
+        JSON.stringify(fetched.filter(([address]) => address.includes('/previews/'))) ===
+          JSON.stringify([['https://cdn.freesound.org/previews/1001.mp3', 'error']]),
+      { cleared, played, fetched },
+    ];
+  },
 };

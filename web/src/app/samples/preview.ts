@@ -1,5 +1,6 @@
 // The sample search's preview: the start of a Freesound sound, streamed into the engine as it
 // downloads.
+import { onFreesoundCdn } from '../../patch/sampleRefs.ts';
 import type { FreesoundSound } from '../../patch/samples.ts';
 import { juce } from '../boot/page.ts';
 import { engine } from '../model/engineLink.ts';
@@ -52,7 +53,9 @@ async function stream(url: string, ticket: number, signal: AbortSignal): Promise
   const node = engine;
   if (!node) return;
   try {
+    if (!onFreesoundCdn(url)) throw new Error('preview not from Freesound');
     const response = await fetch(url, {
+      redirect: 'error',
       headers: { range: `bytes=0-${MAX_BYTES - 1}` },
       signal,
     });

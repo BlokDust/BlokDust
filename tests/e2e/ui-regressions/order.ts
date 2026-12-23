@@ -162,4 +162,5 @@ export const ORDER = [
   'sample-preview-end-clears-row',
   'sample-preview-no-memory-clears-row',
   'sample-preview-download-capped',
+  'sample-preview-refuses-other-hosts',
 ];
