@@ -16,27 +16,8 @@
   "engine/include/blokdust/config.hpp": {
     "comment-block-lines": 2
   },
-  "engine/include/blokdust/connections.hpp": {
-    "comment-block-lines": 1
-  },
-  "engine/include/blokdust/convolver.hpp": {
-    "comment-block-lines": 3
-  },
-  "engine/include/blokdust/dmath.hpp": {
-    "comment-block-lines": 1
-  },
-  "engine/include/blokdust/dsp.hpp": {
-    "comment-block-lines": 5
-  },
-  "engine/include/blokdust/effects.hpp": {
-    "comment-block-lines": 15,
-    "comment-line-length": 6
-  },
   "engine/include/blokdust/engine.hpp": {
     "comment-block-lines": 2
-  },
-  "engine/include/blokdust/geometry.hpp": {
-    "comment-block-lines": 1
   },
   "engine/include/blokdust/hash.hpp": {
     "comment-block-lines": 1
@@ -44,59 +25,7 @@
   "engine/include/blokdust/realtime.hpp": {
     "comment-block-lines": 1
   },
-  "engine/include/blokdust/tablebank.hpp": {
-    "comment-block-lines": 2
-  },
-  "engine/include/blokdust/wavetable.hpp": {
-    "comment-block-lines": 2
-  },
   "engine/patch/include/blokdust/patch_loader.hpp": {
-    "comment-block-lines": 1
-  },
-  "engine/src/connections.cpp": {
-    "comment-block-lines": 1
-  },
-  "engine/src/engine.cpp": {
-    "comment-block-lines": 2
-  },
-  "engine/src/engine_arrange.cpp": {
-    "comment-block-lines": 4,
-    "comment-line-length": 2
-  },
-  "engine/src/engine_commands.cpp": {
-    "comment-block-lines": 4,
-    "comment-line-length": 2
-  },
-  "engine/src/engine_configure.cpp": {
-    "comment-block-lines": 2
-  },
-  "engine/src/engine_granular.cpp": {
-    "comment-block-lines": 1
-  },
-  "engine/src/engine_hits.cpp": {
-    "comment-block-lines": 8,
-    "comment-line-length": 2
-  },
-  "engine/src/engine_notes.cpp": {
-    "comment-block-lines": 8
-  },
-  "engine/src/engine_render.cpp": {
-    "comment-block-lines": 7,
-    "comment-line-length": 2
-  },
-  "engine/src/engine_routing.cpp": {
-    "comment-block-lines": 1
-  },
-  "engine/src/engine_tick.cpp": {
-    "comment-block-lines": 6
-  },
-  "engine/src/engine_voices.cpp": {
-    "comment-block-lines": 2
-  },
-  "engine/src/tablebank.cpp": {
-    "comment-block-lines": 3
-  },
-  "engine/src/wavetable.cpp": {
     "comment-block-lines": 1
   },
   "engine/tests/test_audio_graph.cpp": {
@@ -114,9 +43,6 @@
   "engine/tests/test_mpe.cpp": {
     "comment-block-lines": 3
   },
-  "engine/tests/test_mpe_parser.cpp": {
-    "comment-block-lines": 1
-  },
   "engine/tests/test_review_fixes.cpp": {
     "comment-block-lines": 1
   },
@@ -131,12 +57,6 @@
   },
   "engine/tests/test_world_power.cpp": {
     "comment-block-lines": 1
-  },
-  "engine/tools/render/main.cpp": {
-    "comment-block-lines": 2
-  },
-  "engine/wasm/bindings.cpp": {
-    "comment-block-lines": 3
   },
   "plugin/CMakeLists.txt": {
     "comment-block-lines": 4,

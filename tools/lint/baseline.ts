@@ -57,7 +57,8 @@ export function pruneBaseline(path: string, findings: Finding[], checkedFiles: s
       allowed[rule] = Math.min(allowed[rule] ?? 0, current[file]?.[rule] ?? 0);
     }
   }
-  writeBaseline(path, baseline);
+  const left = Object.entries(baseline).filter(([file]) => existsSync(file));
+  writeBaseline(path, Object.fromEntries(left));
 }
 
 export interface BaselineComparison {
