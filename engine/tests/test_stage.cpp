@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <catch2/catch_test_macros.hpp>
 #include <cmath>
+#include <numbers>
 #include <utility>
 #include <vector>
 
@@ -35,6 +36,27 @@ struct Nested {
   }
 };
 }  // namespace
+
+TEST_CASE("R13 Stage: each world is found at its own Stage while another Stage has none") {
+  auto outer = makeEngine(48000, 1, false);
+  const auto stages = static_cast<BlockId>(kMaxStages);
+  for (BlockId id = 1; id <= stages; ++id)
+    outer->push(Command::add(id, BlockType::SourceStage, 0, 0));
+  outer->prime();
+  std::vector<std::unique_ptr<Engine>> worlds;
+  for (BlockId id = 1; id <= stages; ++id) {
+    worlds.push_back(makeChild(*outer));
+    REQUIRE(outer->attachStage(id, worlds.back().get()));
+    for (BlockId other = 1; other <= stages; ++other)
+      CHECK(outer->stage(other) == (other <= id ? worlds[other - 1].get() : nullptr));
+  }
+  REQUIRE(outer->attachStage(1, nullptr));
+  CHECK(outer->stage(1) == nullptr);
+  const auto replacement = makeChild(*outer);
+  REQUIRE(outer->attachStage(1, replacement.get()));
+  CHECK(outer->stage(1) == replacement.get());
+  CHECK(outer->stage(2) == worlds[1].get());
+}
 
 TEST_CASE("R13 Stage: unpowered it is silent; powered, what is inside sounds through it") {
   Nested n;
@@ -287,7 +309,7 @@ TEST_CASE("Stage: the Microphone and Audio In inside a Stage hear the host input
   std::vector<float> inL(48000), inR(48000), outL(48000), outR(48000);
   for (std::size_t i = 0; i < inL.size(); ++i)
     inL[i] = inR[i] =
-        static_cast<float>(0.25 * dmath::sin(dmath::kTwoPi * 440.0 * double(i) / 48000.0));
+        static_cast<float>(0.25 * std::sin(2.0 * std::numbers::pi * 440.0 * double(i) / 48000.0));
   for (const auto t : {BlockType::SourceMicrophone, BlockType::SourceAudioIn}) {
     auto outer = makeEngine(48000, 1, false);
     outer->push(Command::add(1, BlockType::SourceStage, 0, 0));

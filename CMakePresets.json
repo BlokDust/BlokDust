@@ -28,6 +28,7 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "BLOKDUST_BUILD_TESTS": "ON",
+        "BLOKDUST_SANITIZER": "address",
         "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all",
         "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined",
         "BLOKDUST_WARNINGS_AS_ERRORS": "ON"
@@ -44,20 +45,9 @@
         "BLOKDUST_WARNINGS_AS_ERRORS": "ON",
         "CMAKE_C_COMPILER": "$env{BLOKDUST_LLVM}/bin/clang",
         "CMAKE_CXX_COMPILER": "$env{BLOKDUST_LLVM}/bin/clang++",
+        "BLOKDUST_SANITIZER": "realtime",
         "CMAKE_CXX_FLAGS": "-fsanitize=realtime",
         "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=realtime"
-      }
-    },
-    {
-      "name": "wasm",
-      "displayName": "WebAssembly (Emscripten, Release)",
-      "binaryDir": "${sourceDir}/build/wasm",
-      "toolchainFile": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release",
-        "BLOKDUST_BUILD_TESTS": "OFF",
-        "BLOKDUST_BUILD_TOOLS": "OFF",
-        "BLOKDUST_WARNINGS_AS_ERRORS": "ON"
       }
     },
     {
@@ -159,10 +149,6 @@
       "configurePreset": "rtsan"
     },
     {
-      "name": "wasm",
-      "configurePreset": "wasm"
-    },
-    {
       "name": "plugin",
       "configurePreset": "plugin"
     },
@@ -207,6 +193,9 @@
     {
       "name": "rtsan",
       "configurePreset": "rtsan",
+      "environment": {
+        "RTSAN_SYMBOLIZER_PATH": "$env{BLOKDUST_LLVM}/bin/llvm-symbolizer"
+      },
       "output": {
         "outputOnFailure": true
       }

@@ -5,6 +5,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { buildRenderer } from '../lib/cargo.ts';
 
 const GOLDEN = 'tests/golden';
 const args = process.argv.slice(2);
@@ -13,17 +14,6 @@ const opt = (k: string) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const configs = (opt('--configs') ?? opt('--config') ?? 'release').split(',');
-
-function binary(preset: string): string {
-  const bin = `build/${preset}/engine/blokdust_render`;
-  const run = (cmd: string[]) =>
-    spawnSync(cmd[0], cmd.slice(1), { stdio: ['ignore', 'ignore', 'inherit'] }).status === 0;
-  if (!existsSync(`build/${preset}/CMakeCache.txt`) && !run(['cmake', '--preset', preset]))
-    throw new Error(`configure ${preset} failed`);
-  if (!run(['cmake', '--build', '--preset', preset, '--target', 'blokdust_render', '-j', '8']))
-    throw new Error(`build ${preset} failed`);
-  return bin;
-}
 
 export function renderFixture(bin: string, fixture: string, extra: string[] = []): any {
   const result = spawnSync(bin, [fixture, ...extra], { encoding: 'utf8' });
@@ -60,7 +50,7 @@ const fixtures = readdirSync(GOLDEN)
 if (args.includes('--check') || args.includes('--update')) {
   const update = args.includes('--update');
   const results: any[] = [];
-  const bins = configs.map((c) => ({ config: c, bin: binary(c) }));
+  const bins = configs.map((c) => ({ config: c, bin: buildRenderer(c) }));
   for (const fx of fixtures) {
     const name = basename(fx, '.json');
     const expectedPath = join(GOLDEN, 'expected', `${name}.json`);
@@ -121,5 +111,5 @@ if (args.includes('--check') || args.includes('--update')) {
     const v = opt(k);
     if (v) extra.push(k, v);
   }
-  console.log(JSON.stringify(renderFixture(binary(configs[0]), fx, extra)));
+  console.log(JSON.stringify(renderFixture(buildRenderer(configs[0]), fx, extra)));
 }

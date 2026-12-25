@@ -8,6 +8,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cpus, platform, release, totalmem } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { buildRenderer, buildWasm } from '../lib/cargo.ts';
 import { serveDist } from '../../tests/e2e/serve.ts';
 import { WasmEngine } from '../../web/src/engine/wasmEngine.ts';
 import { loadPatch } from '../../web/src/patch/loadPatch.ts';
@@ -69,16 +70,6 @@ const SCENES = [
   })),
 ];
 
-function nativeBinary() {
-  const run = (c: string[]) =>
-    spawnSync(c[0], c.slice(1), { stdio: ['ignore', 'ignore', 'inherit'] }).status === 0;
-  if (
-    !run(['cmake', '--preset', 'release']) ||
-    !run(['cmake', '--build', '--preset', 'release', '--target', 'blokdust_render', '-j', '8'])
-  )
-    throw new Error('release build failed');
-  return 'build/release/engine/blokdust_render';
-}
 const best = <T>(n: number, f: () => T, key: (nonNullable: T) => number) => {
   let b: T | undefined;
   for (let i = 0; i < n; i++) {
@@ -129,11 +120,8 @@ const stats = (s: number) => ({
 });
 
 mkdirSync(OUT, { recursive: true });
-const bin = nativeBinary();
-spawnSync(process.execPath, ['tools/bd.ts', 'wasm', 'build'], {
-  stdio: ['ignore', 'ignore', 'inherit'],
-});
-const module = new WebAssembly.Module(readFileSync('build/wasm/engine/blokdust.wasm'));
+const bin = buildRenderer();
+const module = new WebAssembly.Module(readFileSync(buildWasm()));
 const engineRows = SCENES.map((s) => {
   const file = join(OUT, `${s.name}.json`);
   writeFileSync(file, JSON.stringify(s.fixture));

@@ -16,7 +16,7 @@ SharedArrayBuffer requires cross-origin isolation (COOP/COEP). Embeds inside thi
 The WASM engine runs inside an `AudioWorkletProcessor`. Commands and snapshots travel over `MessagePort` with transferable buffers. When `crossOriginIsolated` is true (main site), a SAB ring buffer may be used as an optimisation, never as a requirement.
 
 ## Evidence
-The engine builds to a 31.8 KB standalone WASM with no imports. All golden fixtures render bit-identically in Node (`pnpm bd wasm test`) and through the real AudioWorklet in headless Chromium (`pnpm test:worklet`, OfflineAudioContext). This needs `blokdust/dmath.hpp` (no libm) and a matching TS hash/patch loader.
+The engine builds to a small standalone WASM with no imports. All golden fixtures render bit-identically in Node (`pnpm bd wasm test`) and through the real AudioWorklet in headless Chromium (`pnpm test:worklet`, OfflineAudioContext). This needs the engine's own maths (no libm) and a matching TS hash/patch loader.
 
 ## Consequences
 - Snapshot rate is capped and snapshots are compact: particles as Float32Array, transferred.

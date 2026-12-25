@@ -26,9 +26,9 @@ Evidence from the first calibration:
 
 ## Decision
 We will reproduce v1's sound by porting the specific Chromium (Blink, BSD-licensed) Web Audio algorithms that v1 relies
-on into the deterministic C++ engine, and Tone.js's composition of them, measured against v1 renders, rather than
+on into the deterministic engine, and Tone.js's composition of them, measured against v1 renders, rather than
 designing our own DSP that "sounds similar". Ports keep the algorithm and constants but use double precision and
-`dmath`, keep state independent of buffer segmentation, and are credited in NOTICE.md.
+the engine's own maths, keep state independent of buffer segmentation, and are credited in NOTICE.md.
 
 ## Consequences
 - Parity becomes measurable and close to exact; each block is "port, compare, pass".
@@ -44,5 +44,5 @@ designing our own DSP that "sounds similar". Ports keep the algorithm and consta
 - **Own DSP tuned by ear**: cannot be verified unattended and drifted several dB in the first measurement.
 - **Run Web Audio inside the engine (e.g. a WebAudio-in-C++ library)**: large, not deterministic across platforms, and
   still not Chromium's exact algorithms.
-- **Use the browser's Web Audio on the web and our DSP elsewhere**: breaks "one engine everywhere" (ARCHITECTURE-0001)
+- **Use the browser's Web Audio on the web and our DSP elsewhere**: breaks "one engine everywhere" (ARCHITECTURE-0006)
   and makes the plugin sound different from the web app.

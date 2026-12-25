@@ -212,3 +212,24 @@ TEST_CASE(
     CHECK(second / first > 1.8);
   }
 }
+
+TEST_CASE("Granular: a note let go fades for its envelope's release") {
+  std::vector<float> steady(48000 * 4, 0.5f);
+  auto engine = makeEngine(48000, 1, false);
+  engine->push(Command::add(1, BlockType::SourceGranular, 0, 0));
+  engine->push(Command::add(2, BlockType::FxEnvelope, 3, 0));
+  engine->push(Command::setParam(2, P::FxEnvelope::release, 2.0));
+  render(*engine, 128);
+  REQUIRE(engine->attachSample(
+      1, SampleBuffer{steady.data(), nullptr, static_cast<std::uint32_t>(steady.size()), 48000.0}));
+  const auto sounding = [&] {
+    return engine->block(1)->voices[0].sounding;
+  };
+  engine->push(Command::press(1, true));
+  render(*engine, 48000);
+  engine->push(Command::press(1, false));
+  render(*engine, 48000 * 19 / 10);
+  CHECK(sounding());
+  render(*engine, 9600);
+  CHECK_FALSE(sounding());
+}

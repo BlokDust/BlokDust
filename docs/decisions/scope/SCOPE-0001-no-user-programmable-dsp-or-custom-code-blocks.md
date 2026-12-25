@@ -13,4 +13,4 @@ supersedes: []
 Considered: letting users write their own DSP blocks (Faust or a DSL).
 
 ## Decision
-Rejected by the owner as not important. Blocks are added by the project through manifests and C++ DSP. Revisit only with a new ADR.
+Rejected by the owner as not important. Blocks are added by the project through manifests and engine DSP. Revisit only with a new ADR.

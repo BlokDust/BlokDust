@@ -14,7 +14,7 @@ const ID = String.raw`[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+(?:\s+R\d+[a-z]?)?`;
 const ID_ONLY = new RegExp(String.raw`^(?:${ID})(?:[\s,;:.()/]+(?:${ID}))*[\s,;:.()]*$`);
 // Tool directives and markers that must stay where they are.
 const DIRECTIVE =
-  /^(eslint-|@ts-|prettier-ignore|NOLINT|clang-format|clang-tidy|c8 |istanbul |!|<reference|GENERATED|@generated|#region|#endregion)/;
+  /^(eslint-|@ts-|prettier-ignore|NOLINT|clang-format|clang-tidy|c8 |istanbul |!|<reference|GENERATED|@generated|# Safety$|#region|#endregion)/;
 
 const SKIPPED =
   /(^|\/)(node_modules|\.cache|build|dist|output)\/|^web\/src\/v1ui\/ported\/|(^|\/)generated\/|^tests\/(golden|visual\/reference|visual\/fixtures)\/|^web\/public\//;
