@@ -58,6 +58,25 @@ Blink's `modules/webaudio/periodic_wave_handler.cc` and `oscillator_handler.cc`:
 > LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
 > OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+## Maths and random numbers
+Two small parts of the engine come from others' work, so that every machine gets the same bits.
+
+**fdlibm** (`engine/include/blokdust/dmath.hpp`): the constants of `sin` and `cos`, from `k_sin.c`, `k_cos.c` and
+`e_rem_pio2.c`:
+
+> Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved. Developed at SunSoft, a Sun Microsystems, Inc.
+> business. Permission to use, copy, modify, and distribute this software is freely granted, provided that this notice
+> is preserved.
+
+**PCG32** (`engine/include/blokdust/rng.hpp`): the random number generator, rewritten in C++ from PCG Random Number
+Generation for C (https://www.pcg-random.org/):
+
+> Copyright 2014 Melissa O'Neill <oneill at pcg-random.org>. Licensed under the Apache License, Version 2.0 (the
+> "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at
+> http://www.apache.org/licenses/LICENSE-2.0. Unless required by applicable law or agreed to in writing, software
+> distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+> express or implied. See the License for the specific language governing permissions and limitations under the License.
+
 ## Video export libraries
 The web app's video export (Patches › VIDEO) loads these only when a video is made:
 - **Mediabunny** (https://github.com/Vanilagy/mediabunny), Mozilla Public License 2.0. Its source code, unmodified,
