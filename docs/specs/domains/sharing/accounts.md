@@ -64,7 +64,7 @@ sharing work without one.
   liked. Rate limited per IP, like sign-in.
 - **R10a.** Deleting the account, or removing Apple from it, revokes BlokDust's access at Apple. Deletion never waits for
   Apple: failures are retried daily, a limited number of times. With no token kept, the page says how to do it by hand.
-- **R10b.** Deletion empties the stage and this browser's copies of its patches (owner), in the iPad app too.
+- **R10b.** Deletion empties the stage and this browser's copies of its patches (owner), also on iPad.
 - **R11.** A patch says `mine` when the signed-in account owns it, and `by` (the owner's handle) when it has one.
 
 **Plugins** (SHARING-0012)
