@@ -5,12 +5,15 @@ import type { AccountHost } from '../../v1ui/patches/hosts.ts';
 import { appKey, setAppKey } from '../../account/appKey.ts';
 import * as account from '../../account/client.ts';
 import { pollDevice, startDevice } from '../../account/device.ts';
+import { onFocusReturn } from '../focus.ts';
 import { App } from '../../v1ui/shim.ts';
 import { accountOwnedClear, sessionFor, type JuceBackend } from '../boot/page.ts';
 import { ios, standalone } from '../model/engineLink.ts';
 import { setShareLink, shareLink } from '../model/unsavedChanges.ts';
+import { accountSettings } from '../scene/hostParts.ts';
 import { scene } from '../scene/scene.ts';
 import { checkOwnDirty } from '../share/ownLink.ts';
+import { emptyStage } from './afterDeletion.ts';
 import { nativeSignIn } from './nativeSignIn.ts';
 
 /** What this plugin calls itself on the website (from bd_account). */
@@ -47,6 +50,19 @@ export function pluginAccountHost(plugin: JuceBackend): AccountHost {
     refreshOwnership(true);
     scene.PatchesPanel.galleryKnown(null);
   };
+  let keySentToWebsite: string | null = null;
+  const finishWebsiteDeletion = async () => {
+    const key = keySentToWebsite;
+    if (!key || key !== appKey()) return;
+    const answer = await account.me();
+    const unreachable = !answer;
+    if (unreachable || answer.user || key !== appKey()) return;
+    keySentToWebsite = null;
+    clearAccount(key);
+    emptyStage();
+    await accountSettings().accountPage?.refresh();
+  };
+  onFocusReturn(() => void finishWebsiteDeletion());
   return {
     me: async (stats) =>
       appKey() ? account.me(stats) : { user: null, google: false, apple: false },
@@ -59,12 +75,14 @@ export function pluginAccountHost(plugin: JuceBackend): AccountHost {
     deleteAccount: async () => {
       if (!ios || !standalone) throw new Error('Open the iPad app to delete your account.');
       if (!nativeKey(appKey())) {
+        keySentToWebsite = appKey();
         plugin.emitEvent('bd_openUrl', { url: new URL('?account=manage', PLUGIN_SITE).href });
         return false;
       }
       const key = appKey();
       const removeFromApple = await account.deleteAccount();
       clearAccount(key);
+      emptyStage();
       return removeFromApple;
     },
     setHandle: async (handle) => {
