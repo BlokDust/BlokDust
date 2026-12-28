@@ -3,6 +3,7 @@ id: CHG-0054
 title: Plugin update notice
 status: in-progress
 date: 2026-12-20
+carried: v2.4.0
 specs: [SPEC-PLUGIN-UPDATE-NOTICE]
 adrs: [PLUGIN-0005, SHARING-0010]
 ---

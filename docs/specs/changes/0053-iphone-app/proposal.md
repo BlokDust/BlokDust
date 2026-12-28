@@ -3,6 +3,7 @@ id: CHG-0053
 title: iPhone app
 status: in-progress
 date: 2026-12-18
+carried: v2.4.0
 specs: [SPEC-SHARING-ACCOUNTS, SPEC-SHARING-BLOKDUST-GLOSSARY]
 adrs: [UI-0017, SHARING-0012, LICENSING-0003]
 ---

@@ -160,9 +160,11 @@ export function check(release?: { ref: string; tag: string }): {
   }
 
   const tag = release?.tag ?? latestReleaseTag();
+  const upcoming = `v${readJson<{ version: string }>('package.json', { version: '' }).version}`;
   if (tag)
     for (const change of changes) {
       const carried = str(change.meta.carried);
+      if (carried === upcoming && carried !== latestReleaseTag()) continue;
       if (carried && git('rev-parse', '-q', '--verify', `refs/tags/${carried}`).status !== 0) {
         findings.push(`${change.dir}: carried: ${carried} is not a release tag`);
         continue;
