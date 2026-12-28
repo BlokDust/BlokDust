@@ -3,21 +3,30 @@
 const STORAGE_KEY = 'blokdust.sentToWebsite';
 let sent: string | null = null;
 
-export function remember(id: string): void {
-  sent = id;
+/** Tells sign-ins apart without storing the key, which only the native side keeps. */
+const keyEnding = (key: string) => key.slice(-6);
+
+export function remember(key: string, id: string): void {
+  sent = `${keyEnding(key)} ${id}`;
   try {
-    localStorage.setItem(STORAGE_KEY, id);
+    localStorage.setItem(STORAGE_KEY, sent);
   } catch {
     /* storage full or off: remembered until the app closes */
   }
 }
 
-export function accountId(): string | null {
+function stored(): string | null {
   try {
-    return sent ?? localStorage.getItem(STORAGE_KEY);
+    return localStorage.getItem(STORAGE_KEY);
   } catch {
-    return sent;
+    return null;
   }
+}
+
+/** The account sent to the website while signed in with `key`. */
+export function accountOf(key: string): string | null {
+  const [ending, id] = (sent ?? stored() ?? '').split(' ');
+  return id && ending === keyEnding(key) ? id : null;
 }
 
 export function forget(): void {

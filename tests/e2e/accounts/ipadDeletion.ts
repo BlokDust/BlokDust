@@ -50,9 +50,8 @@ async function askedAfter(page: Page, action: () => Promise<unknown>): Promise<v
   const answered = Promise.race([
     page.waitForEvent('requestfinished', { predicate: isQuestion, timeout: 10000 }),
     page.waitForEvent('requestfailed', { predicate: isQuestion, timeout: 10000 }),
-  ]).catch(() => null);
-  await action();
-  await answered;
+  ]);
+  await Promise.all([answered, action()]);
   await page.waitForTimeout(500);
 }
 
@@ -137,6 +136,30 @@ export const ipadDeletionTests: AccountTests = {
     check(
       'R10b: closed while its account is deleted on the website, the app empties its stage when it opens again',
       after.account === null && !after.blocks && after.keyCleared,
+      after,
+    );
+    await context.close();
+    await website.ctx.close();
+  },
+  async 'ipad-website-deletion-other-key'() {
+    const website = await device();
+    await googleAccount(website, 'yan', 'yan_g');
+    const { context, page } = await openIpadApp(await approvedKey(website));
+    await openAccount(page);
+    await press(page, 'deleteAccount');
+    await press(page, 'deleteOk');
+    await settled(page);
+    await api(website, 'DELETE', 'me', undefined, { origin: base });
+    await page.evaluate(() => {
+      localStorage.setItem('test.key', 'bdk_another_accounts_expired_key');
+    });
+    await page.reload();
+    await page.waitForFunction(() => '__bd_probe' in window && window.__bd_probe.state.started);
+    await page.waitForTimeout(2000);
+    const after = await appState(page);
+    check(
+      "R10b: one account's deletion leaves the stage alone once the app holds another's key",
+      after.blocks && !after.keyCleared,
       after,
     );
     await context.close();

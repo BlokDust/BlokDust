@@ -54,15 +54,11 @@ function clearAccount(key: string | null): void {
 
 /** Signs out, and empties the stage, once the account sent to the website is deleted there. */
 export async function finishWebsiteDeletion(): Promise<void> {
-  const key = appKey(),
-    id = sentToWebsite.accountId();
-  if (!key || !id) return;
+  const key = appKey();
+  const id = key && sentToWebsite.accountOf(key);
+  if (!id) return;
   const state = await account.signInState(id);
   if (state === null || state === 'in' || key !== appKey()) return;
-  if (state === 'other') {
-    sentToWebsite.forget();
-    return;
-  }
   if (state === 'deleted') emptyStage();
   clearAccount(key);
   await accountSettings().accountPage?.refresh();
@@ -82,8 +78,9 @@ export function pluginAccountHost(plugin: JuceBackend): AccountHost {
     deleteAccount: async () => {
       if (!ios || !standalone) throw new Error('Open the iPad app to delete your account.');
       if (!nativeKey(appKey())) {
-        const id = accountSettings().accountPage?.Account?.id;
-        if (id) sentToWebsite.remember(id);
+        const key = appKey(),
+          id = accountSettings().accountPage?.Account?.id;
+        if (key && id) sentToWebsite.remember(key, id);
         plugin.emitEvent('bd_openUrl', { url: new URL('?account=manage', PLUGIN_SITE).href });
         return false;
       }
