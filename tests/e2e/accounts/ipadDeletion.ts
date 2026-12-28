@@ -1,5 +1,5 @@
 // Deleting the iPad app's account on the website, run by tests/e2e/accounts.ts.
-import type { Page } from 'playwright';
+import type { Page, Request } from 'playwright';
 import {
   check,
   base,
@@ -44,13 +44,26 @@ const appState = async (page: Page) => ({
   ),
 });
 
+/** The app asks whether its account is still there, and acts on the answer. */
+async function askedAfter(page: Page, action: () => Promise<unknown>): Promise<void> {
+  const isQuestion = (request: Request) => request.url().includes('/api/me?was=');
+  const answered = Promise.race([
+    page.waitForEvent('requestfinished', { predicate: isQuestion, timeout: 10000 }),
+    page.waitForEvent('requestfailed', { predicate: isQuestion, timeout: 10000 }),
+  ]).catch(() => null);
+  await action();
+  await answered;
+  await page.waitForTimeout(500);
+}
+
 /** Focus returns to the app, later than onFocusReturn's one-second guard. */
 async function comeBack(page: Page): Promise<void> {
   await page.waitForTimeout(1100);
-  await page.evaluate(() => {
-    window.dispatchEvent(new Event('focus'));
-  });
-  await page.waitForTimeout(800);
+  await askedAfter(page, () =>
+    page.evaluate(() => {
+      window.dispatchEvent(new Event('focus'));
+    }),
+  );
 }
 
 /** Last, so its sign-ins don't use up the per-minute limit the tests before it share. */
@@ -105,6 +118,46 @@ export const ipadDeletionTests: AccountTests = {
     check(
       'R10b: removing the app on the website instead signs it out and keeps the stage',
       apps.length === 1 && after.account === null && after.blocks && after.keyCleared,
+      after,
+    );
+    await context.close();
+    await website.ctx.close();
+  },
+  async 'ipad-website-deletion-relaunch'() {
+    const website = await device();
+    await googleAccount(website, 'wes', 'wes_g');
+    const { context, page } = await openIpadApp(await approvedKey(website));
+    await openAccount(page);
+    await press(page, 'deleteAccount');
+    await press(page, 'deleteOk');
+    await settled(page);
+    await api(website, 'DELETE', 'me', undefined, { origin: base });
+    await askedAfter(page, () => page.reload());
+    const after = await appState(page);
+    check(
+      'R10b: closed while its account is deleted on the website, the app empties its stage when it opens again',
+      after.account === null && !after.blocks && after.keyCleared,
+      after,
+    );
+    await context.close();
+    await website.ctx.close();
+  },
+  async 'ipad-unreadable-answer'() {
+    const website = await device();
+    await googleAccount(website, 'xan', 'xan_g');
+    const { context, page } = await openIpadApp(await approvedKey(website));
+    await openAccount(page);
+    await press(page, 'deleteAccount');
+    await press(page, 'deleteOk');
+    await settled(page);
+    await page.route('**/api/me?was=*', (route) =>
+      route.fulfill({ status: 200, contentType: 'text/html', body: '<p>Sign in to the wifi</p>' }),
+    );
+    await comeBack(page);
+    const after = await appState(page);
+    check(
+      'R10b: an answer that is not the account service changes nothing',
+      after.account === 'xan_g' && after.blocks && !after.keyCleared,
       after,
     );
     await context.close();

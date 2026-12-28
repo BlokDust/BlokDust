@@ -81,14 +81,16 @@ export async function me(stats = false): Promise<Me | null> {
   }
 }
 
-/** Whether the account `id` this device was signed in to still is; null when offline. */
-export async function signInState(id: string): Promise<'in' | 'out' | 'deleted' | null> {
+/** Whether the account `id` this device was signed in to still is (`other`: someone else is now);
+ * null when the account service did not answer. */
+export async function signInState(id: string): Promise<'in' | 'other' | 'out' | 'deleted' | null> {
   try {
-    const { user, deleted } = await call<Me & { deleted?: boolean }>(
+    const { user, deleted } = await call<Partial<Me> & { deleted?: boolean }>(
       'GET',
       `me?was=${encodeURIComponent(id)}`,
     );
-    if (user) return 'in';
+    if (user === undefined) return null;
+    if (user) return user.id === id ? 'in' : 'other';
     return deleted ? 'deleted' : 'out';
   } catch {
     return null;

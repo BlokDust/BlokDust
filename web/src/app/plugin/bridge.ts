@@ -5,6 +5,7 @@ import { CommandType } from '../../engine/wasmEngine.ts';
 import type { OptionHandle } from '../../v1ui/ported/UI/Options/OptionHandle';
 import { nativeAnswer, setNativeAnswer } from '../account/nativeSignIn.ts';
 import {
+  finishWebsiteDeletion,
   refreshOwnership,
   setPluginBrowser,
   setPluginName,
@@ -87,6 +88,7 @@ function onAccount(message: AccountMessage): void {
       })
       .catch(() => {});
   void accountSettings().accountPage?.refresh(false);
+  void finishWebsiteDeletion();
 }
 
 /** A file dropped on the editor: the sampler under it, or a new Sample there. */
