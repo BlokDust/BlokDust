@@ -138,13 +138,18 @@ export const patchTests: AccountTests = {
       { signedIn, reopened, now: await pp(a.page) },
     );
     await a.page.evaluate(() => {
-      window.__bd_probe.scene.host.createBlock('ToneSource', 4, 4);
+      const { host } = window.__bd_probe.scene;
+      host.createBlock('ToneSource', 4, 4);
+      const stageBlock = host.createBlock('Stage', 8, 8);
+      if (stageBlock !== null) host.openStage(stageBlock);
+      host.createBlock('ToneSource', 0, 0);
     });
     const copies = () =>
       a.page.evaluate(() => {
         const read = (key: string) => JSON.parse(localStorage.getItem(key) ?? 'null') as unknown;
         return {
           mine: (read('blokdust.myPatches') as { id?: string }[] | null)?.map(({ id }) => id) ?? [],
+          inside: window.__bd_probe.inside !== null,
           autosaved: (read('blokdust2.autosave') as { blocks: unknown[] } | null)?.blocks.length,
         };
       });
@@ -155,9 +160,11 @@ export const patchTests: AccountTests = {
     await a.page.waitForTimeout(500);
     const copiesAfter = await copies();
     check(
-      'R10b: deleting empties the stage and the autosave, and removes the copies of its patches',
+      'R10b: deleting with a Stage open empties the stage and the autosave, and removes the copies of its patches',
       copiesBefore.mine.includes(shared.firstPatch) &&
         !!copiesBefore.autosaved &&
+        copiesBefore.inside &&
+        !copiesAfter.inside &&
         !copiesAfter.mine.includes(shared.firstPatch) &&
         copiesAfter.autosaved === 0 &&
         !(await a.page.evaluate(() => window.__bd_probe.scene.host.hasBlocks())),

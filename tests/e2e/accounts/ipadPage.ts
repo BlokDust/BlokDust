@@ -43,7 +43,12 @@ export async function openIpadApp(signedInKey?: string) {
                 ios: true,
                 standalone: true,
               });
-              fire('bd_account', { key, name: 'BlokDust on iPad', browser: true, native: true });
+              fire('bd_account', {
+                key: localStorage.getItem('test.key') ?? key,
+                name: 'BlokDust on iPad',
+                browser: true,
+                native: true,
+              });
             }
           },
         },

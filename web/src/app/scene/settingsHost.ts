@@ -42,8 +42,8 @@ function chooseTheme(index: number): void {
 /** v1 CreateNew ✓: every block goes, and the session with it (URL, share link, undo). */
 function resetScene(): void {
   setGuarded(false); // a new patch is yours
-  for (const id of [...model.keys()]) removeBlock(id);
   if (inside) leaveStage(false);
+  for (const id of [...model.keys()]) removeBlock(id);
   // The old patch's particles go with it (SPEC-SIMULATION-POWER-AND-PARTICLES R1b).
   sendRaw([{ type: CommandType.Reset, id: 0 }]);
   labels.length = 0;
