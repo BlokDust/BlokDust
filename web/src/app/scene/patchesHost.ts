@@ -11,7 +11,7 @@ import { stage } from '../boot/pixi.ts';
 import { ios } from '../model/engineLink.ts';
 import { model } from '../model/patchModel.ts';
 import { baseline, contentOf, setLastGallery, setShareLink } from '../model/unsavedChanges.ts';
-import { filterMyPatches, isCopyOf, myPatches } from '../patchFiles/myPatches.ts';
+import { filterMyPatches, myPatches } from '../patchFiles/myPatches.ts';
 import {
   accountItems,
   openPatchItem,
@@ -83,7 +83,7 @@ async function deleteAccountPatch(item: PatchItem): Promise<void> {
     scene.message('That patch couldn’t be deleted. Try again.', { seconds: 4 });
     return;
   }
-  filterMyPatches((mine) => !isCopyOf(mine, { id, title: item.name }));
+  filterMyPatches((mine) => mine.id !== id && (Boolean(mine.id) || mine.title !== item.name));
   // The patch on the stage was that one: it stays, unsaved; SAVE makes a new link.
   if (App.CompositionId === id) {
     App.CompositionId = null;

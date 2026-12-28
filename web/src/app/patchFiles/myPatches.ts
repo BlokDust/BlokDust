@@ -33,10 +33,6 @@ export function filterMyPatches(keep: (mine: Mine) => boolean): void {
   }
 }
 
-/** A copy remembers its link; older ones without it are matched by name. */
-export const isCopyOf = (mine: Mine, saved: { id: string; title: string }): boolean =>
-  mine.id ? mine.id === saved.id : mine.title === saved.title;
-
 export function keepMine(title: string, id?: string): void {
   if (juce || embedId) return;
   let list: Mine[] = [

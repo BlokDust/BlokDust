@@ -50,16 +50,15 @@ export function pluginAccountHost(plugin: JuceBackend): AccountHost {
     refreshOwnership(true);
     scene.PatchesPanel.galleryKnown(null);
   };
-  let keySentToWebsite: string | null = null;
+  let sentToWebsite: { key: string; id: string } | null = null;
   const finishWebsiteDeletion = async () => {
-    const key = keySentToWebsite;
-    if (!key || key !== appKey()) return;
-    const answer = await account.me();
-    const unreachable = !answer;
-    if (unreachable || answer.user || key !== appKey()) return;
-    keySentToWebsite = null;
-    clearAccount(key);
-    emptyStage();
+    const sent = sentToWebsite;
+    if (!sent) return;
+    const state = await account.signInState(sent.id);
+    if (state === null || state === 'in' || sent.key !== appKey()) return;
+    sentToWebsite = null;
+    clearAccount(sent.key);
+    if (state === 'deleted') emptyStage();
     await accountSettings().accountPage?.refresh();
   };
   onFocusReturn(() => void finishWebsiteDeletion());
@@ -75,7 +74,9 @@ export function pluginAccountHost(plugin: JuceBackend): AccountHost {
     deleteAccount: async () => {
       if (!ios || !standalone) throw new Error('Open the iPad app to delete your account.');
       if (!nativeKey(appKey())) {
-        keySentToWebsite = appKey();
+        const key = appKey(),
+          id = accountSettings().accountPage?.Account?.id;
+        if (key && id) sentToWebsite = { key, id };
         plugin.emitEvent('bd_openUrl', { url: new URL('?account=manage', PLUGIN_SITE).href });
         return false;
       }

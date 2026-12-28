@@ -1,90 +1,20 @@
 // The iPad app signs in natively (SHARING-0012), run by tests/e2e/accounts.ts.
-import type { Page } from 'playwright';
 import {
   OUT,
   check,
   mocks,
   base,
-  browser,
   device,
   openApp,
   press,
   openAccount,
   settled,
   corners,
-  api,
-  googleAccount,
   type AccountTests,
 } from './harness.ts';
-import type { SentMessage } from '../pageGlobals.ts';
+import { blocksOnStage, openIpadApp } from './ipadPage.ts';
 import type { AppSettingsPanel } from '../pageGlobals.ts';
 import type { ApiAnswer } from './answers.ts';
-
-/** The iPad app's page on a fake JUCE backend, signed in when given a key. */
-async function openIpadApp(signedInKey?: string) {
-  const context = await browser.newContext({ viewport: { width: 1180, height: 820 } });
-  await context.addInitScript(
-    ([site, key]) => {
-      const listeners: Partial<Record<string, ((payload: unknown) => void)[]>> = {},
-        sent: SentMessage[] = [];
-      window.__sent = sent;
-      window.__bd_pluginSite = site;
-      const fire = (id: string, payload: unknown) =>
-        setTimeout(() => {
-          listeners[id]?.forEach((listener) => {
-            listener(payload);
-          });
-        }, 20);
-      window.__JUCE__ = {
-        backend: {
-          addEventListener: (id: string, listener: (payload: unknown) => void) => {
-            (listeners[id] ??= []).push(listener);
-          },
-          emitEvent: (id: string, payload: unknown) => {
-            sent.push({ id, v: payload });
-            if (id === 'bd_patchList')
-              fire('bd_patchList', { req: (payload as { req: number }).req, items: [] });
-            // The system's Apple sheet: Apple's code (the mock reads the user and the nonce from
-            // it).
-            if (id === 'bd_nativeApple')
-              fire('bd_nativeAppleDone', { code: `zed~${(payload as { nonce: string }).nonce}` });
-            if (id === 'bd_hello') {
-              fire('bd_patch', {
-                patch: JSON.stringify({
-                  format: 'blokdust.patch',
-                  version: 2,
-                  seed: 1,
-                  blocks: [{ id: 't', type: 'source.tone', x: 0, y: 0, params: {} }],
-                }),
-                ids: { t: 1 },
-                ios: true,
-                standalone: true,
-              });
-              fire('bd_account', { key, name: 'BlokDust on iPad', browser: true, native: true });
-            }
-          },
-        },
-      };
-    },
-    [`${base}/`, signedInKey] as const,
-  );
-  const page = await context.newPage();
-  page.on('pageerror', (error) => {
-    console.error(`  ipad page error: ${error.message}`);
-  });
-  await page.goto(`${base}/index.html`);
-  await page.waitForFunction(
-    () => '__bd_probe' in window && window.__bd_probe.state.started,
-    null,
-    {
-      timeout: 20000,
-    },
-  );
-  await page.waitForTimeout(1200);
-  return { context, page };
-}
-
-const blocksOnStage = (page: Page) => page.evaluate(() => window.__bd_probe.scene.host.hasBlocks());
 
 export const ipadTests: AccountTests = {
   /** SHARING-0012: the iPad app signs in natively with Apple (a server nonce, used once) or a
@@ -450,69 +380,5 @@ export const ipadTests: AccountTests = {
     );
     check('R10b: deleting in the app empties the stage', !(await blocksOnStage(pg)));
     await pctx.close();
-  },
-  async 'ipad-website-deletion'() {
-    const website = await device();
-    await googleAccount(website, 'una', 'una_g');
-    const fromApp = async (path: string, body: unknown) =>
-      (await (
-        await fetch(`${base}/api/${path}`, {
-          method: 'POST',
-          headers: { origin: 'juce://juce.backend', 'content-type': 'application/json' },
-          body: JSON.stringify(body),
-        })
-      ).json()) as ApiAnswer;
-    const code = await fromApp('device/start', { name: 'BlokDust on iPad' });
-    await api(website, 'POST', 'device/approve', { code: code.userCode, approve: true });
-    const { key } = await fromApp('device/poll', { deviceCode: code.deviceCode });
-    const { context, page } = await openIpadApp(key);
-    const state = async () => ({
-      account: await page.evaluate(
-        () =>
-          (window.__bd_probe.scene.SettingsPanel as AppSettingsPanel).accountPage.Account?.handle ??
-          null,
-      ),
-      blocks: await blocksOnStage(page),
-      keyCleared: await page.evaluate(
-        () => window.__sent?.some((message) => message.id === 'bd_accountClear') ?? false,
-      ),
-    });
-    const comeBack = async () => {
-      await page.waitForTimeout(1100);
-      await page.evaluate(() => {
-        window.dispatchEvent(new Event('focus'));
-      });
-      await page.waitForTimeout(800);
-    };
-    const kept = { account: 'una_g', blocks: true, keyCleared: false };
-    await openAccount(page);
-    await press(page, 'deleteAccount');
-    await press(page, 'deleteOk');
-    await settled(page);
-    await comeBack();
-    const before = await state();
-    check(
-      'R10b: coming back without deleting changes nothing',
-      JSON.stringify(before) === JSON.stringify(kept),
-      before,
-    );
-    await api(website, 'DELETE', 'me', undefined, { origin: base });
-    await page.route('**/api/me', (route) => route.abort(), { times: 1 });
-    await comeBack();
-    const offline = await state();
-    check(
-      'R10b: offline, the account stays until the app can ask',
-      JSON.stringify(offline) === JSON.stringify(kept),
-      offline,
-    );
-    await comeBack();
-    const after = await state();
-    check(
-      'R10b: back from deleting on the website, the open account page signs out and the stage empties',
-      after.account === null && !after.blocks && after.keyCleared,
-      after,
-    );
-    await context.close();
-    await website.ctx.close();
   },
 };

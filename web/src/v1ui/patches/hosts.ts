@@ -16,6 +16,7 @@ export interface PatchItem {
 
 /** Accounts: what the ACCOUNT tab shows. */
 export interface AccountInfo {
+  id: string;
   handle: string | null;
   passkeys: number;
   providers: string[];

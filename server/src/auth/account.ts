@@ -25,14 +25,21 @@ async function body<T>(req: Request): Promise<T> {
   }
 }
 
-/** GET /api/me — who is signed in, how, and whether Google and Apple sign-in are offered here.
- * `?stats=1` (Settings › ACCOUNT) adds the account's stats (R15) to the same answer. */
+/** GET /api/me — who is signed in, how, and the ways in offered here; `?stats=1` adds stats (R15).
+ * Signed out, `?was=<id>` adds `deleted` when that account is gone, not only this sign-in. */
 export async function me(env: Env, req: Request, url?: URL): Promise<Response> {
   // a signed-in plugin too (SHARING-0012)
   const current = await currentUser(env, req, { app: true });
   const google = !!env.GOOGLE_CLIENT_ID && !!env.GOOGLE_CLIENT_SECRET,
     apple = appleConfigured(env);
-  if (!current) return json({ user: null, google, apple }, 200, { 'cache-control': 'no-store' });
+  if (!current) {
+    const was = url?.searchParams.get('was');
+    const deleted =
+      !!was && !(await env.DB.prepare('SELECT 1 FROM users WHERE id = ?').bind(was).first());
+    return json({ user: null, google, apple, ...(deleted ? { deleted } : {}) }, 200, {
+      'cache-control': 'no-store',
+    });
+  }
   // The website's ACCOUNT also lists the plugins signed in (SHARING-0012), in one answer (R15).
   const wantApps = url?.searchParams.get('stats') === '1' && !appKeyOf(req);
   const [pks, ids, stats, apps] = await Promise.all([
