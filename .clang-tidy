@@ -38,9 +38,10 @@ CheckOptions:
   readability-identifier-length.IgnoredParameterNames: '^[xyzijkn_]$'
   readability-identifier-naming.ClassCase: CamelCase
   readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.StructIgnoredRegexp: '^bde_.*'
   readability-identifier-naming.EnumCase: CamelCase
   readability-identifier-naming.FunctionCase: camelBack
-  readability-identifier-naming.FunctionIgnoredRegexp: '^(bd_.*|[A-Z][A-Za-z0-9]*|main)$'
+  readability-identifier-naming.FunctionIgnoredRegexp: '^(bde?_.*|[A-Z][A-Za-z0-9]*|main)$'
   readability-identifier-naming.VariableCase: camelBack
   readability-identifier-naming.ParameterCase: camelBack
   readability-identifier-naming.PrivateMemberSuffix: '_'

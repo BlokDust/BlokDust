@@ -149,7 +149,7 @@ export function markMissing(id: number): void {
   v1Block.RefreshOptionsPanel();
 }
 
-/** The Convolver only uses its impulse response's first kMaxImpulseSeconds (engine config.hpp):
+/** The Convolver only uses its impulse response's first MAX_IMPULSE_SECONDS (engine config.rs):
  * download just that. */
 export const maxSecondsFor = (id: number) =>
   model.get(id)?.type === 'fx.convolver' ? 2.5 : undefined;

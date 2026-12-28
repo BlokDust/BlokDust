@@ -12,7 +12,7 @@ supersedes: []
 ## Context
 The owner wants a wavetable source for unusual sounds (bells, chimes) rather than more basic waveforms.
 v1 had no such block, so this is a v1 deviation (SCOPE-0004, SCOPE-0005): there is no v1 sound to match. The engine
-already has a deterministic, band-limited wavetable bank for the Tone (AUDIO-0001, `wavetable.hpp`). Audio must not
+already has a deterministic, band-limited wavetable bank for the Tone (AUDIO-0001, `wavetable.rs`). Audio must not
 be stored or uploaded (DATA-0005), and the block must sound the same on the web, in the plugins and on the iPad.
 
 ## Decision

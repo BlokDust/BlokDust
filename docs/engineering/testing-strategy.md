@@ -9,28 +9,27 @@ Everything an agent changes must be provable without a human (PROCESS-0004).
 |---|---|
 | Docs, `blocks/` | `pnpm check` (indexes, `bd docs check`, codegen); `pnpm bd v1 verify` for manifests |
 | Any code | `pnpm lint`, `pnpm bd size check` |
-| `engine/` | `pnpm engine:configure && pnpm engine:build && pnpm test:engine`; `pnpm bd render --check --configs release,dev`; `pnpm bd wasm test`, `pnpm test:worklet` |
+| `engine/` | `pnpm engine:configure && pnpm engine:build && pnpm test:engine`; `pnpm bd render --check --configs release,dev`; `pnpm bd wasm test`, `pnpm test:worklet`; `pnpm bd ci --only parity,miri` (a commit line `behaviour-change: <what>` skips parity) |
 | Sound | `pnpm bd v1 audio`, `pnpm bd audio compare` (SPEC-AUDIO-V1-PARITY) |
 | Stage drawing, UI | `pnpm web:build`, then `pnpm bd visual diff --full` and `pnpm bd ui capture\|diff` |
 | `web/` | `pnpm web:build && pnpm test:web`, `pnpm test:e2e`, `pnpm test:ui-regressions` |
 | `server/`, sharing, `mcp/` | `pnpm test:mcp`, `pnpm test:sharing`, `test:gallery`, `test:accounts`, `test:analytics`, `test:support`; `pnpm test:video` (Chrome; `--chromium` for the WASM AAC path) |
-| MIDI / MPE | `pnpm test:mpe` (the engine tests run the same streams in C++) |
+| MIDI / MPE | `pnpm test:mpe` (the engine tests run the same streams) |
 | `plugin/` | `pnpm bd plugin test`, `pnpm bd plugin au`; Windows: `pnpm bd win engine\|plugin` |
-
-The layers:
 
 ## 0. Static checks (PROCESS-0006)
 `pnpm lint` (`bd lint`) runs tsc over all TypeScript, Prettier, ESLint (strict type-checked, no `any`), `bd comments`,
-clang-format and clang-tidy; `pnpm bd size check` keeps files to about 5,000 tokens. Findings already recorded in a
+rustfmt, clippy, clang-format and clang-tidy; `pnpm bd size check` keeps files to about 5,000 tokens. Findings already recorded in a
 baseline may only shrink: after fixing or splitting code, run `pnpm bd lint prune` / `pnpm bd size baseline`. The
-pre-commit hook (`pnpm bd lint install`) checks staged files; C++ warnings fail the build. A deliberate exception is a
+pre-commit hook (`pnpm bd lint install`) checks staged files; Rust and C++ warnings fail the build. A deliberate exception is a
 `NOLINT(check): reason` on its line.
 
-## 1. Engine unit tests (C++, Catch2)
+## 1. Engine unit tests
+Catch2 tests use the plugins' C++ headers; Rust tests cover what those hide.
 Table-driven tests per spec requirement (`// SPEC-CONNECTIONS-PROXIMITY R1`). Run natively; a subset also runs under WASM in Node.
 
 ## 2. Golden event streams and audio
-Fixtures live in `tests/golden/*.json` (patch v2 + optional timeline `script` and MIDI Input `midi`); expected results in `tests/golden/expected/`. `pnpm bd render --check --configs release,dev` must pass. Engine maths uses `blokdust/dmath.hpp`, not libm, so hashes do not depend on the platform.
+Fixtures live in `tests/golden/*.json` (patch v2 + optional timeline `script` and MIDI Input `midi`); expected results in `tests/golden/expected/`. `pnpm bd render --check --configs release,dev` must pass. Engine maths uses `engine/core/src/dmath.rs`, not libm, so hashes do not depend on the platform.
 
 `bd render` plays fixture patches for N seconds offline and outputs:
 - an **event log** (tick, sample offset, block, event): compared **exactly** (hash);

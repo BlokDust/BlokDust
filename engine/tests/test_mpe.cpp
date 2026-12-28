@@ -285,3 +285,34 @@ TEST_CASE("Voices: a source counts its most voices at once and the notes that to
   CHECK(tone->peakVoices == kDefaultVoices);
   CHECK(tone->voiceSteals == 1);
 }
+
+TEST_CASE("MPE: a new note's velocity leaves the same key on another channel as loud as it was") {
+  const auto after = [](double velocity) {
+    const auto out = run(
+        BlockType::SourceTone,
+        [=](Engine& engine) {
+          engine.push(Command::noteOn(MIDI, 60, 0.5, -1, 1));
+          engine.push(Command::noteOn(MIDI, 60, velocity, -1, 2));
+          engine.push(Command::noteOff(MIDI, 60, 2400, 2));
+        },
+        2.0);
+    return std::vector<float>(out.begin() + 72000, out.end());
+  };
+  const auto alone = after(0.5);
+  CHECK(rmsOf(alone) > 0.001);
+  CHECK(after(1.0) == alone);
+  CHECK(after(0.0) == alone);
+}
+
+TEST_CASE("MPE: expression outside its range counts as the end of the range") {
+  const auto at = [](X dimension, double value) {
+    return run(BlockType::SourceTone, [=](Engine& engine) {
+      engine.push(Command::noteOn(MIDI, 60, 0.5, -1, 1));
+      engine.push(Command::noteExpression(MIDI, 60, 1, dimension, value));
+    });
+  };
+  for (const auto dimension : {X::Pressure, X::Slide}) {
+    CHECK(at(dimension, 2.0) == at(dimension, 1.0));
+    CHECK(at(dimension, -1.0) == at(dimension, 0.0));
+  }
+}

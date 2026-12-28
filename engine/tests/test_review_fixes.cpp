@@ -6,7 +6,6 @@
 #include <cmath>
 #include <vector>
 
-#include "blokdust/convolver.hpp"
 #include "helpers.hpp"
 
 using namespace bdtest;
@@ -44,43 +43,6 @@ TEST_CASE(
     CHECK(rmsOf(wet, 4800) > 1e-3);                     // still sounds
     CHECK(rmsOf(diff, 4800) > 0.1 * rmsOf(dry, 4800));  // and is not the dry signal
   }
-}
-
-TEST_CASE(
-    "Convolver: the partitioned FFT convolution equals direct convolution (head, tail and their "
-    "seams)") {
-  // A 5000-tap response covers the direct taps, all head partitions and five tail partitions.
-  const int taps = 5000, frames = 9000;
-  std::vector<float> ir(taps), x(frames);
-  Pcg32 rng(7);
-  for (auto& v : ir)
-    v = rng.nextFloat() * 2 - 1;
-  for (auto& v : x)
-    v = rng.nextFloat() * 2 - 1;
-  dsp::ConvolutionKernel k;
-  k.reserve(taps);
-  k.build(ir.data(), nullptr, taps, 48000, 48000);
-  // Chromium's normalisation scale, as build() applies it.
-  double p = 0;
-  for (float v : ir)
-    p += double(v) * v;
-  const double scale =
-      1.0 / std::sqrt(p / taps) * std::pow(10.0, -58.0 * 0.05) * (44100.0 / 48000.0);
-  dsp::Convolver c;
-  c.reserve(k.maxTailParts());
-  std::vector<float> l = x, r = x;
-  for (int done = 0; done < frames; done += 100)
-    c.process(k, l.data() + done, r.data() + done, std::min(100, frames - done), 0.0, 1.0);
-  double worst = 0, peak = 0;
-  for (int n = 0; n < frames; ++n) {
-    double y = 0;
-    for (int j = 0; j < taps && j <= n; ++j)
-      y += double(ir[j]) * x[n - j];
-    y *= scale;
-    peak = std::max(peak, std::abs(y));
-    worst = std::max({worst, std::abs(y - l[n]), std::abs(y - r[n])});
-  }
-  CHECK(worst < 1e-4 * peak);
 }
 
 TEST_CASE(

@@ -92,8 +92,6 @@ TEST_CASE("a Filter only affects sources in its own chain") {
   for (std::size_t i = 0; i < mixed.size(); ++i)
     maxDiff = std::max(maxDiff, double(std::abs(mixed[i] - (a[i] + b[i]))));
   CHECK(maxDiff < 1e-6);
-  engine->push(Command::remove(10));
-  CHECK(engine->chains().chainCount == 2);
 }
 
 TEST_CASE("every waveform renders finite, bounded audio") {

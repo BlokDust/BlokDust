@@ -38,8 +38,8 @@ Visit the [downloads page](https://blokdust.funputs.com/downloads) or select **D
 
 ## Built with
 
-- **C++** – audio engine and physics simulation.
-- **JUCE** – native audio plugins and standalone apps.
+- **Rust** – audio engine and physics simulation.
+- **C++, JUCE** – native audio plugins and standalone apps.
 - **WebAssembly** – audio processing in the browser.
 - **TypeScript & PixiJS** – user interface and graphics.
 - **Cloudflare Workers & D1** – patch storage and sharing.

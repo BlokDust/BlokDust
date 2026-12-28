@@ -1,0 +1,16 @@
+[package]
+name = "blokdust-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "blokdust_wasm"
+crate-type = ["cdylib"]
+
+[dependencies]
+blokdust-engine.workspace = true
+
+[lints]
+workspace = true

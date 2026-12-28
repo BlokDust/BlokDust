@@ -17,7 +17,7 @@ export interface CommentBlock {
 export type Syntax = 'c-like' | 'css' | 'hash' | 'html';
 
 export function syntaxOf(file: string): Syntax | undefined {
-  if (/\.(ts|tsx|mts|cts|js|mjs|cjs|cpp|cc|hpp|h|mm)$/.test(file)) return 'c-like';
+  if (/\.(ts|tsx|mts|cts|js|mjs|cjs|cpp|cc|hpp|h|mm|rs)$/.test(file)) return 'c-like';
   if (file.endsWith('.css')) return 'css';
   if (file.endsWith('.astro')) return 'c-like';
   if (/(^|\/)CMakeLists\.txt$|\.cmake$|\.sh$/.test(file)) return 'hash';

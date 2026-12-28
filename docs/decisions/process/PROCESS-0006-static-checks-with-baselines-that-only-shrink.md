@@ -16,10 +16,10 @@ fixing all of them before the checks could gate anything would hold every other 
 
 ## Decision
 `bd lint` runs every static check: tsc for all TypeScript, Prettier, ESLint (typescript-eslint strict type-checked,
-no `any`), `bd comments` (short comment blocks), clang-format and clang-tidy at a
-pinned LLVM. `bd size` keeps files small. Each has a baseline of today's findings per file and rule that may only shrink: a new finding fails, and `bd lint prune` / `bd size baseline`
-lower the counts once code is fixed. The pre-commit hook checks staged files; `bd ci` checks everything. C++
-warnings fail every preset's build. A deliberate exception is a `NOLINT(check): reason` on its line, never a rule
+no `any`), `bd comments` (short comment blocks), rustfmt and clippy, and clang-format and
+clang-tidy at a pinned LLVM. `bd size` keeps files small. Each has a baseline of today's findings per file and rule that may only shrink: a new finding fails, and `bd lint prune` / `bd size baseline`
+lower the counts once code is fixed. The pre-commit hook checks staged files; `bd ci` checks everything. Rust
+and C++ warnings fail the build. A deliberate exception is a `NOLINT(check): reason` on its line, never a rule
 turned off for the whole codebase.
 
 ## Consequences

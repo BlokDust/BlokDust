@@ -44,7 +44,7 @@ Open Gallery from the Patches menu to browse work by other people. Search for a 
 
 ## Under the hood
 
-The audio engine was rebuilt in C++. It runs as WebAssembly in the browser and natively in the plug-ins, so the same patch runs on the same engine. Moving effects in and out of a chain crossfades the sound to avoid clicks, and the same patch plays the same way each time.
+The audio engine was rebuilt in Rust. It runs as WebAssembly in the browser and natively in the plug-ins, so the same patch runs on the same engine. Moving effects in and out of a chain crossfades the sound to avoid clicks, and the same patch plays the same way each time.
 
 In the project’s benchmark, a scene with 100 blocks firing particles used 10% of one CPU core on the main thread, compared with 47% in V1. A separate 300-block scene ran at 60 fps while using under 4% of one core on the main thread.
 

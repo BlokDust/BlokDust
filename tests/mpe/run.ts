@@ -1,5 +1,5 @@
-// The web MPE parser (web/src/input/mpe.ts) on the shared recorded streams; the C++ parser runs the
-// same files in the engine tests (PLUGIN-0004). Prints JSON; exit 1 on any mismatch.
+// The web MPE parser (web/src/input/mpe.ts) on the shared recorded streams; the engine tests run
+// the same files (PLUGIN-0004). Prints JSON; exit 1 on any mismatch.
 import { readdirSync, readFileSync } from 'node:fs';
 import { MpeParser } from '../../web/src/input/mpe.ts';
 

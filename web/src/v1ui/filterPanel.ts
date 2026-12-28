@@ -1,5 +1,5 @@
 // The Filter's options panel, from v1's pieces: the EQ's graph with one handle and a
-// width bar, plotting the real response (engine/effects.hpp), and a TYPE row of icon buttons.
+// width bar, plotting the real response (dsp/biquad.rs), and a TYPE row of icon buttons.
 import { App, Point } from './shim.ts';
 import type { V1Block } from './blocks/v1Block.ts';
 import type { PanelOption, V2OptionsPanel } from './optionsTypes.ts';

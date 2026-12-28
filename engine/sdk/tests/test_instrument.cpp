@@ -31,7 +31,7 @@ Stereo renderWithEngine(const nlohmann::json& patchJson, const std::vector<Midi>
   for (const Command& command : loaded.commands)
     REQUIRE(engine->push(command));
   engine->prime();
-  const auto stages = patch::attachStages(*engine, loaded, static_cast<int>(kRate));
+  const auto stages = patch::attachStagesById(*engine, loaded, static_cast<int>(kRate));
   MidiRouter router;
   Stereo out(frames);
   for (std::uint32_t at = 0; at < frames; at += block) {

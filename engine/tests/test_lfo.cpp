@@ -128,8 +128,6 @@ TEST_CASE(
   settle(*engine);
   for (BlockId id : {1u, 3u, 4u, 5u, 6u})
     CHECK(engine->connected(2, id));
-  CHECK(engine->chains().chainOf[static_cast<std::size_t>(engine->slotOf(2))] <
-        0);  // never in an audio chain
   // The Laser's Angle (slider −180…180 for angle −270…90): depth 1 from −90 goes all the way round.
   engine->push(Command::setParam(2, P::FxLfo::targetBlock, 1));
   engine->push(Command::setParam(2, P::FxLfo::targetParam, P::PowerLaser::angle));

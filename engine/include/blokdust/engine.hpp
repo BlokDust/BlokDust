@@ -1,22 +1,15 @@
 #pragma once
-// BlokDust engine: owns the patch, derives proximity connections, runs the fixed-tick simulation
-// and renders audio. Threading: `push()` from one control thread; everything else from the audio
-// thread (or a single offline thread).
+// The BlokDust engine (engine/core, Rust) for C++ hosts. Threading: `push()` from one control
+// thread; everything else from the audio thread (or a single offline thread).
 #include <array>
-#include <bitset>
-#include <cmath>
 #include <cstdint>
 #include <memory>
 #include <span>
-#include <vector>
 
 #include "blokdust/command.hpp"
 #include "blokdust/config.hpp"
-#include "blokdust/connections.hpp"
-#include "blokdust/convolver.hpp"
+#include "blokdust/native.h"
 #include "blokdust/realtime.hpp"
-#include "blokdust/rng.hpp"
-#include "blokdust/spsc_queue.hpp"
 #include "blokdust/world.hpp"
 
 namespace blokdust {
@@ -51,9 +44,20 @@ struct Beam {
   double x0, y0, x1, y1;
 };
 
-/// Decoded audio for a source.sample block. Host-owned memory (the engine never
-/// allocates or decodes on the audio thread, DATA-0005: samples are the user's own files); it must
-/// outlive the attachment.
+/// Where a sampler voice or grain is playing, in seconds of the file.
+struct Playhead {
+  BlockId block;
+  float seconds;
+};
+
+/// Live readouts for open options panels (visual only): what each value holds depends on the type.
+struct Monitor {
+  BlockId block;
+  float v[4];
+};
+
+/// Decoded audio for a sampler or a Convolver (DATA-0005: the user's own files). Host-owned: it
+/// must outlive the attachment.
 struct SampleBuffer {
   const float* left = nullptr;
   const float* right = nullptr;
@@ -66,19 +70,17 @@ class Engine;
 struct EngineConfig {
   int sampleRate = 48000;
   std::uint64_t seed = 1;
-  bool masterCompressor =
-      true;  // v1's master bus compressor; off only in DSP unit tests that measure raw levels
-  /// Plugins: v1's Microphone is the DAW track ("Audio Input"), so it is passed through like Audio
-  /// In (stereo, unity × gain, skipping the master stage). The website keeps v1's Microphone level.
+  /// v1's master bus compressor; off only in tests that measure raw levels.
+  bool masterCompressor = true;
+  /// Plugins: v1's Microphone is the DAW track, so it is passed through like Audio In. The website
+  /// keeps v1's Microphone level.
   bool hostInput = false;
-  /// A Stage block's inner world (SCOPE-0006): no master stage of its own (its output is
-  /// a source in the outer patch), a quarter of the effect pools, and no Stage blocks of its own
-  /// (depth 2). `parent`: the engine it will be attached to, whose oscillator tables and built-in
-  /// impulse response it shares (so making one is cheap).
+  /// A Stage block's inner world (SCOPE-0006). `parent`: the engine it will be attached to, whose
+  /// tables and polyphony it shares (so making one is cheap).
   bool child = false;
   const Engine* parent = nullptr;
   /// Host setting, never in a patch: the voices a polyphonic controller adds to a source (1 to
-  /// kMaxPolyphony). An engine with a `parent` takes the parent's.
+  /// kMaxPolyphony).
   int polyphony = kDefaultPolyphony;
 };
 
@@ -87,322 +89,105 @@ class Engine {
   explicit Engine(const EngineConfig& cfg);
 
   /// Control thread. Returns false if the queue is full.
-  bool push(const Command& command) noexcept { return queue_.push(command); }
+  bool push(const Command& command) noexcept { return bde_push(native(), &command); }
 
   /// Audio thread. Renders `frames` samples of stereo audio. Output is independent of how calls are
   /// split into blocks.
-  void process(float* left, float* right, std::uint32_t frames) noexcept BLOKDUST_NONBLOCKING;
+  void process(float* left, float* right, std::uint32_t frames) noexcept BLOKDUST_NONBLOCKING {
+    process(nullptr, nullptr, left, right, frames);
+  }
   /// Same, with host input audio for source.audio-in blocks (inputs may be null = silence; may
   /// alias the outputs).
   void process(const float* inLeft, const float* inRight, float* left, float* right,
-               std::uint32_t frames) noexcept BLOKDUST_NONBLOCKING;
-  /// Audio thread only: apply a command immediately (MIDI and host automation in plugins). Not via
-  /// the queue, so the audio thread never becomes a second producer. Due queued commands are
-  /// applied first, so order is preserved (e.g. host automation on the first block must not run
-  /// before the patch's AddBlock commands).
+               std::uint32_t frames) noexcept BLOKDUST_NONBLOCKING {
+    bde_process(native(), inLeft, inRight, left, right, frames);
+  }
+  /// Audio thread only: apply a command immediately (MIDI and host automation in plugins), after
+  /// the queued commands already due. Not via the queue, so the audio thread never becomes a second
+  /// producer.
   void applyNow(const Command& command) noexcept BLOKDUST_NONBLOCKING {
-    applyDueCommands();
-    apply(command);
+    bde_apply_now(native(), &command);
   }
   /// Apply the commands already due (e.g. a patch's blocks) without rendering, so samples can be
-  /// attached before the first process() call. The result is unchanged: they would apply at the
-  /// same sample anyway.
-  void prime() noexcept { applyDueCommands(); }
+  /// attached before the first process() call.
+  void prime() noexcept { bde_prime(native()); }
 
   /// Dust 1–8 (PLUGIN-0003): map a normalised 0..1 host value onto a block param via its v1 slider
   /// range.
   static bool mapAutomation(BlockType t, std::uint8_t param, double normalised,
-                            double& out) noexcept;
+                            double& out) noexcept {
+    return bde_map_automation(static_cast<std::uint16_t>(t), param, normalised, &out);
+  }
 
-  /// Audio thread (between process calls): give a source.sample block its decoded audio, or detach
-  /// with frames = 0. For fx.convolver the buffer is the impulse response (frames = 0: back to the
-  /// built-in one); building its spectra takes a few milliseconds on this thread, once per load.
-  /// Fresh loads set v1's region defaults (start 0, end = length, loop from half way to the end)
-  /// unless the patch has a region already (endPosition > 0).
-  bool attachSample(BlockId id, const SampleBuffer& sample) noexcept;
+  /// Audio thread (between process calls): give a sampler its decoded audio, or a Convolver its
+  /// impulse response; frames = 0 detaches it.
+  bool attachSample(BlockId id, const SampleBuffer& sample) noexcept {
+    return bde_attach_sample(native(), id, sample.left, sample.right, sample.frames,
+                             sample.sampleRate);
+  }
   /// Audio thread (between process calls): give a source.stage block its inner world, an Engine
   /// made with EngineConfig::child and this engine's polyphony. Host-owned: it must outlive the
-  /// attachment (nullptr detaches; removing the block detaches). The inner world then runs in step
-  /// with this one: same ticks, same tempo, its world power following the block's.
+  /// attachment (nullptr detaches; removing the block detaches).
   bool attachStage(BlockId id, Engine* inner) noexcept;
   /// The inner world attached to a source.stage block, or nullptr.
   Engine* stage(BlockId id) const noexcept;
 
-  // ---- introspection (audio thread / tests; a lock-free snapshot API for the UI comes with the
-  // web spike) ----
-  std::int64_t sampleClock() const noexcept { return sample_; }
+  std::int64_t sampleClock() const noexcept { return bde_sample_clock(native()); }
   /// v1 Settings › Master Volume as linear gain.
-  double masterGain() const noexcept { return masterGain_; }
-  std::uint32_t tickCount() const noexcept { return tick_; }
-  std::span<const Particle> particles() const noexcept {
-    return {particles_.data(), static_cast<std::size_t>(particleCount_)};
-  }
-  std::span<const Event> events() const noexcept {
-    return {events_.data(), static_cast<std::size_t>(eventCount_)};
-  }
-  std::uint64_t droppedEvents() const noexcept { return droppedEvents_; }
+  double masterGain() const noexcept { return bde_master_gain(native()); }
+  std::uint32_t tickCount() const noexcept { return bde_tick_count(native()); }
+  std::span<const Particle> particles() const noexcept { return lent(bde_particles); }
+  std::span<const Beam> beams() const noexcept { return lent(bde_beams); }
+  std::span<const Event> events() const noexcept { return lent(bde_events); }
+  std::uint64_t droppedEvents() const noexcept { return bde_dropped_events(native()); }
   /// Audio thread: forget logged events (hosts that stream events drain them every block).
-  void clearEvents() noexcept BLOKDUST_NONBLOCKING { eventCount_ = 0; }
-  const Block* block(BlockId id) const noexcept {
-    const int s = slotOf(id);
-    return s < 0 ? nullptr : &blocks_[static_cast<std::size_t>(s)];
+  void clearEvents() noexcept BLOKDUST_NONBLOCKING { bde_clear_events(native()); }
+  /// Every place a block can have, read from the engine now. One copy: a later call updates it.
+  const std::array<Block, kMaxBlocks>& blocks() const noexcept;
+  /// The same, for one block; nullptr if there is none.
+  const Block* block(BlockId id) const noexcept;
+  bool connected(BlockId a, BlockId b) const noexcept BLOKDUST_NONBLOCKING {
+    return bde_connected(native(), a, b);
   }
-  bool connected(BlockId a, BlockId b) const noexcept BLOKDUST_NONBLOCKING;
-  const ConnectionGraph& graph() const noexcept { return graph_; }
   /// Connected pairs as block ids [a, b]*, the oldest connection first (R4a: what a patch saves as
-  /// `connectionOrder`). Returns the pair count (at most maxPairs). No allocation: safe on the
-  /// audio thread.
-  int connections(std::uint32_t* pairs, int maxPairs) const noexcept BLOKDUST_NONBLOCKING;
-  const std::array<Block, kMaxBlocks>& blocks() const noexcept { return blocks_; }
-  const Chains& chains() const noexcept { return chains_; }
-  int slotOf(BlockId id) const noexcept BLOKDUST_NONBLOCKING;
-  std::span<const Beam> beams() const noexcept {
-    return {beams_.data(), static_cast<std::size_t>(beamCount_)};
+  /// `connectionOrder`). Returns the pair count (at most maxPairs).
+  int connections(std::uint32_t* pairs, int maxPairs) const noexcept BLOKDUST_NONBLOCKING {
+    return bde_connections(native(), pairs, maxPairs);
   }
-  /// Where each sampler is playing (owner: the open panel draws a line per voice / grain): one
-  /// entry per sounding Sample / Recorder / SampleGen voice (position in the region's playback
-  /// order: mirrored when reversed, as the panel's waveform is) and per sounding Granular grain, in
-  /// seconds of the file. Returns the count (≤ max).
-  struct Playhead {
-    BlockId block;
-    float seconds;
-  };
-  int playheads(Playhead* out, int max) const noexcept BLOKDUST_NONBLOCKING;
-  /// Live readouts for open options panels, one entry per block that has any (visual only; returns
-  /// the count ≤ max). fx.compressor: v[0] input level in dB (peak, falling slowly),
-  /// v[1] gain reduction in dB (≤ 0). fx.lfo: v[0] the target block's id (0: none), v[1]
-  /// the target param's index, v[2] its value now. power.sound-laser: v[0] the level it
-  /// hears in dB, v[1] 1 while its beam is on. power.counter: v[0] the step the next hit
-  /// lands on, v[1] 1 if the last hit passed. power.prism: v[0] its exit angle now (it may be
-  /// rotating).
-  struct Monitor {
-    BlockId block;
-    float v[4];
-  };
-  int monitors(Monitor* out, int max) const noexcept BLOKDUST_NONBLOCKING;
+  using Playhead = blokdust::Playhead;
+  using Monitor = blokdust::Monitor;
+  /// One entry per sounding sampler voice and grain. Returns the count (≤ max).
+  int playheads(Playhead* out, int max) const noexcept BLOKDUST_NONBLOCKING {
+    return bde_playheads(native(), out, max);
+  }
+  /// One entry per block that has any. Returns the count (≤ max).
+  int monitors(Monitor* out, int max) const noexcept BLOKDUST_NONBLOCKING {
+    return bde_monitors(native(), out, max);
+  }
+
+  const bde_engine* native() const noexcept BLOKDUST_NONBLOCKING { return native_.get(); }
 
  private:
-  void applyDueCommands() noexcept BLOKDUST_NONBLOCKING;
-  void apply(const Command& command) noexcept BLOKDUST_NONBLOCKING;
-  void onTopologyChanged(int slot,
-                         const ConnectionGraph::Row& before) noexcept BLOKDUST_NONBLOCKING;
-  void recomputeStaticPower() noexcept BLOKDUST_NONBLOCKING;
-  void configureDsp(Block& block) noexcept BLOKDUST_NONBLOCKING;
-  void runTick() noexcept BLOKDUST_NONBLOCKING;
-  void emit(Block& emitter) noexcept BLOKDUST_NONBLOCKING;
-  void emit(Block& emitter, double angleDeg) noexcept BLOKDUST_NONBLOCKING;
-  void particleHit(Block& block) noexcept BLOKDUST_NONBLOCKING;
-  void restrike(int slot) noexcept BLOKDUST_NONBLOCKING;
-  void powerGap(Block& block) noexcept BLOKDUST_NONBLOCKING;
-  static bool gapsOnHit(const Block& block) noexcept BLOKDUST_NONBLOCKING;
-  void pulse(Block& block, int ticks) noexcept;
-  void firePulse(Block& block) noexcept BLOKDUST_NONBLOCKING;
-  void pulseConnected(Block& block, int ticks) noexcept;
-  bool advanceCounter(Block& block) noexcept BLOKDUST_NONBLOCKING;
-  static bool heldOnlyByHits(const Block& block) noexcept;
-  void beamStrike(Block& block) noexcept;
-  void strikeAgain(Block& block) noexcept;
-  void updateGates() noexcept BLOKDUST_NONBLOCKING;
-  static std::int64_t beatSlotAt(const Block& block, double beat) noexcept;
-  void keyAim(Block& block, int note, bool down) noexcept;
-  void resyncToTransport(double beat) noexcept BLOKDUST_NONBLOCKING;
-  void runLasers() noexcept BLOKDUST_NONBLOCKING;
-  void traceBeam(int laserSlot, double angleDeg, double len, std::bitset<kMaxBlocks>& hits,
-                 double& firstStop) noexcept BLOKDUST_NONBLOCKING;
-  bool chanceRoll(Block& block) noexcept BLOKDUST_NONBLOCKING;
-  bool gateOpen(const Block& block) const noexcept BLOKDUST_NONBLOCKING;
-  void logicHit(Block& block) noexcept BLOKDUST_NONBLOCKING;
-  void applyNote(const Command& command) noexcept BLOKDUST_NONBLOCKING;
-  void applyExpression(const Command& command) noexcept BLOKDUST_NONBLOCKING;
-  bool controllerHears(const Block& ctrl, const Command& command) const noexcept;
-  void forwardToStage(const Block& stage, const Block& ctrl,
-                      const Command& command) noexcept BLOKDUST_NONBLOCKING;
-  void releaseStageNotes() noexcept BLOKDUST_NONBLOCKING;
-  bool keepsParticles(const Block& block) const noexcept BLOKDUST_NONBLOCKING;
-  void renderGranular(Block& block, int n) noexcept BLOKDUST_NONBLOCKING;
-  static bool acceptsChannel(const Block& ctrl, int channel) noexcept;
-  // v1 Source voices (Source.NoteOn/NoteOff/GetVoice/RemoveVoice/SetPitch)
-  void voiceOn(int slot, BlockId controller, int key, bool poly, double glide, bool envFromChain,
-               int channel = 0, double offset = 0.0) noexcept BLOKDUST_NONBLOCKING;
-  // Arranged sources (AUDIO-0002): see Block::arranged.
-  struct NoteFx {
-    int random = -1, chord = -1, arp = -1;
+  struct Destroy {
+    void operator()(bde_engine* engine) const noexcept { bde_destroy(engine); }
   };
-  NoteFx noteFxFor(int slot) const noexcept BLOKDUST_NONBLOCKING;
-  bool wantsArranged(int slot) const noexcept BLOKDUST_NONBLOCKING;
-  void arrange(int slot, bool trigger, bool keyPress = false) noexcept BLOKDUST_NONBLOCKING;
-  void arrangedKey(int slot, const Block& ctrl, int key, int channel,
-                   bool on) noexcept BLOKDUST_NONBLOCKING;
-  void stepArps() noexcept BLOKDUST_NONBLOCKING;
-  void runModulators() noexcept BLOKDUST_NONBLOCKING;
-  void paramChanged(int slot, std::uint8_t param) noexcept;
-  bool arpTick_ = false;  // set while stepArps re-arranges a source: its Arpeggiator moves on
-  bool keysSetPitch(const Block& ctrl) const noexcept BLOKDUST_NONBLOCKING;
-  bool polyOf(const Block& ctrl) const noexcept BLOKDUST_NONBLOCKING;
-  double glideOf(const Block& ctrl) const noexcept;
-  /// Stage In's settings: the outside controller's, from the last note sent into this world
-  /// (forwardToStage).
-  struct OutsideKeys {
-    double glide = 0.05;
-    bool poly = true;
-    bool pitchOnly = false;
-  } outsideKeys_;
-  void setOutsideKeys(const OutsideKeys& k) noexcept BLOKDUST_NONBLOCKING;
-  void voiceOff(int slot, BlockId controller, int key,
-                int channel = 0) noexcept BLOKDUST_NONBLOCKING;
-  void releaseVoice(int slot, int v) noexcept BLOKDUST_NONBLOCKING;
-  void setPitch(int slot, int v, double glide) noexcept BLOKDUST_NONBLOCKING;
-  void applyPitch(Block& block, Voice& voice) noexcept BLOKDUST_NONBLOCKING;
-  double controllerMods(int slot) const noexcept;
-  void refreshVoices(int slot) noexcept BLOKDUST_NONBLOCKING;
-  void updateNotePower(Block& block) noexcept BLOKDUST_NONBLOCKING;
-  void releaseLaser(Block& laser) noexcept BLOKDUST_NONBLOCKING;
-  void render(float* left, float* right, int n) noexcept BLOKDUST_NONBLOCKING;
-  void addHostInput(const Block& block, int n) noexcept;
-  void renderChain(int c, int n) noexcept BLOKDUST_NONBLOCKING;
-  void beginRoutingFade() noexcept BLOKDUST_NONBLOCKING;
-  void switchRouting() noexcept BLOKDUST_NONBLOCKING;
-  void acquireDsp(Block& block, int slot) noexcept BLOKDUST_NONBLOCKING;
-  void releaseDsp(Block& block) noexcept BLOKDUST_NONBLOCKING;
-  dsp::Envelope::Settings envelopeFor(int slot) const noexcept BLOKDUST_NONBLOCKING;
+  struct Attached {
+    const void* identity = nullptr;
+    Engine* engine = nullptr;
+  };
 
-  /// Fixed pools of delay memory for effects with long delay lines (allocated at construction;
-  /// acquiring and releasing on the audio thread is allocation-free). When a pool is exhausted the
-  /// effect is bypassed.
-  struct FxPool {
-    int lines = 0, capacity = 0;
-    std::uint32_t lineSize = 0;
-    std::vector<float> mem;
-    std::vector<std::int16_t> owner;  // slot using each instance, −1 when free
-    void init(int linesPer, std::uint32_t size, int count);
-    int acquire(int slot) noexcept;
-    void release(int index) noexcept {
-      if (index >= 0 && index < capacity)
-        owner[static_cast<std::size_t>(index)] = -1;
-    }
-    std::span<float> line(int index, int k) noexcept {
-      return {mem.data() + (static_cast<std::size_t>(index) * static_cast<std::size_t>(lines) +
-                            static_cast<std::size_t>(k)) *
-                               lineSize,
-              lineSize};
-    }
-  };
-  void log(Event::Type t, BlockId a, BlockId b = kInvalidBlock) noexcept BLOKDUST_NONBLOCKING;
-  /// Sample of tick k. The grid restarts at the DAW transport's start (tickOrigin_, tickBase_;
-  /// owner review 2).
-  std::int64_t tickSample(std::uint32_t k) const noexcept {
-    return tickOrigin_ + static_cast<std::int64_t>(k - tickBase_) * sampleRate_ / kTickRate;
+  template <class T>
+  std::span<const T> lent(const T* (*list)(const bde_engine*,
+                                           std::size_t*) noexcept) const noexcept {
+    std::size_t count = 0;
+    const T* items = list(native(), &count);
+    return {items, count};
   }
-  std::int64_t tickOrigin_ = 0;
-  std::uint32_t tickBase_ = 0;
 
-  int sampleRate_;
-  double gainGlide_ = 1.0;  // per-sample one-pole step of Voice::gainNow toward exprGain (~5 ms)
-  /// The voice's pressure gain this sample: exactly exprGain once settled (so voices without MPE
-  /// are untouched).
-  double glideGain(Voice& vo) const noexcept {
-    if (vo.gainNow != vo.exprGain) {
-      vo.gainNow += (vo.exprGain - vo.gainNow) * gainGlide_;
-      if (std::abs(vo.exprGain - vo.gainNow) < 1e-7)
-        vo.gainNow = vo.exprGain;
-    }
-    return vo.gainNow;
-  }
-  Pcg32 rng_;
-  std::int64_t sample_ = 0;
-  std::uint32_t tick_ = 0;
-  double tempo_ = 120.0;    // BPM: the patch's, or the host's (SIMULATION-0003)
-  bool worldPower_ = true;  // Command::WorldPower
-  double beat_ = 0.0;       // musical position in quarter notes at the current tick
-  std::uint64_t nextOrder_ = 1;
-
-  SpscQueue<Command, kCommandQueueCapacity> queue_;
-  std::array<Block, kMaxBlocks> blocks_{};
-  std::array<std::uint16_t, kMaxBlocks> order_{};  // alive slots by creation order
-  int orderCount_ = 0;
-  ConnectionGraph graph_;
-  struct PairAge {
-    std::uint32_t since;
-    std::uint16_t a, b;
-  };
-  mutable std::array<PairAge, kMaxBlocks * 8> pairScratch_{};  // connections(): sorted by age
-  Chains chains_;
-
-  std::array<Particle, kMaxParticles> particles_{};
-  int particleCount_ = 0;
-
-  std::array<Event, kEventLogCapacity> events_{};
-  int eventCount_ = 0;
-  std::uint64_t droppedEvents_ = 0;
-
-  std::uint64_t seed_ = 1;
-  std::array<float, kMaxSegment> chainL_{}, chainR_{}, mixL_{}, mixR_{};
-  // Audio In chains (owner review 2): the host input, stereo, and the mix of those chains, which
-  // skips the master stage.
-  std::array<float, kMaxSegment> hostL_{}, hostR_{}, directL_{}, directR_{};
-  bool chainDirect_ = false;  // set by renderChain: this chain holds an Audio In
-  std::array<double, kMaxSegment> detune_{};
-  FxPool reverbPool_, delayPool_, chorusPool_, pitchPool_;
-  // fx.convolver: running state and user impulse responses per pooled instance, plus the shared
-  // built-in response.
-  std::vector<dsp::Convolver> convolvers_;
-  std::vector<dsp::ConvolutionKernel> userImpulses_;
-  std::vector<std::int16_t> convolverOwner_;
-  std::shared_ptr<const dsp::ConvolutionKernel> defaultImpulse_;  // a child shares its parent's
-  std::vector<dsp::MasterCompressor>
-      compressors_;  // fx.compressor instances (pooled like the convolvers)
-  std::vector<std::int16_t> compressorOwner_;
-  // power.sound-laser (SIMULATION-0007): what each hears this segment (mono), pooled.
-  std::vector<float> listenBuf_;
-  std::array<std::int16_t, kMaxListeners> listenerOwner_{};
-  double listenDecay_ = 1.0;
-  void listen(int n) noexcept;
-
-  // Rewiring fade (SPEC-CONNECTIONS-PROXIMITY R5): audio follows `audioChains_`; when the topology
-  // changes, only the chains that changed fade out on the old routing, the routing switches, and
-  // the new chains fade in.
-  enum class Fade : std::uint8_t { Idle, Out, In };
-  Chains audioChains_, prevChains_;
-  Fade fade_ = Fade::Idle;
-  int fadePos_ = 0, fadeLen_ = 240;
-  bool routingDirty_ = false;
-  std::bitset<kMaxBlocks>
-      fadingChains_;               // chain indices (of audioChains_) affected by the current fade
-  const float* inLeft_ = nullptr;  // host input for source.audio-in, valid during process()
-  const float* inRight_ = nullptr;
-  int inOffset_ = 0;
-  dsp::MasterCompressor compressor_;
-  dsp::SafetyLimit safetyLimit_;
-  bool safetyLimitOn_ = false;
-  std::shared_ptr<const dsp::TableBank>
-      tables_;  // the Wavetable block's tables, built once like wavetables_
-  std::shared_ptr<const dsp::WavetableBank>
-      wavetables_;  // oscillator tables, built once (allocates here only); a child shares its
-                    // parent's
-  // source.stage: inner worlds by pool index, and what each rendered this segment
-  // (stereo).
-  std::array<Engine*, kMaxStages> stages_{};
-  std::array<std::int16_t, kMaxStages> stageOwner_{};
-  // Notes an outer controller is holding inside each Stage (UI-0012): the key as played
-  // and as sent in (with the outer controller's octave), so its NoteOff and expression reach the
-  // same inner key.
-  struct StageNote {
-    BlockId ctrl;
-    std::uint8_t key, channel, sent;
-  };
-  static constexpr int kStageNotes = 32;
-  std::array<std::array<StageNote, kStageNotes>, kMaxStages> stageNotes_{};
-  std::array<int, kMaxStages> stageNoteCount_{};
-  std::vector<float> stageBuf_;
-  std::array<float, kMaxSegment> stageL_{}, stageR_{};
-  bool chainStage_ = false;
-  bool child_ = false;
-  bool useCompressor_ = true;
-  bool hostInput_ = false;
-  int polyVoices_ = 1 + kDefaultPolyphony;
-  double masterGain_ = kMasterGain;
-  std::array<Beam, kMaxBeams> beams_{};
-  int beamCount_ = 0;
+  std::unique_ptr<bde_engine, Destroy> native_;
+  /// The hosts of the worlds in Stage blocks.
+  std::array<Attached, kMaxStages> stages_{};
+  std::unique_ptr<std::array<Block, kMaxBlocks>> blocks_;
 };
 
 }  // namespace blokdust

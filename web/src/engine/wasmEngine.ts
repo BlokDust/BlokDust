@@ -1,4 +1,4 @@
-// Thin wrapper over the engine WASM (engine/wasm/bindings.cpp). No DOM: runs in Node, main thread
+// Thin wrapper over the engine WASM (engine/wasm/src). No DOM: runs in Node, main thread
 // and an AudioWorkletGlobalScope. Compile the module once (WebAssembly.compile) and pass it around.
 
 // Plain objects, not enums: Node's type stripping (used by repo tools) cannot compile TS enums.
@@ -496,7 +496,7 @@ export class WasmEngine {
   }
 }
 
-// ---- canonical hashes (must match engine/include/blokdust/hash.hpp) ----
+// ---- canonical hashes (must match engine/core/src/hash.rs) ----
 const FNV_OFFSET = 0xcbf29ce484222325n,
   FNV_PRIME = 0x100000001b3n,
   MASK = 0xffffffffffffffffn;
@@ -507,7 +507,7 @@ export function fnv1a(bytes: Uint8Array, hash = FNV_OFFSET): bigint {
 export function hashAudio(left: Float32Array, hash = FNV_OFFSET): bigint {
   return fnv1a(new Uint8Array(left.buffer, left.byteOffset, left.byteLength), hash);
 }
-/** Combine the two channel hashes (engine/include/blokdust/hash.hpp hash::stereo). */
+/** Combine the two channel hashes (engine/core/src/hash.rs stereo). */
 export function hashStereo(hl: bigint, hr: bigint): bigint {
   const b = new Uint8Array(8);
   for (let i = 0; i < 8; i++) b[i] = Number((hr >> BigInt(8 * i)) & 0xffn);

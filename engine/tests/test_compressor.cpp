@@ -9,25 +9,6 @@
 using namespace bdtest;
 
 namespace {
-/// Steady-state output level (dB RMS) of a 440 Hz sine of `amp` through a compressor with these
-/// settings.
-double levelThrough(double amp, double threshold, double knee, double ratio) {
-  dsp::MasterCompressor c;
-  c.configure(48000);
-  c.setParams(threshold, knee, ratio, 0.003, 0.25);
-  double sum = 0;
-  int n = 0;
-  for (int i = 0; i < 96000; ++i) {
-    auto l = static_cast<float>(amp * std::sin(2.0 * 3.141592653589793 * 440.0 * i / 48000.0)),
-         r = l;
-    c.process(l, r);
-    if (i >= 48000) {
-      sum += double(l) * l;
-      ++n;
-    }
-  }
-  return 10.0 * std::log10(sum / n);
-}
 std::unique_ptr<Engine> toneInto(BlockType fx) {
   auto engine = makeEngine(48000, 1, false);
   engine->push(Command::add(1, BlockType::SourceTone, 0, 0));
@@ -48,19 +29,6 @@ std::vector<std::int64_t> emits(Engine& engine, double seconds) {
   return at;
 }
 }  // namespace
-
-TEST_CASE("Compressor: levels 20 dB apart come out about 5 dB apart at ratio 4") {
-  const double loud = levelThrough(0.5, -40, 0, 4), quiet = levelThrough(0.05, -40, 0, 4);
-  CHECK(loud - quiet > 3.0);
-  CHECK(loud - quiet < 8.0);
-  // Ratio 1 changes nothing: still 20 dB apart.
-  CHECK(std::abs(levelThrough(0.5, -40, 0, 1) - levelThrough(0.05, -40, 0, 1) - 20.0) < 0.5);
-}
-
-TEST_CASE("Compressor: below the threshold the dynamics are untouched") {
-  const double a = levelThrough(0.01, -20, 0, 8), b = levelThrough(0.001, -20, 0, 8);
-  CHECK(std::abs(a - b - 20.0) < 0.5);
-}
 
 TEST_CASE("Compressor block: sounds, and reports its input level and gain reduction") {
   auto engine = toneInto(BlockType::FxCompressor);

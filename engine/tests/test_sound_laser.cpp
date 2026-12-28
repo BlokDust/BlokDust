@@ -108,8 +108,6 @@ TEST_CASE("R7b Sound Laser: it hears a source as it sounds, after its effects") 
 }
 
 TEST_CASE("SPEC-CONNECTIONS-PROXIMITY R2b: a Sound Laser connects to audio sources only") {
-  CHECK(kindsMayConnect(BlockKind::AudioSource, BlockKind::Listener));
-  CHECK_FALSE(kindsMayConnect(BlockKind::PowerSource, BlockKind::Listener));
   auto engine = makeEngine();
   engine->push(Command::add(1, BlockType::PowerSoundLaser, 0, 0));
   engine->push(Command::add(2, BlockType::PowerEmitter, 2, 0));
@@ -121,8 +119,6 @@ TEST_CASE("SPEC-CONNECTIONS-PROXIMITY R2b: a Sound Laser connects to audio sourc
   CHECK_FALSE(engine->connected(1, 3));
   CHECK_FALSE(engine->connected(1, 4));
   CHECK(engine->connected(1, 5));
-  // It is not part of the Noise's audio chain.
-  CHECK(engine->chains().chainOf[static_cast<std::size_t>(engine->slotOf(1))] < 0);
 }
 
 TEST_CASE(

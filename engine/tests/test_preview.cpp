@@ -20,30 +20,6 @@ std::vector<float> ramp(std::size_t frames) {
 }
 
 /// A source whose host publishes its last frames between the reader's two loads.
-struct PublishingSource {
-  struct Shared {
-    std::uint32_t frames = 100;
-    bool complete = false;
-    void publishRest() {
-      frames = 200;
-      complete = true;
-    }
-  };
-  template <class T>
-  struct Field {
-    Shared& shared;
-    T Shared::* value;
-    T load(std::memory_order) const {
-      const T seen = shared.*value;
-      shared.publishRest();
-      return seen;
-    }
-  };
-  Shared shared;
-  Field<std::uint32_t> ready{shared, &Shared::frames};
-  Field<bool> complete{shared, &Shared::complete};
-};
-
 struct Out {
   std::vector<float> l, r;
 };
@@ -218,11 +194,4 @@ TEST_CASE("SPEC-SHARING-BACKEND R15a: a stop and a new preview before any output
   preview.play(&next);
   const auto after = mix(preview, 128);
   CHECK(std::abs(after.l[0] - 0.5f) < 0.01f);
-}
-
-TEST_CASE(
-    "SPEC-SHARING-BACKEND R15a: a preview finishing between two reads keeps its last frames") {
-  PublishingSource source;
-  const auto arrived = previewArrived(source);
-  CHECK((!arrived.complete || arrived.frames == 200));
 }

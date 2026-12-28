@@ -29,29 +29,3 @@ TEST_CASE("catalogue has every v1 block with kinds and catchments from manifests
   CHECK(t == BlockType::PowerVoid);
   CHECK_FALSE(gen::findBlockType("nope", t));
 }
-
-TEST_CASE("every effect-side block has a catchment; every source-side block has none") {
-  for (const auto& b : gen::kBlocks) {
-    INFO(b.id);
-    if (isEffectSide(b.kind))
-      CHECK(b.catchment > 0.0f);
-    if (isSourceSide(b.kind) || b.kind == BlockKind::Void || b.kind == BlockKind::Gate)
-      CHECK(b.catchment == 0.0f);
-    CHECK(b.outlineCount >= 3);
-  }
-}
-
-TEST_CASE("SPEC-CONNECTIONS-PROXIMITY R2/R3: kind pairs that may connect") {
-  CHECK(kindsMayConnect(BlockKind::AudioSource, BlockKind::PostEffect));
-  CHECK(kindsMayConnect(BlockKind::AudioSource, BlockKind::PreEffect));
-  CHECK(kindsMayConnect(BlockKind::AudioSource, BlockKind::PowerEffect));
-  CHECK(kindsMayConnect(BlockKind::AudioSource, BlockKind::Controller));
-  CHECK(kindsMayConnect(BlockKind::PowerSource, BlockKind::PowerEffect));
-  CHECK(kindsMayConnect(BlockKind::PowerSource, BlockKind::Logic));
-  CHECK_FALSE(kindsMayConnect(BlockKind::PowerSource, BlockKind::PostEffect));
-  CHECK(kindsMayConnect(BlockKind::PowerSource,
-                        BlockKind::Controller));  // owner review 2: keyboards power Emitters/Lasers
-  CHECK_FALSE(kindsMayConnect(BlockKind::AudioSource, BlockKind::AudioSource));
-  CHECK_FALSE(kindsMayConnect(BlockKind::PostEffect, BlockKind::PostEffect));
-  CHECK_FALSE(kindsMayConnect(BlockKind::Void, BlockKind::PostEffect));
-}

@@ -5,6 +5,8 @@ import { setting } from '../lib/local-config.ts';
 import { must, run } from './ios-shared.ts';
 import { APP, APPEX, HOST_APP } from './ios-paths.ts';
 
+const ENGINE_LIBRARY = 'build/cargo/aarch64-apple-ios-sim/release/libblokdust_native.a';
+
 export function iosBuild(): void {
   if (process.platform !== 'darwin') throw new Error('the iOS build needs macOS with Xcode');
   if (!existsSync('web/dist/index.html')) must(run('pnpm', ['web:build']), 'web build');
@@ -39,6 +41,7 @@ export function iosBuild(): void {
         'arm64-apple-ios16.0-simulator',
         '-Iengine/include',
         'plugin/tests/ios-host/main.mm',
+        ENGINE_LIBRARY,
         '-framework',
         'UIKit',
         '-framework',

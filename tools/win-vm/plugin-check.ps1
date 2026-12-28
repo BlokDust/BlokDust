@@ -30,7 +30,7 @@ $host_ = "$build\plugin\blokdust_host_test_artefacts\Release\blokdust_host_test.
 "HOST toggle-pulse toggle-pulse $(& $host_ $vst3 tests\golden\toggle-pulse.json)"
 "HOST dust-automation dust-filter $(& $host_ $vst3 tests\golden\dust-filter.json --state tests\golden\states\dust-filter.state.json --param 0=0.75)"
 "HOST fx-audio-in fx-audio-in $(& $host_ $fxVst3 tests\golden\fx-audio-in.json)"
-"HOST host-midi midi-notes $(& $host_ $vst3 tests\golden\midi-notes.json --midi on:60@4800,off:60@48000,on:67@72000,off:67@120000)"
+"HOST host-midi midi-notes $(& $host_ $vst3 tests\golden\midi-notes.json --midi on:60@4800,off:60@48000,on:67/76@72000,off:67@120000)"
 
 # Install where DAWs look (VM only), then the desktop-bound checks.
 foreach ($p in @($vst3, $fxVst3)) {

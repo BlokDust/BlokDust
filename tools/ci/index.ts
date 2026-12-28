@@ -1,6 +1,6 @@
 // bd ci — run the CI jobs locally (.github/workflows/ci.yml is manual-only to save Actions minutes).
-//   pnpm bd ci                 all local jobs: checks, visual, web, engine (dev/release/asan/rtsan), golden
-//   pnpm bd ci --only engine   one job (checks | visual | web | engine | golden | audio | wasm | plugin | ios)
+//   pnpm bd ci                 all local jobs: checks, visual, web, engine (dev/release/asan/rtsan), miri, golden, parity
+//   pnpm bd ci --only engine   one job (checks | visual | web | engine | miri | golden | parity | audio | wasm | plugin | ios)
 //   pnpm bd ci --linux         also build + test the engine on Linux in Docker (if the daemon is running)
 //   pnpm bd ci --windows       also run the Windows engine + plugin checks in the local VM (tools/win-vm)
 import { spawnSync } from 'node:child_process';
@@ -24,6 +24,8 @@ function outputOf(command: string, args: string[]): string {
 const iosSim = () =>
   process.platform === 'darwin' &&
   /^iOS /m.test(outputOf('xcrun', ['simctl', 'list', 'runtimes', 'available']));
+// Miri comes only with a nightly toolchain.
+const hasMiri = () => spawnSync('cargo', ['+nightly', 'miri', '--version']).status === 0;
 // Upstream Clang with RealtimeSanitizer (Apple's Clang has none): $BLOKDUST_LLVM or Homebrew's llvm@22.
 function upstreamLlvm(): string {
   const candidates = [process.env.BLOKDUST_LLVM, outputOf('brew', ['--prefix', 'llvm@22'])];
@@ -31,6 +33,13 @@ function upstreamLlvm(): string {
 }
 const dockerUp = () =>
   has('docker') && spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0;
+
+const mergeBase = outputOf('git', ['merge-base', 'origin/main', 'HEAD']);
+const engineChanged = () =>
+  outputOf('git', ['diff', '--name-only', mergeBase, '--', 'engine', 'blocks']) !== '';
+// A commit line `behaviour-change: <what>` says the engine is meant to differ from main's.
+const changesBehaviour = () =>
+  /^behaviour-change: ./m.test(outputOf('git', ['log', '--format=%B', `${mergeBase}..HEAD`]));
 
 const steps: Step[] = [
   {
@@ -53,13 +62,11 @@ const steps: Step[] = [
     job: 'web',
     name: 'wasm + web + glossary build',
     cmd: 'pnpm site:build',
-    when: () => existsSync('.cache/emsdk/emsdk_env.sh'),
-    skipReason: 'emsdk not installed (pnpm bd wasm setup)',
   },
   // After the web build: the plugin's compile database (for clang-tidy) needs web/dist.
   {
     job: 'checks',
-    name: 'lint: tsc, Prettier, ESLint, clang-format, clang-tidy, comments (CHG-0045)',
+    name: 'lint: tsc, Prettier, ESLint, rustfmt, clippy, clang-format, clang-tidy, comments (CHG-0045)',
     cmd: 'node tools/bd.ts lint setup && node tools/bd.ts lint',
   },
   {
@@ -155,9 +162,14 @@ const steps: Step[] = [
     when: () => existsSync('web/dist/golden.html'),
     skipReason: 'no web build',
   },
+  {
+    job: 'engine',
+    name: 'engine (cargo test)',
+    cmd: 'cd engine && cargo test --locked --workspace',
+  },
   ...['dev', 'release', 'asan'].map((p) => ({
     job: 'engine',
-    name: `engine ${p}`,
+    name: `engine through its C++ headers, ${p}`,
     cmd: `cmake --preset ${p} >/dev/null && cmake --build --preset ${p} -j 8 && ctest --preset ${p}`,
   })),
   {
@@ -169,10 +181,26 @@ const steps: Step[] = [
       'no upstream LLVM with RealtimeSanitizer (brew install llvm@22, or set BLOKDUST_LLVM)',
   },
   {
+    job: 'miri',
+    name: 'engine boundary under Miri: aliasing, data races and lifetimes as a host calls it',
+    cmd: 'cd engine && CARGO_TARGET_DIR=../build/cargo-miri cargo +nightly miri test --locked -p blokdust-native',
+    when: hasMiri,
+    skipReason:
+      'no Miri (rustup toolchain install nightly --profile minimal --component miri,rust-src)',
+  },
+  {
     job: 'golden',
     name: 'golden renders (release)',
     cmd: 'node tools/bd.ts render --check --configs release,dev',
     when: () => existsSync('tools/render/index.ts'),
+  },
+  {
+    job: 'parity',
+    name: 'engine ≡ the one this branch started from (random patches)',
+    cmd: `node tools/bd.ts parity check --native-only --ref ${mergeBase}`,
+    when: () => mergeBase !== '' && engineChanged() && !changesBehaviour(),
+    skipReason:
+      'engine unchanged since origin/main, no origin/main, or a commit says `behaviour-change:`',
   },
   {
     job: 'audio',
@@ -183,15 +211,11 @@ const steps: Step[] = [
     job: 'audio',
     name: 'v2 engine sounds like v1 (bd audio compare)',
     cmd: 'node tools/bd.ts wasm build && node tools/bd.ts audio compare',
-    when: () => existsSync('.cache/emsdk/emsdk_env.sh'),
-    skipReason: 'emsdk not installed (pnpm bd wasm setup)',
   },
   {
     job: 'wasm',
     name: 'engine WASM ≡ native (Node)',
     cmd: 'node tools/bd.ts wasm test',
-    when: () => existsSync('.cache/emsdk/emsdk_env.sh'),
-    skipReason: 'emsdk not installed (pnpm bd wasm setup)',
   },
   {
     job: 'plugin',
@@ -232,10 +256,10 @@ if (args.includes('--windows')) {
 if (args.includes('--linux'))
   steps.push({
     job: 'linux',
-    name: 'engine on Linux (Docker, gcc)',
+    name: 'engine on Linux (Docker, gcc + Rust)',
     when: dockerUp,
     skipReason: 'Docker daemon not running',
-    cmd: 'docker run --rm -v "$PWD":/src -w /src gcc:14 bash -c "apt-get update -qq && apt-get install -y -qq cmake >/dev/null && cmake -S . -B /tmp/b -DCMAKE_BUILD_TYPE=Release && cmake --build /tmp/b -j 8 && ctest --test-dir /tmp/b --output-on-failure"',
+    cmd: 'docker run --rm -v "$PWD":/src -w /src -e CARGO_HOME=/tmp/cargo rust:1.97 bash -c "apt-get update -qq && apt-get install -y -qq cmake >/dev/null && cmake -S . -B /tmp/b -DCMAKE_BUILD_TYPE=Release && cmake --build /tmp/b -j 8 && ctest --test-dir /tmp/b --output-on-failure"',
   });
 
 const results: {

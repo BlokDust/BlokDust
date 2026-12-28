@@ -31,7 +31,7 @@ You can make a patch, save a link and share it without signing in. Sign in to ke
 
 ## Is the source code available?
 
-Yes. You can find [BlokDust 2 on GitHub](https://github.com/BlokDust/BlokDust). The audio and simulation engine is written in C++. In the browser, it runs as WebAssembly with a TypeScript interface.
+Yes. You can find [BlokDust 2 on GitHub](https://github.com/BlokDust/BlokDust). The audio and simulation engine is written in Rust. In the browser, it runs as WebAssembly with a TypeScript interface.
 
 ## Can I contribute?
 

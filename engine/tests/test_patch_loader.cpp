@@ -58,7 +58,7 @@ TEST_CASE(
   auto root = std::make_unique<Engine>(cfg);  // too big for the stack
   for (const auto& c : loaded.commands)
     root->push(c);
-  const auto made = patch::attachStages(*root, loaded, 48000);
+  const auto made = patch::attachStagesById(*root, loaded, 48000);
   CHECK(made.size() == 1);
 }
 

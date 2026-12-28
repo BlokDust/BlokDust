@@ -68,7 +68,7 @@ reviews:
     - path: "engine/**"
       instructions: |
         Simulation, timing and audio must be deterministic (SIMULATION-0001): no wall-clock time, no unseeded randomness, no fast-math.
-        Audio-thread code must not allocate, lock or throw. C++20, no exceptions.
+        Audio-thread code must not allocate, lock or panic. Rust; `unsafe` only in engine/ffi, engine/sdk and engine/wasm.
         Behaviour belongs here, not in web/ (ARCHITECTURE-0002).
     - path: "plugin/**"
       instructions: |
