@@ -362,6 +362,7 @@ export const stageTests: Tests = {
     async function pick(page: Page, uids: string[], shot: string) {
       await page.evaluate(() => {
         (window.__bd_probe.scene.SettingsPanel as AppSettingsPanel).accountPage.Account = {
+          id: 'test',
           handle: 'someone_with_a_long_name',
           passkeys: 0,
           providers: [],

@@ -4,7 +4,6 @@ import {
   check,
   mocks,
   base,
-  browser,
   device,
   openApp,
   press,
@@ -13,7 +12,7 @@ import {
   corners,
   type AccountTests,
 } from './harness.ts';
-import type { SentMessage } from '../pageGlobals.ts';
+import { blocksOnStage, openIpadApp } from './ipadPage.ts';
 import type { AppSettingsPanel } from '../pageGlobals.ts';
 import type { ApiAnswer } from './answers.ts';
 
@@ -221,65 +220,7 @@ export const ipadTests: AccountTests = {
   /** SHARING-0012: the iPad app's SIGN IN offers Apple, a passkey and the code; Apple's answer
    * becomes the app's key, and a new account names itself in the app. */
   async 'ipad-app-sign-in'() {
-    const pctx = await browser.newContext({ viewport: { width: 1180, height: 820 } });
-    await pctx.addInitScript(
-      ([site]) => {
-        const listeners: Partial<Record<string, ((payload: unknown) => void)[]>> = {},
-          sent: SentMessage[] = [];
-        window.__sent = sent;
-        window.__bd_pluginSite = site;
-        const fire = (id: string, payload: unknown) =>
-          setTimeout(() => {
-            listeners[id]?.forEach((listener) => {
-              listener(payload);
-            });
-          }, 20);
-        window.__JUCE__ = {
-          backend: {
-            addEventListener: (id: string, listener: (payload: unknown) => void) => {
-              (listeners[id] ??= []).push(listener);
-            },
-            emitEvent: (id: string, payload: unknown) => {
-              sent.push({ id, v: payload });
-              if (id === 'bd_patchList')
-                fire('bd_patchList', { req: (payload as { req: number }).req, items: [] });
-              // The system's Apple sheet: Apple's code (the mock reads the user and the nonce from
-              // it).
-              if (id === 'bd_nativeApple')
-                fire('bd_nativeAppleDone', { code: `zed~${(payload as { nonce: string }).nonce}` });
-              if (id === 'bd_hello') {
-                fire('bd_patch', {
-                  patch: JSON.stringify({
-                    format: 'blokdust.patch',
-                    version: 2,
-                    seed: 1,
-                    blocks: [],
-                  }),
-                  ids: {},
-                  ios: true,
-                  standalone: true,
-                });
-                fire('bd_account', { name: 'BlokDust on iPad', browser: true, native: true });
-              }
-            },
-          },
-        };
-      },
-      [`${base}/`] as const,
-    );
-    const pg = await pctx.newPage();
-    pg.on('pageerror', (error) => {
-      console.error(`  ipad page error: ${error.message}`);
-    });
-    await pg.goto(`${base}/index.html`);
-    await pg.waitForFunction(
-      () => '__bd_probe' in window && window.__bd_probe.state.started,
-      null,
-      {
-        timeout: 20000,
-      },
-    );
-    await pg.waitForTimeout(1200);
+    const { context: pctx, page: pg } = await openIpadApp();
     await openAccount(pg);
     const ways = await pg.evaluate(() =>
       ['apple', 'passkey', 'browser', 'google'].map(
@@ -437,6 +378,7 @@ export const ipadTests: AccountTests = {
           kept?.key,
         )),
     );
+    check('R10b: deleting in the app empties the stage', !(await blocksOnStage(pg)));
     await pctx.close();
   },
 };

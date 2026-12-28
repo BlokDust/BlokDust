@@ -137,8 +137,32 @@ export const patchTests: AccountTests = {
       (await pp(a.page)).view === 'delete' && reopened === 'main',
       { signedIn, reopened, now: await pp(a.page) },
     );
+    await a.page.evaluate(() => {
+      window.__bd_probe.scene.host.createBlock('ToneSource', 4, 4);
+    });
+    const copies = () =>
+      a.page.evaluate(() => {
+        const read = (key: string) => JSON.parse(localStorage.getItem(key) ?? 'null') as unknown;
+        return {
+          mine: (read('blokdust.myPatches') as { id?: string }[] | null)?.map(({ id }) => id) ?? [],
+          autosaved: (read('blokdust2.autosave') as { blocks: unknown[] } | null)?.blocks.length,
+        };
+      });
+    await a.page.waitForTimeout(500);
+    const copiesBefore = await copies();
     await press(a.page, 'deleteOk');
     await settled(a.page);
+    await a.page.waitForTimeout(500);
+    const copiesAfter = await copies();
+    check(
+      'R10b: deleting empties the stage and the autosave, and removes the copies of its patches',
+      copiesBefore.mine.includes(shared.firstPatch) &&
+        !!copiesBefore.autosaved &&
+        !copiesAfter.mine.includes(shared.firstPatch) &&
+        copiesAfter.autosaved === 0 &&
+        !(await a.page.evaluate(() => window.__bd_probe.scene.host.hasBlocks())),
+      { copiesBefore, copiesAfter },
+    );
     const gone = await api(a, 'GET', `patches/${shared.firstPatch}`),
       me = await api(a, 'GET', 'me');
     const again = await api(a, 'POST', 'auth/passkey/login/options', {}, { origin: base });

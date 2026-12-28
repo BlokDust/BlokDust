@@ -53,9 +53,8 @@ sharing work without one.
   removed, even by two removals at once.
 - **R8.** OPEN lists the account's patches first, newest first ("Saved …"), then this browser's own copies that
   aren't the account's (a copy remembers its link; older copies match by name).
-- **R8a.** Each account patch in OPEN has a bin. Deleting asks first ("Anyone with the link will no longer be able to
-  open this save. If it's published, it will also be removed from the gallery.") and really deletes it
-  (SPEC-SHARING-BACKEND R4b): it leaves the gallery, its link says it is gone, and a stage showing it keeps it,
+- **R8a.** Each account patch in OPEN has a bin. Deleting asks first, naming the link and the gallery, and really
+  deletes it (SPEC-SHARING-BACKEND R4b): it leaves the gallery, its link says it is gone, and a stage showing it keeps it,
   unlinked.
 - **R9.** A patch saved while signed in is the account's. Signing in claims the patches this browser holds edit tokens
   for. The account can save over its patches from any device, without the edit token.
@@ -65,6 +64,7 @@ sharing work without one.
   liked. Rate limited per IP, like sign-in.
 - **R10a.** Deleting the account, or removing Apple from it, revokes BlokDust's access at Apple. Deletion never waits for
   Apple: failures are retried daily, a limited number of times. With no token kept, the page says how to do it by hand.
+- **R10b.** Deletion empties the stage and this browser's copies of its patches (owner), also on iPad.
 - **R11.** A patch says `mine` when the signed-in account owns it, and `by` (the owner's handle) when it has one.
 
 **Plugins** (SHARING-0012)

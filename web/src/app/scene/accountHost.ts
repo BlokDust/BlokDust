@@ -11,6 +11,7 @@ import { editToken } from '../../patch/server.ts';
 import { App } from '../../v1ui/shim.ts';
 import { videoSeconds } from '../../video/length.ts';
 import { canShareFile, downloadFile, shareFile } from '../../video/share.ts';
+import { emptyStage, forgetCopies } from '../account/afterDeletion.ts';
 import { pluginAccountHost, refreshOwnership } from '../account/pluginAccount.ts';
 import { AFTER_SIGN_IN, VIDEO_EXPORT, embedId, juce } from '../boot/page.ts';
 import { model, tempo } from '../model/patchModel.ts';
@@ -63,8 +64,12 @@ function webAccount(): WebAccount {
       scene.PatchesPanel.galleryKnown(null);
     },
     deleteAccount: async () => {
+      const patches = await account.accountPatches().catch(() => []);
       const removeFromApple = await account.deleteAccount();
       refreshOwnership(true);
+      scene.PatchesPanel.galleryKnown(null);
+      forgetCopies(patches);
+      emptyStage();
       return removeFromApple;
     },
     cancelled: (error) => account.cancelled(error),

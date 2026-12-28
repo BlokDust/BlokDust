@@ -81,6 +81,20 @@ export async function me(stats = false): Promise<Me | null> {
   }
 }
 
+/** Whether the account `id` this device was signed in to still is; null when offline. */
+export async function signInState(id: string): Promise<'in' | 'out' | 'deleted' | null> {
+  try {
+    const { user, deleted } = await call<Me & { deleted?: boolean }>(
+      'GET',
+      `me?was=${encodeURIComponent(id)}`,
+    );
+    if (user) return 'in';
+    return deleted ? 'deleted' : 'out';
+  } catch {
+    return null;
+  }
+}
+
 /** Back from Google or Apple with `?account=limit`: this network made its new accounts for today
  * (R1b; server/src/auth/newAccounts.ts says the same for passkeys). */
 export const ACCOUNT_LIMIT_MESSAGE = 'Cannot create any more new accounts today.';

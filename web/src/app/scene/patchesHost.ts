@@ -11,7 +11,7 @@ import { stage } from '../boot/pixi.ts';
 import { ios } from '../model/engineLink.ts';
 import { model } from '../model/patchModel.ts';
 import { baseline, contentOf, setLastGallery, setShareLink } from '../model/unsavedChanges.ts';
-import { MINE_KEY, myPatches } from '../patchFiles/myPatches.ts';
+import { filterMyPatches, myPatches } from '../patchFiles/myPatches.ts';
 import {
   accountItems,
   openPatchItem,
@@ -74,14 +74,6 @@ async function webPatchList(): Promise<PatchItem[]> {
   ];
 }
 
-function keepMyPatches(keep: (mine: ReturnType<typeof myPatches>[number]) => boolean): void {
-  try {
-    localStorage.setItem(MINE_KEY, JSON.stringify(myPatches().filter(keep)));
-  } catch {
-    /* private mode */
-  }
-}
-
 /** A real delete (owner, 2026-11-18): the link and its gallery entry go. */
 async function deleteAccountPatch(item: PatchItem): Promise<void> {
   const id = item.key.slice(5);
@@ -91,7 +83,7 @@ async function deleteAccountPatch(item: PatchItem): Promise<void> {
     scene.message('That patch couldn’t be deleted. Try again.', { seconds: 4 });
     return;
   }
-  keepMyPatches((mine) => mine.id !== id && (Boolean(mine.id) || mine.title !== item.name));
+  filterMyPatches((mine) => mine.id !== id && (Boolean(mine.id) || mine.title !== item.name));
   // The patch on the stage was that one: it stays, unsaved; SAVE makes a new link.
   if (App.CompositionId === id) {
     App.CompositionId = null;
@@ -109,7 +101,8 @@ async function deleteAccountPatch(item: PatchItem): Promise<void> {
 
 const removePatch: PatchesHost['removePatch'] = async (item) => {
   if (item.key.startsWith('acct:')) await deleteAccountPatch(item);
-  else if (item.key.startsWith('mine:')) keepMyPatches((mine) => mine.title !== item.key.slice(5));
+  else if (item.key.startsWith('mine:'))
+    filterMyPatches((mine) => mine.title !== item.key.slice(5));
   else if (juce && item.key.startsWith('file:'))
     await nativeReply((req) => juce?.emitEvent('bd_patchDelete', { req, path: item.key.slice(5) }));
 };

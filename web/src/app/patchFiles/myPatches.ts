@@ -25,6 +25,14 @@ export function myPatches(): Mine[] {
   }
 }
 
+export function filterMyPatches(keep: (mine: Mine) => boolean): void {
+  try {
+    localStorage.setItem(MINE_KEY, JSON.stringify(myPatches().filter(keep)));
+  } catch {
+    /* private mode */
+  }
+}
+
 export function keepMine(title: string, id?: string): void {
   if (juce || embedId) return;
   let list: Mine[] = [

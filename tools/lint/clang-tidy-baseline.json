@@ -204,7 +204,7 @@
     "readability-identifier-length": 1
   },
   "plugin/src/PluginEditor.cpp": {
-    "readability-identifier-length": 44
+    "readability-identifier-length": 43
   },
   "plugin/src/PluginEditor.h": {
     "readability-identifier-length": 1
